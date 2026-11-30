@@ -49,7 +49,7 @@ ENV_VAR = "BUGARACH_DATA_ROOT"
 #: the detector_settings.csv error above. Written out rather than imported so that
 #: resolving a dataset does not pull in numpy.
 _NOT_A_RECORDING = {"slices.csv", "regions.csv", "imaging.csv", "metric_dictionary.csv",
-                    "detections.csv", "detector_settings.csv", "calls.csv",
+                    "thresholds.csv", "roi_map.csv", "detections.csv", "detector_settings.csv", "calls.csv",
                     "windows.csv", "PROVENANCE.md", "README.md"}
 
 
