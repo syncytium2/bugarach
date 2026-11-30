@@ -102,3 +102,4 @@ it while it did not exist, because it was written and green on
 `parity-was-the-inheritance` when PR #298 was closed without merging and nobody knew
 whether that was deliberate. Tony answered it on 2026-08-30 by asking for the branch to
 be merged. The nine citations resolve; the question that held the number is closed.
+- [A slow event removes one custard event and any fast event left beside it is a separate event](2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md) — Accepted, 2026-11-30
