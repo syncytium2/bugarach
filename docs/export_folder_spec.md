@@ -37,7 +37,9 @@ hand.
 > come with them, agreed with this lab's producer on 2026-11-30:
 >
 > - **A threshold sibling differs only in its threshold.** A folder exported at a second
->   threshold beside the default has the same recordings, ROIs, periods and blanking. Only
+>   threshold beside the default has the same recordings, ROIs, periods and blanking. Its
+>   ROIs are the default folder's, even where a screen that reads events would have kept a
+>   different set at the sibling's threshold. Only
 >   the events differ, and every stream in a sibling is at the sibling's threshold. In this
 >   lab the default is 4 × each ROI's noise estimate and the sibling is 3 ×, fast and slow
 >   alike. The 4 × was chosen by eye; no rung has ground truth (Tony, 2026-11-30; interface2
@@ -795,7 +797,8 @@ is cut at the gaps. `bugarach.imaging` does all of this, and no detector knows a
 
 ### `thresholds.csv` — optional (revision 12)
 
-One row per ROI per stream per recording: **the threshold that detected that ROI's events,
+One row per ROI per stream per recording, for every stream the folder ships, a pooled one
+included: **the threshold that detected that ROI's events,
 and the noise estimate it was built from.** A producer whose detector sets a threshold per
 ROI from that ROI's own noise states both, so a consumer can ask whether a result follows
 the noise rather than the cells.
@@ -815,7 +818,9 @@ export they are dF/F0. The estimate is MLspike's `spk_autosigma` at its defaults
 amplitude above the local pre-event baseline, and an event must exceed it strictly. The
 slow stream uses the fast stream's threshold **values**, applied to amplitudes measured on
 the slow-filtered trace, so the noise behind a slow threshold is the unfiltered trace's
-(interface2 `docs/sigma_est_threshold_ladder.md`). **Nothing here is a filter**:
+(interface2 `docs/sigma_est_threshold_ladder.md`). Where streams share a threshold, as fast,
+slow and the pooled stream do here, the same values repeat on each stream's rows, so a
+reader never has to know which stream a threshold was borrowed from. **Nothing here is a filter**:
 bugarach does not re-threshold, and an event below a row's `threshold` is not dropped.
 bugarach reserves the name and does not read the table yet.
 
@@ -834,7 +839,10 @@ rows, and a folder that renumbered nothing needs no file.
 | `previous_export` | text | the earlier export's folder name |
 
 An ROI that was in the earlier export and is not in this one has no row; its absence from
-the recording file says so (revision 6). Within one folder, an ROI id means the same cell
+the recording file says so (revision 6). **A map is only for the same segmentation.** If a
+recording's ROIs were drawn again (new masks, a new tracking run), its ROIs are new cells,
+no row maps them, and the folder's README says the recording was re-segmented and since
+which export. `roi_previous` is never empty. Within one folder, an ROI id means the same cell
 in every stream and in every threshold sibling. bugarach reserves the name and does not
 read the table yet.
 
