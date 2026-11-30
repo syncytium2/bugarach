@@ -38,18 +38,27 @@ hand.
 >
 > - **A threshold sibling differs only in its threshold.** A folder exported at a second
 >   threshold beside the default has the same recordings, ROIs, periods and blanking. Only
->   the events differ. In this lab the default is 4 × each ROI's noise estimate and the
->   sibling is 3 ×. The 4 × was chosen by eye; no rung has ground truth.
+>   the events differ, and every stream in a sibling is at the sibling's threshold. In this
+>   lab the default is 4 × each ROI's noise estimate and the sibling is 3 ×, fast and slow
+>   alike. The 4 × was chosen by eye; no rung has ground truth (Tony, 2026-11-30; interface2
+>   `docs/sigma_est_threshold_ladder.md`).
 > - **A folder ships clean.** Exclusions, field steps included, are applied before export
 >   (interface2 decisions/0036). Per-event flag columns are not part of this contract, and
 >   a folder that needs them is a conversation with the consumer first.
 > - **Streams that partition one detector's events say how.** In this lab each slow event
->   removes at most one custard event, the nearest by peak time within 2 s, and what
->   remains is fast. A fast event left beside a slow one is a separate event
+>   removes at most one custard event: the nearest by peak time not already removed, and
+>   only if the two peaks are less than 2 s apart. Slow events claim in order, so an earlier
+>   one can take the custard event nearest a later one. What remains is fast. A fast event
+>   left beside a slow one is a separate event in the producer's output, and bugarach counts
+>   it as one
 >   ([ADR 2026-11-30-4493](adr/2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md)).
->   The detector guarantees **no minimum spacing** between two events of one ROI. The
->   floors seen in the data (about 0.4 s fast; 4.1 to 4.7 s between slow peaks) are
->   empirical, and nothing may treat them as a declared dead time.
+>   The detector guarantees **no minimum spacing** between two events of one ROI, and nothing
+>   may treat an observed floor as a declared dead time. Two measurements exist. Peak to
+>   peak, on 4 slices of interface2's revised archive at 4 ×: 0.40 s fast (0.60 s on one
+>   slice), 4.1 to 4.7 s slow. Onset to onset, on the senktide baselines: 0.40 s fast,
+>   3.20 s slow. Both slow floors come from a stream whose 1 s width gate compared frames
+>   to seconds, so it did not apply; correcting it can only remove events, and a floor
+>   measured afterwards is a different number.
 
 <!-- Keep this comment: it stops Python-Markdown merging this blockquote into revision 11's
      (see the comment below revision 8). -->
@@ -801,9 +810,12 @@ the noise rather than the cells.
 | `threshold` | number | the threshold applied, `k × sigma_est`, in the same units |
 
 The units are the producer's and are stated once in the folder's README. In this lab's
-export they are dF/F0, the estimate is MLspike's `spk_autosigma` over the whole recording,
-the threshold is a floor on peak amplitude, and the slow stream uses the fast stream's
-values (interface2 `docs/sigma_est_threshold_ladder.md`). **Nothing here is a filter**:
+export they are dF/F0. The estimate is MLspike's `spk_autosigma` at its defaults (the 3 to
+20 Hz band), one value per ROI over the whole recording. The threshold is a floor on peak
+amplitude above the local pre-event baseline, and an event must exceed it strictly. The
+slow stream uses the fast stream's threshold **values**, applied to amplitudes measured on
+the slow-filtered trace, so the noise behind a slow threshold is the unfiltered trace's
+(interface2 `docs/sigma_est_threshold_ladder.md`). **Nothing here is a filter**:
 bugarach does not re-threshold, and an event below a row's `threshold` is not dropped.
 bugarach reserves the name and does not read the table yet.
 
