@@ -72,8 +72,11 @@ Tony's answer to all three, given as the rule to work under *"for now"*:
 - **fast is custard minus the custard event within 2 s of each slow event.** So no event appears
   in both streams.
 
-This is an **assumption, not yet the producer's statement**. If the producer's answer differs,
-the producer's answer wins and this section is rewritten. Until then, it has three consequences:
+**Settled 2026-11-30** ([ADR 2026-11-30-4493](../adr/2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md)).
+The producer's code (interface2 `aCa9z_custard_minus_slow.m`) confirms the rule, with one
+correction: the 2 s match is between **peak** times, and each slow event removes at most one
+custard event, the nearest one still available. Tony ruled that a fast event left beside a slow one
+is a separate event. The rule has three consequences:
 
 1. **The combined stream does not double-count.** fast plus slow is custard's event set, with
    each matched event represented once, by its slow onset. Question 2 is answered no, and
@@ -141,8 +144,8 @@ coordination calls in the lane above, pointing down. What does not exist yet:
 ## Open questions
 
 1. **Producer:** the three membership questions above. **Answered provisionally by Tony on
-   2026-10-07**, in the working rule above. Work proceeds under that rule. The producer's own
-   statement is still owed, and nothing measured here can check it.
+   2026-10-07**, in the working rule above. **Closed 2026-11-30**: the producer's code states the
+   rule, and Tony ruled on the pairs it leaves (ADR 2026-11-30-4493, linked above).
 2. **Tony:** does this start before or after the jitter ruling and the slow stream's last
    step? Both of those move benches this goal would inherit.
 3. **Tony:** does a combined stream **replace** the two passes or sit beside them? Three

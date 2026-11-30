@@ -197,9 +197,9 @@ None of these needs a ruling unless it says so.
 7. **An evaluation stage between 6 and 7**: the capability map per detector (Aim 2), scored per
    source on rate-matched negatives.
 8. **Re-measuring the parameters from the calls** after stage 7 (Aim 3).
-9. **The producer's own statement of what assigns an event to fast or slow**
-   ([`goals/combined-stream-coordination.md`](../goals/combined-stream-coordination.md)); the
-   route runs on Tony's working rule of 2026-10-07 until then.
+9. ~~**The producer's own statement of what assigns an event to fast or slow**~~ **Closed 2026-11-30**
+   ([`goals/combined-stream-coordination.md`](../goals/combined-stream-coordination.md)) by
+   [ADR 2026-11-30-4493](../adr/2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md): the code states the rule, and a fast event left beside a slow one is a separate event.
 10. **The Review A page**: simulated and real recordings drawn alike, with correlograms, and the
     real ones at each threshold the folder has. The raster stays black and white; anything else
     goes in a lane above it.
