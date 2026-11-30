@@ -210,6 +210,6 @@ None of these needs a ruling unless it says so.
     evidence: [`learned/runs/2026-11-24-bench-coverage/`](../learned/runs/2026-11-24-bench-coverage/README.md)).
     Each bench set today is one median recording at two backgrounds. The record proposes a twin
     for every recording, sweeps along every feature, a coverage gate at stage 1 and scores
-    reported per twin and per level. Five open points are Tony's; nothing is built until it is
+    reported per twin and per level. Six open points are Tony's; nothing is built until it is
     accepted. It changes stages 1 to 5 and both reviews, so it comes before items 1 and 7 are
     finished on the present benches.

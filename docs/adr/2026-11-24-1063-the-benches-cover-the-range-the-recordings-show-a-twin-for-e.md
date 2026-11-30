@@ -206,6 +206,15 @@ chosen.
     search's cost makes that impractical, a subset chosen to cover each feature's range (its
     extremes kept), with every recording still placed by the coverage report.
 
+11. **Which thresholds.** **Open point 6.** The producer detects every stream at four thresholds in
+    one pass, a floor on peak dF/F0 of k × the ROI's noise estimate for k = 2, 3, 4 and 5, with 4×
+    canonical (interface2 `custardWrapper3.m` and `aCa9a_fast_batch_autothreshold.m`, read by an
+    interface2 session on 2026-11-30). Nobody has measured how onsets change across k. Proposed:
+    "each threshold" in this record means the thresholds the folder exports, 4× and 3× today; 2× and
+    5× are not requested while the work is baseline across four groups (Tony, 2026-11-30). The
+    noise estimate is one number per ROI over the whole recording, treatment included, so a
+    baseline window's threshold depends on noise outside it. That is recorded, not acted on.
+
 **What this does not change.** Baseline only, for every coordination property (FOUNDATIONS §9;
 ADR-0013 for treatment). The 2 s event definition (ADR-0022). The streams as exported (ADR-0023).
 The route's order and its three reviews (ADR 2026-11-17-b16b). Adoption is Tony's.
