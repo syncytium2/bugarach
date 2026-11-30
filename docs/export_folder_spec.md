@@ -840,9 +840,12 @@ rows, and a folder that renumbered nothing needs no file.
 
 An ROI that was in the earlier export and is not in this one has no row; its absence from
 the recording file says so (revision 6). **A map is only for the same segmentation.** If a
-recording's ROIs were drawn again (new masks, a new tracking run), its ROIs are new cells,
-no row maps them, and the folder's README says the recording was re-segmented and since
-which export. `roi_previous` is never empty. Within one folder, an ROI id means the same cell
+recording's ROIs were drawn again (new masks, a new tracking run), no row maps them, and the
+folder's README says the recording was re-segmented and renumbered since which export, that
+ROI numbers must not be matched to it, and whether cells are shared. Re-segmenting does not
+make every cell new: a tracking run may keep and re-centre earlier picks, delete some and add
+others, so many cells can be the same under different numbers. Matching ROI *n* to ROI *n*
+across a re-segmentation is the error this rule prevents. `roi_previous` is never empty. Within one folder, an ROI id means the same cell
 in every stream and in every threshold sibling. bugarach reserves the name and does not
 read the table yet.
 
