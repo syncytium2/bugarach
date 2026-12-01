@@ -7,7 +7,7 @@ Extends [ADR 2026-11-13-43ba](2026-11-13-43ba-the-september-bench-is-stale-and-i
 
 ADR 2026-11-13-43ba ruled the September benches (`bench.py`, `bench_slow.py`, `bench_combined.py`)
 stale, and the code went on using them: `bugarach detect` without a settings file runs every detector
-at settings tuned on them, and said nothing. Measured on `revised_study`, 4x, baseline (stage 1
+at settings tuned on them, and said nothing. Measured on `apv-cnqx-then-gz_4x_20261130`, baseline (stage 1
 records of 2026-12-01):
 
 | stream | median gap between coordinated events | gaps under the bench's 120 s minimum | events per hour, recordings | events per hour, bench |

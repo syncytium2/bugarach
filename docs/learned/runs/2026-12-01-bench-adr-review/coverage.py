@@ -15,7 +15,7 @@ from bugarach.io import load_folder
 OUT = Path(sys.argv[1])
 RUN = Path("docs/learned/runs/2026-12-01-revised-study-stage1")
 rows = []
-for thr, role in (("4x", "revised_study"), ("3x", "revised_study_3x")):
+for thr, role in (("4x", "apv-cnqx-then-gz_4x_20261130"), ("3x", "apv-cnqx-then-gz_3x_20261130")):
     ss = load_folder(dataset.current(role))
     d = json.loads((RUN / thr / "rates/coordination_rates.json").read_text())
     bg = {(st, r["slice_id"]): max(r["rate_hz"] - (r.get("share_hz") or 0), 0) * 60
@@ -52,7 +52,7 @@ for thr in ("4x", "3x"):
         v = json.loads((RUN / thr / f"bench_sets/{st}_all_rev{'_3x' if thr == '3x' else ''}.json").read_text())["values"]
         print(thr, st, {k: round(v[k]["measured"], 4) for k in ("n_roi", "participation", "jitter_sec", "regime_quiet_hz", "regime_busy_hz") if k in v})
 # share of cross-ROI short-lag pairs on identical frames and on-grid onsets
-s = load_folder(dataset.current("revised_study"))
+s = load_folder(dataset.current("apv-cnqx-then-gz_4x_20261130"))
 on = tot = 0
 for a in s:
     for v in (a.streams["fast"].t50rise or a.streams["fast"].locs):
