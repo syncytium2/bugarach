@@ -64,9 +64,10 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.ticker import FuncFormatter  # noqa: E402
 
-PAL = {"DI": {"fast": "#08306B", "slow": "#2171B5", "combined": "#9ECAE1"},
-       "MALE": {"fast": "#7F2704", "slow": "#E6550D", "combined": "#FDAE6B"}}
-LINE = {"DI": "#2171B5", "MALE": "#E6550D"}
+# Females red to pink, males blue (CLAUDE.md, plot conventions).
+PAL = {"DI": {"fast": "#7F0020", "slow": "#E02050", "combined": "#F7A1B5"},
+       "MALE": {"fast": "#08306B", "slow": "#2171B5", "combined": "#9ECAE1"}}
+LINE = {"DI": "#E02050", "MALE": "#2171B5"}
 MARK = {"fast": "o", "slow": "s", "combined": "D"}
 AREA = 2.6
 groups = in_group_order({x["group"] for x in rows})
@@ -109,7 +110,10 @@ if len(sys.argv) > 1:
     out = Path(sys.argv[1])
 else:
     from bugarach import paths
-    out = (paths.darkroom() / "2026-12-01-revised-study-baseline" /
-           "figure1_background_vs_excess.png")
+    from naming import artifact_name
+    out = paths.darkroom() / "2026-12-01-revised-study-baseline" / artifact_name.build(
+        artifact_name.load_codes(), type="baseline-by-group", ext="png", date="20261201",
+        signal="roi", stream="-".join(STREAMS), treatment="baseline", groups="di+male",
+        win="win20min")
 fig.savefig(out, dpi=150)
 print("wrote", out.name)
