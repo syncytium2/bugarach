@@ -1,7 +1,7 @@
 ---
 status: open
 filed: 2026-12-01
-owner: Tony (posting the request, and the four recordings below); the producer builds the folders
+owner: Tony (says when the data are ready, then posts the contract); the producer builds the folders
 ---
 
 # The senktide/TTX study becomes two studies, by first treatment
@@ -28,13 +28,15 @@ hold others.
 | ORX | 10 | 8 | 1 | 19 |
 | all | 29 | 33 | 4 | 66 |
 
-## Open: the four recordings in the third column
+## The four recordings in the third column stay in TTX
 
-The ruling can be read two ways: they are TTX recordings, since TTX came first (37 TTX), or they
-are left out (33 TTX). The session took the first reading and asked Tony.
+Asked, Tony answered yes (2026-12-01): they count as TTX, 37 in all. Their senktide period is not
+analysed for now.
 
-Which recordings a folder holds is Tony's and the producer's, so this is two export folders per
-threshold, not a filter here. A session drafts the request and Tony posts it (ADR-0007).
+The export contract is drafted and **held**:
+[`docs/exports/2026-12-01-senktide-and-ttx-export-contract.md`](../exports/2026-12-01-senktide-and-ttx-export-contract.md).
+Tony: *"the data are not ready yet, so do not place the request"*. Do not post or send it until
+Tony says so.
 
 ## Names
 
