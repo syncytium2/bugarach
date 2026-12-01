@@ -78,6 +78,13 @@ The tracked-study event: `constellation/explainer_slow-events-under-1s-traces_20
 Per ADR-0007 the fix and any re-export are interface2's work. bugarach states the outcome it
 needs and does not edit the detector.
 
+## Ruled, 2026-12-01
+
+Tony: *"that's fine for the current data set. we're fixing it in detection for the next extraction of the senk/ttx data set."* So the 20261130 DI and MALE folders are not
+regenerated, and the fix goes into the producer's detection before the senktide/TTX extraction. Which
+of the two fixes detection takes is the producer's work and is not recorded here yet. This stays open
+until that export arrives and is checked.
+
 ## Done when
 
 Tony has ruled on 1–3, and an export bugarach reads has no slow event whose window reaches the last

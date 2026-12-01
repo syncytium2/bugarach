@@ -9,9 +9,8 @@
 - Two tables in `current_export.toml`: `revised_study` (threshold 4 x sigma_est) and
   `revised_study_3x`. Both name interface2's 20261130 folders: 14 recordings, 7 DI and 7 MALE.
   They supersede `full_study` and `full_study_3x` (20261123).
-- **Both are `eval`, so they are read by name. `default` is still `tracked_cohorts`**, and
-  `dataset.default()` gives that older set. Only Tony moves the default, and that has not been asked
-  and answered.
+- **`revised_study` is the default** (Tony, 2026-12-01, later the same day). `revised_study_3x` is
+  read by name. The older lab folders are `archive`, and opening one needs `BUGARACH_REPRODUCE`.
 - `20261020_434` ends at 3434.9 s, inside gabazine. `20261020_439` ends at 2399.9 s, with no gabazine.
 - Human review blanked 1,496 events; `review_blanked_excluded.tsv` in the folder lists them. The
   exclusions are the producer's and are already applied, so nothing here filters further.
@@ -35,12 +34,10 @@ no count of removed events, at Tony's request; do not put one back.
 ## Not decided
 
 - **Slow events cut off by the end of a recording.** One is in this set (`20261020_434`, ROI 2,
-  3433.9 s). The three decisions are Tony's:
+  3433.9 s). Ruled 2026-12-01, it stays in this set:
   [todo](../todo/2026-11-30-slow-events-cut-off-by-the-end-of-the-recording.md).
-- **Whether `revised_study` becomes the default.**
 - **Contract revision 12**, #950: a green draft, not merged.
-- **The bench range ADR**, #947: Proposed, with open points. Its check is red because the record
-  is missing from `docs/adr/README.md`, and it has auto-merge set, so adding that row would merge it.
+- **The bench range ADR**, #947: merges as Proposed on 2026-12-01 (Tony); its open points remain his.
 
 ## Rulings that bear on the first pass
 
