@@ -52,7 +52,7 @@
 # `tools/check_scored_dataset.py` flags, at session start, every result scored on a folder
 # other than the default.
 
-default = "tracked_cohorts"
+default = "revised_study"
 
 # FILENAME FACTS. Optional per table: `signal` ("roi" or "pensub"), `win` (the analysis window,
 # e.g. "win20min") and `source` ("pilot-YYYYMMDD"; absent = the main imaging series). Figure
@@ -60,8 +60,8 @@ default = "tracked_cohorts"
 # pages for a folder that does not declare them. Declare only what the folder is known to be.
 
 [tracked_cohorts]
-use = "input"
-# THE DEFAULT since 2026-11-12 (Tony: "for now this is the default data set"). The baselines
+use = "archive"       # superseded; Tony, 2026-12-01
+# The default from 2026-11-12 to 2026-12-01 (Tony: "for now this is the default data set"). The baselines
 # of these recordings and of the senktide and TTX study are to become one dataset later.
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261112_v2"
 signal = "roi"
@@ -97,7 +97,7 @@ the combined events are exactly the fast events plus the slow events.
 """
 
 [tracked_cohorts_3x]
-use = "eval"
+use = "archive"       # superseded; Tony, 2026-12-01
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261112_v2"
 signal = "roi"
 win = "win20min"
@@ -110,7 +110,7 @@ thresholds. Checked on arrival, 2026-11-12: all 12 CONFORMING.
 """
 
 [full_study]
-use = "eval"
+use = "archive"       # superseded; Tony, 2026-12-01
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261123"
 signal = "roi"
 win = "win20min"
@@ -128,7 +128,7 @@ default here and do not build a result on this folder that is meant to stand.
 """
 
 [full_study_3x]
-use = "eval"
+use = "archive"       # superseded; Tony, 2026-12-01
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261123"
 signal = "roi"
 win = "win20min"
@@ -140,7 +140,9 @@ CONFORMING (producer, 2026-11-23). NOT FINAL, for the reason given under `full_s
 """
 
 [revised_study]
-use = "eval"
+use = "input"
+# THE DEFAULT since 2026-12-01 (Tony, asked whether to move it: "yes everything is stale
+# except the most recent data set"). The older lab folders became `archive` in the same change.
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261130"
 signal = "roi"
 win = "win20min"
@@ -153,7 +155,10 @@ event_store_onset_full_tracked_20261125). The same 14 recordings, 7 DI and 7 MAL
 1,496 events; one dead ROI was removed; ROIs left out by Tony's rulings are listed in the
 manifest. 20261020_434 ends at 3434.9 s inside gabazine and 20261020_439 at 2399.9 s at the end
 of APV+CNQX, so neither has every period. Registered 2026-12-01 for the raster pages (Tony:
-"Build the rasters"); read by name, and the default does not move until Tony says so.
+"Build the rasters"); the default since the same day. The folder has no README: its PREFLIGHT,
+PROVENANCE and manifest files were read before the move, and none declares a contamination.
+One slow event cut off by the end of the recording stays in (20261020_434 ROI 2, 3433.9 s):
+Tony, 2026-12-01, fine for this data set; detection is fixed for the next senktide/TTX extraction.
 """
 
 [revised_study_3x]
@@ -164,10 +169,11 @@ win = "win20min"
 recordings = 14
 note = """
 The sibling of `revised_study` at threshold 3 x sigma_est: the same 14 recordings and periods.
+`eval`, read by name, because one folder is the default; it is not stale.
 """
 
 [senktide_ttx]
-use = "eval"         # was the default, and "input", until 2026-11-12; its stop below still holds
+use = "archive"         # was the default, and "input", until 2026-11-12; its stop below still holds
 # The producer's 2026-09-23 export. The default from 2026-09-23 to 2026-11-12; `tracked_cohorts` is now.
 name = "2026-09-23_revised_2v_long_senktide_ttx_STEPS_AND_PINS_EXCLUDED"
 signal = "roi"         # Tony, 2026-10-07: every export that is not pensub is roi
