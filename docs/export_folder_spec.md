@@ -36,17 +36,20 @@ hand.
 > (old and new id of every renumbered ROI). See their sections below. Three statements
 > come with them, agreed with this lab's producer on 2026-11-30:
 >
-> - **A threshold sibling differs only in its threshold.** A folder exported at a second
->   threshold beside the default has the same recordings, ROIs, periods and blanking. Its
->   ROIs are the default folder's, even where a screen that reads events would have kept a
->   different set at the sibling's threshold. Only
->   the events differ, and every stream in a sibling is at the sibling's threshold. In this
->   lab the default is 4 × each ROI's noise estimate and the sibling is 3 ×, fast and slow
->   alike. The 4 × was chosen by eye; no rung has ground truth (Tony, 2026-11-30; interface2
->   `docs/sigma_est_threshold_ladder.md`).
+> - **Each threshold is independent.** A folder exported at a second threshold beside the
+>   default has the same recordings, periods and blanking, and every stream in it is at its own
+>   threshold. A screen that reads events, the dead-ROI screen here, runs on that threshold's
+>   events, so **the two folders may hold different ROIs** (Tony, 2026-12-01,
+>   [ADR 2026-12-01-5b0e](adr/2026-12-01-5b0e-each-threshold-is-independent-and-keeps-its-own-live-rois.md)).
+>   In the 20261130 pair, `20260917_411` has 29 ROIs at 4 × and 30 at 3 ×: ROI 31 has events
+>   only at 3 ×. In this lab the default is 4 × each ROI's noise estimate and the sibling is
+>   3 ×, fast and slow alike. The 4 × was chosen by eye; no rung has ground truth (Tony,
+>   2026-11-30; interface2 `docs/sigma_est_threshold_ladder.md`).
 > - **A folder ships clean.** Exclusions, field steps included, are applied before export
->   (interface2 decisions/0036). Per-event flag columns are not part of this contract, and
->   a folder that needs them is a conversation with the consumer first.
+>   (interface2 decisions/0036). A per-event flag column that reads 0 on every row is allowed:
+>   it says the events were screened and nothing flagged is left. A column that marks surviving
+>   events, so that the consumer would have to act on it, is not part of this contract, and a
+>   folder that needs one is a conversation with the consumer first.
 > - **Streams that partition one detector's events say how.** In this lab each slow event
 >   removes at most one custard event: the nearest by peak time not already removed, and
 >   only if the two peaks are less than 2 s apart. Slow events claim in order, so an earlier
@@ -55,12 +58,7 @@ hand.
 >   it as one
 >   ([ADR 2026-11-30-4493](adr/2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md)).
 >   The detector guarantees **no minimum spacing** between two events of one ROI, and nothing
->   may treat an observed floor as a declared dead time. Two measurements exist. Peak to
->   peak, on 4 slices of interface2's revised archive at 4 ×: 0.40 s fast (0.60 s on one
->   slice), 4.1 to 4.7 s slow. Onset to onset, on the senktide baselines: 0.40 s fast,
->   3.20 s slow. Both slow floors come from a stream whose 1 s width gate compared frames
->   to seconds, so it did not apply; correcting it can only remove events, and a floor
->   measured afterwards is a different number.
+>   may treat the smallest spacing seen in a folder as a declared dead time.
 
 <!-- Keep this comment: it stops Python-Markdown merging this blockquote into revision 11's
      (see the comment below revision 8). -->
@@ -846,7 +844,8 @@ ROI numbers must not be matched to it, and whether cells are shared. Re-segmenti
 make every cell new: a tracking run may keep and re-centre earlier picks, delete some and add
 others, so many cells can be the same under different numbers. Matching ROI *n* to ROI *n*
 across a re-segmentation is the error this rule prevents. `roi_previous` is never empty. Within one folder, an ROI id means the same cell
-in every stream and in every threshold sibling. bugarach reserves the name and does not
+in every stream, and an id that appears in two threshold siblings is the same cell in both.
+An id in only one sibling was screened out of the other. bugarach reserves the name and does not
 read the table yet.
 
 ### `metric_dictionary.csv` — optional
