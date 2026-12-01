@@ -87,6 +87,7 @@ outside every declared period, and the run summary says how many did.
 
 from __future__ import annotations
 
+import sys
 import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -732,6 +733,16 @@ def detect_slice(s: Slice, *, detectors=DETECTORS, stream: str | None = None,
     return events, windows
 
 
+#: Printed by every run that uses shipped settings. Tony,
+#: 2026-12-01: "shipped bench is now stale. it is based on ancient data". He had ruled the
+#: same on 2026-11-13 and nothing a run printed said so. Delete it with the stale bench.
+STALE_SETTINGS = (
+    "STALE SETTINGS: no settings file was given, so the detectors ran at shipped settings tuned "
+    "on a bench measured from a withdrawn dataset. The calls are not results. "
+    "(docs/adr/2026-12-01-c7e4-"
+    "the-shipped-bench-and-its-settings-are-stale.md)")
+
+
 def detect_folder(folder, *, out_dir, detectors=DETECTORS,
                   stream: str | None = None,
                   frame_interval_sec: float | None = None,
@@ -795,6 +806,8 @@ def detect_folder(folder, *, out_dir, detectors=DETECTORS,
     overrides, fitted = ({}, {})
     if settings is not None:
         overrides, fitted = load_settings(settings)
+    elif detectors:
+        print(STALE_SETTINGS, file=sys.stderr)
 
     run = DetectionRun(folder=folder, out_dir=out_dir,
                        detectors=tuple(detectors), stream_asked=stream)
