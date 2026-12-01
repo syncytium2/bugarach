@@ -15,7 +15,7 @@ N ROIs at one frame give at most m N^2 / 2 pairs over 2.5 dt N^2 (b T + m)^2 / T
 at m = b T; N and T cancel. It assumes a constant background and one onset per ROI per event.
 
 The lag plot is ``measure_jitter_correlogram.pairs`` (observed cross-ROI onset pairs over chance,
-minus 1). The shaded first three bins (0, 0.1 and 0.2 s) are the ones the y axis of the
+minus 1). A diamond on the axis marks 0.2 s: the first three bins (0, 0.1 and 0.2 s) are the ones the y axis of the
 background-against-excess figure sums (``2026-12-01-revised-study-baseline/background_vs_excess.py``).
 The background in each raster's label counts the onsets not planted as event members; on real
 recordings it is estimated, by subtracting the coordinated share. No recording is read.
@@ -94,7 +94,9 @@ def draw(path: Path):
         raster.set(xlim=(0, T_SEC), ylim=(0.2, N_ROI + 0.8), yticks=[1, 20, 40])
         raster.set_ylabel(f"ROI ({N_ROI})\nbackground {n_bg / N_ROI / (T_SEC / 60):.2g}\n"
                           "onsets per min per ROI")
-        lag.axvspan(-0.05, (K - 0.5) * mjc.DT, color="#e4e4e4", lw=0, zorder=0)
+        # the last of the three summed bins; a mark on the axis, not shading
+        lag.plot(0.2, 0, "D", color="k", ms=4, clip_on=False, zorder=5,
+                 transform=lag.get_xaxis_transform())
         lag.axhline(0, color="#999", lw=0.8, zorder=1)
         edges = (np.arange(LAG_SHOWN + 2) - 0.5) * mjc.DT
         lag.stairs(x[:LAG_SHOWN + 1], edges, baseline=0, fill=True, color="k")
