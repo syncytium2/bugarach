@@ -205,9 +205,7 @@ def build(rec, stream) -> str:
     figs = [
         *[(f"the onset correlogram of every slice, {thr}", key +
            ' <span class="line" style="border-top:4px solid #000"></span>median DI slice ' + count(rec, stream, thr, "DI") +
-           '
            '<span class="line" style="border-top:4px dashed #000"></span>median MALE slice ' + count(rec, stream, thr, "MALE") +
-           '
            '<span class="line" style="border-top:1px dotted #555"></span>too few pairs to read',
            correlograms(rec, stream, thr, colors)) for thr in THRS],
         ("onset rate per ROI", key + " · " + pair_key,
