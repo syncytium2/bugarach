@@ -22,11 +22,15 @@ The shipped bench is stale. Scores on it are history, not current values.
 
 ## Consequences
 
-The points below are the session's reading of the ruling, not Tony's words.
+The points below are the session's reading of the ruling, except where Tony is quoted.
 
 - The shipped settings were tuned on that bench, so calls made at them are not results.
-- **A run says so.** `detect_folder` without a settings file prints `STALE_SETTINGS`. It does not
-  refuse, because tests, parity checks and the tools that measure the old settings still call it.
+- **Detection refuses** (Tony, 2026-12-01, asked whether it should refuse rather than warn: *"yes"*).
+  `detect_folder` without a settings file raises `StaleSettings` unless `BUGARACH_STALE_SETTINGS`
+  gives a reason, which is echoed. The tests set it, because they check plumbing and parity.
+  The browser viewer and tools that call a detector directly are not covered.
+- **There are no current settings.** Tony, the same day: *"there are no settings because we just
+  received the first valid tracked data set"*.
 - A settings file is not checked. One searched on the September bench is equally stale, and nothing
   detects that.
 - No setting or bench constant changes here. What replaces them is
