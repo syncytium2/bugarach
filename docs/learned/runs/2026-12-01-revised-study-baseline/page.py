@@ -57,8 +57,9 @@ def correlograms(rec, stream) -> str:
         for thr, ls in zip(THRS, ("-", "--")):
             P = rec["by_threshold"][thr]["streams"][stream]["pooled"][g]
             x = np.array([np.nan if v is None else v for v in P["correlogram_excess"]])
+            x = 1.0 + x        # observed pairs as a multiple of chance
             ax.plot(lags, x, color="#111", ls=ls, lw=1.4)
-        ax.axhline(0, color="#999", lw=0.6)
+        ax.axhline(1, color="#999", lw=0.6)
         ax.set_xscale("symlog", linthresh=1.0)
         ax.set_xlim(0, 10)
         ax.set_xticks([0, 0.5, 1, 2, 5, 10])
@@ -66,7 +67,8 @@ def correlograms(rec, stream) -> str:
         P4 = rec["by_threshold"]["4x"]["streams"][stream]["pooled"][g]
         ax.set_xlabel(f"lag (s)\n{'all recordings' if g == 'all' else g} · "
                       f"{P4['recordings']} recordings · {P4['mice']} mice")
-    axes[0].set_ylabel("onset pairs over chance, minus 1")
+    axes[0].set_ylabel("onset pairs (× chance)")
+    axes[0].set_ylim(bottom=0)
     fig.tight_layout()
     return _png(fig)
 
@@ -124,7 +126,14 @@ def dots(rec, stream, value, ylabel, log, mice, extra=None, floor_note=None) -> 
     ax.set_xticklabels(labels)
     ax.set_xlim(-0.55, len(groups) - 0.45)
     if log:
+        from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+
         ax.set_yscale("log")
+        bottom, top = ax.get_ylim()
+        ax.yaxis.set_major_locator(LogLocator(
+            subs=(1.0, 2.0, 5.0) if top / bottom < 2000 else (1.0,), numticks=30))
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.10g}"))
+        ax.yaxis.set_minor_formatter(NullFormatter())
     if any_unreadable:
         ax.axhline(edge, color="#bbb", lw=0.6, ls=":")
         ax.text(len(groups) / 2 - 0.5, edge, floor_note or "not readable", ha="center", va="bottom",
@@ -144,6 +153,11 @@ def readable(key):
     return f
 
 
+def times_chance(r):
+    x = readable("corr_excess_at_zero_lag")(r)
+    return None if x is None else 1.0 + x
+
+
 def build(rec, stream) -> str:
     per4 = rec["by_threshold"]["4x"]["streams"][stream]["per_recording"]
     mouse_ids = list(dict.fromkeys(r["mouse"] for r in per4))
@@ -160,10 +174,10 @@ def build(rec, stream) -> str:
          '<span class="line" style="border-top:2px dashed #111"></span>3 x sigma_est',
          correlograms(rec, stream)),
         ("onset rate per ROI", key + " · " + pair_key,
-         dots(rec, stream, lambda r: r["rate_hz"], "onsets per ROI per second", True, mice)),
+         dots(rec, stream, lambda r: 60.0 * r["rate_hz"], "onsets per minute per ROI", True, mice)),
         ("height of the correlogram peak at zero lag", key,
-         dots(rec, stream, readable("corr_excess_at_zero_lag"),
-              "onset pairs over chance, minus 1", True, mice,
+         dots(rec, stream, times_chance,
+              "onset pairs at zero lag (× chance)", True, mice,
               floor_note=f"open: fewer than {MIN_EXPECTED_PAIRS:.0f} pairs expected by chance")),
         ("width of the correlogram peak", key,
          dots(rec, stream, readable("corr_half_width_sec"),
@@ -212,12 +226,12 @@ coordinated activity is defined and no model is fitted. DI and MALE are shown ap
 the data for building synthetic recordings; nothing here tests one group against the other.</p>
 <p class="how"><b>Figure 1, the onset correlogram, pooled.</b> For every pair of different ROIs in
 a recording, the lag between an onset in one and an onset in the other is counted in steps of one
-frame (0.1 s), and divided by the count expected if the two ROIs were unrelated. Zero means chance;
-1 means twice as many pairs as chance. A peak at short lags is onsets shared between ROIs. Counts
+frame (0.1 s), and divided by the count expected if the two ROIs were unrelated. 1 (the grey line) is
+chance; 5 is five times as many pairs as chance. A peak at short lags is onsets shared between ROIs. Counts
 are pooled over the recordings named under each panel before dividing. The lag axis is linear to
 1 s and logarithmic beyond.</p>
 <p class="how"><b>Figure 2, onset rate per ROI.</b> The mean over a recording's ROIs of onsets per
-second.</p>
+minute.</p>
 <p class="how"><b>Figures 3 and 4, the peak of each recording's own correlogram.</b> Its height at
 zero lag, and its half-width at half height after the level at 5 to 10 s is subtracted. A narrower
 peak means shared onsets are more tightly timed. A recording with fewer than
