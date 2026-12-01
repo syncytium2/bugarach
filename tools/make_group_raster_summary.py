@@ -965,6 +965,38 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
         f"slice id at the left of each recording</div></div>")
 
 
+#: The PDF's plots are bitmaps (bokeh draws on a canvas), embedded at this device pixel
+#: ratio. At 1 a raster row is 3 image pixels and a phone zoom shows blocks (Tony,
+#: 2026-12-01, reviewing the first revised-study PDFs on his phone); at 4 it is 12.
+PDF_SCALE = 4
+
+
+def render_pdf(html_path: Path, out: Path, *, scale: int = PDF_SCALE,
+               width: int = PAGE_PX) -> bool:
+    """One tall PDF page of the whole figure. False when no browser is available."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return False
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={"width": width + 300, "height": 1200},
+                                    device_scale_factor=scale)
+            page.goto(html_path.resolve().as_uri())
+            page.wait_for_timeout(2500)  # bokeh draws after load
+            height = page.evaluate("document.documentElement.scrollHeight")
+            tmp = out.with_name(out.name + ".part")
+            page.pdf(path=str(tmp), width=f"{width + 300}px", height=f"{height + 40}px",
+                     print_background=True)
+            browser.close()
+        os.replace(tmp, out)  # write-then-replace, as for the page: out is in Dropbox
+        return True
+    except Exception as exc:  # a missing PDF must not cost the page
+        print(f"(no PDF: {exc})", file=sys.stderr)
+        return False
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--folder", default=None,
@@ -1023,6 +1055,12 @@ def main(argv=None) -> int:
                     help="device pixel ratio of the flat PNG (default 3; 6 doubles it — "
                          "Tony, 2026-09-21. A tall page can reach Chromium's ~16k px "
                          "screenshot limit)")
+    ap.add_argument("--pdf", action="store_true",
+                    help="also write a one-page .pdf beside each page (needs playwright "
+                         "chromium)")
+    ap.add_argument("--pdf-scale", type=int, default=PDF_SCALE,
+                    help=f"device pixel ratio the plots are embedded at in the PDF (default "
+                         f"{PDF_SCALE}; at 1 a phone zoom breaks the rows into blocks)")
     ap.add_argument("--roi-px", type=int, default=None,
                     help=f"raster height per ROI in px (default {RASTER_PX_PER_ROI}). "
                          f"Still proportional to the ROI count, so ink density reads the "
@@ -1201,6 +1239,13 @@ def main(argv=None) -> int:
                     shot = None
                     print("(no PNG: pip install playwright && python -m playwright "
                           "install chromium)", file=sys.stderr)
+            pdf = None
+            if a.pdf:
+                pdf = html.with_suffix(".pdf")
+                if not render_pdf(tmp, pdf, scale=a.pdf_scale, width=a.width):
+                    pdf = None
+                    print("(no PDF: pip install playwright && python -m playwright "
+                          "install chromium)", file=sys.stderr)
             from bugarach.ui.navigate import add_navigation
             tmp.write_text(add_navigation(tmp.read_text(encoding="utf-8")),
                            encoding="utf-8")
@@ -1208,6 +1253,8 @@ def main(argv=None) -> int:
         written.append(html)
         if shot is not None:
             written.append(shot)
+        if pdf is not None:
+            written.append(pdf)
         print(f"  {group:9s} {treatment:9s} {len(spec['members']):2d} recording(s), "
               f"{red:3d} red, extent {spec['ext'][0] / 60:+.0f}m..{spec['ext'][1] / 60:+.0f}m")
 
