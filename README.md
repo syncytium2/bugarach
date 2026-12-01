@@ -162,11 +162,10 @@ measured at all, and it is measured on simulated recordings.
 Each of these costs something today, and none is a tidy-up waiting for a spare
 afternoon.
 
-- **Nothing hands a tuned setting to the headless route.** The browser can now save
-  one to a file and load it back, and the file names the data set it was fitted on;
-  `bugarach detect` still takes a folder and no settings, so it runs this lab's
-  calibrated operating points for every lab. The per-lab loop ends one step short of
-  the command that would consume its answer.
+- **There are no current shipped settings.** They were tuned on a bench measured from a
+  dataset since withdrawn, so `bugarach detect` refuses to run without `--settings`. To run the
+  old ones on purpose, set `BUGARACH_STALE_SETTINGS` to the reason
+  ([why](docs/adr/2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md)).
 - **`detector_settings.csv` cannot say what grid SPIKE-synch ran on.** The two other
   detectors that need the acquisition interval are handed it; this one runs at the
   0.1 s in its own signature, and its rows name no grid at all — so for one detector
@@ -433,7 +432,8 @@ than rejected. Full contract:
 ```bash
 bugarach check  my_export/         # does this folder conform? exit 0 or 1
 bugarach assess my_export/         # how coordinated is it? no detector involved
-bugarach detect my_export/         # run all six, write detections.csv
+bugarach detect my_export/ --settings detector_settings.csv
+                                   # run all six, write detections.csv
 bugarach view   my_export/         # one recording per page, detectors on top
 bugarach view   my_export/ --raster-only
                                    # just the events, nothing computed

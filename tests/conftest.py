@@ -4,6 +4,19 @@ import re
 from pathlib import Path
 
 import numpy as np
+import pytest
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _tests_may_run_the_stale_settings():
+    """The suite checks plumbing and parity at shipped settings, never reports their calls.
+
+    ADR 2026-12-01-c7e4. ``tests/test_stale_settings_notice.py`` unsets it to test the refusal.
+    """
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("BUGARACH_STALE_SETTINGS", "test suite")
+        yield
+
 
 _VIEWER = Path(__file__).resolve().parents[1] / "docs/site/raster_viewer.html"
 
