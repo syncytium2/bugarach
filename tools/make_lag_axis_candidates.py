@@ -64,7 +64,7 @@ def recordings():
     from bugarach.assess_folder import generation_window
     from bugarach.io import load_folder
 
-    name = dataset.stamp("revised_study")["name"]
+    name = dataset.stamp()["name"]
     p = (ex.REPO / "docs/learned/runs/2026-12-01-revised-study-stage1/4x/rates"
          / "coordination_rates.json")
     rec = json.loads(p.read_text(encoding="utf-8"))
@@ -73,7 +73,7 @@ def recordings():
     bg = {(s, r["slice_id"]): 60 * max(r["rate_hz"] - (r.get("share_hz") or 0.0), 0.0)
           for s, v in rec["streams"].items() for r in v["per_recording"]}
     rows = []
-    for sl in load_folder(dataset.current("revised_study")):
+    for sl in load_folder(dataset.default()):
         (lo, hi), _ = generation_window(sl)
         label = next((r.name for r in sl.regions if r.start_sec <= lo and hi <= r.end_sec), "")
         if label.lower() != "baseline":

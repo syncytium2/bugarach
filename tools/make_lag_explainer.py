@@ -3,9 +3,9 @@
 
     python tools/make_lag_explainer.py [--out DIR] [--also PATH]
 
-Three simulated 60 s rasters of 40 ROIs, each beside the lag plot measured from exactly the onsets
-drawn and the one point it becomes on the background-against-excess axes. Top: independent onsets at a high rate, so the lag plot sits at chance. Middle: almost no
-background and one event with no jitter. Bottom: one event at the slow stream's measured values.
+Four simulated 60 s rasters of 40 ROIs, each beside the lag plot measured from exactly the onsets
+drawn and the one point it becomes on the background-against-excess axes. Top: independent onsets at a high rate, so the lag plot sits at chance. Second: almost no
+background and one event with no jitter. Third: one event at the slow stream's measured values.
 Fourth: the most the statistic can read at the top row's background, every ROI in eight zero-jitter
 events. No recording looks like it. No text but the axis labels (Tony, 2026-12-01).
 

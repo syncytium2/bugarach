@@ -13,7 +13,8 @@ cannot travel (live process ids, that box's free disk, local scratch paths).
 ### WSMIP064/lag-explainer — DARKROOM claim: `bugarach/2026-12-01-lag-explainer/` (NEW)
 - **Status:** ACTIVE, claimed 2026-12-01 before any write. Goal: `docs/goals/synthetic-validation.md`. One explainer
   figure from simulated rasters only (`tools/make_lag_explainer.py`). Released when its pull request merges.
-- **Touches:** that folder only.
+- **Touches:** that folder, plus one new folder `bugarach/runs/2026-12-01-revised-study-local/` (2026-12-01, before a
+  reboot: a copy of the machine-local run folder of WSMIP064/revised-first-pass; nothing else written).
 
 ### WSMIP064/darkroom-tidy — DARKROOM claim RELEASED 2026-12-01: `bugarach/` top level and `bugarach/archive/`
 - **Status:** **RELEASED 2026-12-01**, moves verified: 28 items archived, 93 items at the top level became
@@ -28,23 +29,27 @@ cannot travel (live process ids, that box's free disk, local scratch paths).
 - **Status:** ACTIVE, claimed 2026-11-11 before any write. Goal: `docs/goals/synthetic-validation.md`. One figure from
   simulated recordings only: which settings of the four map detectors split close pairs
   (`tools/search_close_events.py`). Released when its pull request merges.
-- **Touches:** that folder only.
+- **Touches:** that folder, plus one new folder `bugarach/runs/2026-12-01-revised-study-local/` (2026-12-01, before a
+  reboot: a copy of the machine-local run folder of WSMIP064/revised-first-pass; nothing else written).
 
 ### WSMIP065/synth-bench-rulings — DARKROOM claim: `bugarach/2026-11-11-separation-axis/` (NEW)
 - **Status:** ACTIVE, claimed 2026-11-11 before any write. Goal: `docs/goals/synthetic-validation.md`. One figure from
   simulated recordings only: the separation axis of ADR-0022 on the three stream benches
   (`tools/measure_separation_axis.py`). Released when its pull request merges.
-- **Touches:** that folder only.
+- **Touches:** that folder, plus one new folder `bugarach/runs/2026-12-01-revised-study-local/` (2026-12-01, before a
+  reboot: a copy of the machine-local run folder of WSMIP064/revised-first-pass; nothing else written).
 
 ### WSMIP065/synthetic-validation — DARKROOM claim: `bugarach/2026-10-23-synthetic-validation/` (NEW)
 - **Status:** ACTIVE, claimed 2026-10-23 before any write. Goal: `docs/goals/synthetic-validation.md`. Aim 1 figures from
   synthetic recordings only. Released when the goal's first PR merges.
-- **Touches:** that folder only.
+- **Touches:** that folder, plus one new folder `bugarach/runs/2026-12-01-revised-study-local/` (2026-12-01, before a
+  reboot: a copy of the machine-local run folder of WSMIP064/revised-first-pass; nothing else written).
 
 ### WSMIP065/rater-sheet — DARKROOM claim: `bugarach/2026-10-23-rater-sheet-pilot/` (NEW)
 - **Status:** ACTIVE, claimed 2026-10-23 before any write. Goal: the rater sheet (Tony, 2026-10-22/23): the synthetic-only pilot's
   rows, key, Qualtrics script and preview, built by `tools/rater_sheet/make_pilot.py`. Released when the pilot has run.
-- **Touches:** that folder only.
+- **Touches:** that folder, plus one new folder `bugarach/runs/2026-12-01-revised-study-local/` (2026-12-01, before a
+  reboot: a copy of the machine-local run folder of WSMIP064/revised-first-pass; nothing else written).
 
 ### WSMIP065/sue-review-response — DARKROOM claim: `bugarach/2026-10-20-detector-review-response/` (NEW)
 - **Status:** ACTIVE, claimed 2026-10-20 before any write; draft written there at about 11:30 AM EDT, held until Tony has reviewed it and the final copy is written. Goal: detector-review-document. Tony,
@@ -97,14 +102,16 @@ cannot travel (live process ids, that box's free disk, local scratch paths).
 - **Status:** claimed 2026-09-25 ~17:50 UTC by WSMIP065 for ADR-0010 parts 2-4: the realistic
   bench's re-measured floors (`bench-floor-realistic/`, `bench-floor-orx/`) and the call_measure
   check (`call-measure/`). Released by the merge of the PR that carries their run record.
-- **Touches:** that folder only.
+- **Touches:** that folder, plus one new folder `bugarach/runs/2026-12-01-revised-study-local/` (2026-12-01, before a
+  reboot: a copy of the machine-local run folder of WSMIP064/revised-first-pass; nothing else written).
 
 ### 065/real-intervals — DARKROOM claim: `bugarach/2026-09-25-real-intervals/` (NEW)
 - **Status:** claimed 2026-09-25 ~15:45 UTC, before writing, by WSMIP065 for ADR-0010 (proposed)
   part 2, step 1: the real inter-event intervals, measured without a detector, on the default
   dataset's baseline windows. Measurement only; no bench change. Released by the merge of the PR
   that carries its run record.
-- **Touches:** that folder only.
+- **Touches:** that folder, plus one new folder `bugarach/runs/2026-12-01-revised-study-local/` (2026-12-01, before a
+  reboot: a copy of the machine-local run folder of WSMIP064/revised-first-pass; nothing else written).
 
 ### 065/floor-plus-one-variant — DARKROOM claim: `bugarach/2026-09-25-floor-plus-one-review/` (NEW)
 - **Status:** claimed 2026-09-25 ~11:00 UTC, before writing, by WSMIP065 at the orchestrator's
@@ -112,7 +119,8 @@ cannot travel (live process ids, that box's free disk, local scratch paths).
   CoactDetect shipped and both chorus picks, on the default dataset), `pages/<stream>/` and
   `SUMMARY.md`. Evidence for a decision; nothing adopted. Released by the merge of the PR that
   carries the summary.
-- **Touches:** that folder only.
+- **Touches:** that folder, plus one new folder `bugarach/runs/2026-12-01-revised-study-local/` (2026-12-01, before a
+  reboot: a copy of the machine-local run folder of WSMIP064/revised-first-pass; nothing else written).
 
 ### WSMIP065/simple-vs-coact-real — DARKROOM claim: `bugarach/2026-09-27-simple-vs-coact-real/` (NEW)
 - **Status:** claimed 2026-09-27 ~8:00 AM EDT by WSMIP065 on the orchestrator's brief (Tony's
