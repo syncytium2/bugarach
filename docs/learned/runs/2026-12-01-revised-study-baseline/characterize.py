@@ -62,6 +62,7 @@ def _one(args):
             "cum": m["cum"], "obs": obs.tolist(), "exp": exp.tolist(),
             # this recording's own correlogram: pairs expected by chance at zero lag (how much
             # there is to read a peak from), the peak over chance, and its half-width
+            "corr_times_chance": [float(a / b) if b > 0 else None for a, b in zip(obs, exp)],
             "corr_expected_pairs_at_zero_lag": float(exp[0]),
             "corr_excess_at_zero_lag": (float(obs[0] / exp[0] - 1.0) if exp[0] > 0 else None),
             "corr_half_width_sec": (lambda h: None if not np.isfinite(h) else float(h))(

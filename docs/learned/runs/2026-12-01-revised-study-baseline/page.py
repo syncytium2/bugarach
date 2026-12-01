@@ -4,9 +4,9 @@
     python docs/learned/runs/2026-12-01-revised-study-baseline/page.py --out <dir>
 
 Draws `baseline_characterization.json` (written by `characterize.py` beside this file) and
-measures nothing. Every recording is a dot, drawn at 4 x sigma_est and at 3 x sigma_est and
-joined by a line, so the line's slope is what the threshold does to that recording. Dots are
-coloured by mouse. Figures first, text last (ADR-0014); each figure is numbered.
+measures nothing. Every slice is a dot, drawn at 4 x sigma_est and at 3 x sigma_est and
+joined by a line, so the line's slope is what the threshold does to that recording. The slice is
+the unit (docs/adr/2026-12-01-9372-the-slice-is-the-unit-of-analysis.md): a slice keeps one colour throughout. Figures first, text last (ADR-0014); each figure is numbered.
 
 One page per stream because the filename scheme names one stream per file.
 """
@@ -29,7 +29,10 @@ sys.path.insert(0, str(REPO / "tools"))
 
 THRS = ("4x", "3x")                     # left and right of each pair
 MIN_EXPECTED_PAIRS = 5.0                # below this a recording's own correlogram is not read
-MOUSE_COLORS = ("#0072B2", "#56B4E9", "#009E73", "#D55E00", "#E69F00", "#CC79A7", "#7A5C00", "#555555")
+#: Seven slices a group at most. DI in cool colours, MALE in warm ones; a slice keeps its colour
+#: in every figure.
+SHADES = {"DI": ("#08306B", "#2171B5", "#4FA3E0", "#005F56", "#1B9E77", "#66C2A5", "#54278F"),
+          "MALE": ("#7F0000", "#CB181D", "#FB6A4A", "#8C4A00", "#D9820F", "#C2A000", "#AE017E")}
 OFF = {"4x": -0.17, "3x": 0.17}
 
 
@@ -47,32 +50,59 @@ def _groups(rec, stream):
     return [g for g in S["pooled"] if g != "all"]
 
 
-def correlograms(rec, stream) -> str:
-    import matplotlib.pyplot as plt
+def short(slice_id: str) -> str:
+    return slice_id.split("_")[-1]
 
-    sets = ["all"] + _groups(rec, stream)
-    fig, axes = plt.subplots(1, len(sets), figsize=(11.2, 3.0), sharey=True)
+
+def count(rec, stream, thr, g) -> str:
+    rs = [r for r in rec["by_threshold"][thr]["streams"][stream]["per_recording"] if r["group"] == g]
+    k = sum(r["corr_expected_pairs_at_zero_lag"] >= MIN_EXPECTED_PAIRS for r in rs)
+    return f"({k} of {len(rs)} slices readable)"
+
+
+def correlograms(rec, stream, thr, colors) -> str:
+    """Every slice's own correlogram on one plot, with the median slice of each group."""
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+
+    recs = rec["by_threshold"][thr]["streams"][stream]["per_recording"]
+    fig, ax = plt.subplots(figsize=(11.2, 6.6))
     lags = np.arange(101) * 0.1
-    for ax, g in zip(axes, sets):
-        for thr, ls in zip(THRS, ("-", "--")):
-            P = rec["by_threshold"][thr]["streams"][stream]["pooled"][g]
-            x = np.array([np.nan if v is None else v for v in P["correlogram_excess"]])
-            ax.plot(lags, x, color="#111", ls=ls, lw=1.4)
-        ax.axhline(0, color="#999", lw=0.6)
-        ax.set_xscale("symlog", linthresh=1.0)
-        ax.set_xlim(0, 10)
-        ax.set_xticks([0, 0.5, 1, 2, 5, 10])
-        ax.set_xticklabels(["0", "0.5", "1", "2", "5", "10"])
-        P4 = rec["by_threshold"]["4x"]["streams"][stream]["pooled"][g]
-        ax.set_xlabel(f"lag (s)\n{'all recordings' if g == 'all' else g} · "
-                      f"{P4['recordings']} recordings · {P4['mice']} mice")
-    axes[0].set_ylabel("onset pairs over chance, minus 1")
+    y, ok = {}, {}
+    for r in recs:
+        sid = r["slice_id"]
+        y[sid] = np.array([np.nan if v is None or v <= 0 else v for v in r["corr_times_chance"]])
+        ok[sid] = r["corr_expected_pairs_at_zero_lag"] >= MIN_EXPECTED_PAIRS
+        ax.plot(lags, y[sid], color=colors[sid], lw=1.4 if ok[sid] else 0.9,
+                ls="-" if ok[sid] else ":", alpha=0.9 if ok[sid] else 0.55)
+    for g in _groups(rec, stream):
+        # an empty lag is zero pairs, not a missing value, so zeros stay in the median
+        m = [np.array([0.0 if v is None else v for v in r["corr_times_chance"]])
+             for r in recs if r["group"] == g and ok[r["slice_id"]]]
+        if m:
+            med = np.median(m, axis=0)
+            ax.plot(lags, np.where(med > 0, med, np.nan), color="#000",
+                    ls="-" if g == "DI" else "--", lw=3.2)
+    ax.axhline(1, color="#999", lw=0.8)
+    ax.set_yscale("log")
+    ax.set_ylim(0.2, max(np.nanmax(v) for v in y.values()) * 1.25)
+    ax.yaxis.set_major_locator(LogLocator(subs=(1.0, 2.0, 5.0), numticks=30))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.10g}"))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.set_xscale("symlog", linthresh=1.0)
+    ax.set_xlim(0, 10)
+    ax.set_xticks([0, 0.5, 1, 2, 5, 10])
+    ax.set_xticklabels(["0", "0.5", "1", "2", "5", "10"])
+    ax.set_xlabel("lag between onsets in two ROIs (s)")
+    ax.set_ylabel("onset pairs (× chance)")
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
     fig.tight_layout()
     return _png(fig)
 
 
-def dots(rec, stream, value, ylabel, log, mice, extra=None, floor_note=None) -> str:
-    """One dot per recording at each threshold, joined; a bar at each cluster's median."""
+def dots(rec, stream, value, ylabel, log, colors, extra=None, floor_note=None) -> str:
+    """One dot per slice at each threshold, joined; a bar at the median slice."""
     import matplotlib.pyplot as plt
 
     groups = _groups(rec, stream)
@@ -89,7 +119,7 @@ def dots(rec, stream, value, ylabel, log, mice, extra=None, floor_note=None) -> 
         members = [sid for sid in ids if per["4x"][sid]["group"] == g]
         spread = np.linspace(-0.07, 0.07, len(members)) if len(members) > 1 else [0.0]
         for sid, dx in zip(members, spread):
-            col = mice[per["4x"][sid]["mouse"]]
+            col = colors[sid]
             pts = []
             for thr in THRS:
                 v = vals[thr][sid]
@@ -124,7 +154,14 @@ def dots(rec, stream, value, ylabel, log, mice, extra=None, floor_note=None) -> 
     ax.set_xticklabels(labels)
     ax.set_xlim(-0.55, len(groups) - 0.45)
     if log:
+        from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+
         ax.set_yscale("log")
+        bottom, top = ax.get_ylim()
+        ax.yaxis.set_major_locator(LogLocator(
+            subs=(1.0, 2.0, 5.0) if top / bottom < 2000 else (1.0,), numticks=30))
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.10g}"))
+        ax.yaxis.set_minor_formatter(NullFormatter())
     if any_unreadable:
         ax.axhline(edge, color="#bbb", lw=0.6, ls=":")
         ax.text(len(groups) / 2 - 0.5, edge, floor_note or "not readable", ha="center", va="bottom",
@@ -144,34 +181,46 @@ def readable(key):
     return f
 
 
+def times_chance(r):
+    x = readable("corr_excess_at_zero_lag")(r)
+    return None if x is None else 1.0 + x
+
+
 def build(rec, stream) -> str:
     per4 = rec["by_threshold"]["4x"]["streams"][stream]["per_recording"]
-    mouse_ids = list(dict.fromkeys(r["mouse"] for r in per4))
-    mice = {m: MOUSE_COLORS[i % len(MOUSE_COLORS)] for i, m in enumerate(mouse_ids)}
-    mouse_group = {r["mouse"]: r["group"] for r in per4}
-    key = "".join(f'<span class="key" style="background:{c};border-color:{c}"></span>'
-                  f"mouse {m} ({mouse_group[m]})" for m, c in mice.items())
+    n_in = {}
+    colors = {}
+    for r in per4:
+        k = n_in.get(r["group"], 0)
+        colors[r["slice_id"]] = SHADES[r["group"]][k]
+        n_in[r["group"]] = k + 1
+    key = " ".join(
+        f"<b style='margin-left:10px'>{g}</b>" + "".join(
+            f'<span class="key" style="background:{colors[r["slice_id"]]};'
+            f'border-color:{colors[r["slice_id"]]}"></span>{short(r["slice_id"])}'
+            for r in per4 if r["group"] == g) for g in _groups(rec, stream))
     pair_key = ('<span class="line" style="border-top:2px solid #111"></span>median of the '
-                "recordings in that cluster · each recording is one dot at 4x and one at 3x, "
+                "slices in that cluster · each slice is one dot at 4x and one at 3x, "
                 "joined by a line")
     figs = [
-        ("the onset correlogram, pooled",
-         '<span class="line" style="border-top:2px solid #111"></span>4 x sigma_est'
-         '<span class="line" style="border-top:2px dashed #111"></span>3 x sigma_est',
-         correlograms(rec, stream)),
+        *[(f"the onset correlogram of every slice, {thr}", key +
+           ' <span class="line" style="border-top:4px solid #000"></span>median DI slice ' + count(rec, stream, thr, "DI") +
+           '<span class="line" style="border-top:4px dashed #000"></span>median MALE slice ' + count(rec, stream, thr, "MALE") +
+           '<span class="line" style="border-top:1px dotted #555"></span>too few pairs to read',
+           correlograms(rec, stream, thr, colors)) for thr in THRS],
         ("onset rate per ROI", key + " · " + pair_key,
-         dots(rec, stream, lambda r: r["rate_hz"], "onsets per ROI per second", True, mice)),
+         dots(rec, stream, lambda r: 60.0 * r["rate_hz"], "onsets per minute per ROI", True, colors)),
         ("height of the correlogram peak at zero lag", key,
-         dots(rec, stream, readable("corr_excess_at_zero_lag"),
-              "onset pairs over chance, minus 1", True, mice,
+         dots(rec, stream, times_chance,
+              "onset pairs at zero lag (× chance)", True, colors,
               floor_note=f"open: fewer than {MIN_EXPECTED_PAIRS:.0f} pairs expected by chance")),
         ("width of the correlogram peak", key,
          dots(rec, stream, readable("corr_half_width_sec"),
-              "half-width at half height (s)", False, mice,
+              "half-width at half height (s)", False, colors,
               floor_note=f"open: fewer than {MIN_EXPECTED_PAIRS:.0f} pairs expected by chance")),
         ("excess onset pairs", key + " · large dot: 1 s window; small dots to its right: 2 s, then 4 s",
          dots(rec, stream, lambda r: r["cum"]["1.0"]["f2"], "excess onset pairs per second of window",
-              True, mice,
+              True, colors,
               extra=lambda r: [(2, r["cum"]["2.0"]["f2"] / 2.0), (4, r["cum"]["4.0"]["f2"] / 4.0)],
               floor_note="open: no excess over the shifted copies")),
     ]
@@ -203,27 +252,30 @@ def build(rec, stream) -> str:
 <h1>Baseline onset timing · {stream} stream · thresholds 4x and 3x</h1>
 {body}
 <p class="how"><b>What is measured.</b> Each recording's baseline analysis window only
-(1,200 s per recording, {P['4x']['baseline_minutes']:.0f} min in all), in the {stream} stream as
-exported. {P['4x']['recordings']} recordings from {P['4x']['mice']} mice;
+(1,200 s per slice, {P['4x']['baseline_minutes']:.0f} min in all), in the {stream} stream as
+exported. {P['4x']['recordings']} slices;
 {P['4x']['rois']} ROIs (regions of interest, one per cell) and {P['4x']['onsets']:,} onsets at 4x,
 {P['3x']['rois']} ROIs and {P['3x']['onsets']:,} onsets at 3x. "4x" and "3x" are the event
 threshold, 4 or 3 times sigma_est, the producer's estimate of each trace's noise. No event of
 coordinated activity is defined and no model is fitted. DI and MALE are shown apart to describe
 the data for building synthetic recordings; nothing here tests one group against the other.</p>
-<p class="how"><b>Figure 1, the onset correlogram, pooled.</b> For every pair of different ROIs in
-a recording, the lag between an onset in one and an onset in the other is counted in steps of one
-frame (0.1 s), and divided by the count expected if the two ROIs were unrelated. Zero means chance;
-1 means twice as many pairs as chance. A peak at short lags is onsets shared between ROIs. Counts
-are pooled over the recordings named under each panel before dividing. The lag axis is linear to
-1 s and logarithmic beyond.</p>
-<p class="how"><b>Figure 2, onset rate per ROI.</b> The mean over a recording's ROIs of onsets per
-second.</p>
-<p class="how"><b>Figures 3 and 4, the peak of each recording's own correlogram.</b> Its height at
+<p class="how"><b>Figures 1 and 2, the onset correlogram of every slice, 4x and 3x.</b> Each
+line is one slice. For every pair of different ROIs in that slice, the lag between an onset in one
+and an onset in the other is counted in steps of one frame (0.1 s), and divided by the count
+expected if the two ROIs were unrelated. 1 (the grey line) is chance; 5 is five times as many pairs
+as chance. A peak at short lags is onsets shared between ROIs. The thick lines are the median over
+slices, so every slice counts once, however many pairs it holds. A slice with fewer than
+{MIN_EXPECTED_PAIRS:.0f} pairs expected by chance at zero lag is dotted and left out of the median.
+A lag with no pairs at all leaves a gap in a slice's line and counts as zero in the median. The lag
+axis is linear to 1 s and logarithmic beyond; the vertical axis is logarithmic.</p>
+<p class="how"><b>Figure 3, onset rate per ROI.</b> The mean over a slice's ROIs of onsets per
+minute.</p>
+<p class="how"><b>Figures 4 and 5, the peak of each slice's own correlogram.</b> Its height at
 zero lag, and its half-width at half height after the level at 5 to 10 s is subtracted. A narrower
-peak means shared onsets are more tightly timed. A recording with fewer than
+peak means shared onsets are more tightly timed. A slice with fewer than
 {MIN_EXPECTED_PAIRS:.0f} pairs expected by chance at zero lag has too few onsets for its own peak
 to be read, and is drawn open on the dotted line at the bottom.</p>
-<p class="how"><b>Figure 5, excess onset pairs.</b> Onsets of all ROIs are counted in a sliding
+<p class="how"><b>Figure 6, excess onset pairs.</b> Onsets of all ROIs are counted in a sliding
 window. The number of onset pairs in a window beyond what independent ROIs would give, minus the
 same count after every ROI's train is shifted in time by its own amount, divided by the window's
 length. It grows with how often onsets are shared and with how many ROIs share them.</p>
