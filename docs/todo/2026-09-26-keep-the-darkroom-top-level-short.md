@@ -13,6 +13,11 @@ maps each old path to its new one. That left 46 items. The PR that did it repoin
 67 live files. It left verbatim review reports, generated HTML and JSON run records as they were;
 `archive/INDEX.md` resolves their old paths.
 
+**Done by hand again on 2026-12-01.** The top level had grown back to 93 items. 28 items moved into
+`archive/2026-09/`, `archive/2026-10/` and `archive/2026-11/`, which left 65 items. Most of the old ones that
+stayed are held by one of two things: a darkroom claim on `docs/SESSIONS.md` that nobody released,
+or a tool that has the dated folder's name written into it.
+
 **What is not done.** Nothing stops the pile from growing back, and a week of this project makes
 about 40 top-level items.
 
