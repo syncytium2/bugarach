@@ -4,7 +4,7 @@
     python tools/make_lag_explainer.py [--out DIR] [--also PATH]
 
 Three simulated 60 s rasters of 40 ROIs, each beside the lag plot measured from exactly the onsets
-drawn. Top: independent onsets at a high rate, so the lag plot sits at chance. Middle: almost no
+drawn and the one point it becomes on the background-against-excess axes. Top: independent onsets at a high rate, so the lag plot sits at chance. Middle: almost no
 background and one event with no jitter. Bottom: one event at the slow stream's measured values.
 No text but the axis labels (Tony, 2026-12-01).
 
@@ -60,8 +60,8 @@ def draw(path: Path):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, axes = plt.subplots(3, 2, figsize=(11, 8.5), sharex="col",
-                             gridspec_kw={"width_ratios": [2.4, 1]})
+    fig, axes = plt.subplots(3, 3, figsize=(14, 8.5), sharex="col",
+                             gridspec_kw={"width_ratios": [2.2, 1, 1]})
     for i, (bg, members, jitter) in enumerate(ROWS):
         trains, n_bg, L = simulate(bg, members, jitter, np.random.RandomState(SEED + i))
         obs, exp = (np.asarray(v, float) for v in mjc.pairs(trains, L))
@@ -69,7 +69,14 @@ def draw(path: Path):
         k3 = obs[:K].sum() / exp[:K].sum() - 1
         print(f"row {i + 1}: {sum(map(len, trains))} onsets, {n_bg} background, zero-lag excess "
               f"{x[0]:.2f}, excess 0 to 0.2 s {k3:.2f}, 1 to 3 s mean {x[10:31].mean():.2f}")
-        raster, lag = axes[i]
+        raster, lag, point = axes[i]
+        # the third column has one pair of axes for all rows, so the points compare down the page
+        point.plot(n_bg / N_ROI / (T_SEC / 60), k3, "o", color="k", ms=8, clip_on=False, zorder=3)
+        point.axhline(0, color="#999", lw=0.8, zorder=1)
+        point.set_xscale("log")
+        point.set(xlim=(0.08, 12), ylim=(-4, 84), yticks=[0, 20, 40, 60, 80])
+        point.set_xticks([], minor=True)
+        point.set_ylabel("excess onset pairs, lag 0 to 0.2 s\n(observed / chance − 1)")
         for r, v in enumerate(trains):
             raster.vlines(v * mjc.DT, r + 0.6, r + 1.4, color="k", lw=1.3)
         raster.set(xlim=(0, T_SEC), ylim=(0.2, N_ROI + 0.8), yticks=[1, 20, 40])
@@ -83,13 +90,15 @@ def draw(path: Path):
         top = max(x[:LAG_SHOWN + 1].max() * 1.08, 20.0)
         lag.set_ylim(-0.05 * top - 1, top)
         lag.set_ylabel("excess onset pairs\n(observed / chance − 1)")
-        for ax in (raster, lag):
+        for ax in axes[i]:
             ax.spines[["top", "right"]].set_visible(False)
     ticks = [0, 15, 30, 45, 60]
     axes[2, 0].set_xticks(ticks, ["0s", "15s", "30s", "45s", "1m"])
     axes[2, 0].set_xlabel("time")
     axes[2, 1].set_xticks([0, 1, 2, 3])
     axes[2, 1].set_xlabel("lag between onsets in two ROIs (s)")
+    axes[2, 2].set_xticks([0.1, 0.5, 1, 2, 5, 10], ["0.1", "0.5", "1", "2", "5", "10"])
+    axes[2, 2].set_xlabel("background: onsets per min\nper ROI (log scale)")
     fig.align_ylabels()
     fig.tight_layout(h_pad=2.0, w_pad=2.0)
     fig.savefig(path, dpi=150)
