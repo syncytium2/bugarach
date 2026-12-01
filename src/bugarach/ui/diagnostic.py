@@ -89,6 +89,12 @@ REGION_FILL = {
     "high K+": "#8a8a8a",
 }
 
+#: The PAIRS5 before/after windows in `region_lane_panel`, one ink per pair: pair 1 is
+#: baseline's last 5 min against treatment 1's first, pair 2 is treatment 1's last 5 min
+#: against treatment 2's first. Chosen apart from every period fill and from the scored
+#: window's near-black.
+PAIR_INK = {1: "#2962ff", 2: "#d81b60"}
+
 #: How far apart, in pixels, two marks in one lane have to be before this figure
 #: is entitled to give them different verdicts. The ✕ is about 5 px across; two
 #: of them a pixel apart are one blot, and a reader asked to tell a false alarm
@@ -501,7 +507,7 @@ def raster_panel(stream, *, ext, gt=None, name="events",
 
 def region_lane_panel(regions, *, ext, width: int = 1000, height: int = 30,
                       shift: float = 0.0, ylabel: str = "", ydim: str = "region",
-                      analysis=None):
+                      analysis=None, pairs=None):
     """The treatment regions, as a lane ABOVE the raster they describe.
 
     A treatment window is exactly the kind of cue CLAUDE.md sends to a lane: it
@@ -521,8 +527,16 @@ def region_lane_panel(regions, *, ext, width: int = 1000, height: int = 30,
     event times to some anchor can hand the regions over unmodified and get a
     lane on the same axis. Label text is NOT drawn — at this height it would sit
     on top of its own bar, and the key belongs in the header.
+
+    ``pairs`` adds a third strip at the bottom of the lane: the 5-minute before/after
+    windows fireflies compares (PAIRS5), as ``(start, end, window_id, pair_id)``. They
+    are a second timing regime beside the scored window, not a replacement for it (Tony,
+    2026-12-01: both are correct, for different questions, and a review raster marks
+    both). Coloured by pair, window id on hover.
     """
     items = [_base(ext, ydim)]
+    # Three strips when the PAIRS5 windows are drawn, two otherwise.
+    top_floor, scored = ((0.66, (0.36, 0.58)) if pairs else (0.40, (0.0, 0.30)))
     for r in regions or []:
         a = float(r.start_sec) - shift
         b = float(r.end_sec) - shift
@@ -532,7 +546,7 @@ def region_lane_panel(regions, *, ext, width: int = 1000, height: int = 30,
         # The period bar keeps the TOP of the lane; the bottom third is reserved
         # for the window that was scored, so the two never overlap and neither
         # has to be read through the other.
-        floor = 0.40 if analysis else 0.0
+        floor = top_floor if (analysis or pairs) else 0.0
         items.append(hv.Rectangles(
             [(max(a, ext[0]), floor, min(b, ext[1]), 1.0)]
         ).opts(color=REGION_FILL.get(label, "#9e9e9e"),
@@ -553,8 +567,17 @@ def region_lane_panel(regions, *, ext, width: int = 1000, height: int = 30,
         if b <= ext[0] or a >= ext[1]:
             continue
         items.append(hv.Rectangles(
-            [(max(a, ext[0]), 0.0, min(b, ext[1]), 0.30)]
+            [(max(a, ext[0]), scored[0], min(b, ext[1]), scored[1])]
         ).opts(color="#222222", line_color="white", line_width=0.6, alpha=0.9))
+
+    for a, b, wid, pid in pairs or []:
+        a, b = float(a) - shift, float(b) - shift
+        if b <= ext[0] or a >= ext[1]:
+            continue
+        items.append(hv.Rectangles(
+            [(max(a, ext[0]), 0.0, min(b, ext[1]), 0.28, wid)], vdims=["window"]
+        ).opts(color=PAIR_INK.get(int(pid), "#666666"), line_color="white",
+               line_width=0.6, alpha=0.95, tools=["hover"]))
     return hv.Overlay(items).opts(
         width=width, height=height, xlim=tuple(ext), ylim=(0.0, 1.0),
         # ONE BLANK TICK, not an empty list. `yticks=[]` reaches bokeh's

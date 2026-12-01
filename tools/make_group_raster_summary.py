@@ -133,6 +133,7 @@ BLOCK_GAP_PX = 6
 LANE_PX = 13
 LANE_PAD_PX = 6  # above and below a lane block's rows; lane_panel's own floor is set aside
 REGION_PX = 14   # two strips in one lane: the period, and the window scored
+REGION_PAIRS_PX = 22  # three strips, with --pairs5: the period, the window scored, PAIRS5
 AXIS_PX = 30     # what the bottom raster adds for the page's one x-axis
 
 #: No padding above or below a panel. Bokeh's default border is the white band
@@ -160,6 +161,24 @@ def read_removed(folder: Path) -> dict[tuple[str, str], int]:
     """Events the producer removed, counted per (slice_id, stream)."""
     out: dict[tuple[str, str], int] = defaultdict(int)
     with (folder / EXCLUDED_MANIFEST).open(newline="") as fh:
+        for row in csv.DictReader(fh, delimiter="\t"):
+            out[(row["slice_id"], str(row["stream"]).strip().lower())] += 1
+    return out
+
+
+#: The producer's record of events a person's review blanked (interface2, from the
+#: 2026-11-30 export). A different route from the automatic field-step scan, so a page that
+#: counted only `field_steps_excluded.tsv` said "0 removed" over 1,496 blanked events.
+REVIEW_BLANKED = "review_blanked_excluded.tsv"
+
+
+def read_review_blanked(folder: Path) -> dict[tuple[str, str], int] | None:
+    """Events removed by human review, per (slice_id, stream); None when the folder has no record."""
+    path = folder / REVIEW_BLANKED
+    if not path.is_file():
+        return None
+    out: dict[tuple[str, str], int] = defaultdict(int)
+    with path.open(newline="") as fh:
         for row in csv.DictReader(fh, delimiter="\t"):
             out[(row["slice_id"], str(row["stream"]).strip().lower())] += 1
     return out
@@ -604,8 +623,53 @@ def call_lanes(calls_csv: Path, variant: str = "own_floor"):
             for key, per in acc.items()}
 
 
+#: PAIRS5 geometry (Tony, 2026-11-04; interface2 `if2_pair_windows`): 5-minute windows and a
+#: 2-minute solution delay after a treatment's onset.
+PAIRS5_WIN_S = 300.0
+PAIRS5_DELAY_S = 120.0
+
+
+def pairs5_windows(sl) -> list[tuple[float, float, str, int]]:
+    """The fireflies before/after windows of one recording, from its own period table.
+
+    ``(start, end, window_id, pair_id)``: ``base_last5`` and ``t1_first5`` (pair 1),
+    ``t1_last5`` and ``t2_first5`` (pair 2). Baseline's last 5 min run back from its end;
+    a treatment's first 5 min start 2 min after its onset; treatment 1's last 5 min run
+    back from its end and never start before its delayed onset. Each window is clipped to
+    its period. A recording missing any of the four (one that stops before treatment 2)
+    gets none, as fireflies' export leaves it out. The raw period bounds are used,
+    not the scored window: that is the regime's definition (Tony, 2026-12-01).
+    """
+    regs = sorted(sl.regions or [], key=lambda r: float(r.start_sec))
+    base = next((i for i, r in enumerate(regs) if (r.name or "").strip() == "baseline"), None)
+    if base is None:
+        return []
+    t1 = regs[base + 1] if base + 1 < len(regs) else None
+    t2 = regs[base + 2] if base + 2 < len(regs) else None
+    b = regs[base]
+    out = []
+    b0, b1 = float(b.start_sec), float(b.end_sec)
+    out.append((max(b0, b1 - PAIRS5_WIN_S), b1, "base_last5", 1))
+    if t1 is not None:
+        s, e = float(t1.start_sec), float(t1.end_sec)
+        a = s + PAIRS5_DELAY_S
+        if a < e:
+            out.append((a, min(e, a + PAIRS5_WIN_S), "t1_first5", 1))
+            out.append((max(a, e - PAIRS5_WIN_S), e, "t1_last5", 2))
+    if t2 is not None:
+        s, e = float(t2.start_sec), float(t2.end_sec)
+        a = s + PAIRS5_DELAY_S
+        if a < e:
+            out.append((a, min(e, a + PAIRS5_WIN_S), "t2_first5", 2))
+    # ALL FOUR OR NONE. fireflies' export gate leaves out a recording without both pairs
+    # (20261020_439 stops at the end of treatment 1); drawing its first pair would say it was
+    # compared when it was not.
+    return out if len(out) == 4 else []
+
+
 def build_page(members, *, ext, manifest, width: int, stream: str,
-               lanes=None, not_run=(), lane_px: int = None, roi_px: int = None):
+               lanes=None, not_run=(), lane_px: int = None, roi_px: int = None,
+               pairs5: bool = False):
     """Regions over detector lanes over raster, for ONE stream, per recording."""
     from bugarach.detect_folder import folder_analysis_windows
     from bugarach.ui.app import _time_axis_hook
@@ -623,9 +687,11 @@ def build_page(members, *, ext, manifest, width: int, stream: str,
         # comparison a constant row height exists to make honest.
         _, wins = folder_analysis_windows(sl)
         panels = [region_lane_panel(sl.regions, ext=ext, width=width,
-                                    height=REGION_PX, shift=anchor,
+                                    height=REGION_PAIRS_PX if pairs5 else REGION_PX,
+                                    shift=anchor,
                                     ydim=f"region_{sl.slice_id}",
-                                    analysis=[(w.win_start, w.win_end) for w in wins])]
+                                    analysis=[(w.win_start, w.win_end) for w in wins],
+                                    pairs=pairs5_windows(sl) if pairs5 else None)]
         for sname in (stream,):
             st = sl.streams.get(sname)
             if st is None:
@@ -727,13 +793,14 @@ def page_title(group: str, members) -> str:
         f"{present.count(g)} {g}" for g in in_group_order(present)) + " recordings"
 
 
-def block_heights(slice_id: str, n_rois: int) -> tuple[int, int]:
+def block_heights(slice_id: str, n_rois: int,
+                  region_px: int = REGION_PX) -> tuple[int, int]:
     """(data height, label height) for one block, in px.
 
     The label height is the larger of the two: an id longer than its block gets
     the room it needs as whitespace below the raster, never as a taller raster.
     """
-    data = REGION_PX + raster_px(n_rois)
+    data = region_px + raster_px(n_rois)
     return data, max(data, int(len(slice_id) * LABEL_PX_PER_CHAR) + 6)
 
 
@@ -742,7 +809,8 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
                 excluded=(), note=None, removed: dict | None = None,
                 detections: Path | None = None, roi_px: int | None = None,
                 floors: dict | None = None, figure: int | None = None,
-                hand_reviewed: bool = False) -> str:
+                hand_reviewed: bool = False, pairs5: bool = False,
+                blanked: dict | None = None) -> str:
     """The key, and the provenance. Outside every plot, per the conventions.
 
     ``hand_reviewed`` is a finished page of a reviewed folder: its key names only what is
@@ -751,7 +819,7 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
     ``floors`` (from :func:`read_floors`) adds each recording's own floor per window, in
     co-active ROIs, as a header line: a floor is a number about the window, and nothing is drawn
     on the raster."""
-    from bugarach.ui.diagnostic import MARKED_INK, RASTER_INK, REGION_FILL
+    from bugarach.ui.diagnostic import MARKED_INK, PAIR_INK, RASTER_INK, REGION_FILL
 
     def chip(colour, label):
         return (f"<span style='display:inline-block;width:11px;height:11px;"
@@ -799,6 +867,13 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
                     f"{'+'.join(sources)} events on {len(hit)} of these {len(members)} "
                     f"recordings{where} (listed in {EXCLUDED_MANIFEST}); nothing on this "
                     f"page is marked")
+        if blanked is not None:
+            bh = [(sl.slice_id, sum(blanked.get((sl.slice_id, s), 0) for s in sources))
+                  for sl, _ in members]
+            bh = [(sid, k) for sid, k in bh if k]
+            scan_key += (f" &nbsp;·&nbsp; <b>removed by human review</b>: "
+                         f"{sum(k for _, k in bh)} {'+'.join(sources)} events on {len(bh)} of "
+                         f"these {len(members)} recordings (listed in {REVIEW_BLANKED})")
     if stream == "combined":
         # The second ink means the slow label here, and nothing else on this page.
         event_key = chip(RASTER_INK, "fast onset")
@@ -852,6 +927,21 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
                       "(co-active ROIs; floor + 1 is one more): " + " &nbsp;·&nbsp; ".join(per)
                       + "</div>")
     fig = f"Figure {figure}. " if figure else ""
+    if pairs5:
+        scored_key = chip("#222222", "the window bugarach scores (coordination: 2-min solution "
+                                     "delay, 15–20 min), under its period bar")
+        pairs_key = (
+            "<div style='margin:4px 0 0;color:#444'>bottom strip, fireflies before/after "
+            "windows (PAIRS5, 5 min, 2-min solution delay; hover for the name): &nbsp; "
+            + chip(PAIR_INK[1], "pair 1: base_last5 → t1_first5") + " &nbsp; "
+            + chip(PAIR_INK[2], "pair 2: t1_last5 → t2_first5")
+            + " &nbsp; <span style='color:#777'>t1_last5 runs back from the end of the whole "
+              "treatment-1 period, not from the end of the scored window; a recording without "
+              "all four windows has none, as fireflies leaves it out</span></div>")
+    else:
+        scored_key = chip("#222222", "the window actually scored, along the bottom of its "
+                                     "period bar")
+        pairs_key = ""
     return (
         f"<div style='font:13px system-ui,sans-serif;color:#111;margin:0 0 6px'>"
         f"<b style='font-size:16px'>{fig}{page_title(group, members)} · {treatment} · "
@@ -864,8 +954,9 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
         f"</div>"
         f"{note_html}"
         f"<div style='margin:4px 0 0;color:#444'>regions: {regions} &nbsp;&nbsp; "
-        f"{chip('#222222', 'the window actually scored, along the bottom of its period bar')}"
+        f"{scored_key}"
         f"</div>"
+        f"{pairs_key}"
         f"{det_key}"
         f"<div style='margin:5px 0 0;color:#777;font-size:11px'>"
         f"{folder.name}{src} &nbsp;·&nbsp; extent {ext[0] / 60:.0f}m to +{ext[1] / 60:.0f}m, "
@@ -881,6 +972,11 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None,
                     help="destination directory (default: the darkroom)")
     ap.add_argument("--also", default=None, help="write a second copy here")
+    ap.add_argument("--pairs5", action="store_true",
+                    help="also mark fireflies' 5-min before/after windows (PAIRS5: base_last5, "
+                         "t1_first5, t1_last5, t2_first5) in a strip below the scored window, "
+                         "computed from the folder's own period table (Tony, 2026-12-01: a review "
+                         "raster marks both timing regimes)")
     ap.add_argument("--treatments", nargs="+", default=list(DEFAULT_TREATMENTS),
                     help=f"one page per group per treatment (default: "
                          f"{' '.join(DEFAULT_TREATMENTS)})")
@@ -986,6 +1082,7 @@ def main(argv=None) -> int:
     folder = resolve_folder(a.folder, unscanned=no_manifest,
                             steps_excluded=a.steps_excluded)
     removed = read_removed(folder) if a.steps_excluded else None
+    blanked = read_review_blanked(folder) if a.steps_excluded else None
     facts = naming_facts(folder, {k: getattr(a, k) for k in NAME_FACTS})
     if a.out:
         dest = Path(a.out).expanduser()
@@ -1048,7 +1145,7 @@ def main(argv=None) -> int:
         blocks, red = build_page(spec["members"], ext=spec["ext"],
                                  manifest=manifest, width=a.width, stream=stream,
                                  lanes=lanes, not_run=not_run, lane_px=a.lane_px,
-                                 roi_px=a.roi_px)
+                                 roi_px=a.roi_px, pairs5=a.pairs5)
         total_red += red
         html = dest / names[(group, treatment, stream)]
 
@@ -1059,7 +1156,8 @@ def main(argv=None) -> int:
                                           detections=a.detections, note=a.note,
                                           removed=removed, roi_px=a.roi_px,
                                           floors=floors, figure=figure,
-                                          hand_reviewed=a.hand_reviewed))]
+                                          hand_reviewed=a.hand_reviewed,
+                                          pairs5=a.pairs5, blanked=blanked))]
         for sl, panels in blocks:
             # THE ID, ROTATED, IN ITS OWN COLUMN — an HTML block and not the
             # raster's y-label. As a y-label it is clipped to the plot's height:
@@ -1069,7 +1167,8 @@ def main(argv=None) -> int:
             st = sl.streams.get(stream)
             # On a page holding every group, each row says which group it is.
             row_id = row_label(sl, all_groups=group == ALL_GROUPS)
-            data_h, label_h = block_heights(row_id, st.n_rois if st else 0)
+            data_h, label_h = block_heights(row_id, st.n_rois if st else 0,
+                                            region_px=REGION_PAIRS_PX if a.pairs5 else REGION_PX)
             label = pn.pane.HTML(
                 f"<div style='height:{label_h}px;width:{LABEL_COL_PX}px;"
                 f"display:flex;align-items:center;justify-content:center'>"
