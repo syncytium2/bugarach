@@ -3430,3 +3430,8 @@ session's work is not a sweep.
 - **Claimed:** 2026-12-01, before the write. Tony: "estimate time required. then go".
 - **Writes:** one page per stream from `docs/learned/runs/2026-12-01-revised-study-baseline/page.py`; `paired/{4x,3x}/`, one page per stream (fast, slow) from `docs/learned/runs/2026-12-01-revised-study-twins/page.py`, with the full twin records; `stage1-4x/` and `stage1-3x/`. On `revised_study` and `revised_study_3x`, read by name. Darkroom only: real recordings.
 - **Released:** 2026-12-01, at write.
+
+### darkroom/bugarach/2026-12-01-bench-adr-review/ — the bench ADR figure on the revised study (WSMIP064/adr-shipped-bench-is-stale)
+- **Claimed:** 2026-12-01, before the write. Tony: "review 947".
+- **Writes:** one `.png`, the 14 baselines beside the stale bench, from `docs/learned/runs/2026-12-01-bench-adr-review/coverage.py`.
+- **Released:** 2026-12-01, at write. Holds nothing.
