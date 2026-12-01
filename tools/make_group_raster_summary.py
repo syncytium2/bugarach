@@ -166,23 +166,6 @@ def read_removed(folder: Path) -> dict[tuple[str, str], int]:
     return out
 
 
-#: The producer's record of events a person's review blanked (interface2, from the
-#: 2026-11-30 export). A different route from the automatic field-step scan, so a page that
-#: counted only `field_steps_excluded.tsv` said "0 removed" over 1,496 blanked events.
-REVIEW_BLANKED = "review_blanked_excluded.tsv"
-
-
-def read_review_blanked(folder: Path) -> dict[tuple[str, str], int] | None:
-    """Events removed by human review, per (slice_id, stream); None when the folder has no record."""
-    path = folder / REVIEW_BLANKED
-    if not path.is_file():
-        return None
-    out: dict[tuple[str, str], int] = defaultdict(int)
-    with path.open(newline="") as fh:
-        for row in csv.DictReader(fh, delimiter="\t"):
-            out[(row["slice_id"], str(row["stream"]).strip().lower())] += 1
-    return out
-
 
 def resolve_folder(explicit: str | None, *, unscanned: bool = False,
                    steps_excluded: bool = False) -> Path:
@@ -669,7 +652,7 @@ def pairs5_windows(sl) -> list[tuple[float, float, str, int]]:
 
 def build_page(members, *, ext, manifest, width: int, stream: str,
                lanes=None, not_run=(), lane_px: int = None, roi_px: int = None,
-               pairs5: bool = False):
+               pairs5: bool = False, svg: bool = False):
     """Regions over detector lanes over raster, for ONE stream, per recording."""
     from bugarach.detect_folder import folder_analysis_windows
     from bugarach.ui.app import _time_axis_hook
@@ -760,6 +743,12 @@ def build_page(members, *, ext, manifest, width: int, stream: str,
     # box zoom and the Ctrl+wheel zoom (`ui.navigate`), in time only (ADR-0016).
     for p in flat:
         p.opts(hooks=[_time_axis_hook, navigation_hook])
+        if svg:
+            # VECTOR, for the printed copy only. Each mark becomes an SVG element, which
+            # prints as vector but makes the interactive page slow to zoom and pan.
+            # MERGED WITH TIGHT, not in place of it: backend_opts replaces as a whole, and
+            # without the zero borders a 22 px period lane is all border and draws nothing.
+            p.opts(backend_opts={**TIGHT, "plot.output_backend": "svg"})
     return blocks, red_drawn
 
 
@@ -809,8 +798,7 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
                 excluded=(), note=None, removed: dict | None = None,
                 detections: Path | None = None, roi_px: int | None = None,
                 floors: dict | None = None, figure: int | None = None,
-                hand_reviewed: bool = False, pairs5: bool = False,
-                blanked: dict | None = None) -> str:
+                hand_reviewed: bool = False, pairs5: bool = False) -> str:
     """The key, and the provenance. Outside every plot, per the conventions.
 
     ``hand_reviewed`` is a finished page of a reviewed folder: its key names only what is
@@ -852,28 +840,12 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
         scan_key = ("<b style='color:#b00'>⚠ no field-step scan has been run on this "
                     "folder</b> (the producer's export report says UNCHECKED) — nothing "
                     "is marked, and the absence of red is not evidence of a clean cohort")
-    elif removed is not None:
-        # No red here either, for the opposite reason: the artifacts were found
-        # and taken out. The count is this page's recordings on this page's
-        # stream, so a reader can see what the clean page cost. The combined page
-        # holds both streams' onsets, so it counts both.
-        sources = ("fast", "slow") if stream == "combined" else (stream,)
-        hit = sorted((sl.slice_id, sum(removed.get((sl.slice_id, s), 0) for s in sources))
-                     for sl, _ in members)
-        hit = [(sid, k) for sid, k in hit if k]
-        n = sum(k for _, k in hit)
-        where = (" — " + ", ".join(f"{sid}: {k} events" for sid, k in hit)) if hit else ""
-        scan_key = (f"<b>field-step artifacts removed by the producer</b>: {n} "
-                    f"{'+'.join(sources)} events on {len(hit)} of these {len(members)} "
-                    f"recordings{where} (listed in {EXCLUDED_MANIFEST}); nothing on this "
-                    f"page is marked")
-        if blanked is not None:
-            bh = [(sl.slice_id, sum(blanked.get((sl.slice_id, s), 0) for s in sources))
-                  for sl, _ in members]
-            bh = [(sid, k) for sid, k in bh if k]
-            scan_key += (f" &nbsp;·&nbsp; <b>removed by human review</b>: "
-                         f"{sum(k for _, k in bh)} {'+'.join(sources)} events on {len(bh)} of "
-                         f"these {len(members)} recordings (listed in {REVIEW_BLANKED})")
+    # A FOLDER WHOSE ARTIFACTS WERE ALREADY TAKEN OUT GETS NO LINE ABOUT IT. Until 2026-12-01
+    # the header counted "field-step artifacts removed by the producer" and, briefly, events
+    # "removed by human review". Tony, on the revised-study pages: "that line will get me
+    # hanged. Very poorly worded and sounds like I just deleted events" — a count of
+    # removals with no account of why reads as data thrown away. What was excluded and why is
+    # the producer's README and manifest, which travel with the folder; the page draws events.
     if stream == "combined":
         # The second ink means the slow label here, and nothing else on this page.
         event_key = chip(RASTER_INK, "fast onset")
@@ -883,8 +855,8 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
             red_key += f"<div style='margin:3px 0 0'>{scan_key}</div>"
     elif scan_key:
         red_key = scan_key
-    elif hand_reviewed:
-        red_key = ""
+    elif hand_reviewed or removed is not None:
+        red_key = ""  # no red can be drawn, so no red in the key
     from bugarach.ui.app import COLORS, TITLES
 
     if ran:
@@ -995,6 +967,50 @@ def render_pdf(html_path: Path, out: Path, *, scale: int = PDF_SCALE,
     except Exception as exc:  # a missing PDF must not cost the page
         print(f"(no PDF: {exc})", file=sys.stderr)
         return False
+
+
+def _assemble(a, group, treatment, stream, spec, *, manifest, lanes, not_run, ran, removed,
+              floors, figure, folder, svg: bool = False):
+    """Header and one block per recording, as Panel items; and the red marks drawn."""
+    import panel as pn
+
+    blocks, red = build_page(spec["members"], ext=spec["ext"],
+                             manifest=manifest, width=a.width, stream=stream,
+                             lanes=lanes, not_run=not_run, lane_px=a.lane_px,
+                             roi_px=a.roi_px, pairs5=a.pairs5, svg=svg)
+    items = [pn.pane.HTML(header_html(group, treatment, spec["members"],
+                                      spec["ext"], folder, stream=stream,
+                                      unscanned=a.unscanned, ran=ran,
+                                      not_run=not_run, excluded=a.exclude,
+                                      detections=a.detections, note=a.note,
+                                      removed=removed, roi_px=a.roi_px,
+                                      floors=floors, figure=figure,
+                                      hand_reviewed=a.hand_reviewed,
+                                      pairs5=a.pairs5))]
+    for sl, panels in blocks:
+        # THE ID, ROTATED, IN ITS OWN COLUMN — an HTML block and not the
+        # raster's y-label. As a y-label it is clipped to the plot's height:
+        # at 116 px it came out as "0240827a55", and a truncated identifier
+        # still looks like an answer. Its own column is as tall as the id
+        # needs, and a block shorter than that gets the difference as space.
+        st = sl.streams.get(stream)
+        # On a page holding every group, each row says which group it is.
+        row_id = row_label(sl, all_groups=group == ALL_GROUPS)
+        data_h, label_h = block_heights(row_id, st.n_rois if st else 0,
+                                        region_px=REGION_PAIRS_PX if a.pairs5 else REGION_PX)
+        label = pn.pane.HTML(
+            f"<div style='height:{label_h}px;width:{LABEL_COL_PX}px;"
+            f"display:flex;align-items:center;justify-content:center'>"
+            f"<span style='writing-mode:vertical-rl;transform:rotate(180deg);"
+            f"font:600 10px system-ui,sans-serif;color:#111;white-space:nowrap'>"
+            f"{row_id}</span></div>",
+            width=LABEL_COL_PX, height=label_h, margin=(0, 0, 0, 0))
+        col = [pn.pane.HoloViews(p, margin=0, linked_axes=True) for p in panels]
+        if label_h > data_h:
+            col.append(pn.Spacer(height=label_h - data_h, margin=0))
+        items.append(pn.Row(label, pn.Column(*col, margin=0),
+                            margin=(0, 0, BLOCK_GAP_PX, 0)))
+    return items, red
 
 
 def main(argv=None) -> int:
@@ -1120,7 +1136,6 @@ def main(argv=None) -> int:
     folder = resolve_folder(a.folder, unscanned=no_manifest,
                             steps_excluded=a.steps_excluded)
     removed = read_removed(folder) if a.steps_excluded else None
-    blanked = read_review_blanked(folder) if a.steps_excluded else None
     facts = naming_facts(folder, {k: getattr(a, k) for k in NAME_FACTS})
     if a.out:
         dest = Path(a.out).expanduser()
@@ -1180,45 +1195,11 @@ def main(argv=None) -> int:
             continue
         # Numbered in the order the run writes them (CLAUDE.md: number every figure).
         figure += 1
-        blocks, red = build_page(spec["members"], ext=spec["ext"],
-                                 manifest=manifest, width=a.width, stream=stream,
-                                 lanes=lanes, not_run=not_run, lane_px=a.lane_px,
-                                 roi_px=a.roi_px, pairs5=a.pairs5)
-        total_red += red
         html = dest / names[(group, treatment, stream)]
-
-        items = [pn.pane.HTML(header_html(group, treatment, spec["members"],
-                                          spec["ext"], folder, stream=stream,
-                                          unscanned=a.unscanned, ran=ran,
-                                          not_run=not_run, excluded=a.exclude,
-                                          detections=a.detections, note=a.note,
-                                          removed=removed, roi_px=a.roi_px,
-                                          floors=floors, figure=figure,
-                                          hand_reviewed=a.hand_reviewed,
-                                          pairs5=a.pairs5, blanked=blanked))]
-        for sl, panels in blocks:
-            # THE ID, ROTATED, IN ITS OWN COLUMN — an HTML block and not the
-            # raster's y-label. As a y-label it is clipped to the plot's height:
-            # at 116 px it came out as "0240827a55", and a truncated identifier
-            # still looks like an answer. Its own column is as tall as the id
-            # needs, and a block shorter than that gets the difference as space.
-            st = sl.streams.get(stream)
-            # On a page holding every group, each row says which group it is.
-            row_id = row_label(sl, all_groups=group == ALL_GROUPS)
-            data_h, label_h = block_heights(row_id, st.n_rois if st else 0,
-                                            region_px=REGION_PAIRS_PX if a.pairs5 else REGION_PX)
-            label = pn.pane.HTML(
-                f"<div style='height:{label_h}px;width:{LABEL_COL_PX}px;"
-                f"display:flex;align-items:center;justify-content:center'>"
-                f"<span style='writing-mode:vertical-rl;transform:rotate(180deg);"
-                f"font:600 10px system-ui,sans-serif;color:#111;white-space:nowrap'>"
-                f"{row_id}</span></div>",
-                width=LABEL_COL_PX, height=label_h, margin=(0, 0, 0, 0))
-            col = [pn.pane.HoloViews(p, margin=0, linked_axes=True) for p in panels]
-            if label_h > data_h:
-                col.append(pn.Spacer(height=label_h - data_h, margin=0))
-            items.append(pn.Row(label, pn.Column(*col, margin=0),
-                                margin=(0, 0, BLOCK_GAP_PX, 0)))
+        items, red = _assemble(a, group, treatment, stream, spec, manifest=manifest,
+                               lanes=lanes, not_run=not_run, ran=ran, removed=removed,
+                               floors=floors, figure=figure, folder=folder)
+        total_red += red
 
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td) / "p.html"
@@ -1241,8 +1222,16 @@ def main(argv=None) -> int:
                           "install chromium)", file=sys.stderr)
             pdf = None
             if a.pdf:
+                # THE PDF IS VECTOR: the same page built again with every plot drawn as SVG
+                # (Tony, 2026-12-01, on the first PDFs: "PDF is vector?" — they were canvas
+                # bitmaps). The interactive page keeps the canvas, which zooms fast.
+                vec, _ = _assemble(a, group, treatment, stream, spec, manifest=manifest,
+                                   lanes=lanes, not_run=not_run, ran=ran, removed=removed,
+                                   floors=floors, figure=figure, folder=folder, svg=True)
+                vtmp = Path(td) / "v.html"
+                pn.Column(*vec, margin=(0, 0, 0, SCROLL_GUTTER_PX)).save(str(vtmp))
                 pdf = html.with_suffix(".pdf")
-                if not render_pdf(tmp, pdf, scale=a.pdf_scale, width=a.width):
+                if not render_pdf(vtmp, pdf, scale=a.pdf_scale, width=a.width):
                     pdf = None
                     print("(no PDF: pip install playwright && python -m playwright "
                           "install chromium)", file=sys.stderr)
