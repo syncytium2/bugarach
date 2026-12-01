@@ -10,6 +10,14 @@ cannot travel (live process ids, that box's free disk, local scratch paths).
 
 ---
 
+### WSMIP064/darkroom-tidy — DARKROOM claim: `bugarach/` top level and `bugarach/archive/`
+- **Status:** ACTIVE, claimed 2026-12-01 by WSMIP064 before any move, on Tony's instruction ("there's a
+  ton of stale folders in bugarach in darkroom"). Items last written before 2026-11-24 move into
+  `archive/<YYYY-MM>/` and are listed in `archive/INDEX.md`. Moves only: nothing is deleted, renamed
+  or overwritten. Stays: what a tool uses by name, folders under an unreleased claim, and what
+  waits on Tony. Released when the moves are verified.
+- **Touches:** the darkroom's `bugarach/` top level, `archive/`, and live docs that name a moved path.
+
 ### WSMIP065/synth-close-events — DARKROOM claim: `bugarach/2026-11-11-close-events-search/` (NEW)
 - **Status:** ACTIVE, claimed 2026-11-11 before any write. Goal: `docs/goals/synthetic-validation.md`. One figure from
   simulated recordings only: which settings of the four map detectors split close pairs
