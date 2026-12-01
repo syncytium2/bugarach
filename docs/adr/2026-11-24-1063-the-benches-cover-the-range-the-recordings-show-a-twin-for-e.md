@@ -198,8 +198,8 @@ chosen.
    combined twin is the fast twin plus the slow twin of the same recording, with their coordinated
    events placed together as the recording's are, rather than a stream simulated on its own. The
    pairs move the pooled excess little (4.2 to 3.9 in DI, 12.3 to 12.1 in MALE), so this is for
-   fidelity, not to explain decision 2's gap. Whether such a pair is one calcium event or two is
-   the producer's statement (route, *Owed* item 9).
+   fidelity, not to explain decision 2's gap. Such a pair is two events (Tony, 2026-11-30,
+   [ADR 2026-11-30-4493](2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md)).
 
 10. **The scale of a twin set is the folder's.** **Open point 5.** Twelve recordings give 12
     twins per stream and threshold; 66 give 66. Proposed: twins for every recording, and if a
