@@ -10,6 +10,15 @@ cannot travel (live process ids, that box's free disk, local scratch paths).
 
 ---
 
+### WSMIP064/darkroom-tidy — DARKROOM claim RELEASED 2026-12-01: `bugarach/` top level and `bugarach/archive/`
+- **Status:** **RELEASED 2026-12-01**, moves verified: 28 items archived, 93 items at the top level became
+  65 items. Was: claimed 2026-12-01 by WSMIP064 before any move, on Tony's instruction ("there's a
+  ton of stale folders in bugarach in darkroom"). Items last written before 2026-11-24 move into
+  `archive/<YYYY-MM>/` and are listed in `archive/INDEX.md`. Moves only: nothing is deleted, renamed
+  or overwritten. Stays: what a tool uses by name, folders under an unreleased claim, and what
+  waits on Tony. Released when the moves are verified.
+- **Touches:** the darkroom's `bugarach/` top level, `archive/`, and live docs that name a moved path.
+
 ### WSMIP065/synth-close-events — DARKROOM claim: `bugarach/2026-11-11-close-events-search/` (NEW)
 - **Status:** ACTIVE, claimed 2026-11-11 before any write. Goal: `docs/goals/synthetic-validation.md`. One figure from
   simulated recordings only: which settings of the four map detectors split close pairs
@@ -3410,3 +3419,14 @@ session's work is not a sweep.
 - **Claimed:** 2026-11-23, before the write. Tony, through 064 interface2 ROIs: raster figures for the full study, saved to the darkroom with a copy in the deliverables folder.
 - **Writes:** `4x/` and `3x/`, one page per group (DI, MALE) and stream (fast, slow, combined) as `.html` and `.pdf`, from `tools/make_group_raster_summary.py` on `full_study` and `full_study_3x`, read by name. The same files are copied to `deliverables/di-male_apv+cnqx-then-gz/4x/` and `3x/`. Darkroom only: real recordings.
 - **Released:** 2026-11-23, at write. `4x/` and `3x/` each hold 6 pages as `.html` and `.pdf`, 24 files in all, with the same 24 in the deliverables folder. The `.png` renders were replaced by lossless `.pdf` copies at Tony's request. Holds nothing.
+
+### darkroom/bugarach/2026-12-01-di-male-apv-cnqx-then-gz-rasters/ — raster pages for the revised DI and MALE export (20261130), with copies in deliverables/di-male_apv+cnqx-then-gz/ (WSMIP064/rasters-20261130)
+- **Claimed:** 2026-12-01, at the write. Tony: "Build the rasters".
+- **Writes:** `4x/` and `3x/`, one page per group (DI, MALE) and stream (fast, slow, combined) as `.html` and `.pdf`, from `tools/make_group_raster_summary.py --steps-excluded --treatments APV+CNQX --name-treatment apv+cnqx-then-gz` on `revised_study` and `revised_study_3x`, read by name. The same files are copied to `deliverables/di-male_apv+cnqx-then-gz/4x/` and `3x/`, beside the 2026-11-23 pages, which were left in place. Darkroom only: real recordings.
+- **Released:** 2026-12-01, at write. 24 files, with the same 24 in the deliverables folder. Holds nothing.
+- **Rewritten:** 2026-12-01, same 24 files in both places, with `--pairs5`: fireflies' PAIRS5 before/after windows drawn beside the scored window (Tony's ruling, relayed by 064 fireflies: a review raster marks both regimes). Rewritten again the same day (#954): the PDFs are vector, and the header carries no removed-events line, at Tony's request.
+
+### darkroom/bugarach/2026-12-01-revised-study-baseline/ — baseline onset timing on the revised DI and MALE export, 4x and 3x, and the paired simulations (WSMIP064/revised-first-pass)
+- **Claimed:** 2026-12-01, before the write. Tony: "estimate time required. then go".
+- **Writes:** one page per stream from `docs/learned/runs/2026-12-01-revised-study-baseline/page.py`; `paired/{4x,3x}/`, one page per stream (fast, slow) from `docs/learned/runs/2026-12-01-revised-study-twins/page.py`, with the full twin records; `stage1-4x/` and `stage1-3x/`. On `revised_study` and `revised_study_3x`, read by name. Darkroom only: real recordings.
+- **Released:** 2026-12-01, at write.

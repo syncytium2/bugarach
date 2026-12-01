@@ -130,6 +130,11 @@ F1 0.57 and here is the trace showing why" beats three paragraphs of mechanism.
   legends, page lists and prose. Code takes it from `bugarach.groups` (`GROUP_ORDER`,
   `group_key`, `in_group_order`), never from `sorted()` or a typed tuple;
   `tests/test_group_order.py` fails on a hand-typed order.
+- **Bluish colours are males (MALE, ORX); reds and pinks are females (DI, OVX)** (Tony,
+  2026-12-01: *"for future figures, note that bluish colors are usually associated with males,
+  while red/pink with females. i understand that is nonesense, but it can be confusing here"*).
+  It holds for every new or re-rendered figure that colours by group; shades within a family
+  carry the stream or the slice.
 - **Every number carries its unit** — counts included (Tony, 2026-09-11, on a legend reading
   "finished on the Mac · 327": *"327 what?"*). Write "327 cells", "99 surrogate draws", "8
   frames", never a bare count or an abbreviated unit a reader has to decode ("fr"). Where two
