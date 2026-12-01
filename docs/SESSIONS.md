@@ -3410,3 +3410,8 @@ session's work is not a sweep.
 - **Claimed:** 2026-11-23, before the write. Tony, through 064 interface2 ROIs: raster figures for the full study, saved to the darkroom with a copy in the deliverables folder.
 - **Writes:** `4x/` and `3x/`, one page per group (DI, MALE) and stream (fast, slow, combined) as `.html` and `.pdf`, from `tools/make_group_raster_summary.py` on `full_study` and `full_study_3x`, read by name. The same files are copied to `deliverables/di-male_apv+cnqx-then-gz/4x/` and `3x/`. Darkroom only: real recordings.
 - **Released:** 2026-11-23, at write. `4x/` and `3x/` each hold 6 pages as `.html` and `.pdf`, 24 files in all, with the same 24 in the deliverables folder. The `.png` renders were replaced by lossless `.pdf` copies at Tony's request. Holds nothing.
+
+### darkroom/bugarach/2026-12-01-di-male-apv-cnqx-then-gz-rasters/ — raster pages for the revised DI and MALE export (20261130), with copies in deliverables/di-male_apv+cnqx-then-gz/ (WSMIP064/rasters-20261130)
+- **Claimed:** 2026-12-01, at the write. Tony: "Build the rasters".
+- **Writes:** `4x/` and `3x/`, one page per group (DI, MALE) and stream (fast, slow, combined) as `.html` and `.pdf`, from `tools/make_group_raster_summary.py --steps-excluded --treatments APV+CNQX --name-treatment apv+cnqx-then-gz` on `revised_study` and `revised_study_3x`, read by name. The same files are copied to `deliverables/di-male_apv+cnqx-then-gz/4x/` and `3x/`, beside the 2026-11-23 pages, which were left in place. Darkroom only: real recordings.
+- **Released:** 2026-12-01, at write. 24 files, with the same 24 in the deliverables folder. Holds nothing.
