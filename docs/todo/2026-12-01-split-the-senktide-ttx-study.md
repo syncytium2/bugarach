@@ -1,37 +1,43 @@
 ---
 status: open
 filed: 2026-12-01
-owner: Tony (whether to split, and where the recordings with both treatments go); the producer builds the folders
+owner: Tony (posting the request, and the four recordings below); the producer builds the folders
 ---
 
-# The senktide/TTX study may become two studies
+# The senktide/TTX study becomes two studies, by first treatment
 
 Tony, 2026-12-01: *"next we have the senk/ttx study, which we may want to break into senk and ttx,
-since the treatments are rather different"*. Not decided.
+since the treatments are rather different"*. Then, offered a third folder for TTX then senktide:
+*"no ttx then senktide for now. just treat1 = senk or ttx"*.
 
-## What the split meets
+## Ruled
+
+- Two studies, sorted by the first treatment after baseline: senktide or TTX.
+- No TTX-then-senktide study for now.
+
+## What that gives
 
 Counted from `regions.csv` of the 2026-09-23 export (archived, 66 recordings). The next export may
 hold others.
 
-| group | TTX, no senktide | senktide, no TTX | TTX then senktide | recordings |
+| group | first treatment senktide | first treatment TTX, no senktide later | first treatment TTX, senktide later | recordings |
 |---|---|---|---|---|
-| DI | 10 | 6 | 1 | 17 |
+| DI | 6 | 10 | 1 | 17 |
 | OVX | 8 | 8 | 1 | 17 |
-| MALE | 7 | 5 | 1 | 13 |
-| ORX | 8 | 10 | 1 | 19 |
-| all | 33 | 29 | 4 | 66 |
+| MALE | 5 | 7 | 1 | 13 |
+| ORX | 10 | 8 | 1 | 19 |
+| all | 29 | 33 | 4 | 66 |
 
-The four recordings with TTX then senktide are the open part. They can go in the TTX folder, in a
-folder of their own, or be read in TTX up to the senktide period. They do not belong in a senktide
-folder as if senktide were the only treatment, because their senktide is given in or after TTX.
+## Open: the four recordings in the third column
 
-Which recordings a folder holds is Tony's and the producer's, so a split is two or three export
-folders, not a filter here.
+The ruling can be read two ways: they are TTX recordings, since TTX came first (37 TTX), or they
+are left out (33 TTX). The session took the first reading and asked Tony.
+
+Which recordings a folder holds is Tony's and the producer's, so this is two export folders per
+threshold, not a filter here. A session drafts the request and Tony posts it (ADR-0007).
 
 ## Names
 
-Tables in `current_export.toml` are named treatments, threshold, export date. For this study that
-gives `senktide_4x_<date>`, `ttx_4x_<date>` and, if it gets its own folder, `ttx-then-senktide_4x_<date>`,
-each with a 3x table. The archived tables `senktide`, `ttx` and `senktide_ttx` already exist, so the
-date is what tells them apart.
+Tables in `current_export.toml` are named treatments, threshold, export date: `senktide_4x_<date>`
+and `ttx_4x_<date>`, each with a 3x table. The archived tables `senktide`, `ttx` and `senktide_ttx`
+already exist, so the date is what tells them apart.
