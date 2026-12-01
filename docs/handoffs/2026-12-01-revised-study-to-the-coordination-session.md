@@ -36,8 +36,19 @@ no count of removed events, at Tony's request; do not put one back.
 - **Slow events cut off by the end of a recording.** One is in this set (`20261020_434`, ROI 2,
   3433.9 s). Ruled 2026-12-01, it stays in this set:
   [todo](../todo/2026-11-30-slow-events-cut-off-by-the-end-of-the-recording.md).
-- **Contract revision 12**, #950: a green draft, not merged.
-- **The bench range ADR**, #947: merges as Proposed on 2026-12-01 (Tony); its open points remain his.
+- **Contract revision 12**, #950: merged 2026-12-01.
+- **The bench range ADR**, #947: merged as Proposed. The review, its three questions for Tony and the
+  audit's open items: [record](../learned/runs/2026-12-01-bench-adr-review/README.md).
+
+## State at session close, 2026-12-01 (the machine may reboot that night)
+
+- The dataset tables above are renamed by #962: `revised_study` becomes
+  `apv-cnqx-then-gz_4x_20261130` and `revised_study_3x` becomes `apv-cnqx-then-gz_3x_20261130`.
+- #961 makes detection refuse the stale shipped settings. It also corrects the viewer page's version
+  date, which #950 left a day old and which turned CI red on `main` and every open PR.
+- `coverage.py` in the review record uses the new names, so it runs once #962 is on `main`.
+- The raster session has no run, scheduled job or unpushed work. Local branch `pilot/prb-plus-pra`
+  (2026-09-24, "never pushed") stays on WSMIP064 only.
 
 ## Rulings that bear on the first pass
 
