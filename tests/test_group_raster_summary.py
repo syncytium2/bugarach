@@ -243,11 +243,11 @@ def test_a_hand_reviewed_page_keys_only_what_it_draws(tmp_path):
     assert "field-step artifact" in plain and "no detector was run" in plain
 
 
-def test_the_steps_excluded_folder_is_drawn_with_no_red_and_counts_the_removal(tmp_path):
-    """The analysis dataset (Tony, 2026-09-15): artifacts already removed, so no
-    red — and the header says what was removed from THIS page's recordings on
-    THIS page's stream, from the producer's own record. Refused without that
-    record, and refused on the flagged copy, where it would hide marks."""
+def test_the_steps_excluded_folder_is_drawn_with_no_red_and_no_removal_line(tmp_path):
+    """The analysis dataset (Tony, 2026-09-15): artifacts already removed, so no red.
+    The header carries no count of removed events (Tony, 2026-12-01: the line read as
+    events deleted without reason). Refused without the producer's record, and refused
+    on the flagged copy, where it would hide marks."""
     d = _folder(tmp_path, manifest=None)
     (d / mod.EXCLUDED_MANIFEST).write_text(MANIFEST)  # same columns as the producer's
     assert mod.resolve_folder(str(d), steps_excluded=True) == d
@@ -260,8 +260,7 @@ def test_the_steps_excluded_folder_is_drawn_with_no_red_and_counts_the_removal(t
     removed = mod.read_removed(d)
     head = mod.header_html("MALE", "TTX", spec["members"], spec["ext"], d,
                            stream="fast", removed=removed)
-    assert "removed by the producer" in head
-    assert "2 fast events on 1 of these 2 recordings" in head and "s1: 2 events" in head
+    assert "removed" not in head and "field-step" not in head
 
     (tmp_path / "flagged_copy").mkdir()
     with pytest.raises(SystemExit):
@@ -377,13 +376,13 @@ def test_the_combined_page_still_says_no_field_step_scan_was_run(tmp_path):
     assert "slow onset" in head and "no field-step scan has been run" in head
 
 
-def test_the_combined_page_counts_both_streams_removals(tmp_path):
+def test_the_combined_page_carries_no_removal_line_either(tmp_path):
     d = _folder(tmp_path, manifest=None, combined=True)
     pages, _, _ = mod.measure(d, ("TTX",), steps_excluded=True, combined=True)
     spec = pages[("MALE", "TTX", "combined")]
     head = mod.header_html("MALE", "TTX", spec["members"], spec["ext"], d, stream="combined",
                            removed={("s1", "fast"): 2, ("s1", "slow"): 1})
-    assert "3 fast+slow events on 1 of these 2 recordings" in head
+    assert "slow onset" in head and "removed" not in head
 
 
 def test_pages_and_figures_run_fast_slow_combined():
