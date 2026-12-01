@@ -10,7 +10,7 @@ per-ROI onset rates. The functions are those of the measuring tools
 (`tools/measure_jitter_correlogram.py`, `tools/measure_coordination_rates.py`); nothing is
 re-derived here.
 
-Reads `revised_study` (4 x sigma_est) and `revised_study_3x` by name, the three streams the export
+Reads `apv-cnqx-then-gz_4x_20261130` (4 x sigma_est) and `apv-cnqx-then-gz_3x_20261130` by name, the three streams the export
 carries (fast, slow and combined; ADR-0023), and each recording's **baseline analysis window only**
 (`assess_folder.generation_window`). The window read is written into the record per recording.
 Recordings are pooled three ways: all of them, DI and MALE. That split describes the data for
@@ -31,7 +31,7 @@ REPO = HERE.parents[3]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "tools"))
 
-ROLES = {"4x": "revised_study", "3x": "revised_study_3x"}
+ROLES = {"4x": "apv-cnqx-then-gz_4x_20261130", "3x": "apv-cnqx-then-gz_3x_20261130"}
 STREAMS = ("fast", "slow", "combined")
 SEED = 20261112
 

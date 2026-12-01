@@ -25,7 +25,7 @@ from bugarach.assess_folder import generation_window  # noqa: E402
 from bugarach.groups import in_group_order  # noqa: E402
 from bugarach.io import load_folder  # noqa: E402
 
-ROLES = {"4x": "revised_study", "3x": "revised_study_3x"}
+ROLES = {"4x": "apv-cnqx-then-gz_4x_20261130", "3x": "apv-cnqx-then-gz_3x_20261130"}
 STREAMS = ("fast", "slow", "combined")
 K = 3  # lag bins: 0, 0.1 and 0.2 s
 

@@ -3427,6 +3427,7 @@ session's work is not a sweep.
 - **Rewritten:** 2026-12-01, same 24 files in both places, with `--pairs5`: fireflies' PAIRS5 before/after windows drawn beside the scored window (Tony's ruling, relayed by 064 fireflies: a review raster marks both regimes). Rewritten again the same day (#954): the PDFs are vector, and the header carries no removed-events line, at Tony's request.
 
 ### darkroom/bugarach/2026-12-01-revised-study-baseline/ — baseline onset timing on the revised DI and MALE export, 4x and 3x, and the paired simulations (WSMIP064/revised-first-pass)
+- **Also wrote, 2026-12-01:** `runs/2026-12-01-revised-study-first-pass/` (the run folder, session scratch, the local board and a git bundle, before an expected reboot). Released at write.
 - **Claimed:** 2026-12-01, before the write. Tony: "estimate time required. then go".
 - **Writes:** one page per stream from `docs/learned/runs/2026-12-01-revised-study-baseline/page.py`; `paired/{4x,3x}/`, one page per stream (fast, slow) from `docs/learned/runs/2026-12-01-revised-study-twins/page.py`, with the full twin records; `stage1-4x/` and `stage1-3x/`. On `revised_study` and `revised_study_3x`, read by name. Darkroom only: real recordings.
 - **Released:** 2026-12-01, at write.
