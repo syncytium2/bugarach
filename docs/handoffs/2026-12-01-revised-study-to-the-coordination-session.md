@@ -6,10 +6,10 @@
 
 ## The data
 
-- Two tables in `current_export.toml`: `revised_study` (threshold 4 x sigma_est) and
-  `revised_study_3x`. Both name interface2's 20261130 folders: 14 recordings, 7 DI and 7 MALE.
+- Two tables in `current_export.toml`: `apv-cnqx-then-gz_4x_20261130` (threshold 4 x sigma_est) and
+  `apv-cnqx-then-gz_3x_20261130`. Both name interface2's 20261130 folders: 14 recordings, 7 DI and 7 MALE.
   They supersede `full_study` and `full_study_3x` (20261123).
-- **`revised_study` is the default** (Tony, 2026-12-01, later the same day). `revised_study_3x` is
+- **`apv-cnqx-then-gz_4x_20261130` is the default** (Tony, 2026-12-01, later the same day). `apv-cnqx-then-gz_3x_20261130` is
   read by name. The older lab folders are `archive`, and opening one needs `BUGARACH_REPRODUCE`.
 - `20261020_434` ends at 3434.9 s, inside gabazine. `20261020_439` ends at 2399.9 s, with no gabazine.
 - Human review blanked 1,496 events; `review_blanked_excluded.tsv` in the folder lists them. The
