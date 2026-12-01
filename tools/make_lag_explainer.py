@@ -15,7 +15,7 @@ N ROIs at one frame give at most m N^2 / 2 pairs over 2.5 dt N^2 (b T + m)^2 / T
 at m = b T; N and T cancel. It assumes a constant background and one onset per ROI per event.
 
 The lag plot is ``measure_jitter_correlogram.pairs`` (observed cross-ROI onset pairs over chance,
-minus 1). A diamond on the axis marks 0.2 s: the first three bins (0, 0.1 and 0.2 s) are the ones the y axis of the
+minus 1). Each lag plot's inset expands ±0.5 s, with diamonds at ±0.2 s: the first three bins (0, 0.1 and 0.2 s) are the ones the y axis of the
 background-against-excess figure sums (``2026-12-01-revised-study-baseline/background_vs_excess.py``).
 The background in each raster's label counts the onsets not planted as event members; on real
 recordings it is estimated, by subtracting the coordinated share. No recording is read.
@@ -71,7 +71,7 @@ def draw(path: Path):
 
     plt.rcParams["font.size"] = 8
     fig, axes = plt.subplots(4, 3, figsize=(8.5, 11), sharex="col",
-                             gridspec_kw={"width_ratios": [1.9, 1, 1]})
+                             gridspec_kw={"width_ratios": [1.6, 1.4, 1]})
     ceil_b = np.geomspace(0.08, 12, 200)
     for i, (bg, members, jitter, times) in enumerate(ROWS):
         trains, n_bg, L = simulate(bg, members, jitter, times, np.random.RandomState(SEED + i))
@@ -94,22 +94,31 @@ def draw(path: Path):
         raster.set(xlim=(0, T_SEC), ylim=(0.2, N_ROI + 0.8), yticks=[1, 20, 40])
         raster.set_ylabel(f"ROI ({N_ROI})\nbackground {n_bg / N_ROI / (T_SEC / 60):.2g}\n"
                           "onsets per min per ROI")
-        # the last of the three summed bins; a mark on the axis, not shading
-        lag.plot(0.2, 0, "D", color="k", ms=4, clip_on=False, zorder=5,
-                 transform=lag.get_xaxis_transform())
-        lag.axhline(0, color="#999", lw=0.8, zorder=1)
-        edges = (np.arange(LAG_SHOWN + 2) - 0.5) * mjc.DT
-        lag.stairs(x[:LAG_SHOWN + 1], edges, baseline=0, fill=True, color="k")
+        # Two-sided: pairs are unordered, so the measured lags 0..3 s are mirrored about 0.
+        two = np.concatenate([x[LAG_SHOWN:0:-1], x[:LAG_SHOWN + 1]])
+        edges = (np.arange(2 * LAG_SHOWN + 2) - LAG_SHOWN - 0.5) * mjc.DT
+        top = max(two.max() * 1.08, 20.0)
+        inset = lag.inset_axes([0.66, 0.42, 0.34, 0.54])  # the peak, time axis expanded
+        for ax in (lag, inset):
+            ax.axhline(0, color="#999", lw=0.8, zorder=1)
+            ax.stairs(two, edges, baseline=0, fill=True, color="k")
+            ax.set_ylim(-0.05 * top - 1, top)
         lag.set_xlim(edges[0], edges[-1])
-        top = max(x[:LAG_SHOWN + 1].max() * 1.08, 20.0)
-        lag.set_ylim(-0.05 * top - 1, top)
+        inset.set_xlim(-0.55, 0.55)
+        inset.set_xticks([-0.5, 0, 0.5], ["−0.5", "0", "0.5"])
+        inset.set_yticks([])
+        inset.tick_params(labelsize=6.5, length=2, pad=3)
+        inset.spines[["top", "right", "left"]].set_visible(False)
+        # 0.2 s: the last of the three summed bins, marked on the axis
+        inset.plot([-0.2, 0.2], [0, 0], "D", color="k", ms=3, clip_on=False, zorder=5, ls="",
+                   transform=inset.get_xaxis_transform())
         lag.set_ylabel("excess onset pairs\n(observed / chance − 1)")
         for ax in axes[i]:
             ax.spines[["top", "right"]].set_visible(False)
     ticks = [0, 15, 30, 45, 60]
     axes[3, 0].set_xticks(ticks, ["0s", "15s", "30s", "45s", "1m"])
     axes[3, 0].set_xlabel("time")
-    axes[3, 1].set_xticks([0, 1, 2, 3])
+    axes[3, 1].set_xticks([-3, 0, 3], ["−3", "0", "3"])
     axes[3, 1].set_xlabel("lag between onsets\nin two ROIs (s)")
     axes[3, 2].set_xticks([0.1, 0.5, 2, 10], ["0.1", "0.5", "2", "10"])
     axes[3, 2].set_xlabel("background: onsets per\nmin per ROI (log scale)")
