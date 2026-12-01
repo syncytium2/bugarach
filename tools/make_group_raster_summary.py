@@ -133,6 +133,7 @@ BLOCK_GAP_PX = 6
 LANE_PX = 13
 LANE_PAD_PX = 6  # above and below a lane block's rows; lane_panel's own floor is set aside
 REGION_PX = 14   # two strips in one lane: the period, and the window scored
+REGION_PAIRS_PX = 22  # three strips, with --pairs5: the period, the window scored, PAIRS5
 AXIS_PX = 30     # what the bottom raster adds for the page's one x-axis
 
 #: No padding above or below a panel. Bokeh's default border is the white band
@@ -163,6 +164,7 @@ def read_removed(folder: Path) -> dict[tuple[str, str], int]:
         for row in csv.DictReader(fh, delimiter="\t"):
             out[(row["slice_id"], str(row["stream"]).strip().lower())] += 1
     return out
+
 
 
 def resolve_folder(explicit: str | None, *, unscanned: bool = False,
@@ -604,8 +606,53 @@ def call_lanes(calls_csv: Path, variant: str = "own_floor"):
             for key, per in acc.items()}
 
 
+#: PAIRS5 geometry (Tony, 2026-11-04; interface2 `if2_pair_windows`): 5-minute windows and a
+#: 2-minute solution delay after a treatment's onset.
+PAIRS5_WIN_S = 300.0
+PAIRS5_DELAY_S = 120.0
+
+
+def pairs5_windows(sl) -> list[tuple[float, float, str, int]]:
+    """The fireflies before/after windows of one recording, from its own period table.
+
+    ``(start, end, window_id, pair_id)``: ``base_last5`` and ``t1_first5`` (pair 1),
+    ``t1_last5`` and ``t2_first5`` (pair 2). Baseline's last 5 min run back from its end;
+    a treatment's first 5 min start 2 min after its onset; treatment 1's last 5 min run
+    back from its end and never start before its delayed onset. Each window is clipped to
+    its period. A recording missing any of the four (one that stops before treatment 2)
+    gets none, as fireflies' export leaves it out. The raw period bounds are used,
+    not the scored window: that is the regime's definition (Tony, 2026-12-01).
+    """
+    regs = sorted(sl.regions or [], key=lambda r: float(r.start_sec))
+    base = next((i for i, r in enumerate(regs) if (r.name or "").strip() == "baseline"), None)
+    if base is None:
+        return []
+    t1 = regs[base + 1] if base + 1 < len(regs) else None
+    t2 = regs[base + 2] if base + 2 < len(regs) else None
+    b = regs[base]
+    out = []
+    b0, b1 = float(b.start_sec), float(b.end_sec)
+    out.append((max(b0, b1 - PAIRS5_WIN_S), b1, "base_last5", 1))
+    if t1 is not None:
+        s, e = float(t1.start_sec), float(t1.end_sec)
+        a = s + PAIRS5_DELAY_S
+        if a < e:
+            out.append((a, min(e, a + PAIRS5_WIN_S), "t1_first5", 1))
+            out.append((max(a, e - PAIRS5_WIN_S), e, "t1_last5", 2))
+    if t2 is not None:
+        s, e = float(t2.start_sec), float(t2.end_sec)
+        a = s + PAIRS5_DELAY_S
+        if a < e:
+            out.append((a, min(e, a + PAIRS5_WIN_S), "t2_first5", 2))
+    # ALL FOUR OR NONE. fireflies' export gate leaves out a recording without both pairs
+    # (20261020_439 stops at the end of treatment 1); drawing its first pair would say it was
+    # compared when it was not.
+    return out if len(out) == 4 else []
+
+
 def build_page(members, *, ext, manifest, width: int, stream: str,
-               lanes=None, not_run=(), lane_px: int = None, roi_px: int = None):
+               lanes=None, not_run=(), lane_px: int = None, roi_px: int = None,
+               pairs5: bool = False, svg: bool = False):
     """Regions over detector lanes over raster, for ONE stream, per recording."""
     from bugarach.detect_folder import folder_analysis_windows
     from bugarach.ui.app import _time_axis_hook
@@ -623,9 +670,11 @@ def build_page(members, *, ext, manifest, width: int, stream: str,
         # comparison a constant row height exists to make honest.
         _, wins = folder_analysis_windows(sl)
         panels = [region_lane_panel(sl.regions, ext=ext, width=width,
-                                    height=REGION_PX, shift=anchor,
+                                    height=REGION_PAIRS_PX if pairs5 else REGION_PX,
+                                    shift=anchor,
                                     ydim=f"region_{sl.slice_id}",
-                                    analysis=[(w.win_start, w.win_end) for w in wins])]
+                                    analysis=[(w.win_start, w.win_end) for w in wins],
+                                    pairs=pairs5_windows(sl) if pairs5 else None)]
         for sname in (stream,):
             st = sl.streams.get(sname)
             if st is None:
@@ -694,6 +743,12 @@ def build_page(members, *, ext, manifest, width: int, stream: str,
     # box zoom and the Ctrl+wheel zoom (`ui.navigate`), in time only (ADR-0016).
     for p in flat:
         p.opts(hooks=[_time_axis_hook, navigation_hook])
+        if svg:
+            # VECTOR, for the printed copy only. Each mark becomes an SVG element, which
+            # prints as vector but makes the interactive page slow to zoom and pan.
+            # MERGED WITH TIGHT, not in place of it: backend_opts replaces as a whole, and
+            # without the zero borders a 22 px period lane is all border and draws nothing.
+            p.opts(backend_opts={**TIGHT, "plot.output_backend": "svg"})
     return blocks, red_drawn
 
 
@@ -727,13 +782,14 @@ def page_title(group: str, members) -> str:
         f"{present.count(g)} {g}" for g in in_group_order(present)) + " recordings"
 
 
-def block_heights(slice_id: str, n_rois: int) -> tuple[int, int]:
+def block_heights(slice_id: str, n_rois: int,
+                  region_px: int = REGION_PX) -> tuple[int, int]:
     """(data height, label height) for one block, in px.
 
     The label height is the larger of the two: an id longer than its block gets
     the room it needs as whitespace below the raster, never as a taller raster.
     """
-    data = REGION_PX + raster_px(n_rois)
+    data = region_px + raster_px(n_rois)
     return data, max(data, int(len(slice_id) * LABEL_PX_PER_CHAR) + 6)
 
 
@@ -742,7 +798,7 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
                 excluded=(), note=None, removed: dict | None = None,
                 detections: Path | None = None, roi_px: int | None = None,
                 floors: dict | None = None, figure: int | None = None,
-                hand_reviewed: bool = False) -> str:
+                hand_reviewed: bool = False, pairs5: bool = False) -> str:
     """The key, and the provenance. Outside every plot, per the conventions.
 
     ``hand_reviewed`` is a finished page of a reviewed folder: its key names only what is
@@ -751,7 +807,7 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
     ``floors`` (from :func:`read_floors`) adds each recording's own floor per window, in
     co-active ROIs, as a header line: a floor is a number about the window, and nothing is drawn
     on the raster."""
-    from bugarach.ui.diagnostic import MARKED_INK, RASTER_INK, REGION_FILL
+    from bugarach.ui.diagnostic import MARKED_INK, PAIR_INK, RASTER_INK, REGION_FILL
 
     def chip(colour, label):
         return (f"<span style='display:inline-block;width:11px;height:11px;"
@@ -784,21 +840,12 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
         scan_key = ("<b style='color:#b00'>⚠ no field-step scan has been run on this "
                     "folder</b> (the producer's export report says UNCHECKED) — nothing "
                     "is marked, and the absence of red is not evidence of a clean cohort")
-    elif removed is not None:
-        # No red here either, for the opposite reason: the artifacts were found
-        # and taken out. The count is this page's recordings on this page's
-        # stream, so a reader can see what the clean page cost. The combined page
-        # holds both streams' onsets, so it counts both.
-        sources = ("fast", "slow") if stream == "combined" else (stream,)
-        hit = sorted((sl.slice_id, sum(removed.get((sl.slice_id, s), 0) for s in sources))
-                     for sl, _ in members)
-        hit = [(sid, k) for sid, k in hit if k]
-        n = sum(k for _, k in hit)
-        where = (" — " + ", ".join(f"{sid}: {k} events" for sid, k in hit)) if hit else ""
-        scan_key = (f"<b>field-step artifacts removed by the producer</b>: {n} "
-                    f"{'+'.join(sources)} events on {len(hit)} of these {len(members)} "
-                    f"recordings{where} (listed in {EXCLUDED_MANIFEST}); nothing on this "
-                    f"page is marked")
+    # A FOLDER WHOSE ARTIFACTS WERE ALREADY TAKEN OUT GETS NO LINE ABOUT IT. Until 2026-12-01
+    # the header counted "field-step artifacts removed by the producer" and, briefly, events
+    # "removed by human review". Tony, on the revised-study pages: "that line will get me
+    # hanged. Very poorly worded and sounds like I just deleted events" — a count of
+    # removals with no account of why reads as data thrown away. What was excluded and why is
+    # the producer's README and manifest, which travel with the folder; the page draws events.
     if stream == "combined":
         # The second ink means the slow label here, and nothing else on this page.
         event_key = chip(RASTER_INK, "fast onset")
@@ -808,8 +855,8 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
             red_key += f"<div style='margin:3px 0 0'>{scan_key}</div>"
     elif scan_key:
         red_key = scan_key
-    elif hand_reviewed:
-        red_key = ""
+    elif hand_reviewed or removed is not None:
+        red_key = ""  # no red can be drawn, so no red in the key
     from bugarach.ui.app import COLORS, TITLES
 
     if ran:
@@ -852,6 +899,21 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
                       "(co-active ROIs; floor + 1 is one more): " + " &nbsp;·&nbsp; ".join(per)
                       + "</div>")
     fig = f"Figure {figure}. " if figure else ""
+    if pairs5:
+        scored_key = chip("#222222", "the window bugarach scores (coordination: 2-min solution "
+                                     "delay, 15–20 min), under its period bar")
+        pairs_key = (
+            "<div style='margin:4px 0 0;color:#444'>bottom strip, fireflies before/after "
+            "windows (PAIRS5, 5 min, 2-min solution delay; hover for the name): &nbsp; "
+            + chip(PAIR_INK[1], "pair 1: base_last5 → t1_first5") + " &nbsp; "
+            + chip(PAIR_INK[2], "pair 2: t1_last5 → t2_first5")
+            + " &nbsp; <span style='color:#777'>t1_last5 runs back from the end of the whole "
+              "treatment-1 period, not from the end of the scored window; a recording without "
+              "all four windows has none, as fireflies leaves it out</span></div>")
+    else:
+        scored_key = chip("#222222", "the window actually scored, along the bottom of its "
+                                     "period bar")
+        pairs_key = ""
     return (
         f"<div style='font:13px system-ui,sans-serif;color:#111;margin:0 0 6px'>"
         f"<b style='font-size:16px'>{fig}{page_title(group, members)} · {treatment} · "
@@ -864,14 +926,91 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
         f"</div>"
         f"{note_html}"
         f"<div style='margin:4px 0 0;color:#444'>regions: {regions} &nbsp;&nbsp; "
-        f"{chip('#222222', 'the window actually scored, along the bottom of its period bar')}"
+        f"{scored_key}"
         f"</div>"
+        f"{pairs_key}"
         f"{det_key}"
         f"<div style='margin:5px 0 0;color:#777;font-size:11px'>"
         f"{folder.name}{src} &nbsp;·&nbsp; extent {ext[0] / 60:.0f}m to +{ext[1] / 60:.0f}m, "
         f"the full recorded length of the longest recording &nbsp;·&nbsp; "
         f"raster height is proportional to ROI count ({roi_px or RASTER_PX_PER_ROI} px per ROI); "
         f"slice id at the left of each recording</div></div>")
+
+
+#: The PDF's plots are bitmaps (bokeh draws on a canvas), embedded at this device pixel
+#: ratio. At 1 a raster row is 3 image pixels and a phone zoom shows blocks (Tony,
+#: 2026-12-01, reviewing the first revised-study PDFs on his phone); at 4 it is 12.
+PDF_SCALE = 4
+
+
+def render_pdf(html_path: Path, out: Path, *, scale: int = PDF_SCALE,
+               width: int = PAGE_PX) -> bool:
+    """One tall PDF page of the whole figure. False when no browser is available."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return False
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={"width": width + 300, "height": 1200},
+                                    device_scale_factor=scale)
+            page.goto(html_path.resolve().as_uri())
+            page.wait_for_timeout(2500)  # bokeh draws after load
+            height = page.evaluate("document.documentElement.scrollHeight")
+            tmp = out.with_name(out.name + ".part")
+            page.pdf(path=str(tmp), width=f"{width + 300}px", height=f"{height + 40}px",
+                     print_background=True)
+            browser.close()
+        os.replace(tmp, out)  # write-then-replace, as for the page: out is in Dropbox
+        return True
+    except Exception as exc:  # a missing PDF must not cost the page
+        print(f"(no PDF: {exc})", file=sys.stderr)
+        return False
+
+
+def _assemble(a, group, treatment, stream, spec, *, manifest, lanes, not_run, ran, removed,
+              floors, figure, folder, svg: bool = False):
+    """Header and one block per recording, as Panel items; and the red marks drawn."""
+    import panel as pn
+
+    blocks, red = build_page(spec["members"], ext=spec["ext"],
+                             manifest=manifest, width=a.width, stream=stream,
+                             lanes=lanes, not_run=not_run, lane_px=a.lane_px,
+                             roi_px=a.roi_px, pairs5=a.pairs5, svg=svg)
+    items = [pn.pane.HTML(header_html(group, treatment, spec["members"],
+                                      spec["ext"], folder, stream=stream,
+                                      unscanned=a.unscanned, ran=ran,
+                                      not_run=not_run, excluded=a.exclude,
+                                      detections=a.detections, note=a.note,
+                                      removed=removed, roi_px=a.roi_px,
+                                      floors=floors, figure=figure,
+                                      hand_reviewed=a.hand_reviewed,
+                                      pairs5=a.pairs5))]
+    for sl, panels in blocks:
+        # THE ID, ROTATED, IN ITS OWN COLUMN — an HTML block and not the
+        # raster's y-label. As a y-label it is clipped to the plot's height:
+        # at 116 px it came out as "0240827a55", and a truncated identifier
+        # still looks like an answer. Its own column is as tall as the id
+        # needs, and a block shorter than that gets the difference as space.
+        st = sl.streams.get(stream)
+        # On a page holding every group, each row says which group it is.
+        row_id = row_label(sl, all_groups=group == ALL_GROUPS)
+        data_h, label_h = block_heights(row_id, st.n_rois if st else 0,
+                                        region_px=REGION_PAIRS_PX if a.pairs5 else REGION_PX)
+        label = pn.pane.HTML(
+            f"<div style='height:{label_h}px;width:{LABEL_COL_PX}px;"
+            f"display:flex;align-items:center;justify-content:center'>"
+            f"<span style='writing-mode:vertical-rl;transform:rotate(180deg);"
+            f"font:600 10px system-ui,sans-serif;color:#111;white-space:nowrap'>"
+            f"{row_id}</span></div>",
+            width=LABEL_COL_PX, height=label_h, margin=(0, 0, 0, 0))
+        col = [pn.pane.HoloViews(p, margin=0, linked_axes=True) for p in panels]
+        if label_h > data_h:
+            col.append(pn.Spacer(height=label_h - data_h, margin=0))
+        items.append(pn.Row(label, pn.Column(*col, margin=0),
+                            margin=(0, 0, BLOCK_GAP_PX, 0)))
+    return items, red
 
 
 def main(argv=None) -> int:
@@ -881,6 +1020,11 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None,
                     help="destination directory (default: the darkroom)")
     ap.add_argument("--also", default=None, help="write a second copy here")
+    ap.add_argument("--pairs5", action="store_true",
+                    help="also mark fireflies' 5-min before/after windows (PAIRS5: base_last5, "
+                         "t1_first5, t1_last5, t2_first5) in a strip below the scored window, "
+                         "computed from the folder's own period table (Tony, 2026-12-01: a review "
+                         "raster marks both timing regimes)")
     ap.add_argument("--treatments", nargs="+", default=list(DEFAULT_TREATMENTS),
                     help=f"one page per group per treatment (default: "
                          f"{' '.join(DEFAULT_TREATMENTS)})")
@@ -927,6 +1071,12 @@ def main(argv=None) -> int:
                     help="device pixel ratio of the flat PNG (default 3; 6 doubles it — "
                          "Tony, 2026-09-21. A tall page can reach Chromium's ~16k px "
                          "screenshot limit)")
+    ap.add_argument("--pdf", action="store_true",
+                    help="also write a one-page .pdf beside each page (needs playwright "
+                         "chromium)")
+    ap.add_argument("--pdf-scale", type=int, default=PDF_SCALE,
+                    help=f"device pixel ratio the plots are embedded at in the PDF (default "
+                         f"{PDF_SCALE}; at 1 a phone zoom breaks the rows into blocks)")
     ap.add_argument("--roi-px", type=int, default=None,
                     help=f"raster height per ROI in px (default {RASTER_PX_PER_ROI}). "
                          f"Still proportional to the ROI count, so ink density reads the "
@@ -1045,43 +1195,11 @@ def main(argv=None) -> int:
             continue
         # Numbered in the order the run writes them (CLAUDE.md: number every figure).
         figure += 1
-        blocks, red = build_page(spec["members"], ext=spec["ext"],
-                                 manifest=manifest, width=a.width, stream=stream,
-                                 lanes=lanes, not_run=not_run, lane_px=a.lane_px,
-                                 roi_px=a.roi_px)
-        total_red += red
         html = dest / names[(group, treatment, stream)]
-
-        items = [pn.pane.HTML(header_html(group, treatment, spec["members"],
-                                          spec["ext"], folder, stream=stream,
-                                          unscanned=a.unscanned, ran=ran,
-                                          not_run=not_run, excluded=a.exclude,
-                                          detections=a.detections, note=a.note,
-                                          removed=removed, roi_px=a.roi_px,
-                                          floors=floors, figure=figure,
-                                          hand_reviewed=a.hand_reviewed))]
-        for sl, panels in blocks:
-            # THE ID, ROTATED, IN ITS OWN COLUMN — an HTML block and not the
-            # raster's y-label. As a y-label it is clipped to the plot's height:
-            # at 116 px it came out as "0240827a55", and a truncated identifier
-            # still looks like an answer. Its own column is as tall as the id
-            # needs, and a block shorter than that gets the difference as space.
-            st = sl.streams.get(stream)
-            # On a page holding every group, each row says which group it is.
-            row_id = row_label(sl, all_groups=group == ALL_GROUPS)
-            data_h, label_h = block_heights(row_id, st.n_rois if st else 0)
-            label = pn.pane.HTML(
-                f"<div style='height:{label_h}px;width:{LABEL_COL_PX}px;"
-                f"display:flex;align-items:center;justify-content:center'>"
-                f"<span style='writing-mode:vertical-rl;transform:rotate(180deg);"
-                f"font:600 10px system-ui,sans-serif;color:#111;white-space:nowrap'>"
-                f"{row_id}</span></div>",
-                width=LABEL_COL_PX, height=label_h, margin=(0, 0, 0, 0))
-            col = [pn.pane.HoloViews(p, margin=0, linked_axes=True) for p in panels]
-            if label_h > data_h:
-                col.append(pn.Spacer(height=label_h - data_h, margin=0))
-            items.append(pn.Row(label, pn.Column(*col, margin=0),
-                                margin=(0, 0, BLOCK_GAP_PX, 0)))
+        items, red = _assemble(a, group, treatment, stream, spec, manifest=manifest,
+                               lanes=lanes, not_run=not_run, ran=ran, removed=removed,
+                               floors=floors, figure=figure, folder=folder)
+        total_red += red
 
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td) / "p.html"
@@ -1102,6 +1220,21 @@ def main(argv=None) -> int:
                     shot = None
                     print("(no PNG: pip install playwright && python -m playwright "
                           "install chromium)", file=sys.stderr)
+            pdf = None
+            if a.pdf:
+                # THE PDF IS VECTOR: the same page built again with every plot drawn as SVG
+                # (Tony, 2026-12-01, on the first PDFs: "PDF is vector?" — they were canvas
+                # bitmaps). The interactive page keeps the canvas, which zooms fast.
+                vec, _ = _assemble(a, group, treatment, stream, spec, manifest=manifest,
+                                   lanes=lanes, not_run=not_run, ran=ran, removed=removed,
+                                   floors=floors, figure=figure, folder=folder, svg=True)
+                vtmp = Path(td) / "v.html"
+                pn.Column(*vec, margin=(0, 0, 0, SCROLL_GUTTER_PX)).save(str(vtmp))
+                pdf = html.with_suffix(".pdf")
+                if not render_pdf(vtmp, pdf, scale=a.pdf_scale, width=a.width):
+                    pdf = None
+                    print("(no PDF: pip install playwright && python -m playwright "
+                          "install chromium)", file=sys.stderr)
             from bugarach.ui.navigate import add_navigation
             tmp.write_text(add_navigation(tmp.read_text(encoding="utf-8")),
                            encoding="utf-8")
@@ -1109,6 +1242,8 @@ def main(argv=None) -> int:
         written.append(html)
         if shot is not None:
             written.append(shot)
+        if pdf is not None:
+            written.append(pdf)
         print(f"  {group:9s} {treatment:9s} {len(spec['members']):2d} recording(s), "
               f"{red:3d} red, extent {spec['ext'][0] / 60:+.0f}m..{spec['ext'][1] / 60:+.0f}m")
 

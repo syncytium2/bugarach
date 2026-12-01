@@ -243,11 +243,11 @@ def test_a_hand_reviewed_page_keys_only_what_it_draws(tmp_path):
     assert "field-step artifact" in plain and "no detector was run" in plain
 
 
-def test_the_steps_excluded_folder_is_drawn_with_no_red_and_counts_the_removal(tmp_path):
-    """The analysis dataset (Tony, 2026-09-15): artifacts already removed, so no
-    red — and the header says what was removed from THIS page's recordings on
-    THIS page's stream, from the producer's own record. Refused without that
-    record, and refused on the flagged copy, where it would hide marks."""
+def test_the_steps_excluded_folder_is_drawn_with_no_red_and_no_removal_line(tmp_path):
+    """The analysis dataset (Tony, 2026-09-15): artifacts already removed, so no red.
+    The header carries no count of removed events (Tony, 2026-12-01: the line read as
+    events deleted without reason). Refused without the producer's record, and refused
+    on the flagged copy, where it would hide marks."""
     d = _folder(tmp_path, manifest=None)
     (d / mod.EXCLUDED_MANIFEST).write_text(MANIFEST)  # same columns as the producer's
     assert mod.resolve_folder(str(d), steps_excluded=True) == d
@@ -260,8 +260,7 @@ def test_the_steps_excluded_folder_is_drawn_with_no_red_and_counts_the_removal(t
     removed = mod.read_removed(d)
     head = mod.header_html("MALE", "TTX", spec["members"], spec["ext"], d,
                            stream="fast", removed=removed)
-    assert "removed by the producer" in head
-    assert "2 fast events on 1 of these 2 recordings" in head and "s1: 2 events" in head
+    assert "removed" not in head and "field-step" not in head
 
     (tmp_path / "flagged_copy").mkdir()
     with pytest.raises(SystemExit):
@@ -377,13 +376,13 @@ def test_the_combined_page_still_says_no_field_step_scan_was_run(tmp_path):
     assert "slow onset" in head and "no field-step scan has been run" in head
 
 
-def test_the_combined_page_counts_both_streams_removals(tmp_path):
+def test_the_combined_page_carries_no_removal_line_either(tmp_path):
     d = _folder(tmp_path, manifest=None, combined=True)
     pages, _, _ = mod.measure(d, ("TTX",), steps_excluded=True, combined=True)
     spec = pages[("MALE", "TTX", "combined")]
     head = mod.header_html("MALE", "TTX", spec["members"], spec["ext"], d, stream="combined",
                            removed={("s1", "fast"): 2, ("s1", "slow"): 1})
-    assert "3 fast+slow events on 1 of these 2 recordings" in head
+    assert "slow onset" in head and "removed" not in head
 
 
 def test_pages_and_figures_run_fast_slow_combined():
@@ -473,3 +472,40 @@ def test_a_lane_with_hover_lines_puts_them_on_the_lane_only():
     assert rects and rects[0].dimension_values("call").tolist() == ["15 participants",
                                                                    "4 participants"]
     assert not [el for el in plain if isinstance(el, hv.Rectangles) and el.vdims]
+
+
+def _regions(*bounds):
+    from types import SimpleNamespace
+
+    names = ("baseline", "APV+CNQX", "gabazine", "high K+")
+    return SimpleNamespace(regions=[SimpleNamespace(name=n, start_sec=a, end_sec=b)
+                                    for n, (a, b) in zip(names, bounds)])
+
+
+def test_pairs5_windows_follow_the_raw_periods_not_the_scored_window():
+    """The fireflies windows (Tony, 2026-12-01). On 20261026_455's geometry t1_last5 is
+    40-45 min, the last 5 min of the whole APV+CNQX period; the scored window ends at 42."""
+    sl = _regions((0, 1200), (1200, 2700), (2700, 4200), (4200, 4500))
+    assert mod.pairs5_windows(sl) == [
+        (900.0, 1200.0, "base_last5", 1), (1320.0, 1620.0, "t1_first5", 1),
+        (2400.0, 2700.0, "t1_last5", 2), (2820.0, 3120.0, "t2_first5", 2)]
+
+
+def test_pairs5_windows_are_all_four_or_none():
+    """A recording that stops at the end of treatment 1 (20261020_439) is left out of
+    fireflies' export, so it gets no windows rather than a first pair alone."""
+    assert mod.pairs5_windows(_regions((0, 1200), (1200, 2400))) == []
+
+
+def test_pairs5_strip_carries_the_window_name_for_hover():
+    import holoviews as hv
+
+    from bugarach.ui.diagnostic import region_lane_panel
+
+    hv.extension("bokeh")
+    sl = _regions((0, 1200), (1200, 2700), (2700, 4200))
+    lane = region_lane_panel(sl.regions, ext=(0.0, 4200.0), analysis=[(1320, 2520)],
+                             pairs=mod.pairs5_windows(sl))
+    names = [v for el in lane if isinstance(el, hv.Rectangles) and el.vdims
+             for v in el.dimension_values("window")]
+    assert names == ["base_last5", "t1_first5", "t1_last5", "t2_first5"]
