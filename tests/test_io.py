@@ -205,6 +205,15 @@ def test_load_folder_reserved_names_are_not_recordings(tmp_path: Path):
     assert [s.slice_id for s in load_folder(d)] == ["s1"]
 
 
+def test_revision_12_tables_are_not_recordings(tmp_path: Path):
+    """thresholds.csv and roi_map.csv (spec revision 12) load as nothing, not as recordings."""
+    d = _folder(tmp_path,
+                s1="roi,time_sec\n1,1.0\n",
+                thresholds="slice_id,roi,stream,k,sigma_est,threshold\ns1,1,fast,4,0.01,0.04\n",
+                roi_map="slice_id,roi_previous,roi,previous_export\ns1,2,1,old\n")
+    assert [s.slice_id for s in load_folder(d)] == ["s1"]
+
+
 def test_load_folder_rejects_a_folder_with_no_recordings(tmp_path: Path):
     d = _folder(tmp_path, slices="slice_id,frame_interval_sec\ns1,0.05\n")
     with pytest.raises(FileNotFoundError, match="no recordings"):

@@ -28,6 +28,41 @@ Everything is CSV, UTF-8, newline-only endings, one header row. Times are
 this project's MATLAB exporter, another lab's Python, a spreadsheet exported by
 hand.
 
+> **Revision 12** (2026-11-30). **A folder can say what threshold detected each ROI, and
+> how ROI numbers changed since an earlier export.**
+>
+> No folder that conformed stops conforming. Two optional tables, both reserved names:
+> `thresholds.csv` (each ROI's threshold and the noise estimate behind it) and `roi_map.csv`
+> (old and new id of every renumbered ROI). See their sections below. Three statements
+> come with them, agreed with this lab's producer on 2026-11-30:
+>
+> - **Each threshold is independent.** A folder exported at a second threshold beside the
+>   default has the same recordings, periods and blanking, and every stream in it is at its own
+>   threshold. A screen that reads events, the dead-ROI screen here, runs on that threshold's
+>   events, so **the two folders may hold different ROIs** (Tony, 2026-12-01,
+>   [ADR 2026-12-01-5b0e](adr/2026-12-01-5b0e-each-threshold-is-independent-and-keeps-its-own-live-rois.md)).
+>   In the 20261130 pair, `20260917_411` has 29 ROIs at 4 × and 30 at 3 ×: ROI 31 has events
+>   only at 3 ×. In this lab the default is 4 × each ROI's noise estimate and the sibling is
+>   3 ×, fast and slow alike. The 4 × was chosen by eye; no rung has ground truth (Tony,
+>   2026-11-30; interface2 `docs/sigma_est_threshold_ladder.md`).
+> - **A folder ships clean.** Exclusions, field steps included, are applied before export
+>   (interface2 decisions/0036). A per-event flag column that reads 0 on every row is allowed:
+>   it says the events were screened and nothing flagged is left. A column that marks surviving
+>   events, so that the consumer would have to act on it, is not part of this contract, and a
+>   folder that needs one is a conversation with the consumer first.
+> - **Streams that partition one detector's events say how.** In this lab each slow event
+>   removes at most one custard event: the nearest by peak time not already removed, and
+>   only if the two peaks are less than 2 s apart. Slow events claim in order, so an earlier
+>   one can take the custard event nearest a later one. What remains is fast. A fast event
+>   left beside a slow one is a separate event in the producer's output, and bugarach counts
+>   it as one
+>   ([ADR 2026-11-30-4493](adr/2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md)).
+>   The detector guarantees **no minimum spacing** between two events of one ROI, and nothing
+>   may treat the smallest spacing seen in a folder as a declared dead time.
+
+<!-- Keep this comment: it stops Python-Markdown merging this blockquote into revision 11's
+     (see the comment below revision 8). -->
+
 > **Revision 11** (2026-11-14). **A recording that was not imaged without a break says
 > where the breaks are, in `imaging.csv`.**
 >
@@ -321,10 +356,13 @@ my_export/
   slices.csv          one row per recording: the frame interval, plus identity
   regions.csv         one row per treatment window
   imaging.csv         one row per imaged stretch, only for recordings with gaps
+  thresholds.csv      one row per ROI and stream: its detection threshold (revision 12)
+  roi_map.csv         one row per renumbered ROI (revision 12)
 ```
 
-**Every `.csv` is a recording except four reserved names**: `slices.csv`,
-`regions.csv` and `imaging.csv`, the input tables shown above, and `metric_dictionary.csv` — not
+**Every `.csv` is a recording except six reserved names**: `slices.csv`,
+`regions.csv`, `imaging.csv`, `thresholds.csv` and `roi_map.csv`, the input tables shown
+above, and `metric_dictionary.csv` — not
 shown, because it belongs to the *output* contract further down. It is reserved
 anyway, so that shipping it alongside the input does not read as a recording called
 "metric_dictionary".
@@ -754,6 +792,61 @@ back to back, and every call is mapped back to the real clock before it is repor
 drawn. A detector that counts coincidence in a window gets a short blank stretch at each
 seam, at least as long as its window, so the window cannot join two movies. A drawn call
 is cut at the gaps. `bugarach.imaging` does all of this, and no detector knows about gaps.
+
+### `thresholds.csv` — optional (revision 12)
+
+One row per ROI per stream per recording, for every stream the folder ships, a pooled one
+included: **the threshold that detected that ROI's events,
+and the noise estimate it was built from.** A producer whose detector sets a threshold per
+ROI from that ROI's own noise states both, so a consumer can ask whether a result follows
+the noise rather than the cells.
+
+| column | type | meaning |
+|---|---|---|
+| `slice_id` | text | which recording |
+| `roi` | text | which ROI, as in the recording file |
+| `stream` | text | which stream, as in the recording file |
+| `k` | number | the multiple of the noise estimate used as the threshold |
+| `sigma_est` | number | the ROI's noise estimate, in the units the detector thresholds |
+| `threshold` | number | the threshold applied, `k × sigma_est`, in the same units |
+
+The units are the producer's and are stated once in the folder's README. In this lab's
+export they are dF/F0. The estimate is MLspike's `spk_autosigma` at its defaults (the 3 to
+20 Hz band), one value per ROI over the whole recording. The threshold is a floor on peak
+amplitude above the local pre-event baseline, and an event must exceed it strictly. The
+slow stream uses the fast stream's threshold **values**, applied to amplitudes measured on
+the slow-filtered trace, so the noise behind a slow threshold is the unfiltered trace's
+(interface2 `docs/sigma_est_threshold_ladder.md`). Where streams share a threshold, as fast,
+slow and the pooled stream do here, the same values repeat on each stream's rows, so a
+reader never has to know which stream a threshold was borrowed from. **Nothing here is a filter**:
+bugarach does not re-threshold, and an event below a row's `threshold` is not dropped.
+bugarach reserves the name and does not read the table yet.
+
+### `roi_map.csv` — optional (revision 12)
+
+One row per ROI **whose number changed** since an earlier export of the same recording.
+Results are keyed by (recording, ROI), so a renumbered ROI silently becomes another cell to
+anything that compares across exports. Recordings whose numbering did not change need no
+rows, and a folder that renumbered nothing needs no file.
+
+| column | type | meaning |
+|---|---|---|
+| `slice_id` | text | which recording |
+| `roi_previous` | text | the ROI's id in the earlier export |
+| `roi` | text | its id in this folder |
+| `previous_export` | text | the earlier export's folder name |
+
+An ROI that was in the earlier export and is not in this one has no row; its absence from
+the recording file says so (revision 6). **A map is only for the same segmentation.** If a
+recording's ROIs were drawn again (new masks, a new tracking run), no row maps them, and the
+folder's README says the recording was re-segmented and renumbered since which export, that
+ROI numbers must not be matched to it, and whether cells are shared. Re-segmenting does not
+make every cell new: a tracking run may keep and re-centre earlier picks, delete some and add
+others, so many cells can be the same under different numbers. Matching ROI *n* to ROI *n*
+across a re-segmentation is the error this rule prevents. `roi_previous` is never empty. Within one folder, an ROI id means the same cell
+in every stream, and an id that appears in two threshold siblings is the same cell in both.
+An id in only one sibling was screened out of the other. bugarach reserves the name and does not
+read the table yet.
 
 ### `metric_dictionary.csv` — optional
 

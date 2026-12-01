@@ -67,7 +67,10 @@ FRAME_INTERVAL_COL = "frame_interval_sec"
 #: ``metric_dictionary.csv`` is here because it belongs to the OUTPUT contract:
 #: unreserved it would be read as a recording called "metric_dictionary" and
 #: fail on its columns, which is a confusing way to learn you shipped it.
-RESERVED = ("slices.csv", "regions.csv", "imaging.csv", "metric_dictionary.csv")
+#: ``thresholds.csv`` and ``roi_map.csv`` are input tables from spec revision 12. bugarach does
+#: not read them yet; they are reserved so that a folder shipping them still loads.
+RESERVED = ("slices.csv", "regions.csv", "imaging.csv", "metric_dictionary.csv",
+            "thresholds.csv", "roi_map.csv")
 
 #: The optional table of imaged stretches, for a recording that was not imaged without a
 #: break (spec revision 11;
