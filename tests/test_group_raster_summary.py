@@ -473,3 +473,40 @@ def test_a_lane_with_hover_lines_puts_them_on_the_lane_only():
     assert rects and rects[0].dimension_values("call").tolist() == ["15 participants",
                                                                    "4 participants"]
     assert not [el for el in plain if isinstance(el, hv.Rectangles) and el.vdims]
+
+
+def _regions(*bounds):
+    from types import SimpleNamespace
+
+    names = ("baseline", "APV+CNQX", "gabazine", "high K+")
+    return SimpleNamespace(regions=[SimpleNamespace(name=n, start_sec=a, end_sec=b)
+                                    for n, (a, b) in zip(names, bounds)])
+
+
+def test_pairs5_windows_follow_the_raw_periods_not_the_scored_window():
+    """The fireflies windows (Tony, 2026-12-01). On 20261026_455's geometry t1_last5 is
+    40-45 min, the last 5 min of the whole APV+CNQX period; the scored window ends at 42."""
+    sl = _regions((0, 1200), (1200, 2700), (2700, 4200), (4200, 4500))
+    assert mod.pairs5_windows(sl) == [
+        (900.0, 1200.0, "base_last5", 1), (1320.0, 1620.0, "t1_first5", 1),
+        (2400.0, 2700.0, "t1_last5", 2), (2820.0, 3120.0, "t2_first5", 2)]
+
+
+def test_pairs5_windows_are_all_four_or_none():
+    """A recording that stops at the end of treatment 1 (20261020_439) is left out of
+    fireflies' export, so it gets no windows rather than a first pair alone."""
+    assert mod.pairs5_windows(_regions((0, 1200), (1200, 2400))) == []
+
+
+def test_pairs5_strip_carries_the_window_name_for_hover():
+    import holoviews as hv
+
+    from bugarach.ui.diagnostic import region_lane_panel
+
+    hv.extension("bokeh")
+    sl = _regions((0, 1200), (1200, 2700), (2700, 4200))
+    lane = region_lane_panel(sl.regions, ext=(0.0, 4200.0), analysis=[(1320, 2520)],
+                             pairs=mod.pairs5_windows(sl))
+    names = [v for el in lane if isinstance(el, hv.Rectangles) and el.vdims
+             for v in el.dimension_values("window")]
+    assert names == ["base_last5", "t1_first5", "t1_last5", "t2_first5"]

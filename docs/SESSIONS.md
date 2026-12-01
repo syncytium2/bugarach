@@ -3415,3 +3415,4 @@ session's work is not a sweep.
 - **Claimed:** 2026-12-01, at the write. Tony: "Build the rasters".
 - **Writes:** `4x/` and `3x/`, one page per group (DI, MALE) and stream (fast, slow, combined) as `.html` and `.pdf`, from `tools/make_group_raster_summary.py --steps-excluded --treatments APV+CNQX --name-treatment apv+cnqx-then-gz` on `revised_study` and `revised_study_3x`, read by name. The same files are copied to `deliverables/di-male_apv+cnqx-then-gz/4x/` and `3x/`, beside the 2026-11-23 pages, which were left in place. Darkroom only: real recordings.
 - **Released:** 2026-12-01, at write. 24 files, with the same 24 in the deliverables folder. Holds nothing.
+- **Rewritten:** 2026-12-01, same 24 files in both places, with `--pairs5`: fireflies' PAIRS5 before/after windows drawn beside the scored window (Tony's ruling, relayed by 064 fireflies: a review raster marks both regimes), and the header counting events removed by human review.
