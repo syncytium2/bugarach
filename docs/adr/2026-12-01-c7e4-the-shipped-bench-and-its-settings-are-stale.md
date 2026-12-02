@@ -36,3 +36,11 @@ The points below are the session's reading of the ruling, except where Tony is q
 - No setting or bench constant changes here. What replaces them is
   [ADR 2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
   Proposed, and adoption is Tony's.
+
+## Amendments
+
+- **2026-12-02, pointer note; no decision changes.** The table under *Context* was measured on
+  the 20261130 export, which interface2 decision 2026-12-02-a8d8 supersedes (dF/F0 was computed with F0 taken over the human-reviewed artifact windows instead of bridging them before F0 was estimated). The decision stands: the measured
+  median gaps (21 to 34 s) sit far below the bench's 120 s minimum, and the correction moves combined
+  event counts by a few percent. The table is re-measured on the superseding export, and its
+  numbers are not quoted until then.

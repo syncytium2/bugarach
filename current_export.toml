@@ -163,6 +163,13 @@ of APV+CNQX, so neither has every period. Registered 2026-12-01 for the raster p
 PROVENANCE and manifest files were read before the move, and none declares a contamination.
 One slow event cut off by the end of the recording stays in (20261020_434 ROI 2, 3433.9 s):
 Tony, 2026-12-01, fine for this data set; detection is fixed for the next senktide/TTX extraction.
+
+STOPPED 2026-12-02: superseded under interface2 decision 2026-12-02-a8d8. Known contamination
+this folder does NOT address: dF/F0 was computed with F0 taken over the human-reviewed artifact
+windows instead of bridging them first, and no column marks which traces it moved. The producer
+reports combined counts at 4x changing by a few percent, concentrated on two slices, with some
+before/after contrasts changing sign. The superseding export is named here when it exists, and
+the default moves to it then. Every result built on this folder is marked stale.
 """
 
 [apv-cnqx-then-gz_3x_20261130]
@@ -173,7 +180,12 @@ win = "win20min"
 recordings = 14
 note = """
 The sibling of `apv-cnqx-then-gz_4x_20261130` at threshold 3 x sigma_est: the same 14 recordings and periods.
-`eval`, read by name, because one folder is the default; it is not stale.
+`eval`, read by name, because one folder is the default; that alone did not make it stale.
+
+STOPPED 2026-12-02, with its sibling: superseded under interface2 decision 2026-12-02-a8d8.
+Known contamination this folder does NOT address: dF/F0 was computed with F0 taken over the
+human-reviewed artifact windows instead of bridging them first, and no column marks which traces
+it moved. The superseding export is named here when it exists.
 """
 
 [senktide_ttx]
