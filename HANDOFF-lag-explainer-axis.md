@@ -31,6 +31,15 @@ on 2026-12-02. **Change no axis before he answers.**
   redraw the position grid with participation on y and events per minute in a second panel, and
   whether "flat" meets his "should look strongest". Do neither before he says.
 
+## Update 2026-12-02, later: Tony chose participation
+
+*"redraw the grid with participation"*. Done: `tools/make_participation_grid.py` → darkroom
+`explainer_participation-position-grid_20261202.png`: participation on y, coordinated events per
+min in a panel below, same eight-raster layout (top row 40 of 40 ROIs, middle 14 of 40 at 3 per
+min, bottom none). Raster 8 (no coordination, background 5) reads a false 0.08 and 3.7 per min,
+and raster 5 reads 5.3 per min against 3: estimator noise on 60 s at a high background. All 42
+recordings returned a number. Still open: whether the explainer's third column changes too.
+
 ## The three candidates
 
 Figure 1 of `explainer_coordination-axis-candidates_20261201.png`, from
