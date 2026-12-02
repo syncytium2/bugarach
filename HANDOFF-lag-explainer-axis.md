@@ -40,6 +40,10 @@ min, bottom none). Raster 8 (no coordination, background 5) reads a false 0.08 a
 and raster 5 reads 5.3 per min against 3: estimator noise on 60 s at a high background. All 42
 recordings returned a number. Still open: whether the explainer's third column changes too.
 
+**End of 2026-12-02: a methods paragraph is in progress with Tony.** Draft 4 and where we stopped:
+`docs/learned/runs/2026-12-02-coordination-axis-literature/participation_methods_draft.md`.
+Resume there on 2026-12-03 (his next ask: unpack the "two quantities" sentence).
+
 ## The three candidates
 
 Figure 1 of `explainer_coordination-axis-candidates_20261201.png`, from
