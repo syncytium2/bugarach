@@ -6,7 +6,7 @@
 Centre: every slice and stream of the default dataset (4x, baseline only), in grey, on the axes of
 ``2026-12-01-revised-study-baseline/background_vs_excess.py``, with the ceiling ``30 / background``
 (per minute) as a grey curve. Around it: eight simulated 60 s rasters of 40 ROIs, each placed where
-its own point lands, and each joined to that point (hollow mark). Columns are low, middle and high
+its own point lands, numbered 1 to 8 in reading order, the same number on its point. Columns are low, middle and high
 background; rows are strong coordination, some, and none. At a high background the ceiling keeps
 even the strongest raster, every ROI in every event, low on the graph (Tony, 2026-12-02: *"top
 right would be roughly middle"*).
@@ -67,7 +67,6 @@ def draw(path: Path):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from matplotlib.patches import ConnectionPatch
 
     import measure_jitter_correlogram as mjc
 
@@ -88,9 +87,9 @@ def draw(path: Path):
     mid.set_ylabel("excess pairs, lag 0 to 0.2 s\n(observed / chance − 1)")
     mid.spines[["top", "right"]].set_visible(False)
     print(f"dataset: {name}; {len(rows)} points")
-    for (r, c), (bg, target, space) in CELLS.items():
+    for k, ((r, c), (bg, target, space)) in enumerate(sorted(CELLS.items()), 1):
         tr, x, y, how = best(bg, target, space)
-        print(f"cell {r},{c}: background {x:.2f}, excess {y:.2f} (target {target}); "
+        print(f"{k}: cell {r},{c}: background {x:.2f}, excess {y:.2f} (target {target}); "
               f"events, members, jitter, seed = {how}")
         ax = axes[r, c]
         for i, v in enumerate(tr):
@@ -101,11 +100,12 @@ def draw(path: Path):
         if r == 2:
             ax.set_xlabel("time")
         ax.spines[["top", "right"]].set_visible(False)
-        mid.plot(x, y, "o", mfc="white", mec="k", mew=1.2, ms=8, zorder=5, clip_on=False)
-        # join the raster's nearest edge to its point
-        ax_xy = ({0: 1.0, 1: 0.5, 2: 0.0}[c], {0: 0.0, 1: 0.5, 2: 1.0}[r])
-        fig.add_artist(ConnectionPatch(xyA=ax_xy, coordsA=ax.transAxes, xyB=(x, y),
-                                       coordsB=mid.transData, color="#aaa", lw=0.6, zorder=0))
+        # the raster's number sits outside its plot area, never on the marks; its point carries it too
+        ax.text(-0.2, 1.02, str(k), transform=ax.transAxes, fontsize=14, fontweight="bold",
+                ha="left", va="bottom")
+        mid.plot(x, y, "o", mfc="white", mec="k", mew=1.2, ms=14, zorder=5, clip_on=False)
+        mid.annotate(str(k), (x, y), ha="center", va="center", fontsize=9, fontweight="bold",
+                     zorder=6, annotation_clip=False)
     fig.tight_layout(h_pad=2.5, w_pad=2.5)
     fig.savefig(path, dpi=150)
     plt.close(fig)
