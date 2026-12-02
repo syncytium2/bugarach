@@ -9,6 +9,34 @@
 
 ---
 
+## 0. Where the work stands: nothing is validated yet
+
+**Read this before any number, setting or detector name elsewhere in the repository.**
+(Tony, 2026-12-02: *"our work has not yet begun. there are no "shipped" settings or bench or
+detectors. everything is in dev and we don't know anything yet"*.)
+
+- **One valid dataset exists**: the tracked APV+CNQX then gabazine study, 7 DI and 7 MALE
+  slices (`apv-cnqx-then-gz_4x_20261130` and its 3x twin, received 2026-11-30). Every earlier
+  lab folder is archived.
+- **It has been through stage 1 of the pipeline and nothing more**: baseline characterization
+  per stream ([`docs/pipelines/stream-readiness.md`](pipelines/stream-readiness.md)). No
+  detector has been tuned on it, no bench has been built from it, and no call on it is a result.
+- **Every bench, detector setting and learned model in the tree predates it.** They are
+  development material and may serve as a starting point. None of them is released,
+  adopted or validated, and none is *shipped*: where a doc, ADR or tool says "shipped
+  bench" or "shipped settings", read "the old, unvalidated defaults"
+  ([ADR 2026-12-01-c7e4](adr/2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md):
+  *"there are no settings because we just received the first valid tracked data set"*).
+- **So a question of the form "keep or replace the current settings" does not arise yet.**
+  A proposal about how the bench or the tuning will be built, such as
+  [ADR 2026-11-24-1063](adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
+  is a plan for work that has not started, not a choice between an old answer and a new one.
+- **Scores, rankings and operating points recorded before 2026-11-30**, here or in
+  [`MILESTONES.md`](MILESTONES.md), describe the development history. They are not findings
+  about this preparation, and none of them is to be quoted as current.
+
+When the pipeline passes a stage on this dataset, this section changes in the same PR.
+
 ## 1. What bugarach is
 
 A **browser-based viewer and Python port of six neural-coordination
