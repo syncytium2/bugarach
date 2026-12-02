@@ -6,6 +6,13 @@ owner: interface2 (the fix); Tony (whether to fix, and whether to regenerate)
 
 # Slow events cut off by the end of a recording ship as events 0.1 s wide
 
+> ⚠ **Stale, 2026-12-02: cites a superseded export.** Numbers and figures cited here come from the
+> 20261130 export (`apv-cnqx-then-gz_4x_20261130` and `apv-cnqx-then-gz_3x_20261130`), which
+> interface2 decision 2026-12-02-a8d8 supersedes: dF/F0 was computed with F0 taken over the human-reviewed artifact windows instead of bridging them before F0 was estimated. The numbers and figures are rebuilt from the superseding
+> export when it arrives, and none is quoted until then. The shift is not yet measured on every
+> slice; the producer reports it concentrated on two of the 14. The cut-off itself is a detection
+> issue that the re-export does not change.
+
 ## What is wrong
 
 The slow stream's width gate does not work. In interface2's `aCa9a_slow_batch_v3.m` (line 297),

@@ -1,5 +1,11 @@
 # 2026-12-01: the revised APV+CNQX then gabazine set, handed to the coordination session
 
+> ⚠ **Stale, 2026-12-02: cites a superseded export.** Numbers and figures cited here come from the
+> 20261130 export (`apv-cnqx-then-gz_4x_20261130` and `apv-cnqx-then-gz_3x_20261130`), which
+> interface2 decision 2026-12-02-a8d8 supersedes: dF/F0 was computed with F0 taken over the human-reviewed artifact windows instead of bridging them before F0 was estimated. The numbers and figures are rebuilt from the superseding
+> export when it arrives, and none is quoted until then. The shift is not yet measured on every
+> slice; the producer reports it concentrated on two of the 14.
+
 > From the raster session on WSMIP064 to `064 bugarach coordination`, which Tony started on
 > 2026-12-01 to do the initial processing of the revised set. Working material, not murderboarded.
 > Nothing is in flight on the raster side: #951, #952, #953 and #954 are merged.

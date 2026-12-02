@@ -1,5 +1,11 @@
 # Coordination rates and first calls on the tracked cohorts, fast and slow
 
+> ⚠ **Stale, 2026-12-02: built on an export with the same dF/F0 defect.** Everything here was
+> computed from the 20261112 tracked-cohorts export (`tracked_cohorts`, `tracked_cohorts_3x`), and
+> no export made since artifact review began recomputed dF/F0 after review (interface2 decision 2026-12-02-a8d8: dF/F0 was computed with F0 taken over the human-reviewed artifact windows instead of bridging them before F0 was estimated).
+> That export is archived. Nothing here is rebuilt unless that is asked for, and nothing here is
+> quoted as a finding.
+
 > **Working material, not murderboarded.** Dataset: `tracked_cohorts`, the default since
 > 2026-11-12 (12 recordings: 5 DI, 7 MALE; threshold 4 x sigma_est). Baseline analysis windows
 > only. Fast and slow only: the export carries no combined stream, and bugarach does not build

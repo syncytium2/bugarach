@@ -21,3 +21,10 @@ right as they are, and neither is re-exported for this.
 - **A per-ROI quantity compared between thresholds may have a different denominator in each.** The
   comparison states both counts. bugarach does not reduce either folder to the shared ROIs, which
   would be an exclusion of its own.
+
+## Amendments
+
+- **2026-12-02, pointer note; no decision changes.** The 20261130 folders named here are
+  superseded by interface2 decision 2026-12-02-a8d8 (dF/F0 was computed with F0 taken over the human-reviewed artifact windows instead of bridging them before F0 was estimated), so "the 20261130 folders are right as they are" no longer
+  holds for their dF/F0. The ruling itself, that each threshold is screened on its own events and
+  keeps its own live ROIs, carries over to the superseding export unchanged.
