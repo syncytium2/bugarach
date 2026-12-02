@@ -52,7 +52,7 @@
 # `tools/check_scored_dataset.py` flags, at session start, every result scored on a folder
 # other than the default.
 
-default = "apv-cnqx-then-gz_4x_20261130"
+default = "apv-cnqx-then-gz_4x_20261202"
 
 # FILENAME FACTS. Optional per table: `signal` ("roi" or "pensub"), `win` (the analysis window,
 # e.g. "win20min") and `source` ("pilot-YYYYMMDD"; absent = the main imaging series). Figure
@@ -143,10 +143,45 @@ CONFORMING (producer, 2026-11-23). NOT FINAL, for the reason given under `full_s
 # that gets lost. this should be apv-cnqx-then-gz with whatever version this is"). The version is
 # the producer's export date. Until that day these two tables were `revised_study` and
 # `revised_study_3x`, and records made then carry those names.
-[apv-cnqx-then-gz_4x_20261130]
+[apv-cnqx-then-gz_4x_20261202]
 use = "input"
-# THE DEFAULT since 2026-12-01 (Tony, asked whether to move it: "yes everything is stale
-# except the most recent data set"). The older lab folders became `archive` in the same change.
+# THE DEFAULT since 2026-12-02. Replaces `apv-cnqx-then-gz_4x_20261130`, withdrawn the same day.
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261202"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+The re-export that supersedes `apv-cnqx-then-gz_4x_20261130`, built by interface2 on 2026-12-02
+(manifest producer: if2_export_bugarach_cohorts @ 88aede2b; archive
+event_store_onset_full_tracked_20261125_f0). Two changes and nothing else, per the producer's
+`CHANGES_20261202_vs_20261130.md` beside the folder: (1) interface2 decision 2026-12-02-a8d8,
+dF/F0 recomputed with every reviewed artifact window bridged before F0 is taken, and events
+re-detected on it with the 20261130 code and settings; (2) on 20261023_452 the two review boxes
+remove an event only when its onset falls inside the box. The recordings, ROIs, exclusions,
+thresholds and format are unchanged: 14 recordings, 7 DI and 7 MALE, 595 ROIs, streams fast, slow
+and combined. Combined events 52,210 to 53,816; the change is concentrated on 20260924_423
+(+1,848) and 20261023_452 (+205). The one narrow slow event on 20261020_434 ROI 2 is still there:
+the slow-width fix was deliberately not applied, so the comparison stays like for like.
+The folder's PREFLIGHT, PROVENANCE and manifest files were read on arrival, and none declares a
+contamination.
+"""
+
+[apv-cnqx-then-gz_3x_20261202]
+use = "eval"
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261202"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+The sibling of `apv-cnqx-then-gz_4x_20261202` at threshold 3 x sigma_est (archive
+event_store_onset_full_tracked_20261125_f0_3x): the same 14 recordings and periods, 596 ROIs.
+Combined events 73,570 to 75,853 against `apv-cnqx-then-gz_3x_20261130`, which it replaces.
+`eval`, read by name, because one folder is the default.
+"""
+
+[apv-cnqx-then-gz_4x_20261130]
+use = "archive"       # withdrawn 2026-12-02; replaced by apv-cnqx-then-gz_4x_20261202
+# The default from 2026-12-01 to 2026-12-02.
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261130"
 signal = "roi"
 win = "win20min"
@@ -168,12 +203,12 @@ STOPPED 2026-12-02: superseded under interface2 decision 2026-12-02-a8d8. Known 
 this folder does NOT address: dF/F0 was computed with F0 taken over the human-reviewed artifact
 windows instead of bridging them first, and no column marks which traces it moved. The producer
 reports combined counts at 4x changing by a few percent, concentrated on two slices, with some
-before/after contrasts changing sign. The superseding export is named here when it exists, and
-the default moves to it then. Every result built on this folder is marked stale.
+before/after contrasts changing sign. Replaced by `apv-cnqx-then-gz_4x_20261202`, the default
+from 2026-12-02. Every result built on this folder is marked stale.
 """
 
 [apv-cnqx-then-gz_3x_20261130]
-use = "eval"
+use = "archive"       # withdrawn 2026-12-02; replaced by apv-cnqx-then-gz_3x_20261202
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261130"
 signal = "roi"
 win = "win20min"
@@ -185,7 +220,7 @@ The sibling of `apv-cnqx-then-gz_4x_20261130` at threshold 3 x sigma_est: the sa
 STOPPED 2026-12-02, with its sibling: superseded under interface2 decision 2026-12-02-a8d8.
 Known contamination this folder does NOT address: dF/F0 was computed with F0 taken over the
 human-reviewed artifact windows instead of bridging them first, and no column marks which traces
-it moved. The superseding export is named here when it exists.
+it moved. Replaced by `apv-cnqx-then-gz_3x_20261202`.
 """
 
 [senktide_ttx]
