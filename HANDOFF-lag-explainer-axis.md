@@ -9,6 +9,28 @@ coordinated despite a high background should look strongest"*. The session recom
 difference axis; Tony's answer was that it is hard to explain, options stay open, and he decides
 on 2026-12-02. **Change no axis before he answers.**
 
+## Update 2026-12-02 (same session, before compaction)
+
+- **New figure, done:** `tools/make_lag_position_grid.py` → darkroom
+  `bugarach/2026-12-01-lag-explainer/explainer_lag-position-grid_20261202.png`. The original
+  background-against-excess graph (4x recordings in grey, ceiling 30/background dashed) in the
+  middle of a 3 x 3 grid; eight simulated 60 s rasters around it, numbered 1–8 in reading order,
+  the same number in a hollow circle at each raster's point (Tony: no connector lines, number both).
+- **Kreuz check, done:** no grid-like figure in Kreuz 2007 (doi 10.1016/j.jneumeth.2007.05.031),
+  2013 (10.1152/jn.00873.2012) or 2017 (10.1088/1367-2630/aa68c3); nearest are 2017 Figs 9–10
+  (same Synfire Indicator, opposite significance). All three journal PDFs now on the lab shelf
+  (`01-lit/bugarach/synchrony/`, `.../synthetic_validation/`), README rows added.
+- **Literature review, done:** `docs/learned/runs/2026-12-02-coordination-axis-literature/`
+  (record, `sim_axes.py`, its output). Published "rate-independent" measures (STTC, Γ,
+  SPIKE-synch...) dilute when background onsets are added; the axis in use is the Wong 1993
+  correlation index. **Participation** from factorial cumulants (`measure_coordination_rates.solve`)
+  stayed flat (0.48 against true 0.575, background 0.1–10), with coordinated events per minute
+  (also flat) as its partner.
+- **Where Tony is:** his last word was *"that sounds like 'participation'"*: yes, it is the
+  repo's own participation, estimated without a detector. **Not yet asked/answered:** whether to
+  redraw the position grid with participation on y and events per minute in a second panel, and
+  whether "flat" meets his "should look strongest". Do neither before he says.
+
 ## The three candidates
 
 Figure 1 of `explainer_coordination-axis-candidates_20261201.png`, from
