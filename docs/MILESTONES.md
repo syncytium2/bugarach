@@ -49,6 +49,22 @@ decided K"* — one of them an incident report about decisions being ignored. A 
 
 ---
 
+## Read first: the work on valid data has only begun (Tony, 2026-12-02)
+
+**Every row below predates the first valid dataset, or was made at stage 1 of it.** The
+tracked APV+CNQX then gabazine study (`apv-cnqx-then-gz_4x_20261130`, 7 DI and 7 MALE slices,
+received 2026-11-30) is the only valid data, and it has been through stage 1 of the pipeline,
+baseline characterization, and nothing more. No bench, detector setting or learned model has
+been built or tuned on it. Rows marked `current` in sections B and C describe the development
+history: the instrument as it was built and how it behaved on archived data. **They are not
+findings about this preparation and are not to be quoted as current.** Tony: *"our work has not
+yet begun. there are no "shipped" settings or bench or detectors. everything is in dev and we
+don't know anything yet"*. Canonical text: [`FOUNDATIONS.md`](FOUNDATIONS.md) §0.
+
+| milestone | what it established | strength | commit | doc | status |
+|---|---|---|---|---|---|
+| Nothing is validated yet | the first valid tracked dataset arrived on 2026-11-30 and has passed stage 1 only; every bench, setting and model in the tree is development material, a possible starting point and nothing more. There are no shipped or current settings | decided | `bdc02a8` | `docs/adr/2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md` | current |
+
 ## Open — nothing here is a milestone yet
 
 First, because it is what a session starting now most needs. **Ten items; five stop forward
