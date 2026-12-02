@@ -59,7 +59,9 @@ def sweep(members):
     return out
 
 
-def recordings():
+def recordings(measure=None):
+    """One row per slice and stream: (stream, group, slice, background per min, ``measure``'s
+    result on that recording's onset frames). ``measure(trains, L)`` defaults to ``measures``."""
     from bugarach import dataset
     from bugarach.assess_folder import generation_window
     from bugarach.io import load_folder
@@ -82,7 +84,8 @@ def recordings():
             st = sl.streams[s]
             tr = [mcr._frames(v, lo, hi) for v in (st.t50rise or st.locs)]
             rows.append((s, str(sl.meta.get("group_id")).strip().upper(), sl.slice_id,
-                         bg[(s, sl.slice_id)], measures(tr, int(round((hi - lo) / mcr.DT)))))
+                         bg[(s, sl.slice_id)],
+                         (measure or measures)(tr, int(round((hi - lo) / mcr.DT)))))
     return rows, name
 
 
