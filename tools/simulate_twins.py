@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Paired simulations: every baseline recording beside simulated copies built from its own values.
 
-    python tools/simulate_twins.py --thr 4x --role revised_study --stage1 <run> --sets <folder> --out <run>
+    python tools/simulate_twins.py --thr 4x --role apv-cnqx-then-gz_4x_20261130 --stage1 <run> --sets <folder> --out <run>
 
 Display and description only. Nothing is adopted, no detector runs, and no simulation is told a
 group (the twin carries its recording's identifier and measured values). Baseline analysis windows

@@ -87,6 +87,8 @@ outside every declared period, and the run summary says how many did.
 
 from __future__ import annotations
 
+import os
+import sys
 import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -732,6 +734,23 @@ def detect_slice(s: Slice, *, detectors=DETECTORS, stream: str | None = None,
     return events, windows
 
 
+#: Set to the reason for running at shipped settings. The value is echoed with the notice.
+STALE_ENV = "BUGARACH_STALE_SETTINGS"
+
+#: Why a run at shipped settings is refused, and the notice when the variable allows it. Tony,
+#: 2026-12-01: "shipped bench is now stale. it is based on ancient data". He had ruled the
+#: same on 2026-11-13 and nothing a run printed said so. Delete it with the stale bench.
+STALE_SETTINGS = (
+    "STALE SETTINGS: no settings file was given, and the shipped settings were tuned "
+    "on a bench measured from a withdrawn dataset. Their calls are not results. "
+    "(docs/adr/2026-12-01-c7e4-"
+    "the-shipped-bench-and-its-settings-are-stale.md)")
+
+
+class StaleSettings(ValueError):
+    """A run asked for the shipped settings, which rest on the stale bench."""
+
+
 def detect_folder(folder, *, out_dir, detectors=DETECTORS,
                   stream: str | None = None,
                   frame_interval_sec: float | None = None,
@@ -795,6 +814,13 @@ def detect_folder(folder, *, out_dir, detectors=DETECTORS,
     overrides, fitted = ({}, {})
     if settings is not None:
         overrides, fitted = load_settings(settings)
+    elif detectors:
+        why = os.environ.get(STALE_ENV, "").strip()
+        if not why:
+            raise StaleSettings(
+                f"{STALE_SETTINGS}\nPass a settings file tuned on current data, or set "
+                f"{STALE_ENV}='<why this run needs the old settings>'.")
+        print(f"{STALE_SETTINGS} Allowed by {STALE_ENV}={why}", file=sys.stderr)
 
     run = DetectionRun(folder=folder, out_dir=out_dir,
                        detectors=tuple(detectors), stream_asked=stream)

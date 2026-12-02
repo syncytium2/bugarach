@@ -76,6 +76,7 @@ two never disagree, and cross-reference them.
 | [2026-11-30-4493](2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md) | A slow event removes one custard event, and any fast event left beside it is a separate event; closes the route's item 9 | Accepted |
 | [2026-12-01-9372](2026-12-01-9372-the-slice-is-the-unit-of-analysis.md) | The slice is the unit of analysis, not the mouse | Accepted |
 | [2026-12-01-5b0e](2026-12-01-5b0e-each-threshold-is-independent-and-keeps-its-own-live-rois.md) | Each threshold is independent and keeps its own live ROIs | Accepted |
+| [2026-12-01-c7e4](2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md) | The shipped bench and the settings tuned on it are stale; detection at shipped settings is refused | Accepted |
 
 **Numbers are closed.** The rule below governed 0001 to 0023 and is kept as history; a new
 record takes a date-and-hash ID (Convention, above) and needs no such check.
