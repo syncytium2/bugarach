@@ -164,6 +164,10 @@ and combined. Combined events 52,210 to 53,816; the change is concentrated on 20
 the slow-width fix was deliberately not applied, so the comparison stays like for like.
 The folder's PREFLIGHT, PROVENANCE and manifest files were read on arrival, and none declares a
 contamination.
+STOPPED 2026-12-03: Tony reports artifacts persisting in this dataset. Known contamination this
+folder does NOT address: the producer is correcting the remaining artifacts and will re-export, and
+no column marks which events or ROIs they touch. Nothing built on this folder is a result until the
+re-export replaces it; the 2026-12-02 raster pages are for locating the artifacts, not for reading.
 """
 
 [apv-cnqx-then-gz_3x_20261202]
@@ -177,6 +181,9 @@ The sibling of `apv-cnqx-then-gz_4x_20261202` at threshold 3 x sigma_est (archiv
 event_store_onset_full_tracked_20261125_f0_3x): the same 14 recordings and periods, 596 ROIs.
 Combined events 73,570 to 75,853 against `apv-cnqx-then-gz_3x_20261130`, which it replaces.
 `eval`, read by name, because one folder is the default.
+STOPPED 2026-12-03, with its sibling: Tony reports artifacts persisting in this dataset. Known
+contamination this folder does NOT address: the producer is correcting them and will re-export, and
+no column marks which events or ROIs they touch.
 """
 
 [apv-cnqx-then-gz_4x_20261130]
