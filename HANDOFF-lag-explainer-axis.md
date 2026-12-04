@@ -54,8 +54,9 @@ Resume there on 2026-12-03 (his next ask: unpack the "two quantities" sentence).
   `BUGARACH_ACK_CONTAMINATION`; redraw it after the re-export.
 - Step candidates in its examples were sent for Tony's review in the trace viewer (darkroom
   `step-candidates-for-review_20261204.md`). **Tony's ruling, 2026-12-04: the event at 724 s in
-  20260925_427 is real**, not a step; interface2's October step scan is wrong there. The others
-  are unruled.
+  20260925_427 is real**, not a step; interface2's October step scan is wrong there. Later the
+  same day he ruled **all five candidates real** (verdicts: darkroom
+  `step_review_064_20261204.csv`); the grid's real examples stand as drawn.
 
 ## The three candidates
 
