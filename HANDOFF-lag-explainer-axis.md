@@ -1,7 +1,48 @@
-# The y axis of background against excess pairs: waiting on Tony, 2026-12-02
+# Coordination measures and simulated ground truth: where the lag-explainer session stands
 
-Written 2026-12-01 by the WSMIP064 lag-explainer session, before an expected reboot that night.
-Branch `explainer/lag-and-background`, draft PR #963. Goal: `docs/goals/synthetic-validation.md`.
+Written 2026-12-01 by the WSMIP064 lag-explainer session; the section below is current as of
+2026-12-04. Branch `explainer/lag-and-background`, draft PR #963. Goal:
+`docs/goals/synthetic-validation.md`.
+
+## NOW, 2026-12-04: three phases staged for today (Tony)
+
+Tony: *"the next step is three phases: step back and explain how the four measures are extracted
+from the data (figure 0); ADR with figure explaining the limitations of the basic approach; then
+we can discuss propagation and tails."* Decision record: **ADR 2026-12-04-fe4f** (Proposed),
+`docs/adr/2026-12-04-fe4f-a-twin-is-fitted-until-it-measures-like-its-recording-four-m.md`. It
+builds on ADR 2026-11-24-1063 (twins; Proposed) and its decision 4 specifies both figures.
+
+| phase | deliverable | state |
+|---|---|---|
+| 0 | **Figure 0**: how the four measures (participation, coordinated events per min, background, correlogram half-width) come out of a raster. One SIMULATED recording, so not embargoed: raster -> population count in 1 s bins -> excess pairs and triples over shuffled copies -> *k* = *T*/*P* + 2 -> participation and events per min -> background left over; correlogram with its half-width. New tool, e.g. `tools/make_measures_explainer.py`; darkroom plus a repo copy is allowed (simulation only). | next |
+| 1 | **Figure 1** for the ADR, simulation only: (a) planted against measured for each measure over the recordings' range, the ~16% participation under-read and the region where it fails (small frequent events); (b) two simulations with the same four measures, one with ordered sweeps and heavy-tailed timing, one without. Then fill the ADR's figure references and ask Tony to accept. | after 0 |
+| 2 | Discussion: propagation order and heavy tails, how to measure them, whether the generator learns them. A separate decision record. | after 1 |
+
+**Rules for all three:** the real data (export `apv-cnqx-then-gz_4x_20261202`) are EMBARGOED and
+stopped: real figures go to the darkroom only, no real-data number goes into this public repo,
+reading needs `BUGARACH_ACK_CONTAMINATION='<Tony's reason>'`. "Events", never "onsets", on
+figures (Tony). Capital letters A-H for examples. No text on figures but axis labels; nothing
+drawn on a raster (ground truth goes in a lane above, down-pointing triangles).
+
+**What exists (all pushed):**
+- `tools/make_participation_grid.py`: simulated grid, participation and events per min in the
+  centre, raster plus correlogram in each place. Darkroom
+  `explainer_participation-position-grid_20261204.png`.
+- `tools/make_participation_grid_real.py`: the same from real recordings, chosen by rule
+  (embargoed). Darkroom `explainer_participation-grid-real_20261204.png`. Its `nudges()` pushes
+  overlapping lettered circles apart.
+- `tools/make_ground_truth_twins.py`: fits a simulated twin (via `bugarach.simulate`) until it
+  measures like its recording; default examples C and E. Darkroom
+  `explainer_ground-truth-twins_20261204.png`. H could not be twinned (participation estimator
+  fails for small frequent events); twins match four measures but miss sweeps and heavy tails.
+- Darkroom `step-candidates-for-review_20261204.md`: RESOLVED, Tony ruled all five candidate
+  all-ROI events real (verdicts `step_review_064_20261204.csv`).
+- Methods paragraph draft 4: `docs/learned/runs/2026-12-02-coordination-axis-literature/participation_methods_draft.md`
+  (still says "onsets"; rewrite to "events").
+
+**Session advice given to Tony:** one session for phases 0 and 1 (they share the tools, the
+vocabulary and the ADR); run Figure 1's simulation sweep in the background while Figure 0 is drawn.
+Phase 2 is a conversation and can continue here or in a fresh session started from this file.
 
 **The decision.** People read "top right" as good. On the axis in use (observed / chance − 1),
 strong coordination on a high background lands bottom right. Tony, 2026-12-01: *"strongly
