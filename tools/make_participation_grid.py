@@ -10,11 +10,20 @@ population count in 1 s windows, minus shift surrogates (``measure_coordination_
 model; Kuhn et al. 2003, Staude et al. 2010). Independent onsets add nothing to those cumulants,
 so neither quantity moves with background by construction, and the ratio's ceiling is gone.
 
-Centre: every slice and stream of the default dataset (4x, baseline only) in grey. Around it:
+Centre: every slice and stream of the default dataset (4x, baseline only) in grey, when the
+dataset may be read; while it is stopped for a known contamination (``dataset.default()``
+refuses), the centre holds the simulated points alone and the refusal is printed. Around it:
 eight simulated 60 s rasters of 40 ROIs, numbered 1 to 8 in reading order, the same number on
 their points in both panels. Columns are background 0.2, 1 and 5 onsets per min per ROI; the top
 row has one event per minute joined by all 40 ROIs, the middle row three events per minute joined
 by 14, the bottom row none. The points are measured from exactly the onsets drawn.
+
+Under each raster is its correlogram (Tony, 2026-12-04): onset pairs between two different ROIs
+at each 0.1 s lag out to ±3 s (black), and the count chance predicts from each ROI's onset count
+alone (dashed grey), from ``measure_jitter_correlogram.pairs``. Counts, not the explainer's
+observed / chance − 1: on a sparse raster most lags hold no pair, and the ratio then reads −1,
+a dip that is not there. Each correlogram has its own y scale; at a high background the same
+coordination stands less far above chance, which is why the centre's axis is participation.
 
 Where the estimator finds no excess pairs or triples it returns no number. Those points are drawn
 at 0 in both panels: no coordinated events found. Simulation only for the rasters; nothing is
@@ -31,6 +40,7 @@ import make_lag_axis_candidates as cand
 import make_lag_explainer as ex
 import measure_coordination_rates as mcr
 
+LAG_SHOWN = 30     # frames: the correlograms run to ±3 s
 WINDOW_SEC = 1.0
 N_SURR = 20
 # (grid row, grid column): background per min per ROI, events in the 60 s, members, jitter SD (s)
@@ -69,10 +79,14 @@ def draw(path: Path):
 
     import measure_jitter_correlogram as mjc
 
-    rows, name = cand.recordings(lambda tr, L: participation(tr, L))
+    try:
+        rows, name = cand.recordings(lambda tr, L: participation(tr, L))
+    except SystemExit as stop:  # the dataset's contamination stop: draw the simulations alone
+        print(f"recordings not drawn: {stop}")
+        rows, name = [], "none (the default dataset is stopped)"
     plt.rcParams["font.size"] = 8.5
-    fig = plt.figure(figsize=(11, 11))
-    gs = GridSpec(3, 3, figure=fig, hspace=0.35, wspace=0.35)
+    fig = plt.figure(figsize=(11, 13))
+    gs = GridSpec(3, 3, figure=fig, hspace=0.3, wspace=0.38)
     inner = GridSpecFromSubplotSpec(2, 1, gs[1, 1], height_ratios=[2, 1], hspace=0.12)
     top = fig.add_subplot(inner[0])
     bot = fig.add_subplot(inner[1], sharex=top)
@@ -98,21 +112,36 @@ def draw(path: Path):
         q, e, found = participation(tr, L, seed=k)
         print(f"{k}: cell {r},{c}: background {x:.2f}; {m} events of {p} ROIs, jitter {j} s -> "
               f"share {q:.2f}, events per min {e:.2f}" + ("" if found else " (none found)"))
-        ax = fig.add_subplot(gs[r, c])
+        cell = GridSpecFromSubplotSpec(2, 1, gs[r, c], height_ratios=[1.7, 1], hspace=0.55)
+        raster = fig.add_subplot(cell[0])
+        lag = fig.add_subplot(cell[1])
         for i, v in enumerate(tr):
-            ax.vlines(v * mjc.DT, i + 0.6, i + 1.4, color="k", lw=0.9)
-        ax.set(xlim=(0, ex.T_SEC), ylim=(0.2, ex.N_ROI + 0.8), yticks=[1, 20, 40])
-        ax.set_xticks([0, 30, 60], ["0s", "30s", "1m"])
-        ax.set_ylabel(f"ROI ({ex.N_ROI})")
-        if r == 2:
-            ax.set_xlabel("time")
-        ax.spines[["top", "right"]].set_visible(False)
+            raster.vlines(v * mjc.DT, i + 0.6, i + 1.4, color="k", lw=0.9)
+        raster.set(xlim=(0, ex.T_SEC), ylim=(0.2, ex.N_ROI + 0.8), yticks=[1, 20, 40])
+        raster.set_xticks([0, 30, 60], ["0s", "30s", "1m"])
+        raster.set_ylabel(f"ROI ({ex.N_ROI})")
+        # the correlogram: two-sided, because pairs are unordered
+        obs, exp = (np.asarray(v, float)[:LAG_SHOWN + 1] for v in mjc.pairs(tr, L, LAG_SHOWN))
+        # pairs() counts each pair once at lag k > 0 and halves lag 0. Mirrored, every signed lag
+        # counts ordered ROI pairs (the usual cross-correlogram), so lag 0 is doubled back.
+        obs[0] *= 2
+        exp[0] *= 2
+        o2, e2 = (np.concatenate([v[LAG_SHOWN:0:-1], v]) for v in (obs, exp))
+        edges = (np.arange(2 * LAG_SHOWN + 2) - LAG_SHOWN - 0.5) * mjc.DT
+        lag.stairs(o2, edges, baseline=0, fill=True, color="k")
+        lag.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
+        lag.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
+        lag.set_xticks([-3, 0, 3], ["−3", "0", "3"])
+        lag.set_ylabel("onset pairs\nper 0.1 s lag")
+        lag.set_xlabel("lag between onsets in two ROIs (s)")
+        for a in (raster, lag):
+            a.spines[["top", "right"]].set_visible(False)
+        ax = raster
         # the raster's number sits outside its plot area, never on the marks; its points carry it too
         ax.text(-0.2, 1.02, str(k), transform=ax.transAxes, fontsize=14, fontweight="bold",
                 ha="left", va="bottom")
         pts.append((k, x, q, e))
-    ymax = max(6.0, max(e for *_, e in pts) * 1.15,
-               max(r[4][1] for r in rows) * 1.05)
+    ymax = max([6.0, max(e for *_, e in pts) * 1.15] + [r[4][1] * 1.05 for r in rows])
     bot.set_ylim(-0.03 * ymax, ymax)
     for k, x, q, e in pts:
         for a, y, ms, fs in ((top, q, 14, 9), (bot, e, 11, 7.5)):
@@ -134,7 +163,7 @@ def main(argv=None) -> int:
         from bugarach import paths
         a.out = paths.darkroom() / "2026-12-01-lag-explainer"
     path = a.out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="png",
-                                       topic="participation-position-grid", date="20261202")
+                                       topic="participation-position-grid", date="20261204")
     draw(path)
     print("wrote", path)
     return 0
