@@ -199,6 +199,9 @@ def draw(path, a):
     ax.set_ylim(0.5, 2000)
     ax.set_yticks([1, 10, 100, 1000], ["1", "10", "100", "1000"])
     ax.set_yticks([], minor=True)
+    ax.annotate("shuffled", xy=(4.5, hs[4]), xytext=(7, hs[4] * 6), fontsize=8.5,
+                color="#555", ha="left", va="center",    # Tony, 2026-12-04: name the dashed line
+                arrowprops=dict(arrowstyle="->", color="#555", lw=0.9, shrinkA=2, shrinkB=1))
     ax.set_xlabel("events in all ROIs in a 1 s bin")
     ax.set_ylabel(f"number of 1 s bins\n(of {real_c.size}, log scale)")
     tidy(ax)
