@@ -3442,3 +3442,7 @@ session's work is not a sweep.
 - **Claimed:** 2026-12-01, before the write. Tony: "review 947".
 - **Writes:** one `.png`, the 14 baselines beside the stale bench, from `docs/learned/runs/2026-12-01-bench-adr-review/coverage.py`.
 - **Released:** 2026-12-01, at write. Holds nothing.
+
+### darkroom/bugarach/2026-12-02-di-male-apv-cnqx-then-gz-rasters/ — raster pages rebuilt on the 20261202 export, for Tony's review (WSMIP064/export-20261202)
+- **Claimed:** 2026-12-02, before the write. Rebuild of the 2026-12-01 pages on the export that replaces 20261130 (interface2 decision 2026-12-02-a8d8).
+- **Writes:** `4x/` and `3x/`, one page per group (DI, MALE) and stream (fast, slow, combined) as `.html` and `.pdf`, from `tools/make_group_raster_summary.py --steps-excluded --treatments APV+CNQX --name-treatment apv+cnqx-then-gz --pairs5 --pdf` on `apv-cnqx-then-gz_4x_20261202` and `apv-cnqx-then-gz_3x_20261202`. New folder; the 2026-12-01 pages are not overwritten. **Not** copied to the deliverables folder until Tony has reviewed them. Darkroom only: real recordings.
