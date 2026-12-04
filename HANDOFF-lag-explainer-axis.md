@@ -44,6 +44,19 @@ recordings returned a number. Still open: whether the explainer's third column c
 `docs/learned/runs/2026-12-02-coordination-axis-literature/participation_methods_draft.md`.
 Resume there on 2026-12-03 (his next ask: unpack the "two quantities" sentence).
 
+## Update 2026-12-04: correlograms, and real examples (embargoed)
+
+- The simulated participation grid now has each raster's correlogram under it (intervals between
+  events in two ROIs, counts against chance) and says "events", never "onsets" (Tony).
+- `tools/make_participation_grid_real.py`: the same grid from real recordings, chosen by rule. The
+  data are embargoed while blanking and detection are revised (Tony): the figure and the list of
+  step candidates live in the darkroom only, never in this public repo. Running it needs
+  `BUGARACH_ACK_CONTAMINATION`; redraw it after the re-export.
+- Step candidates in its examples were sent for Tony's review in the trace viewer (darkroom
+  `step-candidates-for-review_20261204.md`). **Tony's ruling, 2026-12-04: the event at 724 s in
+  20260925_427 is real**, not a step; interface2's October step scan is wrong there. The others
+  are unruled.
+
 ## The three candidates
 
 Figure 1 of `explainer_coordination-axis-candidates_20261201.png`, from
