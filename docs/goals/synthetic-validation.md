@@ -15,6 +15,15 @@ low participation. Tony: *"Treat like a phd project (except we have days not yea
 
 ## Where it stands
 
+- 2026-12-04: **a twin is fitted until it measures like its recording**
+  ([ADR 2026-12-04-fe4f](../adr/2026-12-04-fe4f-a-twin-is-fitted-until-it-measures-like-its-recording-four-m.md),
+  Proposed). Four detector-free measures (participation, coordinated events per minute,
+  background, correlogram half-width) set the generator; the twin's settings are corrected until
+  it measures the same. Twins matched all four on two recordings but miss what the four cannot
+  see: propagation order and heavy-tailed timing. The participation estimate fails for small,
+  frequent events. Real-data figures are embargoed (darkroom only). Next, per Tony: Figure 0 (how
+  the measures are extracted), Figure 1 (the limitations), then propagation and tails.
+
 - 2026-11-11: **the detectors can be set to separate close events from 1 s apart, on every
   stream** ([record](../learned/runs/2026-11-11-close-events-search/README.md)). With close-event
   test sets and a per-pair score (`bugarach.close_events`), a search of each detector's own
