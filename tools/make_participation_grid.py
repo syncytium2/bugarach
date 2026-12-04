@@ -13,7 +13,7 @@ so neither quantity moves with background by construction, and the ratio's ceili
 Centre: every slice and stream of the default dataset (4x, baseline only) in grey, when the
 dataset may be read; while it is stopped for a known contamination (``dataset.default()``
 refuses), the centre holds the simulated points alone and the refusal is printed. Around it:
-eight simulated 60 s rasters of 40 ROIs, numbered 1 to 8 in reading order, the same number on
+eight simulated 60 s rasters of 40 ROIs, lettered A to H in reading order, the same letter on
 their points in both panels. Columns are background 0.2, 1 and 5 onsets per min per ROI; the top
 row has one event per minute joined by all 40 ROIs, the middle row three events per minute joined
 by 14, the bottom row none. The points are measured from exactly the onsets drawn.
@@ -110,7 +110,7 @@ def draw(path: Path):
         tr, n_bg, L = ex.simulate(bg, p, j, times_for(m), np.random.RandomState(ex.SEED + 97 * k))
         x = n_bg / ex.N_ROI / (ex.T_SEC / 60)
         q, e, found = participation(tr, L, seed=k)
-        print(f"{k}: cell {r},{c}: background {x:.2f}; {m} events of {p} ROIs, jitter {j} s -> "
+        print(f"{chr(64 + k)}: cell {r},{c}: background {x:.2f}; {m} events of {p} ROIs, jitter {j} s -> "
               f"share {q:.2f}, events per min {e:.2f}" + ("" if found else " (none found)"))
         cell = GridSpecFromSubplotSpec(2, 1, gs[r, c], height_ratios=[1.7, 1], hspace=0.55)
         raster = fig.add_subplot(cell[0])
@@ -138,7 +138,7 @@ def draw(path: Path):
             a.spines[["top", "right"]].set_visible(False)
         ax = raster
         # the raster's number sits outside its plot area, never on the marks; its points carry it too
-        ax.text(-0.2, 1.02, str(k), transform=ax.transAxes, fontsize=14, fontweight="bold",
+        ax.text(-0.2, 1.02, chr(64 + k), transform=ax.transAxes, fontsize=14, fontweight="bold",
                 ha="left", va="bottom")
         pts.append((k, x, q, e))
     ymax = max([6.0, max(e for *_, e in pts) * 1.15] + [r[4][1] * 1.05 for r in rows])
@@ -146,7 +146,7 @@ def draw(path: Path):
     for k, x, q, e in pts:
         for a, y, ms, fs in ((top, q, 14, 9), (bot, e, 11, 7.5)):
             a.plot(x, y, "o", mfc="white", mec="k", mew=1.2, ms=ms, zorder=5, clip_on=False)
-            a.annotate(str(k), (x, y), ha="center", va="center", fontsize=fs,
+            a.annotate(chr(64 + k), (x, y), ha="center", va="center", fontsize=fs,
                        fontweight="bold", zorder=6, annotation_clip=False)
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)

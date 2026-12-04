@@ -129,7 +129,7 @@ def draw(path: Path, recs, picks, name):
     lag_n = pg.LAG_SHOWN
     for k, ((row, c), r) in enumerate(sorted(picks.items()), 1):
         shown, t0 = excerpt(r["trains"], r["L"])
-        print(f"{k}: cell {row},{c}: {r['slice']} {r['stream']}, {r['N']} ROIs, "
+        print(f"{chr(64 + k)}: cell {row},{c}: {r['slice']} {r['stream']}, {r['N']} ROIs, "
               f"{r['T'] / 60:.1f} min; background {r['bg']:.2f}, share {r['q']:.2f}, "
               f"events per min {r['e']:.2f}; raster from {t0:.0f} s")
         cell = GridSpecFromSubplotSpec(2, 1, gs[row, c], height_ratios=[1.7, 1], hspace=0.55)
@@ -153,11 +153,11 @@ def draw(path: Path, recs, picks, name):
         lag.set_xlabel("interval between events in two ROIs (s)")
         for a in (raster, lag):
             a.spines[["top", "right"]].set_visible(False)
-        raster.text(-0.2, 1.02, str(k), transform=raster.transAxes, fontsize=14,
+        raster.text(-0.2, 1.02, chr(64 + k), transform=raster.transAxes, fontsize=14,
                     fontweight="bold", ha="left", va="bottom")
         for a, y, ms, fs in ((top, r["q"], 14, 9), (bot, r["e"], 11, 7.5)):
             a.plot(r["bg"], y, "o", mfc="white", mec="k", mew=1.2, ms=ms, zorder=5, clip_on=False)
-            a.annotate(str(k), (r["bg"], y), ha="center", va="center", fontsize=fs,
+            a.annotate(chr(64 + k), (r["bg"], y), ha="center", va="center", fontsize=fs,
                        fontweight="bold", zorder=6, annotation_clip=False)
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
