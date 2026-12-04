@@ -94,11 +94,35 @@ def excerpt(tr, L):
     return [t[(t >= a) & (t < a + n)] - a for t in tr], a * mcr.DT
 
 
+def nudges(ax, marks, i, ms):
+    """Offsets in points that keep two lettered circles from covering each other.
+
+    Any two circles closer than one diameter are pushed apart along the line between them, each
+    by half the shortfall, so a letter can sit up to about half a circle from its true place
+    (Tony, 2026-12-04: "nudge C and E apart for clarity")."""
+    fig = ax.figure
+    fig.canvas.draw()
+    per_pt = fig.dpi / 72
+    xy = ax.transData.transform([(m[1], m[i]) for m in marks]) / per_pt   # points
+    off = np.zeros_like(xy)
+    for a in range(len(xy)):
+        for b in range(a + 1, len(xy)):
+            d = xy[b] - xy[a]
+            dist = float(np.hypot(*d))
+            if dist < ms:
+                u = d / dist if dist > 0 else np.array([1.0, 0.0])
+                push = (ms - dist) / 2 + 0.5
+                off[a] -= u * push
+                off[b] += u * push
+    return [tuple(o) for o in off]
+
+
 def draw(path: Path, recs, picks, name):
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import matplotlib.transforms as mtransforms
     from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
 
     import measure_jitter_correlogram as mjc
@@ -127,6 +151,7 @@ def draw(path: Path, recs, picks, name):
     print(f"dataset: {name}; {len(recs)} points, "
           f"{sum(not r['found'] for r in recs)} with no coordination found (drawn at 0)")
     lag_n = pg.LAG_SHOWN
+    marks = []
     for k, ((row, c), r) in enumerate(sorted(picks.items()), 1):
         shown, t0 = excerpt(r["trains"], r["L"])
         print(f"{chr(64 + k)}: cell {row},{c}: {r['slice']} {r['stream']}, {r['N']} ROIs, "
@@ -155,10 +180,15 @@ def draw(path: Path, recs, picks, name):
             a.spines[["top", "right"]].set_visible(False)
         raster.text(-0.2, 1.02, chr(64 + k), transform=raster.transAxes, fontsize=14,
                     fontweight="bold", ha="left", va="bottom")
-        for a, y, ms, fs in ((top, r["q"], 14, 9), (bot, r["e"], 11, 7.5)):
-            a.plot(r["bg"], y, "o", mfc="white", mec="k", mew=1.2, ms=ms, zorder=5, clip_on=False)
-            a.annotate(chr(64 + k), (r["bg"], y), ha="center", va="center", fontsize=fs,
-                       fontweight="bold", zorder=6, annotation_clip=False)
+        marks.append((chr(64 + k), r["bg"], r["q"], r["e"]))
+    for a, i, ms, fs in ((top, 2, 14, 9), (bot, 3, 11, 7.5)):
+        for letter, x, y, (dx, dy) in zip([m[0] for m in marks], [m[1] for m in marks],
+                                          [m[i] for m in marks], nudges(a, marks, i, ms)):
+            at = mtransforms.offset_copy(a.transData, fig=fig, x=dx, y=dy, units="points")
+            a.plot(x, y, "o", mfc="white", mec="k", mew=1.2, ms=ms, zorder=5, clip_on=False,
+                   transform=at)
+            a.text(x, y, letter, ha="center", va="center", fontsize=fs, fontweight="bold",
+                   zorder=6, clip_on=False, transform=at)
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
