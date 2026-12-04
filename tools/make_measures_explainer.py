@@ -7,34 +7,42 @@ ADR 2026-12-04-fe4f decision 4 asks for this figure before the twins are used. I
 simulated recording (40 ROIs, 20 min, background 1 event per min per ROI with ROIs differing in
 rate, 2 coordinated events per min each joined by half the ROIs, jitter SD 0.131 s) through the
 steps that turn its raster into the four numbers. Simulation only, so it is not embargoed and a
-repo copy is allowed. The panels are numbered in the order of the steps:
+repo copy is allowed. Panels are lettered in the order of the steps (Tony, 2026-12-04: letters,
+since this is a standard figure):
 
-1. **The raster**, one minute of it, with the planted events in a lane above (down-pointing
-   triangles; nothing is drawn on the raster). Beside it, **a shuffled copy** of the same minute:
-   each ROI's whole train moved in time by its own amount, every two ROIs at least 2 s apart
-   (``measure_coordination_rates.shifted``). Shuffling keeps each ROI's events and their
-   spacing and destroys only the alignment between ROIs.
-2. **The population count**: events in all ROIs in each fixed, non-overlapping 1 s bin, under
-   each raster.
-3. **How often each count occurs** over the whole 20 min, recording against the mean of 20
-   shuffled copies. Coordinated events are the long tail.
-4. **Excess pairs and triples**: the mean number of pairs, and of triples, of events sharing a bin
+A. **The whole recording**, 20 min, with the planted events in a lane above (down-pointing
+   triangles; nothing is drawn on the raster). A grey bar under its time axis marks the minute B
+   shows.
+B. **That minute**, with the population count under it: events in all ROIs in each fixed,
+   non-overlapping 1 s bin (the minute starts on the same 1 s grid D counts on).
+C. **A shuffled copy** of the same minute, with its count: each ROI's whole train moved in time
+   by its own amount, every two ROIs at least 2 s apart (``measure_coordination_rates.shifted``).
+   Shuffling keeps each ROI's events and their spacing and destroys only the alignment between
+   ROIs.
+D. **How often each count occurs** over the whole 20 min, recording (bars) against the mean of
+   20 shuffled copies (dashed, arrowed "shuffled" at Tony's request). Coordinated events are the
+   separate cluster of busy bins.
+E. **From counts to pairs**: a bin of *n* events holds *n*(*n*−1)/2 pairs; adding D's bins up
+   from the quietest, the line climbs to the mean pairs per bin, for the recording (black) and the
+   shuffles (dashed). The double arrow is the excess. The worked account, with this recording's
+   numbers, is in the darkroom beside the figure: ``explainer_from-counts-to-pairs_20261204.md``.
+F. **Excess pairs and triples**: the mean number of pairs, and of triples, of events sharing a bin
    beyond what a count of the same mean would hold by chance (the second and third factorial
    cumulants divided by 2 and by 6), for the recording (black) and each shuffled copy (grey). The
    recording minus the shuffles' mean is the excess. The count is taken on two grids half a bin
    apart and averaged, as the estimator does.
-5. **From pairs and triples to participation.** If every coordinated event recruits the same
+G. **From pairs and triples to participation.** If every coordinated event recruits the same
    number *k* of ROIs, each one adds *k*(*k*−1)/2 pairs and *k*(*k*−1)(*k*−2)/6 triples, so
    3 × triples ÷ pairs = *k* − 2. Participation is *k*/*N*; coordinated events per minute is the
    excess pairs per second ÷ *k*(*k*−1)/2, times 60 (``measure_coordination_rates.solve``, fixed-k).
-6. **Background**: each ROI's mean event rate minus the coordinated share, λ*k*/*N*.
-7. **The correlogram**: intervals between events in two different ROIs, counted in 0.1 s bins
+H. **Background**: each ROI's mean event rate minus the coordinated share, λ*k*/*N*.
+I. **The correlogram**: intervals between events in two different ROIs, counted in 0.1 s bins
    (black), against what each ROI's event count alone predicts (dashed). Its width is the
    half-width at half height of the peak above chance (``measure_jitter_correlogram.hwhm``).
-8. **Planted against measured** for each of the four. For the width, "planted" is 1.665 × the
+J. **Planted against measured** for each of the four. For the width, "planted" is 1.665 × the
    jitter SD, the half-width of the peak Gaussian jitter would give before binning.
 
-No text on the figure but axis labels and step numbers (Tony). An event's time is its onset (the
+No text on the figure but axis labels, panel letters and the two "shuffled" arrows (Tony). An event's time is its onset (the
 time its signal reaches half its rise); the figure says "events" (Tony, 2026-12-04). Nothing is
 validated (FOUNDATIONS §0) and nothing is compared between groups.
 """
@@ -185,7 +193,7 @@ def draw(path, a):
         tidy(cnt)
 
     # ---- D, E: how often each count occurs; excess pairs and triples
-    mid = GridSpecFromSubplotSpec(1, 3, gs[2], width_ratios=[1.6, 1, 1], wspace=0.45)
+    mid = GridSpecFromSubplotSpec(1, 4, gs[2], width_ratios=[1.3, 1.2, 0.8, 0.8], wspace=0.6)
     ax = fig.add_subplot(mid[0])
     real_c = counts(trains, L, wf)
     top_c = int(real_c.max())
@@ -206,9 +214,29 @@ def draw(path, a):
     ax.set_ylabel(f"number of 1 s bins\n(of {real_c.size}, log scale)")
     tidy(ax)
     tag(ax, "D", x=-0.14)
+
+    # E: D's bins turned into pairs. A bin of n events holds n(n-1)/2 pairs; adding bins up from
+    # the quietest, the line climbs to the mean pairs per bin. The gap at the right is the excess.
+    ax = fig.add_subplot(mid[1])
+    per = x * (x - 1) / 2
+    cr, cs = np.cumsum(hr * per) / real_c.size, np.cumsum(hs * per) / real_c.size
+    edges = np.arange(top_c + 2) - 0.5
+    ax.stairs(cr, edges, color="k", lw=1.6, baseline=None)
+    ax.stairs(cs, edges, color="#888", lw=1.4, ls="--", baseline=None)
+    ax.annotate("", xy=(top_c + 1.2, cs[-1]), xytext=(top_c + 1.2, cr[-1]),
+                arrowprops=dict(arrowstyle="<->", color="k", lw=1.0, shrinkA=0, shrinkB=0))
+    ax.annotate("shuffled", xy=(14, cs[-1]), xytext=(14, cr[-1] * 0.45), fontsize=8.5,
+                color="#555", ha="center", va="center",
+                arrowprops=dict(arrowstyle="->", color="#555", lw=0.9, shrinkA=2, shrinkB=1))
+    ax.set(xlim=(-1, top_c + 2), ylim=(0, cr[-1] * 1.12))
+    ax.set_xlabel("events in all ROIs in a 1 s bin")
+    ax.set_ylabel("pairs of events per 1 s bin,\nfrom bins holding up to this many")
+    tidy(ax)
+    tag(ax, "E", x=-0.22)
+
     for j, (lab, idx) in enumerate((("excess pairs of events\nsharing a 1 s bin", 0),
                                     ("excess triples of events\nsharing a 1 s bin", 1))):
-        ax = fig.add_subplot(mid[1 + j])
+        ax = fig.add_subplot(mid[2 + j])
         rs = np.random.RandomState(1)
         s = a["surr_pt"][:, idx]
         ax.plot(1 + rs.uniform(-0.15, 0.15, s.size), s, "o", color="#888", ms=4, ls="")
@@ -224,7 +252,7 @@ def draw(path, a):
         ax.set_ylabel(lab + "\nper bin")
         tidy(ax)
         if j == 0:
-            tag(ax, "E", x=-0.5)
+            tag(ax, "F", x=-0.5)
 
     # ---- 5, 6, 7: k from the ratio; background; the correlogram
     low = GridSpecFromSubplotSpec(1, 3, gs[3], width_ratios=[1.1, 0.6, 1.4], wspace=0.95)
@@ -241,7 +269,7 @@ def draw(path, a):
     right = ax.secondary_yaxis("right", functions=(lambda k: k / N_ROI, lambda p: p * N_ROI))
     right.set_ylabel("share of ROIs joining\neach coordinated event")
     ax.spines["top"].set_visible(False)
-    tag(ax, "F", x=-0.3)
+    tag(ax, "G", x=-0.3)
 
     ax = fig.add_subplot(low[1])
     coord = a["measured"]["e"] * a["measured"]["q"]
@@ -251,7 +279,7 @@ def draw(path, a):
     ax.set_xticks([0], ["mean ROI"])
     ax.set_ylabel("events per min per ROI:\nbackground (black),\ncoordinated (grey)")
     tidy(ax)
-    tag(ax, "G", x=-1.0)
+    tag(ax, "H", x=-1.0)
 
     ax = fig.add_subplot(low[2])
     k = pg.LAG_SHOWN
@@ -271,7 +299,7 @@ def draw(path, a):
     ax.set_ylabel("intervals per 0.1 s bin")
     ax.set_xlabel("interval between events in two ROIs (s)")
     tidy(ax)
-    tag(ax, "H", x=-0.18)
+    tag(ax, "I", x=-0.18)
 
     # ---- 8: planted against measured
     bot = GridSpecFromSubplotSpec(1, 4, gs[4], wspace=0.6)
@@ -290,7 +318,7 @@ def draw(path, a):
         ax.set_ylabel(lab)
         tidy(ax)
         if j == 0:
-            tag(ax, "I", x=-0.75)
+            tag(ax, "J", x=-0.75)
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
