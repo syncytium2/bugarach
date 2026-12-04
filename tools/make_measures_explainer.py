@@ -118,12 +118,14 @@ def draw(path, a):
     from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
 
     plt.rcParams["font.size"] = 8.5
-    fig = plt.figure(figsize=(13, 15))
-    gs = GridSpec(4, 1, figure=fig, height_ratios=[1.55, 0.9, 0.9, 0.75], hspace=0.42)
+    fig = plt.figure(figsize=(13, 19))
+    gs = GridSpec(5, 1, figure=fig, height_ratios=[0.8, 1.45, 0.9, 0.9, 0.75], hspace=0.42)
     trains, L, wf = a["trains"], a["L"], a["wf"]
-    shown, t0 = gr.excerpt(trains, L)
-    a_frame = int(round(t0 / mcr.DT))
+    _, t0 = gr.excerpt(trains, L)
+    a_frame = int(round(t0 / mcr.DT)) // wf * wf     # on the 1 s grid D counts on
+    t0 = a_frame * mcr.DT
     n_show = int(round(gr.SHOW_SEC / mcr.DT))
+    shown = [t[(t >= a_frame) & (t < a_frame + n_show)] - a_frame for t in trains]
 
     def tag(ax, s, x=-0.1, y=1.02):
         ax.text(x, y, s, transform=ax.transAxes, fontsize=13, fontweight="bold",
@@ -132,8 +134,33 @@ def draw(path, a):
     def tidy(ax):
         ax.spines[["top", "right"]].set_visible(False)
 
-    # ---- 1, 2: raster and shuffled copy, each with its population count under it
-    top = GridSpecFromSubplotSpec(3, 2, gs[0], height_ratios=[0.1, 1, 0.42], hspace=0.08,
+    def lane_above(lane, times, lo, hi, ms):
+        lane.set(ylim=(-1, 1), yticks=[])
+        lane.tick_params(labelbottom=False, bottom=False)
+        lane.spines[["top", "right", "left", "bottom"]].set_visible(False)
+        if times is not None:
+            t = times[(times >= lo) & (times <= hi)] - lo
+            lane.plot(t, np.zeros_like(t), "v", color="k", ms=ms, ls="")
+            lane.set_ylabel("planted", rotation=0, ha="right", va="center")
+
+    # ---- A: the whole recording
+    whole = GridSpecFromSubplotSpec(2, 1, gs[0], height_ratios=[0.1, 1], hspace=0.05)
+    lane = fig.add_subplot(whole[0])
+    raster = fig.add_subplot(whole[1], sharex=lane)
+    for i, v in enumerate(trains):
+        raster.vlines(v * mcr.DT, i + 0.6, i + 1.4, color="k", lw=0.5)
+    raster.set(xlim=(0, T_SEC), ylim=(0.2, N_ROI + 0.8), yticks=[1, N_ROI])
+    raster.set_xticks(np.arange(0, T_SEC + 1, 300), ["0m", "5m", "10m", "15m", "20m"])
+    raster.set_ylabel(f"ROI ({N_ROI})")
+    raster.set_xlabel("time")
+    raster.axvspan(t0, t0 + gr.SHOW_SEC, ymin=-0.06, ymax=-0.02, color="#888",
+                   clip_on=False)                 # under the axis: the minute B shows
+    tidy(raster)
+    lane_above(lane, a["gt"].times, 0, T_SEC, 4)
+    tag(lane, "A", x=-0.08, y=0.2)
+
+    # ---- B, C: one minute and its shuffled copy, each with its population count under it
+    top = GridSpecFromSubplotSpec(3, 2, gs[1], height_ratios=[0.1, 1, 0.42], hspace=0.08,
                                   wspace=0.18)
     sh = [s[(s >= a_frame) & (s < a_frame + n_show)] - a_frame for s in a["shuffles"][0]]
     for col, (tr, label) in enumerate(((shown, "recording"), (sh, "shuffled copy"))):
@@ -145,16 +172,8 @@ def draw(path, a):
         raster.set_ylabel(f"ROI ({N_ROI}), {label}")
         raster.tick_params(labelbottom=False)
         tidy(raster)
-        lane.set(ylim=(-1, 1), yticks=[])
-        lane.tick_params(labelbottom=False, bottom=False)
-        lane.spines[["top", "right", "left", "bottom"]].set_visible(False)
-        if col == 0:
-            planted = a["gt"].times - t0
-            planted = planted[(planted >= 0) & (planted <= gr.SHOW_SEC)]
-            lane.plot(planted, np.zeros_like(planted), "v", color="k", ms=6, ls="")
-            lane.set_ylabel("planted", rotation=0, ha="right", va="center")
-        if col == 0:
-            tag(lane, "1", x=-0.2, y=0.6)
+        lane_above(lane, a["gt"].times if col == 0 else None, t0, t0 + gr.SHOW_SEC, 6)
+        tag(lane, "BC"[col], x=-0.2, y=0.2)
         cnt = fig.add_subplot(top[2, col], sharex=lane)
         c = np.bincount(np.concatenate(tr) // wf, minlength=n_show // wf)[:n_show // wf]
         edges = np.arange(c.size + 1) * pg.WINDOW_SEC
@@ -164,11 +183,9 @@ def draw(path, a):
         cnt.set_xticks([0, 15, 30, 45, 60], ["0s", "15s", "30s", "45s", "1m"])
         cnt.set_xlabel("time")
         tidy(cnt)
-        if col == 0:
-            tag(cnt, "2", x=-0.2, y=0.75)
 
-    # ---- 3, 4: how often each count occurs; excess pairs and triples
-    mid = GridSpecFromSubplotSpec(1, 3, gs[1], width_ratios=[1.6, 1, 1], wspace=0.45)
+    # ---- D, E: how often each count occurs; excess pairs and triples
+    mid = GridSpecFromSubplotSpec(1, 3, gs[2], width_ratios=[1.6, 1, 1], wspace=0.45)
     ax = fig.add_subplot(mid[0])
     real_c = counts(trains, L, wf)
     top_c = int(real_c.max())
@@ -179,11 +196,13 @@ def draw(path, a):
     ax.bar(x, hr, width=0.8, color="k")
     ax.stairs(hs, np.arange(top_c + 2) - 0.5, color="#888", lw=1.4, ls="--", baseline=None)
     ax.set_yscale("log")
-    ax.set_ylim(0.5, hr.max() * 1.5)
-    ax.set_xlabel("events in all ROIs in one 1 s bin")
-    ax.set_ylabel("1 s bins in 20 min")
+    ax.set_ylim(0.5, 2000)
+    ax.set_yticks([1, 10, 100, 1000], ["1", "10", "100", "1000"])
+    ax.set_yticks([], minor=True)
+    ax.set_xlabel("events in all ROIs in a 1 s bin")
+    ax.set_ylabel(f"number of 1 s bins\n(of {real_c.size}, log scale)")
     tidy(ax)
-    tag(ax, "3", x=-0.14)
+    tag(ax, "D", x=-0.14)
     for j, (lab, idx) in enumerate((("excess pairs of events\nsharing a 1 s bin", 0),
                                     ("excess triples of events\nsharing a 1 s bin", 1))):
         ax = fig.add_subplot(mid[1 + j])
@@ -202,10 +221,10 @@ def draw(path, a):
         ax.set_ylabel(lab + "\nper bin")
         tidy(ax)
         if j == 0:
-            tag(ax, "4", x=-0.5)
+            tag(ax, "E", x=-0.5)
 
     # ---- 5, 6, 7: k from the ratio; background; the correlogram
-    low = GridSpecFromSubplotSpec(1, 3, gs[2], width_ratios=[1.1, 0.6, 1.4], wspace=0.95)
+    low = GridSpecFromSubplotSpec(1, 3, gs[3], width_ratios=[1.1, 0.6, 1.4], wspace=0.95)
     ax = fig.add_subplot(low[0])
     xr = 3 * a["T"] / a["P"]
     xs = np.linspace(0, N_ROI - 2, 50)
@@ -219,7 +238,7 @@ def draw(path, a):
     right = ax.secondary_yaxis("right", functions=(lambda k: k / N_ROI, lambda p: p * N_ROI))
     right.set_ylabel("share of ROIs joining\neach coordinated event")
     ax.spines["top"].set_visible(False)
-    tag(ax, "5", x=-0.3)
+    tag(ax, "F", x=-0.3)
 
     ax = fig.add_subplot(low[1])
     coord = a["measured"]["e"] * a["measured"]["q"]
@@ -229,7 +248,7 @@ def draw(path, a):
     ax.set_xticks([0], ["mean ROI"])
     ax.set_ylabel("events per min per ROI:\nbackground (black),\ncoordinated (grey)")
     tidy(ax)
-    tag(ax, "6", x=-1.0)
+    tag(ax, "G", x=-1.0)
 
     ax = fig.add_subplot(low[2])
     k = pg.LAG_SHOWN
@@ -249,10 +268,10 @@ def draw(path, a):
     ax.set_ylabel("intervals per 0.1 s bin")
     ax.set_xlabel("interval between events in two ROIs (s)")
     tidy(ax)
-    tag(ax, "7", x=-0.18)
+    tag(ax, "H", x=-0.18)
 
     # ---- 8: planted against measured
-    bot = GridSpecFromSubplotSpec(1, 4, gs[3], wspace=0.6)
+    bot = GridSpecFromSubplotSpec(1, 4, gs[4], wspace=0.6)
     for j, (key, lab, lim) in enumerate((
             ("q", "share of ROIs joining\neach coordinated event", 1.0),
             ("e", "coordinated\nevents per min", None),
@@ -268,7 +287,7 @@ def draw(path, a):
         ax.set_ylabel(lab)
         tidy(ax)
         if j == 0:
-            tag(ax, "8", x=-0.75)
+            tag(ax, "I", x=-0.75)
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
