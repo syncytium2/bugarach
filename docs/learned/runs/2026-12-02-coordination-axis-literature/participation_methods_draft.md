@@ -34,4 +34,9 @@ Not reviewed (no murderboard pass yet). Code: `tools/measure_coordination_rates.
 - Unchecked: whether any recording falls back to peak times (`st.t50rise or st.locs` in
   `make_lag_axis_candidates.recordings`). If so, the first sentence needs "or the peak".
 - The 16% under-read was measured with 40 ROIs only; the recordings have fewer (e.g. 29).
+- **2026-12-04, Tony:** figures say "events", never "onsets" (the word will trip readers). The
+  methods says once that an event's time is its onset, and that the correlogram counts every
+  interval between events in two different ROIs, not only the nearest (an all-order interval
+  histogram, Perkel et al. 1967). The paragraph above still says "onsets" throughout; rewrite it
+  to match.
 - Left out on purpose: the shuffle removes only shared rate changes slower than about N x 2 s.

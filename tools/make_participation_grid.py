@@ -100,7 +100,7 @@ def draw(path: Path):
     top.tick_params(labelbottom=False)
     bot.set_xticks([0.1, 0.2, 0.5, 1, 2, 5, 10], ["0.1", "0.2", "0.5", "1", "2", "5", "10"])
     bot.set_xticks([], minor=True)
-    bot.set_xlabel("background: onsets per min per ROI (log scale)")
+    bot.set_xlabel("background: events per min per ROI (log scale)")
     bot.set_ylabel("coordinated\nevents per min")
     for a in (top, bot):
         a.spines[["top", "right"]].set_visible(False)
@@ -132,8 +132,8 @@ def draw(path: Path):
         lag.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
         lag.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
         lag.set_xticks([-3, 0, 3], ["−3", "0", "3"])
-        lag.set_ylabel("onset pairs\nper 0.1 s lag")
-        lag.set_xlabel("lag between onsets in two ROIs (s)")
+        lag.set_ylabel("intervals\nper 0.1 s bin")
+        lag.set_xlabel("interval between events in two ROIs (s)")
         for a in (raster, lag):
             a.spines[["top", "right"]].set_visible(False)
         ax = raster
