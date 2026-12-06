@@ -97,3 +97,13 @@ still merged with a call at the start of the next. The task-1 runner found it on
 6 already cuts a *drawn* span at the gaps. The same cut is needed for *counting*: after mapping a
 call back, split it at the gaps and count each piece as a call, or set the pad to at least the
 merge gap. `bugarach.imaging` says so in its module docstring.
+
+**2026-12-06, pointer note; no decision changes.** The route from a folder to calls now splices
+(decision 4), with each detector's pad set to its own coincidence window and every call cut at
+the gaps after mapping back, the first of the two remedies above. It was wired when ADR
+2026-12-06-da74 made blanked windows gaps in this lab's own folders. The Cossart lab's CICADA,
+checked in its source the same day (gitlab.com/cossartlab/cicada, `sce_stats_utils.get_sce_threshold`),
+works in frame indices on the movies back to back, with no pad. Its surrogate shifts wrap across
+every movie boundary, and the paper behind DANDI:000219 (Dard et al., eLife 2022) does not
+mention the gaps. So "CICADA itself runs on the spliced raster" holds, by construction rather
+than by a stated choice.

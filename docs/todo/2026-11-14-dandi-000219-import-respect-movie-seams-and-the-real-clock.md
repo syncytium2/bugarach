@@ -83,10 +83,13 @@ the two rigs differ by about 28%.
 - ⬜ **The reserved four go in once their hold ends**, and the folder replaces the old one
   on the machine that holds the data root. Nothing has run on the new folder; the transfer
   re-measure waits for Tony.
-- ⬜ **Detection on this corpus runs on spliced time and reports in real time.** The helper
-  exists (`imaging.splice`, with a pad stated per detector, and `to_real`). The route from a
-  folder to calls ([ADR-0020](../adr/0020-one-route-from-a-folder-to-calls-per-stream.md)) does not call it yet; wire it there, then check that every
-  detector's pad is at least its window.
+- ✅ **2026-12-06. Detection runs on spliced time and reports in real time.** The route from a
+  folder to calls ([ADR-0020](../adr/0020-one-route-from-a-folder-to-calls-per-stream.md))
+  splices each recording with `imaging.csv` once per detector, at a pad equal to that
+  detector's coincidence window (`detect_folder.SEAM_WINDOW_KEYS`; locust 0), and cuts every
+  call at the gaps after mapping it back. A continuous recording runs exactly as before.
+  `tests/test_detect_on_imaged_stretches.py`. Wired for this lab's blanked windows
+  (ADR 2026-12-06-da74), and it serves this corpus once the re-import lands.
 - ⬜ The size of the seam-merge effect on `assessment_cossart.json` is measured after the
   re-import, and the transfer README says whether any of its numbers moved.
 - ⬜ locust's painter floors frame-aligned onsets one frame early
