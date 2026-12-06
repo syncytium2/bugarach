@@ -28,6 +28,21 @@ Everything is CSV, UTF-8, newline-only endings, one header row. Times are
 this project's MATLAB exporter, another lab's Python, a spreadsheet exported by
 hand.
 
+> **Revision 13** (2026-12-06). **Blanked time is a gap, and the folder declares it in
+> `imaging.csv`.**
+>
+> Tony, 2026-12-06: *"blanked times are handled as gaps throughout the estate"*
+> ([ADR 2026-12-06-da74](adr/2026-12-06-da74-blanked-time-is-a-gap.md)). A window the producer
+> blanked for every ROI is time in which the data can hold no events, the same as time that was
+> not imaged, so it reaches bugarach the same way: as a break between two `imaging.csv` stretches.
+> The rules of that section hold unchanged, the hard one included: **every event lies inside one
+> stretch**. How an event that runs into a blanked window is resolved is the producer's call, made
+> before export. A folder whose blanked windows are not in `imaging.csv` still loads, and bugarach
+> treats its blanked time as recording time, which is wrong for every shuffled null.
+
+<!-- Keep this comment: it stops Python-Markdown merging this blockquote into revision 12's
+     (see the comment below revision 8). -->
+
 > **Revision 12** (2026-11-30). **A folder can say what threshold detected each ROI, and
 > how ROI numbers changed since an earlier export.**
 >

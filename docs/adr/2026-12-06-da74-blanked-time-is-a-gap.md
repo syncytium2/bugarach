@@ -1,0 +1,32 @@
+# ADR 2026-12-06-da74: Blanked time is a gap
+
+Status: Accepted, 2026-12-06, by Tony: *"blanked times are handled as gaps throughout the estate"*.
+
+## Context
+
+The 20261205 export (export-r4) blanks 44 windows across its 14 recordings, 239 s in all. Every
+window covers all ROIs, detection read the blanked frames as missing, and no event starts inside
+one. The folder lists the windows in `review_blank_windows.tsv` but has no `imaging.csv`, so to
+bugarach the blanked time is ordinary recording time. A null that shuffles events over the
+recording then places some in windows where the data can hold none. The exporter asked whether
+blanked time should show as gaps in `imaging.csv`.
+
+The contract's gap rules (revision 11) require every event to lie inside one stretch. In the 4 x
+folder, 212 events start before a blanked window and run into it: 200 in the five windows whose
+rule removes only events that start inside, and 12 in windows that remove events starting or
+peaking inside.
+
+## Decision
+
+Blanked time is a gap. The folder declares it in `imaging.csv`, as it declares time that was not
+imaged, and bugarach handles it the way it handles every gap. Contract revision 13.
+
+## Consequences
+
+- export-r4 as shipped needs the gaps added before it is the default. The request to the producer
+  states the outcome: the same folder, with an `imaging.csv` that breaks each recording at its
+  blanked windows and every event inside one stretch.
+- The 212 events that run into a window are the producer's to resolve before export, for example
+  by ending them at the window or dropping them. bugarach does not trim events.
+- bugarach reads no blanking file of its own. `review_blank_windows.tsv` stays carried and unread,
+  because the export folder is the input and `imaging.csv` is where the contract puts gaps.
