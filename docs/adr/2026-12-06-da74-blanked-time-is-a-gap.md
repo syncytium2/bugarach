@@ -30,3 +30,12 @@ imaged, and bugarach handles it the way it handles every gap. Contract revision 
   by ending them at the window or dropping them. bugarach does not trim events.
 - bugarach reads no blanking file of its own. `review_blank_windows.tsv` stays carried and unread,
   because the export folder is the input and `imaging.csv` is where the contract puts gaps.
+
+## Amendments
+
+- **2026-12-06, pointer note; no bugarach decision changes.** The resolution left to the producer
+  above was settled by Tony the same day and passed to the exporter. An event that runs into a
+  window blanking events by onset or peak ends at the window's start. A window that removes only
+  events starting inside it ("onset only") is a gap from the latest end among the events it keeps
+  (those starting before it) to the window's end. So those events stay whole, and the window is
+  no gap at all if they run past its end.
