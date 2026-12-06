@@ -39,6 +39,9 @@ hand.
 > stretch**. How an event that runs into a blanked window is resolved is the producer's call, made
 > before export. A folder whose blanked windows are not in `imaging.csv` still loads, and bugarach
 > treats its blanked time as recording time, which is wrong for every shuffled null.
+> **Today bugarach only checks gaps at load**: the route from a folder to calls does not splice
+> yet (see "What bugarach does with it" below). Until it does, a gapped folder is analysed as if
+> its gaps were recording time.
 
 <!-- Keep this comment: it stops Python-Markdown merging this blockquote into revision 12's
      (see the comment below revision 8). -->
@@ -807,6 +810,11 @@ back to back, and every call is mapped back to the real clock before it is repor
 drawn. A detector that counts coincidence in a window gets a short blank stretch at each
 seam, at least as long as its window, so the window cannot join two movies. A drawn call
 is cut at the gaps. `bugarach.imaging` does all of this, and no detector knows about gaps.
+**Status, 2026-12-06: that is the design, and only the load check is wired.** The loader
+refuses an event outside its stretch. Nothing yet calls `imaging.splice`, `to_real` or
+`pieces`, so the route from a folder to calls, the detectors, their nulls, rates and the raster
+pages all read a gap as recording time. Wiring the route is the open item in the
+[DANDI seam todo](todo/2026-11-14-dandi-000219-import-respect-movie-seams-and-the-real-clock.md).
 
 ### `thresholds.csv` — optional (revision 12)
 

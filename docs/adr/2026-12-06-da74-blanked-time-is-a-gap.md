@@ -39,3 +39,10 @@ imaged, and bugarach handles it the way it handles every gap. Contract revision 
   events starting inside it ("onset only") is a gap from the latest end among the events it keeps
   (those starting before it) to the window's end. So those events stay whole, and the window is
   no gap at all if they run past its end.
+- **2026-12-06, correction; no decision changes.** *"bugarach handles it the way it handles every
+  gap"* above is true of the load check only. ADR 2026-11-14-7a3a designed detection to splice
+  the stretches, but the route from a folder to calls has never been wired to do it, as that
+  ADR's Consequences say. So today every detector, null, rate and raster page reads a gap as
+  recording time. That was harmless while no lab folder had gaps, and every lab folder will have
+  them from the first export under this decision. Wiring the route is the open item in the DANDI
+  seam todo, and it comes before a gapped folder is analysed.
