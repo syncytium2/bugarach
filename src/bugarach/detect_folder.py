@@ -102,6 +102,7 @@ from bugarach.emit import (
     write_detector_settings,
     write_run,
 )
+from bugarach import imaging as _imaging
 from bugarach.combined import COMBINED, only_combined, without_combined
 from bugarach.store import Slice, validated_dt
 
@@ -642,6 +643,70 @@ def locust_declines(s: Slice) -> str | None:
             "folder, and " + "; ".join(missing) + " (docs/export_folder_spec.md)")
 
 
+#: The setting(s) that are each detector's coincidence window: how far apart two events can
+#: be and still be counted together. A seam is padded with at least that much empty time, so
+#: no window, bin or tolerance reaches from one imaged stretch into the next
+#: (docs/adr/2026-11-14-7a3a-a-recording-imaged-in-stretches-says-so-in-imaging-csv-detec.md,
+#: point 5). locust looks at one frame at a time and takes 0, CICADA's own convention. The
+#: rolling contexts (`context_win_sec`, `context_win`) are not here: a background estimate
+#: that spans a seam pairs no events. Run merges (`merge_gap_sec`) are not here either; the
+#: calls are cut at the gaps instead (`on_imaged_stretches`). A detector missing from this
+#: table is refused on a gapped recording rather than run with a guessed pad.
+SEAM_WINDOW_KEYS = {
+    "rate": ("rate_win",),
+    "coact": ("int_win_sec",),
+    "sync": ("tau_max", "max_gap"),
+    "count": ("bin_sec",),
+    "count_sliding": ("win_sec",),
+    "loco": ("bin_width_sec",),
+    "sce": ("bin_width_sec",),
+    "cicada": (),
+}
+
+
+def seam_pad_sec(name: str, params: dict) -> float:
+    """The empty time to insert at each seam for detector ``name`` at ``params``."""
+    if name not in SEAM_WINDOW_KEYS:
+        raise ValueError(
+            f"{name!r} has no stated coincidence window, so the pad that keeps it from "
+            f"pairing events across a gap in imaging is unknown. Add it to "
+            f"SEAM_WINDOW_KEYS before running it on a recording with imaging.csv.")
+    return max((float(params[k]) for k in SEAM_WINDOW_KEYS[name]
+                if params.get(k) is not None), default=0.0)
+
+
+def on_imaged_stretches(s: Slice, pad_sec: float, run) -> list:
+    """``run(slice, windows)`` on the recording's spliced clock, its calls on the real clock.
+
+    The recording's imaged stretches are put back to back ``pad_sec`` apart
+    (:func:`bugarach.imaging.splice`), so every null, shuffle and rolling rate sees only
+    imaged time. The analysis windows are settled on that clock, the detector runs, and each
+    call is mapped back with ``to_real`` and **cut at the gaps** (:func:`bugarach.imaging.pieces`):
+    a call that a run merge carried across a seam becomes one row per imaged piece, each with
+    the original call's strength and ROI count, and a call that lies wholly in a pad is
+    dropped, because nothing was imaged there. A recording with one stretch is run as it is.
+    """
+    if _imaging.stretches(s) is None:
+        ss, ww = folder_analysis_windows(s)
+        return run(ss, ww)
+    sp = _imaging.splice(s, pad_sec=pad_sec)
+    ss, ww = folder_analysis_windows(sp.slice)
+    out = []
+    for e in run(ss, ww):
+        on = float(e.onset_sec)
+        width = float(e.width_sec) if e.width_sec is not None else float("nan")
+        if not np.isfinite(width) or width <= 0:
+            k = int(np.clip(np.searchsorted(sp.spliced_starts, on, side="right") - 1, 0, None))
+            if on - sp.spliced_starts[k] > sp.durations[k] + _imaging.TOL_SEC:
+                continue                                   # a point inside a pad
+            out.append(replace(e, onset_sec=float(sp.to_real(on))))
+            continue
+        a, b = float(sp.to_real(on)), float(sp.to_real(on + width))
+        for pa, pb in _imaging.pieces(a, b, s.imaging):
+            out.append(replace(e, onset_sec=pa, width_sec=pb - pa))
+    return out
+
+
 def detect_slice(s: Slice, *, detectors=DETECTORS, stream: str | None = None,
                  frame_interval_sec: float | None = None,
                  overrides: dict | None = None, models=(),
@@ -680,6 +745,12 @@ def detect_slice(s: Slice, *, detectors=DETECTORS, stream: str | None = None,
             more, _ = detect_slice(only_combined(s), **kw)
             return events + more, windows
         s = only_combined(s) if stream == COMBINED else without_combined(s)
+    # A recording imaged in stretches (imaging.csv, blanked windows included) runs on its
+    # spliced clock, one splice per detector at that detector's pad, and every call comes
+    # back on the real clock (on_imaged_stretches). `windows` stays on the real clock: it is
+    # what run.json reports as scored. A continuous recording takes the path it always took.
+    real = s
+    gapped = _imaging.stretches(s) is not None
     s, windows = folder_analysis_windows(s)
 
     names = list(s.streams)
@@ -696,12 +767,22 @@ def detect_slice(s: Slice, *, detectors=DETECTORS, stream: str | None = None,
 
     identity = dict(s.meta)
     events = []
+    pads = []
     for name in detectors:
         by_stream = {n: detector_params(name, frame_interval_sec=dt,
                                         overrides=overrides, stream=n)
                      for n in want}
         if name in FLAT:
-            events.extend(_run_flat(name, s, windows, want, by_stream, identity))
+            if not gapped:
+                events.extend(_run_flat(name, s, windows, want, by_stream, identity))
+                continue
+            # One stream at a time, so each stream's settings, and so each stream's pad.
+            for n in want:
+                pad = seam_pad_sec(name, by_stream[n])
+                pads.append(pad)
+                events.extend(on_imaged_stretches(
+                    real, pad, lambda ss, ww, n=n: _run_flat(
+                        name, ss, ww, [n], {n: by_stream[n]}, identity)))
             continue
         if name == "cicada":
             why = locust_declines(s)
@@ -727,10 +808,24 @@ def detect_slice(s: Slice, *, detectors=DETECTORS, stream: str | None = None,
                 f"across every stream in one RNG sequence, so one call answers "
                 f"for all of them. Give {name} one value, or run one stream at a "
                 f"time with --stream.")
-        events.extend(_run_nested(name, s, windows, want,
-                                  next(iter(by_stream.values())), identity))
+        params = next(iter(by_stream.values()))
+        if not gapped:
+            events.extend(_run_nested(name, s, windows, want, params, identity))
+            continue
+        pad = seam_pad_sec(name, params)
+        pads.append(pad)
+        events.extend(on_imaged_stretches(
+            real, pad, lambda ss, ww: _run_nested(name, ss, ww, want, params, identity)))
+    # A saved model states no coincidence window, so it gets the widest pad any detector in
+    # this run needed: never narrower than the windows it is compared against.
+    model_pad = max(pads, default=0.0)
     for trained in models:
-        events.extend(_run_learned(trained, s, windows, want, identity))
+        if not gapped:
+            events.extend(_run_learned(trained, s, windows, want, identity))
+            continue
+        events.extend(on_imaged_stretches(
+            real, model_pad,
+            lambda ss, ww, trained=trained: _run_learned(trained, ss, ww, want, identity)))
     return events, windows
 
 
