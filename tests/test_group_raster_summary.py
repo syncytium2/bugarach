@@ -160,6 +160,31 @@ def test_each_raster_carries_its_own_y_dimension(tmp_path):
     assert len(set(per_panel)) == len(per_panel), f"y-dimension reused: {per_panel}"
 
 
+def test_a_gap_in_imaging_is_drawn_in_the_period_lane_and_keyed(tmp_path):
+    """Blanked time is a gap (ADR 2026-12-06-da74): a black bar across the period lane above
+    the raster, never on it, and a key entry that says what it is and how many there are."""
+    from bugarach.ui.diagnostic import GAP_INK
+
+    folder = _folder(tmp_path)
+    (folder / "imaging.csv").write_text(
+        "slice_id,stretch_idx,start_sec,end_sec\ns1,1,0,40\ns1,2,45,120\n")
+    pages, manifest, _ = mod.measure(folder, ("TTX",))
+    spec = pages[("MALE", "TTX", "fast")]
+    blocks, _ = mod.build_page(spec["members"], ext=spec["ext"], manifest=manifest,
+                               width=600, stream="fast")
+    lanes = {sl.slice_id: panels[0] for sl, panels in blocks}
+    gap_bars = [el for el in lanes["s1"]
+                if el.opts.get("style").kwargs.get("color") == GAP_INK]
+    # s1's baseline ends at 60 s, so the 40-45 s gap sits at -20 to -15 on the page
+    assert [tuple(el.data.iloc[0][:4]) for el in gap_bars] == [(-20.0, 0.0, -15.0, 1.0)]
+    assert not [el for el in lanes["s2"] if el.opts.get("style").kwargs.get("color") == GAP_INK]
+    # nothing about the gap reaches the raster: it is the same panel as without imaging.csv
+    raster = blocks[0][1][-1]
+    assert all(el.opts.get("style").kwargs.get("color") != GAP_INK for el in raster)
+    head = mod.header_html("MALE", "TTX", spec["members"], spec["ext"], folder, stream="fast")
+    assert "not imaged or blanked (1 gap on this page" in head
+
+
 def test_only_the_last_panel_keeps_an_x_axis(tmp_path):
     """One x-axis per linked group, bottom row only (CLAUDE.md)."""
     folder = _folder(tmp_path)

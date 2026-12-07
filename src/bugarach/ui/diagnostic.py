@@ -95,6 +95,11 @@ REGION_FILL = {
 #: window's near-black.
 PAIR_INK = {1: "#2962ff", 2: "#d81b60"}
 
+#: A gap in imaging, blanked windows included, in `region_lane_panel`: solid black across
+#: the whole lane height. The scored window's near-black is a thin strip along the lane's
+#: bottom, so the full height is what tells a gap apart from it.
+GAP_INK = "#000000"
+
 #: How far apart, in pixels, two marks in one lane have to be before this figure
 #: is entitled to give them different verdicts. The ✕ is about 5 px across; two
 #: of them a pixel apart are one blot, and a reader asked to tell a false alarm
@@ -507,8 +512,11 @@ def raster_panel(stream, *, ext, gt=None, name="events",
 
 def region_lane_panel(regions, *, ext, width: int = 1000, height: int = 30,
                       shift: float = 0.0, ylabel: str = "", ydim: str = "region",
-                      analysis=None, pairs=None):
+                      analysis=None, pairs=None, gaps=None):
     """The treatment regions, as a lane ABOVE the raster they describe.
+
+    ``gaps`` is the recording's unimaged spans on the real clock (``imaging.gaps``),
+    blanked windows included; each is drawn across the whole lane in ``GAP_INK``.
 
     A treatment window is exactly the kind of cue CLAUDE.md sends to a lane: it
     is context about the recording, not an event in it, and painted across the
@@ -578,6 +586,18 @@ def region_lane_panel(regions, *, ext, width: int = 1000, height: int = 30,
             [(max(a, ext[0]), 0.0, min(b, ext[1]), 0.28, wid)], vdims=["window"]
         ).opts(color=PAIR_INK.get(int(pid), "#666666"), line_color="white",
                line_width=0.6, alpha=0.95, tools=["hover"]))
+
+    # GAPS IN IMAGING, LAST, ACROSS THE WHOLE LANE. Time nothing was imaged, or that the
+    # producer blanked, cuts through the period and the scored window alike, because no event
+    # could be seen there (ADR 2026-12-06-da74). Drawn in GAP_INK with a 1 px edge of the same
+    # ink, so a 2 s blanked window still shows as a line at page width. Never on the raster.
+    for a, b in gaps or []:
+        a, b = float(a) - shift, float(b) - shift
+        if b <= ext[0] or a >= ext[1]:
+            continue
+        items.append(hv.Rectangles(
+            [(max(a, ext[0]), 0.0, min(b, ext[1]), 1.0)]
+        ).opts(color=GAP_INK, line_color=GAP_INK, line_width=1.0, alpha=1.0))
     return hv.Overlay(items).opts(
         width=width, height=height, xlim=tuple(ext), ylim=(0.0, 1.0),
         # ONE BLANK TICK, not an empty list. `yticks=[]` reaches bokeh's

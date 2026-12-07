@@ -21,9 +21,12 @@ folder, or it must refuse one:
 - **Other event rates per window**: run-folder scripts (`docs/learned/runs/*/characterize.py`)
   and anything else that divides a count by a window's length. They need the same denominator.
   Every recording loses at least one blanked window, and 20261023_452 loses ten.
-- **Raster pages** (`tools/make_group_raster_summary.py`, `bugarach.ui.diagnostic`). They draw
-  on the real clock, which is right. They should show a gap as a gap, in a lane above the raster
-  and never on it, and any rate panel needs the imaged-time denominator above.
+- ✅ **2026-12-06, the group raster pages** (`tools/make_group_raster_summary.py`). Each gap
+  is a black bar across the period lane above its raster (`region_lane_panel(gaps=)`,
+  `diagnostic.GAP_INK`), and the key names it with a count. Nothing is drawn on the raster.
+  They have no rate panel. A preview from a scratch copy of the 20261205 export, gaps built
+  from its blank windows, is in the darkroom. The Panel viewer and `make_diagnostic.py` do not
+  draw gaps yet.
 - **Co-modulation and other shuffle-based figures** that build their own nulls
   (`tools/make_slow_comodulation_figure.py`, and any tool with its own circular shift). Either
   splice through `bugarach.imaging`, or refuse a recording with `imaging.csv`.

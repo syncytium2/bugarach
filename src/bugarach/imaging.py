@@ -56,6 +56,14 @@ def stretches(s: Slice) -> list[tuple[float, float]] | None:
     return None if not s.imaging or len(s.imaging) < 2 else list(s.imaging)
 
 
+def gaps(s: Slice) -> list[tuple[float, float]]:
+    """The spans between imaged stretches, on the real clock; empty when continuous."""
+    st = stretches(s)
+    if st is None:
+        return []
+    return [(float(a[1]), float(b[0])) for a, b in zip(st, st[1:]) if b[0] > a[1]]
+
+
 def validate(s: Slice) -> None:
     """Refuse a recording whose events contradict its own ``imaging.csv``.
 
