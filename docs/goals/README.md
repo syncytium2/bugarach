@@ -1,6 +1,13 @@
 # Goals — one page per thing we are trying to achieve
 
-## What work is ranked against — set by Tony on 2026-11-11
+## The current goal — set by Tony on 2026-12-06
+
+**Analyse the APV+CNQX-then-gabazine cohort:** [`apv-cnqx-then-gz-cohort.md`](apv-cnqx-then-gz-cohort.md).
+Tony, 2026-12-06: *"for now the goal is to analyze the apv cnqx then gz cohort"*. It is the only
+valid dataset (FOUNDATIONS §0). The route below still applies to it stage by stage. Its
+senktide/TTX framing is the history of how the route was built.
+
+## What work was ranked against — set by Tony on 2026-11-11
 
 **Readiness for the revised senktide/TTX export, by one route.** Tony, 2026-11-11: *"our goal as
 we wait for the revised senk-ttx data set is to be ready with an established pipeline"*, and then
