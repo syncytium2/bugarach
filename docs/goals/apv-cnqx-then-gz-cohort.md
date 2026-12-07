@@ -23,14 +23,26 @@ own live ROIs (ADR 2026-12-01-5b0e). The streams are fast, slow and combined.
 
 ## Waiting on
 
-- ✅ **The gapped export arrived, 2026-12-07.** `apv-cnqx-then-gz_4x_20261205_v2` is the
-  default and the 3x is eval. It was checked on arrival, and the ruled-real events are present.
-  It was built from r4's windows as Tony asked, so his later rulings come in the next version.
-- **The next version**, carrying Tony's 2026-12-06 ruling that 431's window is 901.6–905.71 s
-  BLANK. It should bring back the 7 fast events lost just before 902 s. Still pending from his
-  waterfall review: the bursts at the start of 475 and 465, and 423's window at 229.8–233.7 s.
-- **Tony's review of the rebuilt rasters.** It comes before the deliverables copy and before
-  the bench, stage-1 and twin re-runs.
+- ✅ **The gapped r4 export arrived, 2026-12-07,** as `apv-cnqx-then-gz_4x_20261205_v2`.
+- ✅ **r5 is the default, 2026-12-07 evening:** `apv-cnqx-then-gz_4x_20261207_v2`, with the 3x
+  as eval. Its one change is Tony's ruling that 431's window is 901.6–905.71 s BLANK. The
+  tracking stays the 11-25 final ("Keep 11-25 final"). It was checked on arrival, and the
+  ruled-real events are present with unchanged counts.
+  431's calls changed in two ways, both as interface2's ADR 2026-12-03-1889 and W003 require:
+  - Within about 2 s of the new gap they moved or went, because each imaged stretch is
+    filtered on its own.
+  - Across the recording, borderline calls dropped out, because the ROI noise estimates no
+    longer include r4's flat bridge and rose by up to 1.8 %.
+
+  Neither is a new decision (Tony, 2026-12-07). Changing any window's type or extent does the
+  same to its recording. Details are in the table's note in `current_export.toml`.
+  An earlier line here expected r5 to "bring back 7 fast events lost just before 902 s". That
+  count had no source and is withdrawn.
+- **Still pending from Tony's waterfall review, not in r5:** the bursts at the start of 475
+  and 465, and 423's window at 229.8–233.7 s. interface2's clearance review holds them.
+- **Tony's review of the rebuilt rasters.** The 2026-12-07 pages were built from
+  `20261205_v2`, so 431's page needs a rebuild from r5. The review comes before the
+  deliverables copy and before the bench, stage-1 and twin re-runs.
 
 ## In progress
 
