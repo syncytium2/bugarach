@@ -95,10 +95,27 @@ REGION_FILL = {
 #: window's near-black.
 PAIR_INK = {1: "#2962ff", 2: "#d81b60"}
 
-#: A gap in imaging, blanked windows included, in `region_lane_panel`: solid black across
-#: the whole lane height. The scored window's near-black is a thin strip along the lane's
-#: bottom, so the full height is what tells a gap apart from it.
-GAP_INK = "#000000"
+#: A gap in imaging, blanked windows included, in `region_lane_panel`: a white block across
+#: the whole lane height, hatched in GAP_INK and edged with a dashed GAP_INK line. It was
+#: solid black until Tony, 2026-12-07: *"black for blank conflicts with black for scoring"* —
+#: the scored window is a solid near-black strip. Hatch is the usual mark for "no data", but a
+#: 2 s gap is a pixel or two wide at page width, where the hatch cannot show and a black edge
+#: read as one more black line; so the ink is a cyan no period fill, PAIR_INK or MARKED_INK
+#: uses, and the dashed edge keeps the thinnest gap visible. The elements carry
+#: `group=GAP_GROUP`.
+GAP_INK = "#00a3c4"
+GAP_FILL = "#ffffff"
+GAP_DASH = "3 2"
+GAP_GROUP = "Gap"
+
+
+def _gap_hatch(plot, element):
+    """Bokeh hook: holoviews has no hatch option for Rectangles, the glyph does."""
+    glyph = plot.handles["glyph"]
+    glyph.hatch_pattern = "/"
+    glyph.hatch_color = GAP_INK
+    glyph.hatch_scale = 6.0
+    glyph.hatch_weight = 1.0
 
 #: How far apart, in pixels, two marks in one lane have to be before this figure
 #: is entitled to give them different verdicts. The ✕ is about 5 px across; two
@@ -589,15 +606,17 @@ def region_lane_panel(regions, *, ext, width: int = 1000, height: int = 30,
 
     # GAPS IN IMAGING, LAST, ACROSS THE WHOLE LANE. Time nothing was imaged, or that the
     # producer blanked, cuts through the period and the scored window alike, because no event
-    # could be seen there (ADR 2026-12-06-da74). Drawn in GAP_INK with a 1 px edge of the same
-    # ink, so a 2 s blanked window still shows as a line at page width. Never on the raster.
+    # could be seen there (ADR 2026-12-06-da74). Hatched white with a dashed edge (GAP_INK's
+    # note says why not solid), so a 2 s blanked window still shows as a dashed line at page
+    # width. Never on the raster.
     for a, b in gaps or []:
         a, b = float(a) - shift, float(b) - shift
         if b <= ext[0] or a >= ext[1]:
             continue
         items.append(hv.Rectangles(
-            [(max(a, ext[0]), 0.0, min(b, ext[1]), 1.0)]
-        ).opts(color=GAP_INK, line_color=GAP_INK, line_width=1.0, alpha=1.0))
+            [(max(a, ext[0]), 0.0, min(b, ext[1]), 1.0)], group=GAP_GROUP
+        ).opts(color=GAP_FILL, line_color=GAP_INK, line_width=1.2, line_dash=GAP_DASH,
+               alpha=1.0, hooks=[_gap_hatch]))
     return hv.Overlay(items).opts(
         width=width, height=height, xlim=tuple(ext), ylim=(0.0, 1.0),
         # ONE BLANK TICK, not an empty list. `yticks=[]` reaches bokeh's
