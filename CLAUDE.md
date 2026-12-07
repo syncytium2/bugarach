@@ -105,6 +105,11 @@ F1 0.57 and here is the trace showing why" beats three paragraphs of mechanism.
 
 ## Plot conventions (viewer, exports, figures)
 
+**Paper figures and group or treatment figures are drawn in Fritz (`syncytium2/fritz`), not
+here; diagnostic figures stay here** (Tony, 2026-12-06;
+[ADR 2026-12-07-3f7e](docs/adr/2026-12-07-3f7e-paper-and-group-figures-are-fritzs.md)). Fritz
+owns the style vocabulary. Once it publishes it, the rules below follow Fritz.
+
 - **Output file names follow the lab-wide scheme in armory `tools/naming`** (Tony, 2026-10-12). Build every deliverable name with `artifact_name.py build` (R and MATLAB call it through `system`), never by hand, and `check` a name before it reaches anyone. The scheme does not yet cover export folders or data files (CSV/JSON); that extension is being designed. Until it lands, do not invent a new export-name pattern: reuse the existing one and say so to Tony.
 
 - **Minutes-friendly time axes, always**: 60-base ticks (1/2/5/10/15/30 x
