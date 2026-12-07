@@ -28,14 +28,8 @@ own live ROIs (ADR 2026-12-01-5b0e). The streams are fast, slow and combined.
   as eval. Its one change is Tony's ruling that 431's window is 901.6–905.71 s BLANK. The
   tracking stays the 11-25 final ("Keep 11-25 final"). It was checked on arrival, and the
   ruled-real events are present with unchanged counts.
-  431's calls changed in two ways, both as interface2's ADR 2026-12-03-1889 and W003 require:
-  - Within about 2 s of the new gap they moved or went, because each imaged stretch is
-    filtered on its own.
-  - Across the recording, borderline calls dropped out, because the ROI noise estimates no
-    longer include r4's flat bridge and rose by up to 1.8 %.
-
-  Neither is a new decision (Tony, 2026-12-07). Changing any window's type or extent does the
-  same to its recording. Details are in the table's note in `current_export.toml`.
+  The producer re-detected 431 with its new window, so its events differ from r4's across the
+  recording. The producer documents why. No other recording changed.
   An earlier line here expected r5 to "bring back 7 fast events lost just before 902 s". That
   count had no source and is withdrawn.
 - **Still pending from Tony's waterfall review, not in r5:** the bursts at the start of 475

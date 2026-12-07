@@ -160,22 +160,10 @@ Checked on arrival, 2026-12-07: `bugarach check` 14 of 14 CONFORMING. Against
 `apv-cnqx-then-gz_4x_20261205_v2` only 431's rows and the gap and register files differ (the
 producer's file list, confirmed here by hash). The events Tony ruled real are present with the
 same counts (todo 2026-12-04). No event in 431 has its onset or peak in 901.6-905.71 s.
-431'S OTHER CALLS CHANGED TOO, AS THE EXISTING RULINGS REQUIRE. Two effects follow from
-interface2's ADR 2026-12-03-1889 (a BLANK window is a NaN gap and sigma comes from finite frames
-only) together with W003. Neither is a new decision (Tony, 2026-12-07, relayed by interface2 065:
-"we did this with our eyes open and documented everything").
-  At the edge: dF/F0 before 901.6 s is identical to r4, but each imaged stretch is filtered on
-its own, so calls within about 2 s before the gap moved or went. At 4 x, fast calls on ROIs 31
-(899.8 s) and 34 (900.6 s) are gone, ROIs 21 and 38 moved about 1 s later, and slow calls there
-end at the gap and start about 0.5 s earlier.
-  Recording-wide: r4's straight-line bridge over 902-905 s pulled each ROI's noise estimate
-down. r5 leaves those frames out, so sigma rises (ROI 7 +1.8 %, ROI 6 +1.1 %, a few others about
-+0.5 %, most under 0.15 %). Borderline calls anywhere in 431 drop out: outside 895-912 s, 19 fast
-calls are gone and 5 are new, and 7 slow calls are gone. 212 event rows of 431 differ in all.
-  The same holds wherever a window changes type or extent. ONSET ONLY bridges still in this
-folder (423, 452) pull those recordings' sigma down in the same way.
-  The interface2 record is roi_tracking/runs/r5_20261207/RECORD.md (r5-build @ 0ffe6a45, which
-corrects an earlier claim that every difference was in the 903 s artifact).
+Elsewhere in 431, 212 event rows differ from r4, near the window and across the recording. The
+producer re-detected the recording with its new window and documents why the events changed
+(interface2 roi_tracking/runs/r5_20261207/RECORD.md, r5-build @ 0ffe6a45). Tony, 2026-12-07:
+"we did this with our eyes open and documented everything". The export is the input.
 """
 
 [apv-cnqx-then-gz_3x_20261207_v2]
@@ -186,8 +174,7 @@ win = "win20min"
 recordings = 14
 note = """
 The sibling of `apv-cnqx-then-gz_4x_20261207_v2` at threshold 3 x sigma_est: the same change and
-the same two effects in 431 (at 3 x, 248 rows differ; outside 895-912 s, 24 fast calls are gone
-and 9 new, and 12 slow calls are gone). 75,537 combined events, 42 imaged stretches. `bugarach check` 14 of 14 CONFORMING; ruled-real
+the same re-detection of 431 (248 rows differ at 3 x). 75,537 combined events, 42 imaged stretches. `bugarach check` 14 of 14 CONFORMING; ruled-real
 counts identical to the 20261205_v2 3x folder. `eval`, read by name, because one folder is the
 default.
 """
