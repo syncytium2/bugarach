@@ -23,11 +23,12 @@ own live ROIs (ADR 2026-12-01-5b0e). The streams are fast, slow and combined.
 
 ## Waiting on
 
-- **The gapped export (r4 with `imaging.csv`).** On 2026-12-06 Tony said to build it now from
-  r4's windows and to rebuild it if his rulings move any. When it lands it is registered as the
-  default, the ruled-real check runs, and the raster pages are rebuilt for his review.
-- **Tony's waterfall-review rulings** (interface2): the bursts at the start of 475 and 465, the
-  7 fast events lost before 902 s in 431, and the new onset-only window in 423.
+- ✅ **The gapped export arrived, 2026-12-07.** `apv-cnqx-then-gz_4x_20261205_v2` is the
+  default and the 3x is eval. It was checked on arrival, and the ruled-real events are present.
+  It was built from r4's windows as Tony asked, so his later rulings come in the next version.
+- **The next version**, carrying Tony's 2026-12-06 ruling that 431's window is 901.6–905.71 s
+  BLANK. It should bring back the 7 fast events lost just before 902 s. Still pending from his
+  waterfall review: the bursts at the start of 475 and 465, and 423's window at 229.8–233.7 s.
 - **Tony's review of the rebuilt rasters.** It comes before the deliverables copy and before
   the bench, stage-1 and twin re-runs.
 
