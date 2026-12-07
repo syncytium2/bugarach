@@ -190,7 +190,7 @@ def test_a_gap_in_imaging_is_drawn_in_the_period_lane_and_keyed(tmp_path):
     raster = blocks[0][1][-1]
     assert not [el for el in raster if el.group == GAP_GROUP]
     head = mod.header_html("MALE", "TTX", spec["members"], spec["ext"], folder, stream="fast")
-    assert "not imaged or blanked (1 gap on this page" in head
+    assert "artifact blanked (1 gap on this page" in head
 
 
 def test_only_the_last_panel_keeps_an_x_axis(tmp_path):

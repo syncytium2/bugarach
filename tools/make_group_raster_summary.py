@@ -833,7 +833,7 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
         # the bar (diagnostic.GAP_INK's note).
         noun = "gap" if n_gaps == 1 else "gaps"
         hatch = f"repeating-linear-gradient(135deg,{GAP_INK} 0 1px,#fff 1px 4px)"
-        regions += (" &nbsp; " + chip(hatch, f"not imaged or blanked ({n_gaps} {noun} on "
+        regions += (" &nbsp; " + chip(hatch, f"artifact blanked ({n_gaps} {noun} on "
                                              "this page; no event can fall in one)",
                                       style=f"border:1px dashed {GAP_INK};"
                                             "box-sizing:border-box"))
