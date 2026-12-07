@@ -3445,3 +3445,8 @@ session's work is not a sweep.
 - **Claimed:** 2026-12-07, before the write. The export that declares blanked windows as gaps (ADR 2026-12-06-da74) replaces 20261202; the pages draw each gap as a black bar in the period lane (#975).
 - **Writes:** `4x/` and `3x/`, one page per group (DI, MALE) and stream (fast, slow, combined) as `.html` and `.pdf`, same flags as the 2026-12-02 pages, on `apv-cnqx-then-gz_4x_20261205_v2` and `apv-cnqx-then-gz_3x_20261205_v2`. New folder; nothing older is overwritten. **Not** copied to the deliverables folder until Tony has reviewed them. Darkroom only: real recordings.
 - **Released:** 2026-12-07, at write. 24 files (12 per threshold; combined needs `--streams combined`, since the tool now defaults to fast and slow), plus one PNG of the 4x fast MALE page at the folder's top. Holds nothing.
+
+### darkroom/bugarach/2026-12-07-di-apv-cnqx-then-gz-rasters-r5/ — DI raster pages on r5 (20261207_v2), the group whose recording changed (WSMIP065/register-r5)
+- **Claimed:** 2026-12-07, before the write. r5 changes only 20260925_431 (DI); the MALE pages in `2026-12-07-di-male-apv-cnqx-then-gz-rasters/` are unchanged and stand.
+- **Writes:** `4x/` and `3x/`, the DI page per stream (fast, slow, combined) as `.html` and `.pdf`, same flags as the 2026-12-07 pages, on `apv-cnqx-then-gz_4x_20261207_v2` and `apv-cnqx-then-gz_3x_20261207_v2`. New folder; nothing older is overwritten. Not copied to deliverables until Tony has reviewed them. Darkroom only: real recordings.
+- **Released:** 2026-12-07, at write. 12 files (DI fast, slow, combined at 4x and 3x, .html and .pdf). Holds nothing.

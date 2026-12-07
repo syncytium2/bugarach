@@ -32,3 +32,18 @@ whether the folder still holds these events. Run it before the re-export becomes
 A window that comes back empty, or far thinner than its row above, goes to the producer as a
 question that day: what the folder should hold afterwards, not how to make it. It is not a
 bugarach filter or patch.
+
+**A recording whose window changed comes back with different events, and that is expected.**
+The producer re-detects that recording, and its events can change anywhere in it. Check two
+things: no other recording differs, and the producer's record names the change. Then report
+the difference. Do not refuse on it, and do not explain how the producer calls events. That is
+in interface2's record. Tony, 2026-12-07, on r5 (relayed by interface2): *"we did this with our
+eyes open and documented everything"*.
+
+## Checks so far
+
+- **2026-12-07, `20261205_v2` (gapped r4):** every row present.
+- **2026-12-07, `20261207_v2` (r5):** the nine 427, 434 and 472 windows have the same event and
+  ROI counts as `20261205_v2`, at 4x and 3x. Only 431 differs (212 rows at 4x, 248 at 3x), the
+  recording whose window W003 changed. Its fast events at or before 1200 s went from 3,411 to
+  3,400 at 4x and from 4,196 to 4,185 at 3x.
