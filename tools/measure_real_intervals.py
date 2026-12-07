@@ -94,9 +94,16 @@ def task(args):
     from bugarach.detectors.rate import stream_trains
     from bugarach.io import load_folder
 
+    from bugarach.imaging import crosses_seam, for_measurement, imaged_seconds
+
     s = load_folder(Path(folder))[i]
     meta = getattr(s, "meta", {}) or {}
     group = str(meta.get("group_id") or "").strip() or None
+    # Gaps (blanked windows included) spliced out, padded by the co-activity window. Hours are
+    # imaged hours, event times go back to the real clock, and an interval that spans a gap
+    # is dropped: what happened in the gap is unknown (ADR 2026-12-06-da74).
+    s, sp = for_measurement(s, pad_sec=window_sec)
+    real = (lambda t: float(sp.to_real(t))) if sp is not None else float
     s, windows = folder_analysis_windows(s)
     dt = s.require_dt()
     rows, evs, gaps = [], [], []
@@ -115,7 +122,7 @@ def task(args):
                       for t in tr]
             wf = max(1, int(round(window_sec / dt)))
             base = dict(slice_id=s.slice_id, group=group, region_idx=idx, stream=sname,
-                        dt=dt, hours=(hi - lo) / 3600.0, n_roi=len(tr))
+                        dt=dt, hours=imaged_seconds(sp, lo, hi) / 3600.0, n_roi=len(tr))
             try:
                 f = ef.window_floor(frames, n_frames, dt,
                                     key=floor_key(window_sec, s.slice_id, sname, idx),
@@ -126,8 +133,9 @@ def task(args):
             e = events_of(ef.coactive_counts(frames, n_frames, wf), f.floor, dt, wf, lo,
                           merge_sec=window_sec)
             rows.append(dict(base, floor=f.floor, n_events=len(e), note=""))
-            evs += [dict(base, time_sec=t, peak_count=c, floor=f.floor) for t, c in e]
-            gaps += [dict(base, gap_sec=b[0] - a[0], floor=f.floor) for a, b in zip(e, e[1:])]
+            evs += [dict(base, time_sec=real(t), peak_count=c, floor=f.floor) for t, c in e]
+            gaps += [dict(base, gap_sec=b[0] - a[0], floor=f.floor) for a, b in zip(e, e[1:])
+                     if not crosses_seam(sp, a[0], b[0])]
     return dict(slice_id=s.slice_id, group=group, rows=rows, events=evs, gaps=gaps)
 
 

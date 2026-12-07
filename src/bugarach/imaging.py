@@ -181,6 +181,43 @@ def splice(s: Slice, *, pad_sec: float) -> Spliced:
     return replace(m, slice=out)
 
 
+def for_measurement(s: Slice, *, pad_sec: float) -> tuple[Slice, Spliced | None]:
+    """The recording a measuring tool should read, and the map back (``None`` when continuous).
+
+    The detection route splices through ``detect_folder.on_imaged_stretches``. A tool that
+    reads a folder's events itself (rates, correlograms, intervals, bench measures) calls this
+    straight after loading, with ``pad_sec`` at least the widest window it counts coincidence
+    in. Every period, window and surrogate it then builds lies on the spliced clock. A rate's
+    denominator is :func:`imaged_seconds`, not the window's length, because a pad is time that
+    was never imaged.
+    """
+    if stretches(s) is None:
+        return s, None
+    sp = splice(s, pad_sec=pad_sec)
+    return sp.slice, sp
+
+
+def imaged_seconds(sp: Spliced | None, lo: float, hi: float) -> float:
+    """Seconds of ``[lo, hi)`` on the spliced clock that were imaged: the span less its pads."""
+    if hi <= lo:
+        return 0.0
+    if sp is None:
+        return float(hi - lo)
+    a = sp.spliced_starts
+    b = a + sp.durations
+    return float(np.clip(np.minimum(b, hi) - np.maximum(a, lo), 0.0, None).sum())
+
+
+def crosses_seam(sp: Spliced | None, t0, t1) -> np.ndarray:
+    """Whether the spliced-clock span from ``t0`` to ``t1`` crosses a seam. An interval that
+    does is not one anybody observed: what happened in the gap is unknown."""
+    t0, t1 = np.asarray(t0, float), np.asarray(t1, float)
+    if sp is None or sp.seams.size == 0:
+        return np.zeros(np.broadcast(t0, t1).shape, bool)
+    lo, hi = np.minimum(t0, t1), np.maximum(t0, t1)
+    return np.searchsorted(sp.seams, hi, side="right") > np.searchsorted(sp.seams, lo, side="right")
+
+
 def pieces(start: float, end: float, imaging) -> list[tuple[float, float]]:
     """A span on the real clock, cut where it crosses a gap: the parts that were imaged.
 

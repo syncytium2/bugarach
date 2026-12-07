@@ -103,19 +103,35 @@ jitter record is refused: a share from one export with every other constant from
 not a measurement of either."""
 
 
+#: Empty time at each gap when a recording imaged in stretches is spliced (blanked windows
+#: included, ADR 2026-12-06-da74): the widest coincidence bin this tool or
+#: ``measure_slow_bench`` (``BINS``, up to 5 s) counts in. One value for both, because
+#: ``measure_slow_bench`` reuses the window recorded here and must splice the same way.
+SPLICE_PAD_SEC = 5.0
+
+
+def load_measured(folder, index, stream):
+    """Recording ``index`` of ``folder`` as both bench tools read it: the stream alone if it is
+    combined, spliced at its gaps. Returns ``(slice, spliced map or None)``."""
+    from bugarach.combined import COMBINED, has_combined, only_combined
+    from bugarach.imaging import for_measurement
+    from bugarach.io import load_folder
+
+    s = load_folder(Path(folder))[index]
+    if stream == COMBINED and has_combined(s):
+        s = only_combined(s)
+    return for_measurement(s, pad_sec=SPLICE_PAD_SEC)
+
+
 def _measure_recording(args):
     """One recording's raw material. Top-level, so Windows can spawn it."""
     folder, index, stream, n_surrogates = args
     import fit_background_shape as fb
     from bugarach.assess import assess_coactivity
     from bugarach.assess_folder import NoBaselineRegion, generation_window
-    from bugarach.io import load_folder
+    from bugarach.imaging import imaged_seconds
 
-    from bugarach.combined import COMBINED, has_combined, only_combined
-
-    s = load_folder(Path(folder))[index]
-    if stream == COMBINED and has_combined(s):
-        s = only_combined(s)
+    s, sp = load_measured(folder, index, stream)
     out = {"slice_id": s.slice_id, "skipped": None}
     if stream not in s.streams:
         out["skipped"] = f"no {stream!r} stream"
@@ -131,11 +147,16 @@ def _measure_recording(args):
     lo, hi = window
     from bugarach.bench import MIN_BASELINE_SEC
 
-    if hi - lo < MIN_BASELINE_SEC:
-        out["skipped"] = (f"baseline window {hi - lo:.0f} s, under the "
+    dur = imaged_seconds(sp, lo, hi)
+    if dur < MIN_BASELINE_SEC:
+        out["skipped"] = (f"baseline window {dur:.0f} s imaged, under the "
                           f"{MIN_BASELINE_SEC:.0f} s floor (bench.MIN_BASELINE_SEC)")
         return out
     out.update(window=[lo, hi], window_source=source)
+    if sp is not None:
+        # `window` is on the spliced clock, which is how measure_slow_bench reuses it; a reader
+        # wants the recording's own clock as well.
+        out.update(window_real=[float(sp.to_real(lo)), float(sp.to_real(hi))], imaged_sec=dur)
 
     st = s.streams[stream]
     trains = []
@@ -144,7 +165,7 @@ def _measure_recording(args):
         v = v[np.isfinite(v)]
         trains.append((np.sort(v[(v >= lo) & (v < hi)]) - lo).tolist())
     counts = [len(t) for t in trains]
-    dur = hi - lo
+    # `dur` is imaged time: the pads at any gaps were never imaged.
     # fit_background_shape's own floors decide which windows the shapes see.
     out["shape_usable"] = bool(dur >= fb.MIN_DURATION_SEC and sum(counts) >= fb.MIN_EVENTS
                                and len(counts) >= fb.MIN_ROIS)

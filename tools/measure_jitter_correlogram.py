@@ -139,16 +139,21 @@ def _real(args):
 
     from bugarach.combined import COMBINED, has_combined, only_combined
 
+    from bugarach.imaging import for_measurement, imaged_seconds
+
     s = load_folder(Path(folder))[i]
     if stream == COMBINED and has_combined(s):
         s = only_combined(s)
     if stream not in s.streams:
         return None
+    # A recording imaged in stretches (blanked windows included) is read on its spliced clock,
+    # padded by the widest lag counted, so no pair spans a gap (ADR 2026-12-06-da74).
+    s, sp = for_measurement(s, pad_sec=MAX_LAG * DT)
     try:
         w, _ = generation_window(s)
     except NoBaselineRegion:
         return None
-    if w is None or w[1] - w[0] < 900.0:
+    if w is None or imaged_seconds(sp, *w) < 900.0:
         return None
     dt = s.require_dt()
     assert abs(dt - DT) < 1e-9, f"{s.slice_id}: frame interval {dt}, this tool assumes {DT}"
@@ -164,7 +169,7 @@ def _real(args):
             "group": (str(s.meta.get("group_id") or "").strip() or None),
             "mouse": (str(s.meta.get("mouse_id") or s.meta.get("subject_id") or "").strip() or None),
             "rois": len(trains), "onsets": int(sum(t.size for t in trains)),
-            "window_sec": round(hi - lo, 1)}
+            "window_sec": round(imaged_seconds(sp, lo, hi), 1)}
     o, e = pairs(trains, L)
     return info, o, e
 
