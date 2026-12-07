@@ -18,6 +18,12 @@ builds on ADR 2026-11-24-1063 (twins; Proposed) and its decision 4 specifies bot
 | 1 | **Figure 1** for the ADR, simulation only: (a) planted against measured for each measure over the recordings' range, the ~16% participation under-read and the region where it fails (small frequent events); (b) two simulations with the same four measures, one with ordered sweeps and heavy-tailed timing, one without. Then fill the ADR's figure references and ask Tony to accept. | after 0 |
 | 2 | Discussion: propagation order and heavy tails, how to measure them, whether the generator learns them. A separate decision record. | after 1 |
 
+**Shared (2026-12-06, Tony's request):** Figure 0, its counts-to-pairs account and the simulated
+participation grid, copied to `docs/learned/runs/2026-12-04-measures-explainer/` (simulation only,
+centre checked free of real recordings) and sent as commit-pinned GitHub links to the cloud
+"Fritz" session and then to "mini fritz" (plus the darkroom path). The embargoed real grid and twins
+were NOT shared; mini fritz was told not to copy them. No reply received from either.
+
 **Rules for all three:** the real data (export `apv-cnqx-then-gz_4x_20261202`) are EMBARGOED and
 stopped: real figures go to the darkroom only, no real-data number goes into this public repo,
 reading needs `BUGARACH_ACK_CONTAMINATION='<Tony's reason>'`. "Events", never "onsets", on
