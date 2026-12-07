@@ -811,10 +811,10 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
     on the raster."""
     from bugarach.ui.diagnostic import MARKED_INK, PAIR_INK, RASTER_INK, REGION_FILL
 
-    def chip(colour, label):
+    def chip(colour, label, style="border:0.5px solid #fff"):
         return (f"<span style='display:inline-block;width:11px;height:11px;"
                 f"background:{colour};vertical-align:-1px;margin-right:5px;"
-                f"border:0.5px solid #fff'></span>{label}")
+                f"{style}'></span>{label}")
 
     seen = []
     for sl, _ in members:
@@ -828,11 +828,15 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
 
     n_gaps = sum(len(imaging.gaps(sl)) for sl, _ in members)
     if n_gaps:
-        # Said in the key because a black bar is otherwise unexplained, with the count so a
-        # reader knows how many to look for at page width.
+        # Said in the key because a hatched bar is otherwise unexplained, with the count so a
+        # reader knows how many to look for at page width. The chip is hatched and dashed like
+        # the bar (diagnostic.GAP_INK's note).
         noun = "gap" if n_gaps == 1 else "gaps"
-        regions += (" &nbsp; " + chip(GAP_INK, f"not imaged or blanked ({n_gaps} {noun} on "
-                                               "this page; no event can fall in one)"))
+        hatch = f"repeating-linear-gradient(135deg,{GAP_INK} 0 1px,#fff 1px 4px)"
+        regions += (" &nbsp; " + chip(hatch, f"not imaged or blanked ({n_gaps} {noun} on "
+                                             "this page; no event can fall in one)",
+                                      style=f"border:1px dashed {GAP_INK};"
+                                            "box-sizing:border-box"))
     # Built here rather than inline in the f-string below. A newline INSIDE an
     # f-string expression is PEP 701, which is 3.12+; on 3.11 the same source is
     # `SyntaxError: unterminated string literal` at import, so the whole module

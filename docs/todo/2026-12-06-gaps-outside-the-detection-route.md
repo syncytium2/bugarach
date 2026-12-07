@@ -22,7 +22,7 @@ folder, or it must refuse one:
   and anything else that divides a count by a window's length. They need the same denominator.
   Every recording loses at least one blanked window, and 20261023_452 loses ten.
 - ✅ **2026-12-06, the group raster pages** (`tools/make_group_raster_summary.py`). Each gap
-  is a black bar across the period lane above its raster (`region_lane_panel(gaps=)`,
+  is a cyan hatched bar with a dashed edge (solid black until 2026-12-07, when Tony noted it read as the scored window) across the period lane above its raster (`region_lane_panel(gaps=)`,
   `diagnostic.GAP_INK`), and the key names it with a count. Nothing is drawn on the raster.
   They have no rate panel. A preview from a scratch copy of the 20261205 export, gaps built
   from its blank windows, is in the darkroom. The Panel viewer and `make_diagnostic.py` do not
