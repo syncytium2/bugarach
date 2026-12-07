@@ -39,8 +39,8 @@ hand.
 > stretch**. How an event that runs into a blanked window is resolved is the producer's call, made
 > before export. A folder whose blanked windows are not in `imaging.csv` still loads, and bugarach
 > treats its blanked time as recording time, which is wrong for every shuffled null.
-> **The route from a folder to calls splices gaps; tools that read events outside it do not
-> yet** (see "What bugarach does with it" below).
+> **Detection and the stage-1 measuring tools splice gaps; the other tools that read events do
+> not yet** (see "What bugarach does with it" below).
 
 <!-- Keep this comment: it stops Python-Markdown merging this blockquote into revision 12's
      (see the comment below revision 8). -->
@@ -813,9 +813,11 @@ is cut at the gaps. `bugarach.imaging` does all of this, and no detector knows a
 folder to calls (`bugarach detect`, `detect_folder.detect_slice`) splices: each detector runs on
 the stretches back to back, with a pad of its own coincidence window at each seam
 (`detect_folder.SEAM_WINDOW_KEYS`), and its calls come back on the real clock, cut at the gaps.
-**Tools that read events without going through that route still read a gap as recording
-time**: event rates and figures computed straight from the folder, the raster pages, and the
-stage-1 characterization scripts. Each needs its own fix before it runs on a gapped folder.
+The stage-1 measuring tools splice the same way, through `imaging.for_measurement`, and divide
+by imaged time. **Every other tool that reads events still reads a gap as recording time**: the
+raster pages, the co-modulation figure, and the run-folder scripts. Each needs its own fix
+before it runs on a gapped folder
+([todo](todo/2026-12-06-gaps-outside-the-detection-route.md)).
 
 ### `thresholds.csv` — optional (revision 12)
 

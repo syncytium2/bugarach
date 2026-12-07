@@ -84,12 +84,9 @@ def _measure_recording(args):
     if rec["skipped"]:
         return rec
     from bugarach.assess import assess_coactivity
-    from bugarach.combined import COMBINED, only_combined
-    from bugarach.io import load_folder
 
-    s = load_folder(Path(folder))[index]
-    if stream == COMBINED:
-        s = only_combined(s)
+    # Read exactly as remeasure_bench read it, so `rec["window"]` is on the same clock.
+    s, _ = rb.load_measured(folder, index, stream)
     lo, hi = rec["window"]
     st = s.streams[stream]
     widths = []

@@ -226,10 +226,14 @@ def shape_usable(n_roi: int, n_events: float, duration_sec: float) -> bool:
                 and n_roi >= fb.MIN_ROIS)
 
 
-def measure(trains, L: int, rng, windows=WINDOWS, n_surr=N_SURR) -> dict:
-    """Everything one recording contributes. ``trains`` in frames, window ``L`` frames long."""
+def measure(trains, L: int, rng, windows=WINDOWS, n_surr=N_SURR,
+            imaged_sec: float | None = None) -> dict:
+    """Everything one recording contributes. ``trains`` in frames, window ``L`` frames long.
+
+    ``imaged_sec`` is the window's imaged time when the recording was spliced at gaps
+    (``bugarach.imaging``); the pads in ``L`` were never imaged, so they are not in ``T``."""
     N = len(trains)
-    T = L * DT
+    T = L * DT if imaged_sec is None else float(imaged_sec)
     counts = np.array([len(t) for t in trains], float)
     out = dict(N=N, T=T, rate=float(counts.mean() / T) if N else float("nan"),
                shape_usable=shape_usable(N, float(counts.sum()), T), cum={})
@@ -361,12 +365,17 @@ def _real(args):
     from bugarach.bench import MIN_BASELINE_SEC
     from bugarach.io import load_folder
 
+    from bugarach.imaging import for_measurement, imaged_seconds
+
     s = load_folder(Path(folder))[i]
+    # Gaps (blanked windows included) spliced out, padded by the widest counting window, so
+    # neither a count nor a surrogate shift spans unimaged time (ADR 2026-12-06-da74).
+    s, sp = for_measurement(s, pad_sec=max(WINDOWS))
     try:
         w, _ = generation_window(s)
     except NoBaselineRegion:
         return None
-    if w is None or w[1] - w[0] < MIN_BASELINE_SEC:
+    if w is None or imaged_seconds(sp, *w) < MIN_BASELINE_SEC:
         return None
     dt = s.require_dt()
     assert abs(dt - DT) < 1e-9, f"{s.slice_id}: frame interval {dt}, this tool assumes {DT}"
@@ -386,7 +395,8 @@ def _real(args):
     return {"slice_id": s.slice_id,
             "mouse": str(meta.get("subject_id") or s.slice_id),
             "group": (str(meta.get("group_id")).strip() or None) if meta.get("group_id") else None,
-            **{k: measure(v, L, rng) for k, v in trains.items()}}
+            **{k: measure(v, L, rng, imaged_sec=None if sp is None else imaged_seconds(sp, lo, hi))
+               for k, v in trains.items()}}
 
 
 # ---------------------------------------------------------------- calibration on the benches
