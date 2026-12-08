@@ -157,14 +157,31 @@ def main(argv=None) -> int:
     p.add_argument("--jobs", type=int, default=1)
     p.add_argument("--no-write", action="store_true",
                    help="print the table; do not write the record")
+    p.add_argument("--folder", default=None,
+                   help="measure a CANDIDATE export the pointer does not declare yet — what "
+                        "adopting it would do to the bench, before anyone adopts it. Never "
+                        "writes the record: that describes the declared folder, and a record "
+                        "written from an undeclared one would pass the test while describing "
+                        "a folder nothing reads")
+    p.add_argument("--exclude", nargs="*", default=(), metavar="SLICE_ID",
+                   help="leave these recordings out — for asking which recordings carry a value")
     a = p.parse_args(argv)
 
     from bugarach import bench, dataset
     from bugarach.io import load_folder
 
     role = bench.MEASURED_ROLE
-    folder = dataset.current(role)
-    name = dataset.current_name(role)
+    if a.folder:
+        folder = Path(a.folder).expanduser()
+        name = folder.name
+        if name != dataset.current_name(role):
+            a.no_write = True
+            print(f"CANDIDATE folder: {name} — measuring what adopting it would change. "
+                  f"The record stays with the declared folder "
+                  f"({dataset.current_name(role)}).")
+    else:
+        folder = dataset.current(role)
+        name = dataset.current_name(role)
     n = len(load_folder(folder))
     print(f"role {role!r} -> {name} ({n} recordings), stream {bench.MEASURED_STREAM!r}, "
           f"baseline analysis windows, K = {K}")
@@ -177,6 +194,10 @@ def main(argv=None) -> int:
         recs = [_measure_recording(t) for t in tasks]
     skipped = {r["slice_id"]: r["skipped"] for r in recs if r["skipped"]}
     recs = [r for r in recs if not r["skipped"]]
+    if a.exclude:
+        left = [r for r in recs if r["slice_id"] not in set(a.exclude)]
+        print(f"excluding {len(recs) - len(left)} named recording(s): {' '.join(a.exclude)}")
+        recs = left
     n_shape = sum(r["shape_usable"] for r in recs)
     print(f"{len(recs)} recordings measured ({n_shape} with enough baseline events for the "
           f"shape fits), {len(skipped)} skipped")

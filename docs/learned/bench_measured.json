@@ -1,13 +1,13 @@
 {
- "all_inside": false,
+ "all_inside": true,
  "bootstrap_draws": 200,
- "commit": "6054bc6",
+ "commit": "5d9f07a",
  "folder": "2026-09-03_revised_2v_long_STEPS_EXCLUDED",
  "k": 4,
  "measured_on": "2026-09-17",
  "min_baseline_sec": 900.0,
- "recordings_in_shape_fits": 80,
- "recordings_measured": 84,
+ "recordings_in_shape_fits": 76,
+ "recordings_measured": 80,
  "role": "steps_excluded",
  "seed": 20260917,
  "skipped": {},
@@ -17,59 +17,59 @@
  "values": {
   "burst_shape_300s": {
    "bench": 1.547,
-   "hi": 2.2617960052443684,
+   "hi": 2.2704604945676974,
    "inside": true,
-   "lo": 1.4090722894974441,
-   "measured": 1.7993285914642148
+   "lo": 1.3974282412109928,
+   "measured": 1.819986742031785
   },
   "burst_shape_60s": {
    "bench": 1.388,
-   "hi": 2.105077291750049,
+   "hi": 2.1990686898545446,
    "inside": true,
-   "lo": 1.1523243531451752,
-   "measured": 1.5157493445300805
+   "lo": 1.1538682212984643,
+   "measured": 1.5388595762136352
   },
   "jitter_sec": {
    "bench": 0.36,
-   "hi": 0.3885563711179086,
+   "hi": 0.38923051498856553,
    "inside": true,
-   "lo": 0.24910312089650954,
-   "measured": 0.3193096515095778
+   "lo": 0.24900927068760795,
+   "measured": 0.34551335748655854
   },
   "n_roi": {
    "bench": 33.0,
-   "hi": 33.0,
+   "hi": 34.0,
    "inside": true,
-   "lo": 27.0,
-   "measured": 31.5
+   "lo": 27.9875,
+   "measured": 32.0
   },
   "participation": {
    "bench": 0.18,
-   "hi": 0.23217261904761907,
-   "inside": false,
-   "lo": 0.18181818181818182,
-   "measured": 0.19047619047619047
+   "hi": 0.22810612597066438,
+   "inside": true,
+   "lo": 0.17647058823529413,
+   "measured": 0.1875
   },
   "rate_shape": {
    "bench": 0.275,
-   "hi": 0.3396108485511683,
+   "hi": 0.3258644393836705,
    "inside": true,
-   "lo": 0.21773728533467776,
-   "measured": 0.26877880070616755
+   "lo": 0.19884952963040858,
+   "measured": 0.2559706761292669
   },
   "regime_busy_hz": {
    "bench": 0.019,
-   "hi": 0.023338017608359136,
+   "hi": 0.023511351909184727,
    "inside": true,
-   "lo": 0.016214954704469507,
+   "lo": 0.014315476190476193,
    "measured": 0.019035087719298245
   },
   "regime_quiet_hz": {
    "bench": 0.0052,
-   "hi": 0.006624922530511061,
+   "hi": 0.00649122807017544,
    "inside": true,
-   "lo": 0.002843676480473214,
-   "measured": 0.005045489568515886
+   "lo": 0.002837935260311021,
+   "measured": 0.004625881273853665
   }
  },
  "window": "longest baseline region; the folder's analysis window inside it (assess_folder.generation_window)"
