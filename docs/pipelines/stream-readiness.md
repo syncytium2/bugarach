@@ -52,7 +52,7 @@ Tony's step numbers are given beside each stage.
 (`current_export.toml`, [FOUNDATIONS](../FOUNDATIONS.md) §0), and it does not refuse. Stage 1
 has run on it at all three thresholds, and the coverage report after it. The stop is what a
 week of analyses over four contaminated recordings earned (2026-09-10 to 2026-09-17), and it
-still fires on any folder whose note declares a contamination.
+still triggers on any folder whose note declares a contamination.
 
 *History:* from 2026-10-05 the default, the September `senktide_ttx` folder, was stopped
 ([todo](../todo/2026-10-05-the-pinning-census-undercounts-on-the-default-folder.md)), and this
