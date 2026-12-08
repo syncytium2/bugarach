@@ -5,9 +5,11 @@
 **Analyse the APV+CNQX-then-gabazine cohort:** [`apv-cnqx-then-gz-cohort.md`](apv-cnqx-then-gz-cohort.md).
 Tony, 2026-12-06: *"for now the goal is to analyze the apv cnqx then gz cohort"*. It is the only
 valid dataset (FOUNDATIONS §0). The route below still applies to it stage by stage. Its
-senktide/TTX framing is the history of how the route was built.
+senktide/TTX framing is the history of how the route was built. Recorded as
+[ADR 2026-12-08-0efc](../adr/2026-12-08-0efc-the-current-goal-is-the-apv-cnqx-then-gz-cohort.md),
+which replaces ADR-0020 decision 3.
 
-## What work was ranked against — set by Tony on 2026-11-11
+## What work was ranked against — set by Tony on 2026-11-11, replaced 2026-12-06
 
 **Readiness for the revised senktide/TTX export, by one route.** Tony, 2026-11-11: *"our goal as
 we wait for the revised senk-ttx data set is to be ready with an established pipeline"*, and then
@@ -60,7 +62,9 @@ not fair, and that was the objection to the untuned bake-off in the first place.
 1. **Superseded 2026-09-21 — the folder is now `dataset.default()`**, which is
    `2026-09-17_revised_2v_long_STEPS_AND_PINS_EXCLUDED` (84 recordings) and is confirmed by the
    person at the start of every session. Tony, 2026-09-21: one default data folder, confirmed each
-   session; `steps_and_pins_excluded` is it. `steps_excluded` is now an **archive** role — it
+   session; `steps_and_pins_excluded` is it. (⚠ The per-session confirmation was retired on
+   2026-10-14 by [ADR-0018](../adr/0018-the-dataset-is-reported-not-confirmed.md): the dataset is
+   reported, not confirmed. The default today is r5, FOUNDATIONS §0.) `steps_excluded` is now an **archive** role — it
    declares a contamination and `dataset.current()` refuses it. The bench is still measured on it
    (`bench.MEASURED_ROLE`), and `tools/check_scored_dataset.py` flags that at session start until
    the bench is re-measured. The ruling as it stood on 2026-09-17, kept for the record:
@@ -159,8 +163,10 @@ does and is the first thing a session reads when it picks that goal up.
 - No tree counts. Every restated number links to the file that owns it, and the linked file wins.
 - When a goal is reached or stopped, the page says which at the top and stays as the record.
 
-| goal (the three current ones are numbered in the section above) | page | branch prefix |
+| goal (the current one is at the top of this page; the September program's three are numbered in its section) | page | branch prefix |
 |---|---|---|
+| **The current goal**: analyse the APV+CNQX-then-gabazine cohort (Tony, 2026-12-06; [ADR 2026-12-08-0efc](../adr/2026-12-08-0efc-the-current-goal-is-the-apv-cnqx-then-gz-cohort.md)) | [`apv-cnqx-then-gz-cohort.md`](apv-cnqx-then-gz-cohort.md) | ⚠ none named yet |
+| One stream for coordination, and a call that says which events it recruited (Tony, 2026-09-22); combined is now the producer's third stream | [`combined-stream-coordination.md`](combined-stream-coordination.md) | ⚠ none named |
 | A coordinated-event detector that learns without labels | [`unsupervised-learning.md`](unsupervised-learning.md) | `unsup/` |
 | Every hand-written detector at a setting this bench chose | [`coded-detector-optimization.md`](coded-detector-optimization.md) | `opt/` |
 | A learned architecture that beats the hand-written detectors, separably | [`learned-model-family.md`](learned-model-family.md) | `nets/` |

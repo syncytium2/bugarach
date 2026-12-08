@@ -56,29 +56,30 @@ two never disagree, and cross-reference them.
 | [0010](0010-tune-train-and-review-against-the-data-as-they-are.md) | Tune, train and review against the data as they are | Accepted |
 | [0011](0011-bugarach-supports-the-python-its-machines-run.md) | bugarach supports the Python its machines run, and no older one | Accepted |
 | [0012](0012-the-benchs-inputs-are-extracted-by-the-detector-at-its-untuned-defaults.md) | The bench's inputs are extracted by the detector at its untuned defaults | Declined, 2026-11-11 |
-| [0013](0013-the-bench-simulates-treatment-periods.md) | The bench simulates treatment periods, with the treatment's event rates as background and baseline's coordination planted through them | Accepted as amended, 2026-11-11; five open points remain |
+| [0013](0013-the-bench-simulates-treatment-periods.md) | The bench simulates treatment periods, with the treatment's event rates as background and baseline's coordination planted through them | Accepted as amended, 2026-11-11; four open points remain (1, 2, 3, 7; point 5 answered by ADR 2026-11-16-e860) |
 | [0014](0014-a-figure-page-is-figures-then-controls-then-text.md) | A figure page is figures, then controls, then text; a report leads with its main figure | Accepted |
 | [0015](0015-raster-pages-navigate-the-way-igor-does.md) | Raster pages navigate the way Igor Pro does: drag a box to zoom, down is row pitch, Shift-drag slides, Ctrl+wheel zooms | Accepted; row pitch superseded by ADR-0016 |
 | [0016](0016-a-raster-zooms-in-time-only.md) | A raster zooms in time only: the box sets the time range, and no gesture changes a panel's height or rows | Accepted |
 | [0017](0017-group-and-treatment-comparisons-default-to-fireflies.md) | Group and treatment comparisons default to fireflies; an exception is flagged and confirmed | Accepted |
 | [0018](0018-the-dataset-is-reported-not-confirmed.md) | The dataset an analysis reads is reported, not confirmed per session | Accepted |
 | [0019](0019-the-decoys-are-retired-negatives-are-rate-matched.md) | The decoys are retired; negatives are rate-matched and carry no coordination | Accepted |
-| [0020](0020-one-route-from-a-folder-to-calls-per-stream.md) | One route from a folder to calls, per stream; readiness for the revised senktide/TTX export comes first | Accepted |
+| [0020](0020-one-route-from-a-folder-to-calls-per-stream.md) | One route from a folder to calls, per stream; readiness for the revised senktide/TTX export comes first | Accepted; decision 3 superseded 2026-12-08 by ADR 2026-12-08-0efc |
 | [0021](0021-the-toolset-is-validated-on-synthetic-data-first-with-coded-detectors.md) | The toolset is general and is validated on synthetic data first, with the coded detectors (backfilled; ruled 2026-10-22/23) | Accepted |
 | [0022](0022-close-events-are-a-bench-axis-the-event-definition-stays-at-2-s.md) | Close events are a bench axis of set separations, below 2 s included; the event definition stays at the 2 s window until the revised export is re-measured | Accepted |
 | [0023](0023-bugarach-does-not-combine-streams-the-export-is-final.md) | bugarach does not combine data streams; the export is final | Accepted |
-| [2026-11-13-43ba](2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md) | The September bench is stale and is not re-measured; the old data are replaced by the retracked export and never read again | Accepted |
+| [2026-11-13-43ba](2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md) | The September bench is stale and is not re-measured; the old data are replaced by the retracked export and never read again | Accepted; its open route question answered in substance by ADR 2026-11-24-1063 (pointer note) |
 | [2026-11-14-7a3a](2026-11-14-7a3a-a-recording-imaged-in-stretches-says-so-in-imaging-csv-detec.md) | A recording imaged in stretches says so in imaging.csv; detection splices it and reports on the real clock | Accepted |
 | [2026-11-16-4feb](2026-11-16-4feb-the-learned-models-are-off-hold-on-the-reviewed-tracked-coho.md) | The learned models are off hold, on the reviewed tracked cohorts; amends ADR-0021 decision 5 | Accepted |
 | [2026-11-16-e860](2026-11-16-e860-treat1-is-apv-plus-cnqx-treat2-is-gz-and-high-k-is-a-positiv.md) | Treat1 is APV plus CNQX, treat2 is GZ, and high K is a positive control; answers ADR-0013 point 5 | Accepted |
 | [2026-11-17-b16b](2026-11-17-b16b-the-route-to-calls-has-three-human-reviews-and-a-treatment-l.md) | The route to calls has three human reviews and a treatment loop that tests before it retunes; revises ADR-0020's route | Accepted |
 | [2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md) | The benches cover the range the recordings show: a twin for every recording and a sweep along every feature | Accepted 2026-12-08 |
-| [2026-11-30-4493](2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md) | A slow event removes one custard event, and any fast event left beside it is a separate event; closes the route's item 9 | Accepted |
+| [2026-11-30-4493](2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md) | A slow event removes one custard event, and any fast event left beside it is a separate event; closes the route's item 9 | Accepted; its combined-twin consequence declined by ADR 2026-11-24-1063 decision 9 |
 | [2026-12-01-9372](2026-12-01-9372-the-slice-is-the-unit-of-analysis.md) | The slice is the unit of analysis, not the mouse | Accepted |
 | [2026-12-01-5b0e](2026-12-01-5b0e-each-threshold-is-independent-and-keeps-its-own-live-rois.md) | Each threshold is independent and keeps its own live ROIs | Accepted |
 | [2026-12-01-c7e4](2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md) | The shipped bench and the settings tuned on it are stale; detection at shipped settings is refused | Accepted |
 | [2026-12-06-da74](2026-12-06-da74-blanked-time-is-a-gap.md) | Blanked time is a gap, declared in `imaging.csv` (export contract revision 13) | Accepted |
 | [2026-12-07-3f7e](2026-12-07-3f7e-paper-and-group-figures-are-fritzs.md) | Paper and group figures are Fritz's; diagnostic figures stay here | Accepted |
+| [2026-12-08-0efc](2026-12-08-0efc-the-current-goal-is-the-apv-cnqx-then-gz-cohort.md) | The current goal is the APV+CNQX-then-GZ cohort; supersedes ADR-0020 decision 3 (backfilled; ruled 2026-12-06) | Accepted |
 
 **Numbers are closed.** The rule below governed 0001 to 0023 and is kept as history; a new
 record takes a date-and-hash ID (Convention, above) and needs no such check.
