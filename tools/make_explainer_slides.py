@@ -172,6 +172,96 @@ def add_notes(slide, leg: dict, extra=()):
         run(tf.add_paragraph(), line)
 
 
+# Tony, 2026-12-08, on the first review of the deck: "the main flaw i see at this time is a slide
+# that clearly identifies the four parameters we extract from real data to generate the simulated
+# data. that should be first". The words are Figure 0's and Figure 5's legends'; the code is
+# make_ground_truth_twins.measure / fit and bugarach.simulate.simulate_coordination.
+PARAMS_TITLE = "The four parameters each simulated twin takes from its recording"
+PARAMS_HEAD = ("Measured on the recording", "How it is measured (Figure 0 panel)",
+               "Simulation setting it sets")
+PARAMS_ROWS = (
+    ("1. Background: events per min per ROI not in a coordinated event",
+     "All events per min per ROI, minus coordinated events per min × share of ROIs (H)",
+     "Background event rate of each ROI"),
+    ("2. Share of ROIs joining each coordinated event",
+     "Excess pairs and triples of events sharing a 1 s bin, beyond 20 shuffled copies; if every "
+     "coordinated event recruits the same number k of ROIs, k = 3 × triples ÷ pairs + 2; share "
+     "= k ÷ number of ROIs (F, G)",
+     "Share of ROIs that join each planted event"),
+    ("3. Coordinated events per min",
+     "From the excess pairs, once k is known (G)",
+     "Number of planted events (events per min × duration)"),
+    ("4. Half-width of the correlogram's peak (s)",
+     "Intervals between events in two different ROIs in 0.1 s bins to ±3 s, minus what each "
+     "ROI's event count alone predicts; half-width at half height of the peak (I)",
+     "Jitter: standard deviation (SD) of onsets around each planted event (Gaussian)"),
+)
+PARAMS_AFTER = (
+    "Copied from the recording, not fitted: the number of ROIs, the duration, and how much "
+    "event rates differ between ROIs (a Gamma distribution fitted to the per-ROI event counts). "
+    "Planted events are at least 2 s apart.",
+    "Fitted, not copied: the four settings start at the measured values and are corrected 4 "
+    "times, each by the ratio of the recording's measurement to the twin's. The share estimate "
+    "reads low (Figure 0, J) and a half-width is not a jitter SD, so planting the measured values "
+    "would give a twin that measures differently from its recording. The twin is judged by the "
+    "same four measures as the recording (Figure 5).",
+)
+
+
+def add_parameters_slide(prs, layout, extra=()):
+    """The slide that names the four parameters, as a native table so it edits in PowerPoint."""
+    from pptx.util import Inches, Pt
+
+    slide = prs.slides.add_slide(layout)
+    left, width = Inches(MARGIN), Inches(ps.PAGE_W)
+    tf = text_box(slide, left, Inches(TOP), width, Inches(0.6))
+    r = tf.paragraphs[0].add_run()
+    r.text, r.font.size, r.font.bold, r.font.name = PARAMS_TITLE, Pt(14), True, ps.FONT
+    rows = (PARAMS_HEAD, *PARAMS_ROWS)
+    cols = (2.0, 3.05, 1.8)                                     # in; sums to the page width
+    shape = slide.shapes.add_table(len(rows), 3, left, Inches(TOP + 0.7), width, Inches(4.5))
+    table = shape.table
+    for j, w in enumerate(cols):
+        table.columns[j].width = Inches(w * ps.PAGE_W / sum(cols))
+    for i, row in enumerate(rows):
+        table.rows[i].height = Inches(0.3)          # PowerPoint grows each row to its text
+        for j, text in enumerate(row):
+            cell = table.cell(i, j)
+            cell.margin_left = cell.margin_right = Inches(0.06)
+            cell.margin_top = cell.margin_bottom = Inches(0.04)
+            cell.text_frame.word_wrap = True
+            par = cell.text_frame.paragraphs[0]
+            par.text = ""
+            run = par.add_run()
+            run.text = text
+            run.font.size, run.font.name = Pt(ps.MIN_PT + 1), ps.FONT
+            run.font.bold = i == 0 or j == 0
+    body = text_box(slide, left, Inches(TOP + 4.5), width, Inches(SLIDE_H - TOP - 4.5 - TOP))
+    for k, text in enumerate(PARAMS_AFTER):
+        par = body.paragraphs[0] if k == 0 else body.add_paragraph()
+        par.space_after = Pt(8)
+        r = par.add_run()
+        r.text, r.font.size, r.font.name = text, Pt(ps.MIN_PT + 1), ps.FONT
+    notes = slide.notes_slide.notes_text_frame
+    if notes is None:
+        # A deck PowerPoint has saved may keep a notes master without placeholders (Tony's
+        # edited deck, 2026-12-08); borrow the notes layout of a slide that has one.
+        import copy
+
+        donor = next(s.notes_slide for s in prs.slides
+                     if s.has_notes_slide and s.notes_slide.notes_text_frame is not None)
+        tree = slide.notes_slide.shapes._spTree
+        for sp in donor.shapes._spTree.iterchildren("{*}sp"):
+            tree.append(copy.deepcopy(sp))
+        notes = slide.notes_slide.notes_text_frame
+        notes.clear()
+    for k, line in enumerate((PARAMS_TITLE, *PARAMS_AFTER, *extra)):
+        par = notes.paragraphs[0] if k == 0 else notes.add_paragraph()
+        r = par.add_run()
+        r.text, r.font.size, r.font.name, r.font.bold = line, Pt(NOTES_PT), ps.FONT, k == 0
+    return slide
+
+
 def save_page(fig, svg: Path, png: Path) -> tuple[float, float]:
     from matplotlib.backends.backend_agg import FigureCanvasAgg
 
@@ -226,6 +316,7 @@ def build(out: Path, only=None) -> Path:
         "To edit a drawing: select it and choose Convert to Shape.",
         "Drafts. Not for public release.")
 
+    add_parameters_slide(prs, blank, about[1:])
     with tempfile.TemporaryDirectory() as scratch:
         scratch = Path(scratch)
         for script in scripts:

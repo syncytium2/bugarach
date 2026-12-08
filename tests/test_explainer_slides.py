@@ -141,3 +141,25 @@ def test_an_insets_labels_inside_its_own_panel_are_not_a_collision():
     inset = fig.axes[0].inset_axes([0.55, 0.1, 0.4, 0.4])
     inset.set_xticks([0, 1], ["lo", "hi"])
     assert ps.check(fig) == []
+
+
+def test_the_parameters_slide_names_four_and_lands_in_a_deck_powerpoint_has_saved(tmp_path):
+    """Tony, 2026-12-08: the slide naming the four parameters comes first. It is added to his
+    edited deck, whose notes master PowerPoint saved without placeholders."""
+    from pptx import Presentation
+    from pptx.util import Pt
+
+    assert len(mes.PARAMS_ROWS) == 4
+    prs = Presentation()
+    blank = prs.slide_layouts[6]
+    prs.slides.add_slide(blank).notes_slide.notes_text_frame.text = "a figure's notes"
+    for sp in list(prs.notes_master.placeholders):       # as PowerPoint left Tony's deck
+        sp._element.getparent().remove(sp._element)
+    slide = mes.add_parameters_slide(prs, blank, ("extra line",))
+    assert slide.notes_slide.notes_text_frame.text.startswith(mes.PARAMS_TITLE)
+    assert "extra line" in slide.notes_slide.notes_text_frame.text
+    table = next(s for s in slide.shapes if s.has_table).table
+    runs = [r for row in table.rows for c in row.cells for p in c.text_frame.paragraphs
+            for r in p.runs] + [r for s in slide.shapes if s.has_text_frame
+                                for p in s.text_frame.paragraphs for r in p.runs]
+    assert runs and all(r.font.size >= Pt(ps.MIN_PT) and r.font.name == ps.FONT for r in runs)
