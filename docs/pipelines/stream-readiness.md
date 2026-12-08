@@ -214,7 +214,7 @@ None of these needs a ruling unless it says so.
     group. Combined is a third stream in its own right. Thresholds are 3×, 4× and 5×; 5× waits on
     an export. Adoption margin is 0.10 of F1, provisional. It changes stages 1 to 5 and both
     reviews, so it comes before items 1 and 7 are finished on the present benches. **The coverage
-    report (decision 5) ran on r5 at 4x and 3x on 2026-12-08**: `tools/measure_coverage.py`,
+    report (decision 5) ran on r5 at 4x, 3x and 5x on 2026-12-08**: `tools/measure_coverage.py`,
     [record](../learned/runs/2026-12-08-coverage-r5/README.md). Next: twins and sweeps built from
     it; a fifth feature, shared slow change in background rate, is being added (Tony,
     2026-12-08).
