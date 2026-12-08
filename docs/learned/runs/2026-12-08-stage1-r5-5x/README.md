@@ -4,7 +4,7 @@
 only, gaps spliced. Built by the producer the same day for ADR 2026-11-24-1063 (benches run 3x,
 4x and 5x); what differs from 4x is in its table in `current_export.toml`.
 **Why:** the coverage report of ADR 2026-11-24-1063 decision 5 needs stage 1 at every threshold.
-**Run:** 2026-12-08 on WSMIP065, 12 workers.
+**Run:** 2026-12-08 on WSMIP064, 12 workers.
 
 | folder | tool |
 |---|---|

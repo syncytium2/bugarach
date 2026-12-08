@@ -88,3 +88,12 @@ without a new ADR as long as the four points above hold.*
 2026-11-17: decision 1's route is revised by
 [ADR 2026-11-17-b16b](2026-11-17-b16b-the-route-to-calls-has-three-human-reviews-and-a-treatment-l.md):
 three human reviews and a treatment half. Decisions 2 to 4 are unchanged.
+
+2026-12-08, pointer note; no decision of this record is edited here. Decision 3 (readiness for
+the revised senktide/TTX export is what work is ranked against) is replaced by
+[ADR 2026-12-08-0efc](2026-12-08-0efc-the-current-goal-is-the-apv-cnqx-then-gz-cohort.md),
+which records Tony's ruling of 2026-12-06 that the current goal is the APV+CNQX-then-GZ cohort.
+Decisions 1, 2 and 4 are unchanged. The Context's "the default folder has been stopped since
+2026-10-05" describes the September folder, which is archived
+([ADR 2026-11-13-43ba](2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md));
+the default is now r5 ([FOUNDATIONS](../FOUNDATIONS.md) §0).

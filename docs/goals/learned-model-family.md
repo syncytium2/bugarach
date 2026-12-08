@@ -1,5 +1,16 @@
 # Goal: a learned architecture that beats the hand-written detectors, and is known to
 
+> ⚠ **STALE, 2026-12-08: every score on this page is history.** Every bake-off, tuning run and
+> comparison below was trained or scored on the September benches, which are stale, or on the
+> home spec, retired in September. Learned results from before 2026-10-22 are history, not a starting score to compare
+> against
+> ([ADR 2026-11-16-4feb](../adr/2026-11-16-4feb-the-learned-models-are-off-hold-on-the-reviewed-tracked-coho.md),
+> consequences; [ADR 2026-11-13-43ba](../adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md)).
+> The models are off hold on the reviewed tracked cohorts, now the r5 export
+> ([FOUNDATIONS](../FOUNDATIONS.md) §0), and train on the twins and sweeps of
+> [ADR 2026-11-24-1063](../adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md)
+> (decision 8), none of which is built yet. Quote no number below as current.
+
 > **The goal page for this work — start here.** The tree calls the same goal *the model track*, *the
 > learned detectors*, *the net design proposal*, *the field-size candidates* and *the bake-off*; they
 > are one goal. This page holds the goal, what is settled about it, what was tried and dropped, and
