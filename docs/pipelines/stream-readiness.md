@@ -241,10 +241,12 @@ None of these needs a ruling unless it says so.
     Each bench set today is one median recording at two backgrounds. The record replaces it with a
     twin for every recording, sweeps of 7 levels along every feature, a coverage gate at stage 1,
     and scores reported per twin and per level, for one setting over the whole range and one per
-    group. Combined is a third stream in its own right. Thresholds are 3×, 4× and 5×; 5× waits on
-    an export. Adoption margin is 0.10 of F1, provisional. It changes stages 1 to 5 and both
+    group. Combined is a third stream in its own right. Thresholds are 3×, 4× and 5×. Adoption margin is 0.10 of F1, provisional. It changes stages 1 to 5 and both
     reviews, so it comes before items 1 and 7 are finished on the present benches. **The coverage
     report (decision 5) ran on r5 at 4x, 3x and 5x on 2026-12-08**: `tools/measure_coverage.py`,
-    [record](../learned/runs/2026-12-08-coverage-r5/README.md). Next: twins and sweeps built from
-    it; a fifth feature, shared slow change in background rate, is being added (Tony,
+    [record](../learned/runs/2026-12-08-coverage-r5/README.md). **The twins were built from it the
+    same night** for every stream, threshold and participation instrument:
+    `tools/build_twins.py`, [records](../learned/twins/README.md). Nothing is tuned on them yet:
+    the round trip (planted against recovered) and Tony's raster review come first. Next: the
+    round trip, then sweeps; a fifth feature, shared slow change in background rate, is being added (Tony,
     2026-12-08).
