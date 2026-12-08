@@ -1,5 +1,15 @@
 # Goal: every hand-written detector runs at a setting this bench chose
 
+> ⚠ **STALE, 2026-12-08: every score, setting and search on this page is history.** They were
+> measured on the September bench, which is stale and is not re-measured
+> ([ADR 2026-11-13-43ba](../adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md)),
+> and the settings tuned on it are stale too; detection at them is refused
+> ([ADR 2026-12-01-c7e4](../adr/2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md)).
+> "This bench" in the title now means the twins and sweeps of
+> [ADR 2026-11-24-1063](../adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
+> built from the r5 export ([FOUNDATIONS](../FOUNDATIONS.md) §0), and none is built yet. Quote
+> nothing below as current. What still holds is the reasoning and the record of what was tried.
+
 > **The goal page for this work — start here.** The tree calls the same goal *the re-fit*, *the
 > retune*, *best parameters*, *calibration* and *the optimization of the program detectors*; they are
 > one goal. This page holds the goal, what is settled about it, what was tried and dropped, and what
@@ -240,8 +250,8 @@ Each is a decision, not a task, and nothing below it can be settled by a session
 | The stored settings, and why each one is what it is | [`bench.py`](../../src/bugarach/bench.py) — `OPERATING_POINTS`, `RETUNE`, and each detector's `source` string. It is the one place that changes when a calibration does |
 | The rule that picks a setting | `bench.sweep`, `bench.pick_operating_point`, `bench.MAX_PROBE_PER_MIN`, `bench.MAX_FALSE_POSITIVES_PER_HOUR` in the same file |
 | The retune that used it | [`tools/retune_operating_points.py`](../../tools/retune_operating_points.py) — its module docstring is the statement of what *best* means here, written to be argued with |
-| The search over every declared setting | `tools/search_all_settings.py` on branch `full-search` ⚠ **not on `main`** |
-| Sliding LoCo and CoactDetect | `src/bugarach/detectors/sliding.py` and the `window_mode` branches on branch `sliding-loco-coact` ⚠ **not on `main`**; the binned versions stay as the MATLAB ports and their parity tests are untouched |
+| The search over every declared setting | [`tools/search_all_settings.py`](../../tools/search_all_settings.py), on `main` (landed from branch `full-search`; this row said it was not, until 2026-12-08) |
+| Sliding LoCo and CoactDetect | [`src/bugarach/detectors/sliding.py`](../../src/bugarach/detectors/sliding.py) and the `window_mode` branches (`coact.py`), on `main` (landed from branch `sliding-loco-coact`; this row said they were not, until 2026-12-08); the binned versions stay as the MATLAB ports and their parity tests are untouched |
 | Where the argument for the whole thread is written down | `HANDOFF-detector-optimization.md` on branch `detector-review-doc` ⚠ **not on `main`** — what is solid, where each detector stands, what has never been optimized, and what finishing costs |
 | Run outputs | `<darkroom>/bugarach/archive/2026-09/2026-09-16-best-parameters/` and `<darkroom>/bugarach/archive/2026-09/2026-09-16-full-search/` — resolve with `bugarach.paths.darkroom()` |
 | The ordering argument this thread sits inside | [`RESET.md`](../RESET.md) §7 — mechanism, then benchmark, then calibration ⚠ its step 5 is stale, above |
