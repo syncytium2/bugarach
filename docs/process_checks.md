@@ -126,7 +126,7 @@ changes the data or the declaration, not when a session decides the effect is sm
 
 ## 10. A check must be shown able to fail
 
-**Failure.** Several guards were found never to have fired: a missing import, an empty input,
+**Failure.** Several guards were found never to have triggered: a missing import, an empty input,
 or a pattern that could not match.
 
 **Check.** Every automated check has a self-test that feeds it a case it must reject, run in the
