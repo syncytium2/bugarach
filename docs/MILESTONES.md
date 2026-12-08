@@ -58,7 +58,8 @@ only valid data. Its current export is r5, `apv-cnqx-then-gz_4x_20261207_v2`, th
 day after it arrived ([`FOUNDATIONS.md`](FOUNDATIONS.md) §0). r5 has been through stage 1 of the
 pipeline, baseline characterization, at all three thresholds, and the coverage report of
 [ADR 2026-11-24-1063](adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
-and nothing more. No bench, detector setting or learned model has been built or tuned on it. Rows marked `current` in sections B and C describe the development
+and the twins of the same ADR with their round trip (2026-12-08), and nothing more. No bench,
+detector setting or learned model has been built or tuned on it. Rows marked `current` in sections B and C describe the development
 history: the instrument as it was built and how it behaved on archived data. **They are not
 findings about this preparation and are not to be quoted as current.** Tony: *"our work has not
 yet begun. there are no "shipped" settings or bench or detectors. everything is in dev and we
@@ -89,6 +90,7 @@ moved from stopping the work to blocking promotion once the producer answered.)
 | **How does the promiscuity probe enter the score?** Two rules are live and pick opposite winners for the rate detector | **Tony** — waiting since 2026-08-25 | the re-fit, RESET §7 step 5 |
 | **Run a MAHICE review on the approved folder** — nobody has annotated a sample, so no K is set and no events are confirmed. Expert attention, not compute | **Tony** | quoting any transfer figure |
 | **Run-record naming** | **Tony** | the run store |
+| **What the twins may set, after the round trip** ([record](learned/twins/README.md)): which participation instrument (stage 3), and for events per hour, slow background rate and the per-recording shapes, which do not recover their plant, a different instrument, a calibrated correction, a pooled value or a change to what is planted | **Tony** | any search on the twins (ADR 1063 decision 3) |
 | **Plant the promiscuity probe in the browser's generator** so the gate can fire | next session | the app's campaign inherits the ungated defect |
 | **History, moot**: the 24-seed bake-off was held because its input data might be revised, and they were replaced ([ADR 2026-11-13-43ba](adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md)); learned results from before 2026-10-22 are history ([ADR 2026-11-16-4feb](adr/2026-11-16-4feb-the-learned-models-are-off-hold-on-the-reviewed-tracked-coho.md)) | — | nothing current |
 
