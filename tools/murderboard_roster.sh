@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vendored from syncytium2/murderboard @ 01c3e21 — do NOT edit here; update upstream and re-copy.
+# vendored from syncytium2/murderboard @ d604a4e — do NOT edit here; update upstream and re-copy.
 # instrument: verification
 # murderboard_roster.sh — derive the review-team roster FROM the process file, and check
 # that a review report actually accounts for every role.
