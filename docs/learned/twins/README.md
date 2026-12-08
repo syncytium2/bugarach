@@ -89,8 +89,21 @@ instruments):
   recovers at every threshold (1.00), and combined planted from peaks at 5× (0.95). A ratio near 0.67 is what one of three
   participation levels falling under the ADR-0008 floor would give, and the lowest level is
   the bench's ratio (about half the twin's own value, which is the middle level), inherited
-  rather than measured.
-  Not yet checked per level.
+  rather than measured. **Checked per level at 4×, and that is it** (3 seeds, a planted event
+  counted found when the instrument calls an event within 2 s of it):
+
+  | record | top level | middle (the twin's own) | lowest |
+  |---|---|---|---|
+  | fast, plant from peaks | 174 of 174 found | 180 of 180 | 48 of 159; 146 under the floor |
+  | fast, plant from clustering | 174 of 174 | 155 of 180; 77 under the floor | 4 of 159; all under it |
+  | slow, plant from peaks | 330 of 330 | 336 of 336 | 261 of 315; 121 under the floor |
+  | combined, plant from clustering | 356 of 357 | 316 of 363; 130 under the floor | 28 of 342; all under it |
+
+  So the miss is a planting question, not an instrument fault: the lowest level is planted
+  below the ADR-0008 floor that defines an event. And where the plant came from clustering, the
+  twin's **own** participation sits under the floor for many events (77 of 180 on fast, 130 of
+  363 on combined): the clustering instrument reports participation lower than the smallest
+  event the floor admits. Stage 3 should weigh that beside clustering's better recovery.
 - **Background rate is recovered on fast** (0.93 to 1.01) and over-read on slow (1.21 to 1.27);
   combined passes at 3× and 4× and reads 1.11 to 1.12 at 5×.
 - **The 300 s burst shape is over-read in all 18** (1.39 to 3.06), and the rate shape in 15
