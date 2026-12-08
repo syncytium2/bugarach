@@ -4,6 +4,8 @@ opened: 2026-09-23
 area: scoring design, co-modulation
 ---
 
+> **Still applies on r5 (2026-12-08):** the question is open on r5; the measurement that bears on it is re-done there first (`2026-12-08-slow-comodulation-was-measured-on-an-archived-export`).
+
 # Minute-scale shared change in event rate is background, for now; what it actually is waits
 
 **Important, and deliberately not today's work.** Tony, 2026-09-23: *"lets keep the co-modulation

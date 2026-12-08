@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-09-08
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench (ADR 43ba, c7e4): flat and fitted fields alike are history, so the documents' argument has no live measurement to agree with. Redo on r5 only if asked.
 
 # Three documents argue from a measurement this repo's own tests now contradict
 

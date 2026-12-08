@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-09-19
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench (ADR 43ba, c7e4): goal 1's published numbers are on the September bench. Redo on r5 only if asked.
 
 # Goal 1's published crowded numbers for sliding CoactDetect and LoCo compare two seed sets
 

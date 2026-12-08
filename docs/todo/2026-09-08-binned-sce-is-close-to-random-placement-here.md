@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-09-08
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data: measured on the September pilot cohort with shipped settings ADR c7e4 refused. Redo on r5 only if asked.
 
 # binned SCE's calls on this cohort are close to random placement, and two measures say so
 

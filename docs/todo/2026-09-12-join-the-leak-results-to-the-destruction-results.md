@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-09-12
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data: both result sets are from the surrogate screen on the archived `steps_excluded` folder. Redo on r5 only if asked.
 
 # Nobody has crossed the leak results with the destruction results, and the answer is already on disk
 

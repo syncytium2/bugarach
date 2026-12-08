@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-27
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench: Tony ruled on 2026-08-28 that the bake-offs are stale and `fair_bakeoff.py` is not to be repaired, and ADR 43ba and c7e4 retired the bench under it. Redo on r5 only if asked.
 
 # `pick_threshold` holds out its validation set; `fair_bakeoff` hands it back the training recordings
 

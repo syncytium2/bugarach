@@ -3,6 +3,8 @@ status: open
 filed: 2026-10-14
 ---
 
+> **Still applies on r5 (2026-12-08):** the explainer is about the tool `tools/measure_coordination_rates.py`; any number it shows must come from r5, not the 66-recording folder.
+
 # An explainer for `tools/measure_coordination_rates.py`: what fraction of calcium events are coordinated, measured without defining an event
 
 **This is a handoff to a new session** (Tony, 2026-10-14: *"prepare a handoff to a new session

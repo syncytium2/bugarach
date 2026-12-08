@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-09-16
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench / stale settings (ADR 43ba, c7e4): both operating points were measured on the September bench. Redo on r5 only if asked.
 
 # Binned SCE: F1 0.525 at 3 false calls an hour, or 0.665 at 42
 
