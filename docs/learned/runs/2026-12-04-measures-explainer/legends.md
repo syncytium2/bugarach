@@ -32,6 +32,36 @@ Title: Figure 2. What the lag plot and the excess read off a raster, shown on fo
 Lead: Each row is one simulated minute of 40 regions of interest (ROIs). Left, the raster: one tick per calcium event, at its onset. Middle, the lag plot measured from exactly these onsets: every pair of events in two different ROIs, counted by the interval between them in 0.1 s bins, as excess pairs (observed ÷ chance − 1, where chance is what each ROI's event count alone predicts, so 0 is chance). Pairs are unordered, so the plot is mirrored about 0. The inset widens ±0.6 s; its diamonds, at ±0.2 s, close the three bins (0, 0.1 and 0.2 s) that the right column sums. Right, that sum as excess (observed ÷ chance − 1 over lags 0 to 0.2 s) against the background: events per min per ROI not planted in a coordinated event (log scale). The grey curve is the most the excess can read at each background, 30 ÷ b for a background of b events per min per ROI, reached when every ROI joins one zero-jitter coordinated event per background event per ROI; it assumes a constant background and one event per ROI in each coordinated event.
 A: Independent events only, at a high background: 321 events, 8.03 per min per ROI. The lag plot sits at chance; excess over 0 to 0.2 s, 0.05.
 B: Almost no background (5 events, 0.12 per min per ROI) and one coordinated event at 30 s, joined by 20 ROIs with no jitter. All the excess falls in the zero-lag bin (383); excess over 0 to 0.2 s, 75.9.
-C: One coordinated event at 30 s at the slow stream's measured values (medians over 14 recordings): background 0.62 per min per ROI (25 events), 23 ROIs joining, onsets spread by a standard deviation (SD) of 0.131 s. The peak spreads over several bins; excess over 0 to 0.2 s, 24.2.
+C: One coordinated event at 30 s, set near the slow stream's values: background 0.62 per min per ROI (25 events), 23 ROIs joining, onsets spread by a standard deviation (SD) of 0.131 s. The settings were taken from a run on an export since superseded and are to be updated when that run is rebuilt. The peak spreads over several bins; excess over 0 to 0.2 s, 24.2.
 D: The most the excess can read at A's background: 7.85 background events per min per ROI and 8 coordinated events, every ROI in each, with no jitter. The point sits just under the grey curve: excess over 0 to 0.2 s, 3.56, against a ceiling of 3.8, although the zero-lag bin reads 18.6. No recording looks like this.
 Note: Simulation only (seed 20261201, plus the row number). No recording is read; the background here counts the events not planted in a coordinated event, and on a recording it has to be estimated.
+
+## make_participation_grid
+
+Title: Figure 3. Share of ROIs and coordinated events per min against background, on eight simulated minutes.
+Lead: Around the centre, eight simulated minutes of 40 regions of interest (ROIs), each a raster (one tick per calcium event, at its onset) above its correlogram: the intervals between events in two different ROIs per 0.1 s bin out to ±3 s (black), and what each ROI's event count alone predicts (dashed grey). Each correlogram has its own y scale. Columns are background rates of 0.2, 1 and 5 events per min per ROI (left to right); in the top row one coordinated event is planted, joined by all 40 ROIs, in the middle row three, each joined by 14 ROIs, and in the bottom row none. Planted onsets are spread by a standard deviation (SD) of 0.131 s.
+A: Background 0.17 per min per ROI; measured share 0.91, 1.09 coordinated events per min.
+B: Background 0.82; share 0.92, 1.09 per min.
+C: Background 4.45; share 0.93, 1.04 per min. The same coordinated event stands less far above chance at this background, but the share does not move.
+D: Background 0.20; share 0.29 (14 of 40 planted, 0.35), 3.57 per min.
+E: The centre. Top, the share of ROIs joining each coordinated event; bottom, coordinated events per min; both against background (events per min per ROI not in a coordinated event, log scale), from the excess pairs and triples of events in 1 s bins beyond 20 shuffled copies, every coordinated event taken to have the same size. Lettered circles, the eight simulated minutes, measured from exactly the events drawn; circles closer than their width are pushed apart. Grey, every recording and stream of the default dataset, measured the same way.
+F: Background 5.35; share 0.28, 5.26 per min.
+G: Background 0.33; no coordinated event planted and none found, drawn at 0.
+H: Background 1.05; none planted and none found, drawn at 0.
+I: Background 5.53; none planted, but the estimate finds share 0.08 and 3.66 per min.
+Note: Simulation only for the eight minutes (seed 20261201 plus 97 × the place number). The grey points are real recordings, drawn all in one grey: nothing compares groups or treatments. The jitter SD was taken from a run on an export since superseded and is to be updated.
+
+## make_participation_grid_real
+
+Title: Figure 4. Share of ROIs and coordinated events per min against background, on eight recordings.
+Lead: The layout of Figure 3, with real recordings in place of the simulated minutes. Each place holds one recording and one of its three event streams (fast, slow, combined), from the baseline window (20 min) of the default dataset: a raster of 60 s, the minute centred on the 1 s bin holding the most events, above the correlogram of the whole window (intervals between events in two different ROIs per 0.1 s bin out to ±3 s, black; what each ROI's event count alone predicts, dashed grey). Each raster's y axis gives its number of regions of interest (ROIs); each correlogram has its own y scale. The places are chosen by rule. Columns split all recordings and streams into thirds by background, lowest on the left; within a column the top row holds the highest share of ROIs, the middle row the one nearest the column's median and the bottom row the lowest. No recording appears twice.
+A: Lowest third of background, highest share.
+B: Middle third, highest share.
+C: Highest third, highest share.
+D: Lowest third, the share nearest the column's median.
+E: The centre, as in Figure 3: share of ROIs joining each coordinated event (top) and coordinated events per min (bottom) against background (events per min per ROI not in a coordinated event, log scale). Grey, every recording and stream (14 recordings, 3 streams each); lettered circles, the eight shown, pushed apart where closer than their width.
+F: Highest third, the share nearest the column's median.
+G: Lowest third, lowest share.
+H: Middle third, lowest share.
+I: Highest third, lowest share.
+Note: Real recordings, embargoed while the blanking and detection are revised: these examples will be redrawn, and no value from them is quoted here. All recordings are drawn in one grey; nothing compares groups or treatments.

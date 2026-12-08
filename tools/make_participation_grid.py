@@ -32,6 +32,7 @@ validated (FOUNDATIONS §0), and nothing is compared between groups: every recor
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -150,6 +151,113 @@ def draw(path: Path):
                        fontweight="bold", zorder=6, annotation_clip=False)
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
+
+
+PAGE_SLIDES = ("ABC", "DEF", "GHI")   # a grid row per slide
+LETTERS = "ABCDEFGHI"                  # reading order; the centre plot is E
+
+
+def correlogram(ax, trains, L):
+    """Intervals between events in two different ROIs per 0.1 s bin to ±3 s (black), and what
+    each ROI's event count alone predicts (dashed). Mirrored: every signed lag counts ordered ROI
+    pairs, so ``pairs()``'s halved lag 0 is doubled back."""
+    import measure_jitter_correlogram as mjc
+
+    obs, exp = (np.asarray(v, float)[:LAG_SHOWN + 1] for v in mjc.pairs(trains, L, LAG_SHOWN))
+    obs[0] *= 2
+    exp[0] *= 2
+    o2, e2 = (np.concatenate([v[LAG_SHOWN:0:-1], v]) for v in (obs, exp))
+    edges = (np.arange(2 * LAG_SHOWN + 2) - LAG_SHOWN - 0.5) * mjc.DT
+    ax.stairs(o2, edges, baseline=0, fill=True, color="k")
+    ax.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
+    ax.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
+    ax.set_xticks([-3, 0, 3], ["−3s", "0", "3s"])
+    ax.yaxis.set_major_locator(__import__("matplotlib").ticker.MaxNLocator(2, integer=True))
+    ax.set_ylabel("intervals\nper 0.1 s")
+
+
+def page_grid(cells, grey, marks, nudge=None):
+    """The grid at the journal page's width (``page_style``), shared by the simulated and the
+    real figure. ``cells``: {(row, col): (shown trains, seconds shown, all trains, L)};
+    ``grey``: [(background, share, events per min)] for the centre; ``marks``: {(row, col):
+    (background, share, events per min)}; ``nudge(ax, marks, i, ms)`` keeps circles apart."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import matplotlib.transforms as mtransforms
+
+    import measure_jitter_correlogram as mjc
+    import page_style as ps
+
+    ps.setup()
+    fig = plt.figure(figsize=(ps.PAGE_W, 8.8), layout="constrained")
+    fig.get_layout_engine().set(h_pad=0.05, w_pad=0.03, hspace=0.08, wspace=0.06)
+    gs = fig.add_gridspec(3, 3, height_ratios=[1, 1.3, 1], width_ratios=[1, 1.3, 1])
+    for (row, col), (shown, sec, trains, L) in sorted(cells.items()):
+        letter = LETTERS[3 * row + col]
+        sub = gs[row, col].subgridspec(2, 1, height_ratios=[1.5, 1], hspace=0.05)
+        raster, lag = sub.subplots()
+        for i, v in enumerate(shown):
+            raster.vlines(v * mjc.DT, i + 0.6, i + 1.4, color="k", lw=0.6)
+        raster.set(xlim=(0, sec), ylim=(0.2, len(shown) + 0.8), yticks=[1, len(shown)])
+        raster.set_xticks([0, sec / 2, sec], ["0s", f"{sec / 2:.0f}s", "1m"])
+        raster.set_ylabel("ROI")
+        correlogram(lag, trains, L)
+        ps.letter(raster, letter, x=-0.22, y=1.1)
+        ps.tag(letter, raster, lag)
+    top, bot = gs[1, 1].subgridspec(2, 1, height_ratios=[1.2, 1], hspace=0.05).subplots(
+        sharex=True)
+    for b, q, e in grey:
+        top.plot(b, q, "o", color="#b5b5b5", ms=4.5, mec="white", mew=0.4, zorder=2)
+        bot.plot(b, e, "o", color="#b5b5b5", ms=4.5, mec="white", mew=0.4, zorder=2)
+    top.set_xscale("log")
+    top.set(xlim=(0.1, 10), ylim=(-0.03, 1.05), yticks=[0, 0.5, 1])
+    top.set_ylabel("share of ROIs")
+    bot.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
+    bot.set_xticks([], minor=True)
+    bot.set_xlabel("background\n(per min per ROI)")
+    bot.set_ylabel("events\nper min")
+    ymax = max([6.0] + [m[2] * 1.15 for m in marks.values()] + [g[2] * 1.05 for g in grey])
+    bot.set_ylim(-0.03 * ymax, ymax)
+    ps.letter(top, "E", x=-0.3, y=1.06)
+    ps.tag("E", top, bot)
+    ms = 14
+    pts = [(LETTERS[3 * r + c], *v) for (r, c), v in sorted(marks.items())]
+    for ax, i in ((top, 2), (bot, 3)):
+        offs = nudge(ax, pts, i, ms) if nudge else [(0, 0)] * len(pts)
+        for p, (dx, dy) in zip(pts, offs):
+            at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
+            ax.plot(p[1], p[i], "o", mfc="white", mec="k", mew=1.0, ms=ms, zorder=5,
+                    clip_on=False, transform=at)
+            ax.text(p[1], p[i], p[0], ha="center", va="center", fontweight="bold", zorder=6,
+                    clip_on=False, transform=at)
+    return fig
+
+
+def page_figure():
+    """The simulated grid at page width; the centre's grey points are every recording and stream
+    of the default dataset, measured the way the real grid measures them."""
+    import make_participation_grid_real as pgr
+
+    try:
+        grey = [(r["bg"], r["q"], r["e"]) for r in pgr.survey()]
+    except SystemExit as stop:
+        print(f"recordings not drawn: {stop}", file=sys.stderr)
+        grey = []
+    cells, marks = {}, {}
+    for k, ((r, c), (bg, m, p, j)) in enumerate(sorted(CELLS.items()), 1):
+        tr, n_bg, L = ex.simulate(bg, p, j, times_for(m), np.random.RandomState(ex.SEED + 97 * k))
+        q, e, found = participation(tr, L, seed=k)
+        x = n_bg / ex.N_ROI / (ex.T_SEC / 60)
+        print(f"{LETTERS[3 * r + c]}: background {x:.2f}; {m} events of {p} ROIs, jitter {j} s "
+              f"-> share {q:.2f}, events per min {e:.2f}" + ("" if found else " (none found)"),
+              file=sys.stderr)
+        cells[(r, c)] = (tr, ex.T_SEC, tr, L)
+        marks[(r, c)] = (x, q, e)
+    print(f"centre: {len(grey)} recordings and streams, "
+          f"{sum(1 for g in grey if g[1] == 0)} with none found", file=sys.stderr)
+    return page_grid(cells, grey, marks, nudge=pgr.nudges)
 
 
 def main(argv=None) -> int:

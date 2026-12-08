@@ -193,6 +193,27 @@ def draw(path: Path, recs, picks, name):
     plt.close(fig)
 
 
+PAGE_SLIDES = pg.PAGE_SLIDES
+
+
+def page_figure():
+    """The real grid at page width, laid out by ``make_participation_grid.page_grid``. The
+    numbers it prints are embargoed: they go to the terminal, never into the repo."""
+    import sys
+
+    recs = survey()
+    picks = choose(recs)
+    cells, marks = {}, {}
+    for (row, c), r in sorted(picks.items()):
+        shown, t0 = excerpt(r["trains"], r["L"])
+        cells[(row, c)] = (shown, SHOW_SEC, r["trains"], r["L"])
+        marks[(row, c)] = (r["bg"], r["q"], r["e"])
+        print(f"{pg.LETTERS[3 * row + c]}: {r['slice']} {r['stream']}, {r['N']} ROIs, "
+              f"{r['T'] / 60:.1f} min; background {r['bg']:.2f}, share {r['q']:.2f}, events per "
+              f"min {r['e']:.2f}; raster from {t0:.0f} s", file=sys.stderr)
+    return pg.page_grid(cells, [(r["bg"], r["q"], r["e"]) for r in recs], marks, nudge=nudges)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
