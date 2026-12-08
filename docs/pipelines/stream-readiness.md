@@ -205,11 +205,13 @@ None of these needs a ruling unless it says so.
     goes in a lane above it. **Built 2026-11-17** (`tools/make_review_a_pages.py`, #944). Its
     pooled correlogram weights recordings by their pair counts, so it is to be rebuilt per
     recording with each recording's twin (item 11, decision 6).
-11. **Benches that cover the range the recordings show** (proposed:
+11. **Benches that cover the range the recordings show** (accepted 2026-12-08:
     [ADR 2026-11-24-1063](../adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md);
     evidence: [`learned/runs/2026-11-24-bench-coverage/`](../learned/runs/2026-11-24-bench-coverage/README.md)).
-    Each bench set today is one median recording at two backgrounds. The record proposes a twin
-    for every recording, sweeps along every feature, a coverage gate at stage 1 and scores
-    reported per twin and per level. Six open points are Tony's; nothing is built until it is
-    accepted. It changes stages 1 to 5 and both reviews, so it comes before items 1 and 7 are
-    finished on the present benches.
+    Each bench set today is one median recording at two backgrounds. The record replaces it with a
+    twin for every recording, sweeps of 7 levels along every feature, a coverage gate at stage 1,
+    and scores reported per twin and per level, for one setting over the whole range and one per
+    group. Combined is a third stream in its own right. Thresholds are 3×, 4× and 5×; 5× waits on
+    an export. Adoption margin is 0.10 of F1, provisional. It changes stages 1 to 5 and both
+    reviews, so it comes before items 1 and 7 are finished on the present benches. **Next: the
+    coverage report (decision 5) on the r5 folder.**
