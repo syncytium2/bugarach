@@ -102,3 +102,19 @@ def test_the_deck_does_not_carry_the_templates_2013_properties():
     assert p.created.date() >= dt.date(2026, 12, 8) and p.modified == p.created
     assert p.last_modified_by == p.author == "tools/make_explainer_slides.py"
     assert p.title == "A deck"
+
+
+def test_a_panel_is_cut_out_alone_at_print_size(tmp_path):
+    fig = small_figure()
+    a, b = fig.axes
+    ps.tag("A", a)
+    ps.tag("B", b)
+    assert list(ps.panels(fig)) == ["A", "B"]
+    fig.canvas.draw()
+    where = a.get_position().bounds
+    w, h = ps.save_panel(fig, ps.panels(fig)["A"], (tmp_path / "a.svg", tmp_path / "a.png"))
+    svg = (tmp_path / "a.svg").read_text(encoding="utf-8")
+    assert "events per min" in svg and "lag (s)" not in svg     # A's label, not B's
+    assert 0 < w < ps.PAGE_W * 0.7 and 0 < h <= 2.5
+    assert b.get_visible()                                       # the figure is left as it was
+    assert a.get_position().bounds == where                      # and A was cut where it sits

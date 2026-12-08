@@ -40,6 +40,53 @@ def letter(ax, s, x=-0.02, y=1.0, fig=None):
             fontsize=LETTER_PT, fontweight="bold", ha="right", va="bottom", fontfamily=FONT)
 
 
+def tag(s, *axes):
+    """Mark the axes that make up panel ``s``, so the panel can be cut out on its own."""
+    for ax in axes:
+        ax._page_panel = s
+
+
+def panels(fig) -> dict[str, list]:
+    """{letter: [axes]} for every tagged panel, in letter order."""
+    out = {}
+    for ax in fig.findobj(lambda o: hasattr(o, "_page_panel")):
+        out.setdefault(ax._page_panel, [])
+        if ax not in out[ax._page_panel]:
+            out[ax._page_panel].append(ax)
+    return dict(sorted(out.items()))
+
+
+def save_panel(fig, axes, paths, pad_in: float = 0.06, dpi: int = 200):
+    """Save only ``axes`` (and their letters, twins and labels), cropped to them, at print size.
+
+    Every other axes is hidden while saving, so the SVG holds this panel alone and Convert to
+    Shape gives nothing from a neighbour. The figure's layout is frozen as drawn. Returns the
+    (width, height) in inches."""
+    from matplotlib.transforms import Bbox
+
+    fig.canvas.draw()
+    # Freeze the layout where the whole page put it: constrained layout runs again on every
+    # save and, with the other panels hidden, would move this one out of the box cut for it.
+    fig.set_layout_engine("none")
+    r = fig.canvas.get_renderer()
+    box = Bbox.union([b for ax in axes for a in [ax, *getattr(ax, "child_axes", [])]
+                      if (b := a.get_tightbbox(r)) is not None])
+    box = box.transformed(fig.dpi_scale_trans.inverted()).padded(pad_in)
+    keep = {id(a) for ax in axes for a in [ax, *getattr(ax, "child_axes", [])]}
+    others = [ax for ax in fig.findobj(lambda o: hasattr(o, "xaxis") and hasattr(o, "yaxis"))
+              if id(ax) not in keep and ax.get_visible()]
+    for ax in others:
+        ax.set_visible(False)
+    try:
+        for path in paths:
+            fig.savefig(path, bbox_inches=box, transparent=True,
+                        **({"dpi": dpi} if str(path).endswith(".png") else {}))
+    finally:
+        for ax in others:
+            ax.set_visible(True)
+    return box.width, box.height
+
+
 def _texts(fig):
     from matplotlib.text import Text
 

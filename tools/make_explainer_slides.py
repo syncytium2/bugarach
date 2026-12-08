@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""The five explainer figures as PowerPoint pages: each figure at journal page width, its legend
-under it, every drawing editable.
+"""The explainer figures as PowerPoint slides, one panel per slide, each at the size it prints with
+its part of the legend under it, every drawing editable.
 
     python tools/make_explainer_slides.py [--out DIR] [--only NAME ...]
 
 Tony, 2026-12-08: *"we'll need to remake the five figures into editable powerpoint slides"*, then
 *"add [the legends] to each slide at the bottom ... These slides will be scrutinized. Ensure that
 no font is smaller than 10pt. All fonts Arial. We should probably make these page width for
-JNE"*. So each slide is a page: the figure at the size it prints, 174 mm wide (``page_style``),
-and its legend below in 10 pt Arial.
+JNE"*. Then, for that day's review: *"we'll stick with one slide per panel element. add the
+legend for each element at the bottom of the slide"*. So each slide holds one panel, cut from the
+page figure at the size it prints (the figure 174 mm wide, ``page_style``), and under it the
+figure's title, that panel's part of the legend and the legend's notes, in 10 pt Arial.
+
+**Panels** are the axes a figure script tags with ``page_style.tag``. Each is saved with every
+other axes hidden, so its SVG holds that panel alone. A panel drawn without a legend line, or a
+legend line without a panel, stops the build.
 
 **The figures are each script's own ``page_figure()``**, a layout drawn for the page next to the
 script's original one and fed by the same analysis, so a slide cannot drift from its figure. A
@@ -16,7 +22,8 @@ figure that fails ``page_style.check`` (a font under 10 pt or not Arial, text co
 the page) stops the build with the list; nothing half-checked reaches a slide.
 
 **Legends** come from ``docs/learned/runs/2026-12-04-measures-explainer/legends.md``, one section
-per script. A script without a legend there stops the build too.
+per script. A script with a ``page_figure()`` but no legend there stops the build; a script with
+no ``page_figure()`` yet is skipped and named.
 
 **Editable.** Each figure goes in as an SVG with its text kept as text, plus a PNG fallback, the
 way PowerPoint stores an inserted SVG. Select it and choose *Convert to Shape*, and its lines,
@@ -52,8 +59,9 @@ FIGURES = (
 )
 LEGENDS = HERE.parent / "docs/learned/runs/2026-12-04-measures-explainer/legends.md"
 
-SLIDE_W = 8.5                     # inches: a letter page, portrait
+SLIDE_W, SLIDE_H = 11.0, 8.5      # inches: a letter page, landscape, for review on screen
 MARGIN = (SLIDE_W - ps.PAGE_W) / 2
+TOP = 0.6
 LINE_IN = 1.2 * ps.MIN_PT / 72    # one line of legend
 CHARS_PER_LINE = 108              # 10 pt Arial across 174 mm, measured on Figure 0
 SVG_EXT_URI = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
@@ -144,6 +152,7 @@ def save_page(fig, svg: Path, png: Path) -> tuple[float, float]:
 
 
 def build(out: Path, only=None) -> Path:
+    """One slide per panel: the panel alone, at print size, and its legend under it."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -157,49 +166,66 @@ def build(out: Path, only=None) -> Path:
     stamp = dataset.stamp()
     print(f"dataset: {stamp['name']}", file=sys.stderr)
     legends = read_legends()
-    scripts = [s for s in FIGURES if not only or s in only]
-    missing = [s for s in scripts if s not in legends]
-    if missing:
-        raise SystemExit(f"no legend in {LEGENDS.name} for: {', '.join(missing)}")
+    scripts = []
+    for script in FIGURES:
+        if only and script not in only:
+            continue
+        if not hasattr(importlib.import_module(script), "page_figure"):
+            print(f"skipped {script}: not drawn for the page yet", file=sys.stderr)
+            continue
+        if script not in legends:
+            raise SystemExit(f"no legend in {LEGENDS.name} for {script}")
+        scripts.append(script)
+    if not scripts:
+        raise SystemExit("no figure to put on a slide")
 
-    pages = []
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(SLIDE_W), Inches(SLIDE_H)
+    blank = prs.slide_layouts[6]
+    first = text_box(prs.slides.add_slide(blank), Inches(MARGIN), Inches(TOP),
+                     Inches(ps.PAGE_W), Inches(4))
+    _run(first.paragraphs[0], "Explainer figures, one panel per slide", bold=True)
+    for line in (
+            f"Drawn {dt.date.today().isoformat()} by tools/make_explainer_slides.py. Each panel is "
+            f"shown at the size it prints in a figure {ps.PAGE_MM:.0f} mm wide; no text is smaller "
+            f"than {ps.MIN_PT:.0f} pt, and all of it is Arial. Under each panel is its part of the "
+            "figure legend.",
+            f"Real-data panels: dataset {stamp['name']}.",
+            "To edit a panel: select it and choose Convert to Shape.",
+            "Drafts. Not for public release."):
+        _run(first.add_paragraph(), line)
+
     with tempfile.TemporaryDirectory() as scratch:
         scratch = Path(scratch)
         for script in scripts:
-            print(f"{legends[script]['title']} ({script})", file=sys.stderr)
+            leg = legends[script]
+            print(f"{leg['title']} ({script})", file=sys.stderr)
             fig = importlib.import_module(script).page_figure()
-            svg, png = scratch / f"{script}.svg", scratch / f"{script}.png"
-            w, h = save_page(fig, svg, png)
-            pages.append((script, svg.read_bytes(), png.read_bytes(), w, h))
-
-        slide_h = max(h + legend_height(legends[s]) for s, _, _, _, h in pages) + 2.5 * MARGIN
-        prs = Presentation()
-        prs.slide_width, prs.slide_height = Inches(SLIDE_W), Inches(slide_h)
-        blank = prs.slide_layouts[6]
-        first = text_box(prs.slides.add_slide(blank), Inches(MARGIN), Inches(2 * MARGIN),
-                         Inches(ps.PAGE_W), Inches(3))
-        _run(first.paragraphs[0], "Five explainer figures at journal page width", bold=True)
-        for line in (
-                f"Drawn {dt.date.today().isoformat()} by tools/make_explainer_slides.py. Each "
-                f"figure is {ps.PAGE_MM:.0f} mm wide, the size it prints; no text is smaller than "
-                f"{ps.MIN_PT:.0f} pt, and all of it is Arial.",
-                f"Real-data panels: dataset {stamp['name']}.",
-                "To edit a drawing: select it and choose Convert to Shape.",
-                "Drafts. Not for public release."):
-            _run(first.add_paragraph(), line)
-        for script, svg_b, png_b, w, h in pages:
-            slide = prs.slides.add_slide(blank)
-            svg, png = scratch / f"{script}.svg", scratch / f"{script}.png"
-            svg.write_bytes(svg_b)
-            png.write_bytes(png_b)
-            add_svg_picture(slide, svg, png, Inches(MARGIN), Inches(MARGIN), Inches(w), Inches(h))
-            add_legend(slide, legends[script], Inches(MARGIN), Inches(MARGIN + h + 0.2),
-                       Inches(ps.PAGE_W), Inches(slide_h - h - 1.5 * MARGIN))
+            save_page(fig, scratch / "whole.svg", scratch / "whole.png")   # the page rules
+            drawn = ps.panels(fig)
+            texts = dict(leg["panels"])
+            if set(drawn) != set(texts):
+                raise SystemExit(f"{script}: panels drawn {sorted(drawn)} but legend has "
+                                 f"{sorted(texts)}")
+            for letter, axes in drawn.items():
+                svg, png = scratch / f"{script}_{letter}.svg", scratch / f"{script}_{letter}.png"
+                w, h = ps.save_panel(fig, axes, (svg, png))
+                if w > ps.PAGE_W + 0.2 or TOP + h + 0.25 + legend_height(
+                        {"title": leg["title"], "panels": [(letter, texts[letter])],
+                         "notes": leg["notes"]}) > SLIDE_H:
+                    raise SystemExit(f"{script} panel {letter} does not fit its slide")
+                slide = prs.slides.add_slide(blank)
+                add_svg_picture(slide, svg, png, Inches(MARGIN), Inches(TOP), Inches(w),
+                                Inches(h))
+                add_legend(slide, {"title": leg["title"], "panels": [(letter, texts[letter])],
+                                   "notes": leg["notes"]},
+                           Inches(MARGIN), Inches(TOP + h + 0.25), Inches(ps.PAGE_W),
+                           Inches(SLIDE_H - TOP - h - 0.25 - TOP))
         out.mkdir(parents=True, exist_ok=True)
         path = out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="pptx",
-                                         topic="five-explainer-figures-at-page-width",
+                                         topic="explainer-figures-one-panel-per-slide",
                                          date=dt.date.today().strftime("%Y%m%d"))
-        stamp_properties(prs, "Five explainer figures at journal page width", stamp["name"])
+        stamp_properties(prs, "Explainer figures, one panel per slide", stamp["name"])
         prs.save(path)
     return path
 
@@ -217,7 +243,6 @@ def stamp_properties(prs, title: str, dataset_name: str) -> None:
     p.subject = f"Draft figures; real-data panels from {dataset_name}"
     p.revision = 1
     p.comments = p.keywords = p.category = ""
-
 
 
 def main(argv=None) -> int:

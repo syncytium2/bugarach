@@ -364,6 +364,7 @@ def page_figure(a=None):
     t0 = a_frame * mcr.DT
     raster.axvspan(t0, t0 + gr.SHOW_SEC, ymin=-0.16, ymax=-0.1, color="#888", clip_on=False)
     ps.letter(la, "A", x=-0.07, y=2.4)
+    ps.tag("A", la, ra)
 
     # B, C: one minute, the recording and a shuffled copy, each with its count
     n_show = int(round(gr.SHOW_SEC / mcr.DT))
@@ -388,6 +389,7 @@ def page_figure(a=None):
         cz.set_ylabel("events\nper 1 s")
         cz.set_xticks([0, 15, 30, 45, 60], ["0s", "15s", "30s", "45s", "1m"])
         ps.letter(lz, "BC"[col], x=-0.16, y=2.4)
+        ps.tag("BC"[col], lz, rz, cz)
 
     # D, E, F
     d, e, f1, f2 = rows[2].subplots(1, 4, width_ratios=[1.25, 1.25, 0.62, 0.62])
@@ -406,6 +408,7 @@ def page_figure(a=None):
     d.set_xlabel("events per 1 s bin")
     d.set_ylabel("bins")
     ps.letter(d, "D", x=-0.3)
+    ps.tag("D", d)
     per = x * (x - 1) / 2
     cr, cs = np.cumsum(hr * per) / real_c.size, np.cumsum(hs * per) / real_c.size
     edges = np.arange(top_c + 2) - 0.5
@@ -417,6 +420,7 @@ def page_figure(a=None):
     e.set_xlabel("events per 1 s bin")
     e.set_ylabel("pairs per bin,\nadded up")
     ps.letter(e, "E", x=-0.3)
+    ps.tag("E", e)
     for ax, idx, lab in ((f1, 0, "excess pairs\nper bin"), (f2, 1, "excess triples\nper bin")):
         s = a["surr_pt"][:, idx]
         rs = np.random.RandomState(1)
@@ -429,6 +433,7 @@ def page_figure(a=None):
         ax.set_ylim(min(0, s.min() * 1.2), a["real_pt"][idx] * 1.15)
         ax.set_ylabel(lab)
     ps.letter(f1, "F", x=-0.6)
+    ps.tag("F", f1, f2)
 
     # G, H, I
     g, h, i_ = rows[3].subplots(1, 3, width_ratios=[1.15, 0.45, 1.4])
@@ -446,6 +451,7 @@ def page_figure(a=None):
     right.set_ylabel("share")
     g.spines["right"].set_visible(True)
     ps.letter(g, "G", x=-0.3)
+    ps.tag("G", g)
     coord = a["measured"]["e"] * a["measured"]["q"]
     h.bar([0], [a["measured"]["bg"]], width=0.6, color="k")
     h.bar([0], [coord], bottom=[a["measured"]["bg"]], width=0.6, color="#bbb")
@@ -454,6 +460,7 @@ def page_figure(a=None):
     h.spines["bottom"].set_visible(False)
     h.set_ylabel("events per min\nper ROI")
     ps.letter(h, "H", x=-0.9)
+    ps.tag("H", h)
     k = pg.LAG_SHOWN
     obs, exp = (np.asarray(v, float)[:k + 1] for v in mjc.pairs(trains, L, k))
     obs[0] *= 2
@@ -471,6 +478,7 @@ def page_figure(a=None):
     i_.set_xlabel("lag between ROIs (s)")
     i_.set_ylabel("intervals\nper 0.1 s")
     ps.letter(i_, "I", x=-0.25)
+    ps.tag("I", i_)
 
     # J: planted against measured
     js = rows[4].subplots(1, 4)
@@ -486,6 +494,7 @@ def page_figure(a=None):
         ax.spines["bottom"].set_visible(False)
         ax.set_ylabel(lab)
     ps.letter(js[0], "J", x=-0.55)
+    ps.tag("J", *js)
     return fig
 
 
