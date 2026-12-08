@@ -16,21 +16,43 @@
 detectors. everything is in dev and we don't know anything yet"*.)
 
 - **One valid dataset exists**: the tracked APV+CNQX then gabazine study, 7 DI and 7 MALE
-  slices (`apv-cnqx-then-gz_4x_20261130` and its 3x twin, received 2026-11-30). Every earlier
-  lab folder is archived.
-- **It has been through stage 1 of the pipeline and nothing more**: baseline characterization
-  per stream ([`docs/pipelines/stream-readiness.md`](pipelines/stream-readiness.md)). No
-  detector has been tuned on it, no bench has been built from it, and no call on it is a result.
+  slices. Its current export is **r5**: `apv-cnqx-then-gz_4x_20261207_v2`, the default, with
+  its siblings at the other two thresholds, `apv-cnqx-then-gz_3x_20261207_v2` and
+  `apv-cnqx-then-gz_5x_20261207_v2`, read by name
+  ([`current_export.toml`](../current_export.toml)). It is the study's fourth export in a week:
+  the 2026-11-30 export was withdrawn on 2026-12-02 when the producer corrected its dF/F0 (#965),
+  the 2026-12-02 re-export was stopped on 2026-12-03 for artifacts that persisted (#967), and the
+  gapped r4 export (`_20261205_v2`) was the default for one day before r5 replaced it on
+  2026-12-07. Every earlier lab folder is archived, the September senktide/TTX folder among them
+  ([ADR 2026-11-13-43ba](adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md):
+  the old data are replaced and never read again).
+- **It has been through stage 1 of the pipeline, and the coverage report, and nothing more**:
+  baseline characterization per stream
+  ([`docs/pipelines/stream-readiness.md`](pipelines/stream-readiness.md)) at 4x on 2026-12-07
+  and at 3x and 5x on 2026-12-08 (`docs/learned/runs/2026-12-07-stage1-r5/`,
+  `2026-12-08-stage1-r5-3x/`, `2026-12-08-stage1-r5-5x/`); then the coverage report of
+  [ADR 2026-11-24-1063](adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md)
+  decision 5, which places every recording on every feature a bench plants, at all three
+  thresholds (`docs/learned/runs/2026-12-08-coverage-r5/`). No detector has been tuned on it, no
+  bench (twins or sweeps) has been built from it, and no call on it is a result.
 - **Every bench, detector setting and learned model in the tree predates it.** They are
   development material and may serve as a starting point. None of them is released,
   adopted or validated, and none is *shipped*: where a doc, ADR or tool says "shipped
   bench" or "shipped settings", read "the old, unvalidated defaults"
   ([ADR 2026-12-01-c7e4](adr/2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md):
-  *"there are no settings because we just received the first valid tracked data set"*).
+  *"there are no settings because we just received the first valid tracked data set"*). The
+  September bench they were tuned on is stale and is not re-measured
+  ([ADR 2026-11-13-43ba](adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md)),
+  and detection at those settings is refused (ADR 2026-12-01-c7e4).
 - **So a question of the form "keep or replace the current settings" does not arise yet.**
-  A proposal about how the bench or the tuning will be built, such as
+  How the bench is built next is settled:
   [ADR 2026-11-24-1063](adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
-  is a plan for work that has not started, not a choice between an old answer and a new one.
+  accepted 2026-12-08, makes it a twin for every recording and a sweep along every feature.
+  The coverage report is its first step; the twins and sweeps are not built yet. It is a plan
+  for new work, not a choice between an old answer and a new one.
+- **One slice is one observation**
+  ([ADR 2026-12-01-9372](adr/2026-12-01-9372-the-slice-is-the-unit-of-analysis.md)): points,
+  medians, intervals and resampling are over slices, and an n is stated in slices.
 - **Scores, rankings and operating points recorded before 2026-11-30**, here or in
   [`MILESTONES.md`](MILESTONES.md), describe the development history. They are not findings
   about this preparation, and none of them is to be quoted as current.
@@ -39,13 +61,25 @@ When the pipeline passes a stage on this dataset, this section changes in the sa
 
 ## 1. What bugarach is
 
-A **browser-based viewer and Python port of six neural-coordination
-detectors** (interface2's `explore_sce` stack), built so colleagues — and
-other labs — can browse per-ROI event data and tune detectors **without
-MATLAB**. Two deliverables, in order of primacy:
+A **general toolset for finding coordination in multichannel event data**, with a
+browser-based viewer. Its input is unlabelled event times per channel; this lab's export
+contract is one producer's contract, not the general one, and the approach is validated
+on synthetic data before it is run on real recordings
+([ADR-0021](adr/0021-the-toolset-is-validated-on-synthetic-data-first-with-coded-detectors.md),
+decisions 1 to 3). Two deliverables, in order of primacy:
 
-1. **The detector ports** — trusted stand-ins for the MATLAB originals.
+1. **The detectors.**
 2. **The viewer** — Panel/HoloViews, launched with `bugarach view`.
+
+**Where it started.** bugarach began as a Python port of six neural-coordination
+detectors (interface2's `explore_sce` stack), built so colleagues — and other labs —
+can browse per-ROI event data and tune detectors **without MATLAB**, and this section
+called the ports "trusted stand-ins for the MATLAB originals". They earned that by
+matching the originals to 1e-9 (§2). Since
+[ADR-0003](adr/0003-parity-was-the-inheritance-not-the-contract.md) the match is the
+inheritance and the baseline, not a standing contract: bugarach's detectors are the live
+implementation, they may be changed to improve them, and a change owes evidence that it
+helped rather than agreement with MATLAB.
 
 ## 2. Parity was the inheritance
 
@@ -131,19 +165,20 @@ Un-annotated recordings get **one implicit whole-recording window**
 (`effective_region_windows`) so region-scoped detection analyzes the full extent
 instead of nothing.
 
-**Export-folder input will not — and this half is specified, not yet built.** A
+**Export-folder input does not.** A
 folder conforming to [`docs/export_folder_spec.md`](export_folder_spec.md) carries
 `regions.csv`, whose bounds were computed by whatever produced the folder —
-trimming, caps, wash-in delays and exclusions already applied. Those bounds are to
-be used **verbatim**: no cap, no delay, no floor, no baseline privilege, no label
+trimming, caps, wash-in delays and exclusions already applied. Those bounds are
+used **verbatim**: no cap, no delay, no floor, no baseline privilege, no label
 special-casing, and none of the HALT guards. Those rules encode this lab's protocol,
 not a universal one. Re-deriving them would trim twice, and the guards would reject
 a legal folder from a lab whose regions are neither contiguous nor zero-based.
 
-**No code reads that folder today.** The reader is the first milestone of
-[`docs/workflow_plan.md`](workflow_plan.md). Until it lands, this paragraph is a
-contract to build against and not a description of behaviour — anything relying on
-it must check that the reader exists first.
+**The reader exists**: `bugarach.io.load_folder`, the first milestone of
+[`docs/workflow_plan.md`](workflow_plan.md), built in August 2026 and the same reader
+§6 describes for the frame interval. It takes each `regions.csv` row's bounds as
+given. This paragraph said "no code reads that folder today" until 2026-12-08, months
+after the reader landed.
 
 **The two paths must not be merged.** The aCa5z rule is right for the stores it was
 written for and wrong as a condition of entry for everybody else. It has been
@@ -320,7 +355,8 @@ should use, the answer is the column.**
 
 **One human (Tony); everyone else on the team is an AI session**, possibly
 several in parallel, across changing workstations and operating systems
-(currently a MacBook Pro; Windows/WSL and cluster machines are in the
+(currently two Windows workstations, WSMIP064 and WSMIP065; this line named a
+MacBook Pro when it was written, and WSL and cluster machines are in the
 ecosystem's rotation). Consequences:
 
 - **The repo on `origin` is the only durable channel.** Anything not pushed
@@ -367,7 +403,10 @@ a wrong conclusion in this repo. The authority is the global
   own interquartile per-ROI **background** rate (the coordinated share subtracted) on
   the 66-recording default is **0.0049–0.0169 Hz fast, 0.0024–0.0093 Hz slow and
   0.0071–0.0292 Hz combined**
-  (`docs/learned/runs/2026-09-23-coordination-rates-senktide-ttx/`). `bugarach.bench` follows
+  (`docs/learned/runs/2026-09-23-coordination-rates-senktide-ttx/`). ⚠ Those ranges are
+  history: the 66 recordings are the archived `senktide_ttx` folder (ADR 2026-11-13-43ba).
+  The current ranges, one slice per point (ADR 2026-12-01-9372), are the r5 coverage
+  report (`docs/learned/runs/2026-12-08-coverage-r5/`). `bugarach.bench` follows
   this; two earlier versions of it did not, in opposite directions.
   **Re-derived 2026-08-20 from the export folder**, which is what the lab approved.
   The previous figures — 0.0038–0.0175 — came from the `.mat` store, which carries
