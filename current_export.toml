@@ -52,7 +52,7 @@
 # `tools/check_scored_dataset.py` flags, at session start, every result scored on a folder
 # other than the default.
 
-default = "apv-cnqx-then-gz_4x_20261202"
+default = "apv-cnqx-then-gz_4x_20261207_v2"
 
 # FILENAME FACTS. Optional per table: `signal` ("roi" or "pensub"), `win` (the analysis window,
 # e.g. "win20min") and `source` ("pilot-YYYYMMDD"; absent = the main imaging series). Figure
@@ -143,9 +143,85 @@ CONFORMING (producer, 2026-11-23). NOT FINAL, for the reason given under `full_s
 # that gets lost. this should be apv-cnqx-then-gz with whatever version this is"). The version is
 # the producer's export date. Until that day these two tables were `revised_study` and
 # `revised_study_3x`, and records made then carry those names.
-[apv-cnqx-then-gz_4x_20261202]
+[apv-cnqx-then-gz_4x_20261207_v2]
 use = "input"
-# THE DEFAULT since 2026-12-02. Replaces `apv-cnqx-then-gz_4x_20261130`, withdrawn the same day.
+# THE DEFAULT since 2026-12-07 (evening). Replaces `apv-cnqx-then-gz_4x_20261205_v2`.
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261207_v2"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+The r5 export: r4 with one change, Tony's 2026-12-06 ruling W003 that 431's window is
+901.6-905.71 s BLANK, replacing 902-905 s ONSET ONLY (interface2 run_release_r5.m on branch
+r5-build; archive event_store_onset_full_tracked_20261125_r5; gaps by make_bugarach_gapped.py
+@ e95c723f). Tracking unchanged ("Keep 11-25 final", Tony, 2026-12-07). 14 recordings,
+53,596 combined events, 41 imaged stretches; 431 is now imaged 1.1-901.6 s and 905.8-4800 s.
+Checked on arrival, 2026-12-07: `bugarach check` 14 of 14 CONFORMING. Against
+`apv-cnqx-then-gz_4x_20261205_v2` only 431's rows and the gap and register files differ (the
+producer's file list, confirmed here by hash). The events Tony ruled real are present with the
+same counts (todo 2026-12-04). No event in 431 has its onset or peak in 901.6-905.71 s.
+Elsewhere in 431, 212 event rows differ from r4, near the window and across the recording. The
+producer re-detected the recording with its new window and documents why the events changed
+(interface2 roi_tracking/runs/r5_20261207/RECORD.md, r5-build @ 0ffe6a45). Tony, 2026-12-07:
+"we did this with our eyes open and documented everything". The export is the input.
+"""
+
+[apv-cnqx-then-gz_3x_20261207_v2]
+use = "eval"
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261207_v2"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+The sibling of `apv-cnqx-then-gz_4x_20261207_v2` at threshold 3 x sigma_est: the same change and
+the same re-detection of 431 (248 rows differ at 3 x). 75,537 combined events, 42 imaged stretches. `bugarach check` 14 of 14 CONFORMING; ruled-real
+counts identical to the 20261205_v2 3x folder. `eval`, read by name, because one folder is the
+default.
+"""
+
+[apv-cnqx-then-gz_4x_20261205_v2]
+use = "archive"       # superseded 2026-12-07 by apv-cnqx-then-gz_4x_20261207_v2 (r5)
+# The default for 2026-12-07, before r5. Replaces `apv-cnqx-then-gz_4x_20261202`, stopped 2026-12-03.
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261205_v2"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+The r4 export, built by interface2 (if2_export_bugarach_cohorts @ 4e29f8dc; archive
+event_store_onset_full_tracked_20261125_r4) after Tony's final blanking list of 2026-12-04, with
+the blanked windows declared as gaps in `imaging.csv` (make_bugarach_gapped.py @ b4408841;
+ADR 2026-12-06-da74, contract revision 13). 14 recordings, 7 DI and 7 MALE, 595 ROIs, streams
+fast, slow and combined, 53,620 combined events. 44 windows, 40 imaged stretches.
+Events that ran into a BLANK window end at its start: 12 rows, 6 events, in 423 and 475.
+ONSET ONLY windows are gaps from the latest end of the events they keep: in 423 and 452, and
+none in 431, whose kept events run past 905 s.
+Checked on arrival, 2026-12-07: `bugarach check` 14 of 14 CONFORMING. Against the ungapped
+20261205 folder every other file is byte-identical, and every event row is identical except
+`width_sec` on the 12 cut rows. The events Tony ruled real are present (todo 2026-12-04).
+Detection on 20261023_452 makes no call in a gap.
+KNOWN AND NOT YET IN THIS FOLDER: Tony's 2026-12-06 ruling that 431's window is 901.6-905.71 s
+BLANK, replacing 902-905 s ONSET ONLY; r5 carries it. (This note used to add that "7 fast events
+lost just before 902 s" were still missing. No source for that count was ever found, and it
+is withdrawn, 2026-12-07.)
+"""
+
+[apv-cnqx-then-gz_3x_20261205_v2]
+use = "archive"       # superseded 2026-12-07 by apv-cnqx-then-gz_3x_20261207_v2 (r5)
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261205_v2"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+The sibling of `apv-cnqx-then-gz_4x_20261205_v2` at threshold 3 x sigma_est (archive
+event_store_onset_full_tracked_20261125_r4_3x): the same windows, rules and pending items. 596
+ROIs, 75,568 combined events, 41 imaged stretches; 18 rows cut at a BLANK window. `bugarach check`
+14 of 14 CONFORMING; byte-identical to the ungapped 20261205 3x folder outside the event widths
+and the gap files. `eval`, read by name, because one folder is the default.
+"""
+
+[apv-cnqx-then-gz_4x_20261202]
+use = "archive"       # stopped 2026-12-03; replaced by apv-cnqx-then-gz_4x_20261205_v2
+# The default from 2026-12-02 to 2026-12-07.
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261202"
 signal = "roi"
 win = "win20min"
@@ -171,7 +247,7 @@ re-export replaces it; the 2026-12-02 raster pages are for locating the artifact
 """
 
 [apv-cnqx-then-gz_3x_20261202]
-use = "eval"
+use = "archive"       # stopped 2026-12-03; replaced by apv-cnqx-then-gz_3x_20261205_v2
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261202"
 signal = "roi"
 win = "win20min"

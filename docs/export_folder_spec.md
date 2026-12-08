@@ -28,6 +28,23 @@ Everything is CSV, UTF-8, newline-only endings, one header row. Times are
 this project's MATLAB exporter, another lab's Python, a spreadsheet exported by
 hand.
 
+> **Revision 13** (2026-12-06). **Blanked time is a gap, and the folder declares it in
+> `imaging.csv`.**
+>
+> Tony, 2026-12-06: *"blanked times are handled as gaps throughout the estate"*
+> ([ADR 2026-12-06-da74](adr/2026-12-06-da74-blanked-time-is-a-gap.md)). A window the producer
+> blanked for every ROI is time in which the data can hold no events, the same as time that was
+> not imaged, so it reaches bugarach the same way: as a break between two `imaging.csv` stretches.
+> The rules of that section hold unchanged, the hard one included: **every event lies inside one
+> stretch**. How an event that runs into a blanked window is resolved is the producer's call, made
+> before export. A folder whose blanked windows are not in `imaging.csv` still loads, and bugarach
+> treats its blanked time as recording time, which is wrong for every shuffled null.
+> **Detection and the stage-1 measuring tools splice gaps; the other tools that read events do
+> not yet** (see "What bugarach does with it" below).
+
+<!-- Keep this comment: it stops Python-Markdown merging this blockquote into revision 12's
+     (see the comment below revision 8). -->
+
 > **Revision 12** (2026-11-30). **A folder can say what threshold detected each ROI, and
 > how ROI numbers changed since an earlier export.**
 >
@@ -792,6 +809,15 @@ back to back, and every call is mapped back to the real clock before it is repor
 drawn. A detector that counts coincidence in a window gets a short blank stretch at each
 seam, at least as long as its window, so the window cannot join two movies. A drawn call
 is cut at the gaps. `bugarach.imaging` does all of this, and no detector knows about gaps.
+**Status, 2026-12-06.** The loader refuses an event outside its stretch. The route from a
+folder to calls (`bugarach detect`, `detect_folder.detect_slice`) splices: each detector runs on
+the stretches back to back, with a pad of its own coincidence window at each seam
+(`detect_folder.SEAM_WINDOW_KEYS`), and its calls come back on the real clock, cut at the gaps.
+The stage-1 measuring tools splice the same way, through `imaging.for_measurement`, and divide
+by imaged time. **Every other tool that reads events still reads a gap as recording time**: the
+raster pages, the co-modulation figure, and the run-folder scripts. Each needs its own fix
+before it runs on a gapped folder
+([todo](todo/2026-12-06-gaps-outside-the-detection-route.md)).
 
 ### `thresholds.csv` — optional (revision 12)
 

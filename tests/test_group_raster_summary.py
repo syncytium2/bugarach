@@ -160,6 +160,39 @@ def test_each_raster_carries_its_own_y_dimension(tmp_path):
     assert len(set(per_panel)) == len(per_panel), f"y-dimension reused: {per_panel}"
 
 
+def test_a_gap_in_imaging_is_drawn_in_the_period_lane_and_keyed(tmp_path):
+    """Blanked time is a gap (ADR 2026-12-06-da74): a hatched bar across the period lane above
+    the raster, never on it, and a key entry that says what it is and how many there are.
+    Not solid black, which is the scored window's ink (Tony, 2026-12-07)."""
+    import holoviews as hv
+
+    from bugarach.ui.diagnostic import GAP_GROUP, GAP_INK
+
+    folder = _folder(tmp_path)
+    (folder / "imaging.csv").write_text(
+        "slice_id,stretch_idx,start_sec,end_sec\ns1,1,0,40\ns1,2,45,120\n")
+    pages, manifest, _ = mod.measure(folder, ("TTX",))
+    spec = pages[("MALE", "TTX", "fast")]
+    blocks, _ = mod.build_page(spec["members"], ext=spec["ext"], manifest=manifest,
+                               width=600, stream="fast")
+    lanes = {sl.slice_id: panels[0] for sl, panels in blocks}
+    gap_bars = [el for el in lanes["s1"] if el.group == GAP_GROUP]
+    # s1's baseline ends at 60 s, so the 40-45 s gap sits at -20 to -15 on the page
+    assert [tuple(el.data.iloc[0][:4]) for el in gap_bars] == [(-20.0, 0.0, -15.0, 1.0)]
+    assert not [el for el in lanes["s2"] if el.group == GAP_GROUP]
+    # the scored window is solid near-black: a gap must not be a solid dark fill
+    style = gap_bars[0].opts.get("style").kwargs
+    assert style["color"] != GAP_INK and style.get("line_dash")
+    glyphs = [r.glyph for r in hv.render(lanes["s1"]).renderers
+              if getattr(r.glyph, "hatch_pattern", None)]
+    assert [g.hatch_color for g in glyphs] == [GAP_INK]
+    # nothing about the gap reaches the raster: it is the same panel as without imaging.csv
+    raster = blocks[0][1][-1]
+    assert not [el for el in raster if el.group == GAP_GROUP]
+    head = mod.header_html("MALE", "TTX", spec["members"], spec["ext"], folder, stream="fast")
+    assert "artifact blanked (1 gap on this page" in head
+
+
 def test_only_the_last_panel_keeps_an_x_axis(tmp_path):
     """One x-axis per linked group, bottom row only (CLAUDE.md)."""
     folder = _folder(tmp_path)

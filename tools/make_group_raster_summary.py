@@ -654,6 +654,7 @@ def build_page(members, *, ext, manifest, width: int, stream: str,
                lanes=None, not_run=(), lane_px: int = None, roi_px: int = None,
                pairs5: bool = False, svg: bool = False):
     """Regions over detector lanes over raster, for ONE stream, per recording."""
+    from bugarach import imaging
     from bugarach.detect_folder import folder_analysis_windows
     from bugarach.ui.app import _time_axis_hook
     from bugarach.ui.diagnostic import lane_panel, raster_panel, region_lane_panel
@@ -674,7 +675,8 @@ def build_page(members, *, ext, manifest, width: int, stream: str,
                                     shift=anchor,
                                     ydim=f"region_{sl.slice_id}",
                                     analysis=[(w.win_start, w.win_end) for w in wins],
-                                    pairs=pairs5_windows(sl) if pairs5 else None)]
+                                    pairs=pairs5_windows(sl) if pairs5 else None,
+                                    gaps=imaging.gaps(sl))]
         for sname in (stream,):
             st = sl.streams.get(sname)
             if st is None:
@@ -809,10 +811,10 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
     on the raster."""
     from bugarach.ui.diagnostic import MARKED_INK, PAIR_INK, RASTER_INK, REGION_FILL
 
-    def chip(colour, label):
+    def chip(colour, label, style="border:0.5px solid #fff"):
         return (f"<span style='display:inline-block;width:11px;height:11px;"
                 f"background:{colour};vertical-align:-1px;margin-right:5px;"
-                f"border:0.5px solid #fff'></span>{label}")
+                f"{style}'></span>{label}")
 
     seen = []
     for sl, _ in members:
@@ -821,6 +823,20 @@ def header_html(group: str, treatment: str, members, ext, folder: Path,
             if lab and lab not in seen:
                 seen.append(lab)
     regions = " &nbsp; ".join(chip(REGION_FILL.get(l, "#9e9e9e"), l) for l in seen)
+    from bugarach import imaging
+    from bugarach.ui.diagnostic import GAP_INK
+
+    n_gaps = sum(len(imaging.gaps(sl)) for sl, _ in members)
+    if n_gaps:
+        # Said in the key because a hatched bar is otherwise unexplained, with the count so a
+        # reader knows how many to look for at page width. The chip is hatched and dashed like
+        # the bar (diagnostic.GAP_INK's note).
+        noun = "gap" if n_gaps == 1 else "gaps"
+        hatch = f"repeating-linear-gradient(135deg,{GAP_INK} 0 1px,#fff 1px 4px)"
+        regions += (" &nbsp; " + chip(hatch, f"artifact blanked ({n_gaps} {noun} on "
+                                             "this page; no event can fall in one)",
+                                      style=f"border:1px dashed {GAP_INK};"
+                                            "box-sizing:border-box"))
     # Built here rather than inline in the f-string below. A newline INSIDE an
     # f-string expression is PEP 701, which is 3.12+; on 3.11 the same source is
     # `SyntaxError: unterminated string literal` at import, so the whole module

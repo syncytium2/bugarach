@@ -95,6 +95,28 @@ REGION_FILL = {
 #: window's near-black.
 PAIR_INK = {1: "#2962ff", 2: "#d81b60"}
 
+#: A gap in imaging, blanked windows included, in `region_lane_panel`: a white block across
+#: the whole lane height, hatched in GAP_INK and edged with a dashed GAP_INK line. It was
+#: solid black until Tony, 2026-12-07: *"black for blank conflicts with black for scoring"* —
+#: the scored window is a solid near-black strip. Hatch is the usual mark for "no data", but a
+#: 2 s gap is a pixel or two wide at page width, where the hatch cannot show and a black edge
+#: read as one more black line; so the ink is a cyan no period fill, PAIR_INK or MARKED_INK
+#: uses, and the dashed edge keeps the thinnest gap visible. The elements carry
+#: `group=GAP_GROUP`.
+GAP_INK = "#00a3c4"
+GAP_FILL = "#ffffff"
+GAP_DASH = "3 2"
+GAP_GROUP = "Gap"
+
+
+def _gap_hatch(plot, element):
+    """Bokeh hook: holoviews has no hatch option for Rectangles, the glyph does."""
+    glyph = plot.handles["glyph"]
+    glyph.hatch_pattern = "/"
+    glyph.hatch_color = GAP_INK
+    glyph.hatch_scale = 6.0
+    glyph.hatch_weight = 1.0
+
 #: How far apart, in pixels, two marks in one lane have to be before this figure
 #: is entitled to give them different verdicts. The ✕ is about 5 px across; two
 #: of them a pixel apart are one blot, and a reader asked to tell a false alarm
@@ -507,8 +529,11 @@ def raster_panel(stream, *, ext, gt=None, name="events",
 
 def region_lane_panel(regions, *, ext, width: int = 1000, height: int = 30,
                       shift: float = 0.0, ylabel: str = "", ydim: str = "region",
-                      analysis=None, pairs=None):
+                      analysis=None, pairs=None, gaps=None):
     """The treatment regions, as a lane ABOVE the raster they describe.
+
+    ``gaps`` is the recording's unimaged spans on the real clock (``imaging.gaps``),
+    blanked windows included; each is drawn across the whole lane in ``GAP_INK``.
 
     A treatment window is exactly the kind of cue CLAUDE.md sends to a lane: it
     is context about the recording, not an event in it, and painted across the
@@ -578,6 +603,20 @@ def region_lane_panel(regions, *, ext, width: int = 1000, height: int = 30,
             [(max(a, ext[0]), 0.0, min(b, ext[1]), 0.28, wid)], vdims=["window"]
         ).opts(color=PAIR_INK.get(int(pid), "#666666"), line_color="white",
                line_width=0.6, alpha=0.95, tools=["hover"]))
+
+    # GAPS IN IMAGING, LAST, ACROSS THE WHOLE LANE. Time nothing was imaged, or that the
+    # producer blanked, cuts through the period and the scored window alike, because no event
+    # could be seen there (ADR 2026-12-06-da74). Hatched white with a dashed edge (GAP_INK's
+    # note says why not solid), so a 2 s blanked window still shows as a dashed line at page
+    # width. Never on the raster.
+    for a, b in gaps or []:
+        a, b = float(a) - shift, float(b) - shift
+        if b <= ext[0] or a >= ext[1]:
+            continue
+        items.append(hv.Rectangles(
+            [(max(a, ext[0]), 0.0, min(b, ext[1]), 1.0)], group=GAP_GROUP
+        ).opts(color=GAP_FILL, line_color=GAP_INK, line_width=1.2, line_dash=GAP_DASH,
+               alpha=1.0, hooks=[_gap_hatch]))
     return hv.Overlay(items).opts(
         width=width, height=height, xlim=tuple(ext), ylim=(0.0, 1.0),
         # ONE BLANK TICK, not an empty list. `yticks=[]` reaches bokeh's
