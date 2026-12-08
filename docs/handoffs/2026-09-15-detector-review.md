@@ -1,8 +1,19 @@
 # Handoff — the detector review for outside readers (session 065, 2026-09-15 → 09-16)
 
+> ⚠ **Moved from the root (`HANDOFF-detector-review.md`) on 2026-12-08. Not in flight.** Its own
+> status since 2026-09-17 was *submitted, waiting on reviewers' feedback*, which is a wait, not
+> work. The document's numbers are on the September bench and the stored settings, both since ruled
+> stale ([ADR 2026-11-13-43ba](../adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md),
+> [ADR 2026-12-01-c7e4](../adr/2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md),
+> FOUNDATIONS §0). Kept because the warnings still hold for anyone touching the submitted file: never
+> rebuild over Tony's hand-edited `-td.docx`, and how a figure swap is done. The goal's state lives on
+> [`docs/goals/detector-review-document.md`](../goals/detector-review-document.md); the thread's other
+> files are on branch `detector-review-doc` (PR #587). Body unedited except relative link paths,
+> rewritten for this directory.
+
 > Its own thread. The other root handoffs are other threads; none supersedes another. (The
 > generically named root `HANDOFF.md` this line used to point at was retired on 2026-09-21 —
-> [`docs/handoffs/2026-09-08-the-loop-closes.md`](docs/handoffs/2026-09-08-the-loop-closes.md).)
+> [`docs/handoffs/2026-09-08-the-loop-closes.md`](2026-09-08-the-loop-closes.md).)
 > When this thread is finished, delete this file (or move it to `docs/handoffs/` if anything
 > below is still worth reading). Not murderboarded; working notes.
 
@@ -30,7 +41,7 @@ when it arrives. Nothing is in flight; the next work starts from that feedback.
 - **The murderboard was stopped by Tony after round 2**, unconverged. No run record was written. The
   role reports are in the darkroom folder's `reviews/`.
 - **Deferred by Tony ("no time to revise the pipeline for this manuscript"):**
-  [`docs/todo/2026-09-17-detector-windowing-does-not-match-intent.md`](docs/todo/2026-09-17-detector-windowing-does-not-match-intent.md):
+  [`docs/todo/2026-09-17-detector-windowing-does-not-match-intent.md`](../todo/2026-09-17-detector-windowing-does-not-match-intent.md):
   global detectors should run on the whole trace, with analysis regions only splitting events into
   baseline and treatment.
 - **When feedback comes:** edit the -td docx's text by hand or through Tony; a figure change means a

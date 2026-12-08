@@ -1,5 +1,15 @@
 # Orchestrator 2026-10-08: the work was paused at Tony's word, and this is everything that was in flight
 
+> ⚠ **Moved from the root (`HANDOFF-orchestrator-2026-10-08.md`) on 2026-12-08. Not in flight.** It
+> recorded the pause of 2026-10-08; from 2026-11-11 the program re-grounded on different footing (the
+> tracked DI/MALE cohorts, then the APV+CNQX-then-gabazine study on the r5 export), and the bench revision it
+> lists as waiting was overtaken by [ADR 2026-11-13-43ba](../adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md)
+> and [ADR 2026-12-01-c7e4](../adr/2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md).
+> Kept for the cross-session communication record (inbox, Remote Control per session) and its
+> lessons for an orchestrator. Its open items were **not** re-filed as todos on the move: most belong
+> to interface2 or armory, or to machine state two months old; check one against the tree before
+> acting on it. Body unedited except relative link paths, rewritten for this directory.
+
 Written by the cloud orchestrator, Claude session `session_01Tc9RVYzUcsN3PhBsVwfmUw` (seen from
 the machines as "Orchestrator 20261008" or `user-de`). It covers 2026-10-07 evening to 2026-10-08
 11:30 EDT. Times are Michigan local time (EDT).
@@ -13,7 +23,7 @@ claims, report one line here and stop (inbox id `cloud-orchestrator-01Tc9-shutdo
 it to `docs/handoffs/` (see the README there).
 
 It builds on the two handoffs written on 2026-10-07:
-[`docs/handoffs/2026-10-07-orchestrator-01Jfi-the-floor-needs-a-rethink.md`](docs/handoffs/2026-10-07-orchestrator-01Jfi-the-floor-needs-a-rethink.md)
+[`docs/handoffs/2026-10-07-orchestrator-01Jfi-the-floor-needs-a-rethink.md`](2026-10-07-orchestrator-01Jfi-the-floor-needs-a-rethink.md)
 (bugarach) and interface2's `docs/handoffs/ORCHESTRATOR_2026-10-05.md` (item 9, the missing
 `t50rise`). Everything open in those is still open; nothing in their decision lists was decided
 today.

@@ -106,7 +106,7 @@ not fair, and that was the objection to the untuned bake-off in the first place.
    and the merge gaps, which the 2026-09-16 search deliberately left out. `min_rois` is reported with
    a warning that it can learn the simulation's planted participation level. The full inventory, and
    the parameters whose status is still an open reading, are in the goal 1 handoff
-   [`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md).
+   [`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md).
 
 **Division of labour.** WSMIP065 owns goal 1: it lands sliding LoCo and CoactDetect, re-derives the
 bench from the folder, and supplies the every-knob reference grids. WSMIP064 owns goals 2 and 3. The machines

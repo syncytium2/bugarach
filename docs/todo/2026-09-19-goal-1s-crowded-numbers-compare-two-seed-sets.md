@@ -9,7 +9,7 @@ filed: 2026-09-19
 record, `<darkroom>/bugarach/archive/2026-09/2026-09-17-full-search/sliding5/search.json`, on 2026-09-19.
 
 The goal 1 page (`docs/goals/coded-detector-optimization.md`, the row on sliding LoCo and
-CoactDetect) and `HANDOFF-coded-detectors.md` record, for the sliding values now in `bench.py`:
+CoactDetect) and `docs/handoffs/2026-09-17-coded-detectors.md` record, for the sliding values now in `bench.py`:
 *"crowded 0.818 against 0.808"* for CoactDetect and *"0.827 against 0.816"* for LoCo. The two numbers
 in each pair come from different recordings:
 

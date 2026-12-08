@@ -836,9 +836,9 @@ cannot travel (live process ids, that box's free disk, local scratch paths).
 
 ### 065/opt-sliding-vs-binned — DARKROOM claim RELEASED 2026-09-17: `bugarach/2026-09-17-sliding-vs-binned/`
 - **Status:** RELEASED 2026-09-17 — the run, its figures and its note are written, and the result
-  is reported in [`HANDOFF-coded-detectors.md`](../HANDOFF-coded-detectors.md) and on the goal page
+  is reported in [`HANDOFF-coded-detectors.md`](handoffs/2026-09-17-coded-detectors.md) and on the goal page
   (PR #619). Nothing further writes there. Was: ACTIVE, claimed before writing. Goal 1 step 2 of
-  [`HANDOFF-coded-detectors.md`](../HANDOFF-coded-detectors.md): sliding LoCo and CoactDetect
+  [`HANDOFF-coded-detectors.md`](handoffs/2026-09-17-coded-detectors.md): sliding LoCo and CoactDetect
   against their binned ports on real baseline windows, which nothing has compared yet.
 - **Writes:** one new folder only — `sliding_vs_binned.json` (per-recording call counts and how many
   calls coincide, both detectors, both modes) and its figures, from

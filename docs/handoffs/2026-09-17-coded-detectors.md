@@ -1,12 +1,22 @@
 # HANDOFF: goal 1, every knob of the coded detectors, and what the next comparison needs from it
 
+> ⚠ **Moved from the root (`HANDOFF-coded-detectors.md`) on 2026-12-08. Not in flight; its premise
+> was overtaken.** Every number and setting below was measured on the September bench, which
+> [ADR 2026-11-13-43ba](../adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md)
+> ruled stale and [ADR 2026-12-01-c7e4](../adr/2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md)
+> refused along with the shipped settings; FOUNDATIONS §0 says nothing is validated yet. Read it as
+> method (how the every-knob search was built, the crowded veto, the context-fits-the-null rule, and
+> what each failure taught), not as values to ship. Its "still open" items are open only on a bench
+> that is history; the searches are redone on r5 after the bench is re-measured. Body unedited except
+> relative link paths, rewritten for this directory.
+
 **Written 2026-09-17 on WSMIP065**, at Tony's request: *"create a revised handoff file recognizing you
 probably have context to handle a good chunk of it. prepare to relaunch the tuning run."* It
 **supersedes** the sliding-detectors handoff, which is now
-[`docs/handoffs/2026-09-17-evaluate-sliding-detectors.md`](docs/handoffs/2026-09-17-evaluate-sliding-detectors.md)
+[`docs/handoffs/2026-09-17-evaluate-sliding-detectors.md`](2026-09-17-evaluate-sliding-detectors.md)
 — `full-search` landed, so that file left the root on 2026-09-21 as this one said it would.
 
-> **Read [`docs/goals/README.md`](docs/goals/README.md), section *The current program*, first.** It
+> **Read [`docs/goals/README.md`](../goals/README.md), section *The current program*, first.** It
 > holds Tony's three goals and five decisions of 2026-09-17. This file is goal 1's working plan and
 > the list of what goals 2 and 3 need from it. Where this file and that section disagree, the section
 > wins.
@@ -66,7 +76,7 @@ The full table is in the superseded handoff. Four readings in it do not hold up:
    the edge" at 16, 32 and 64 and **says nothing at 128**, so the cap stopped it silently while it was
    still climbing. A score that keeps rising as repeat calls are suppressed points to one planted
    event being split into several calls. That is the anchor question in
-   [`docs/todo/2026-09-16-locust-anchor-and-the-panel-viewer.md`](docs/todo/2026-09-16-locust-anchor-and-the-panel-viewer.md),
+   [`docs/todo/2026-09-16-locust-anchor-and-the-panel-viewer.md`](../todo/2026-09-16-locust-anchor-and-the-panel-viewer.md),
    not a setting to ship until the anchor is settled.
 2. **LoCo's 8 s merge gap is the top of its grid** (0.5 to 8 s), and every LoCo candidate the old
    handoff proposed uses it. On the crowded recordings, planted events come as little as 6 s apart, so
@@ -89,7 +99,7 @@ bracketed, or refuses to report it.**
 
 WSMIP064's tuning run was lost at 01:57 on 2026-09-17. The university's privilege manager signed the
 user out about 12 hours after the elevation used to install WSL, and WSL has not started since.
-Account: armory `FINDINGS.md` §20 and [`docs/windows_workstation_setup.md`](docs/windows_workstation_setup.md).
+Account: armory `FINDINGS.md` §20 and [`docs/windows_workstation_setup.md`](../windows_workstation_setup.md).
 **Rules that follow for any long run on either workstation:** native Windows Python, never WSL;
 started from Task Scheduler, never from an elevated session; resumable, with atomic result files;
 outputs under `%USERPROFILE%\runs\`.
@@ -183,14 +193,14 @@ windows, so any shift in the fitted values can be attributed.
   about a configuration can be chosen with the fold it is scored on. Inside a fold the declared
   grid stays fixed and an edge is returned as data; goal 1's own search keeps extending until the
   optimum is bracketed. The decision and its options:
-  [`docs/todo/2026-09-17-how-is-the-coded-side-searched-inside-nested-cross-validation.md`](docs/todo/2026-09-17-how-is-the-coded-side-searched-inside-nested-cross-validation.md).
+  [`docs/todo/2026-09-17-how-is-the-coded-side-searched-inside-nested-cross-validation.md`](../todo/2026-09-17-how-is-the-coded-side-searched-inside-nested-cross-validation.md).
   ⚠ **WSMIP064 asks, before these grids are declared** (2026-09-17; its session cannot reach this
   machine directly, so the question travels through `main`): the grids are a **coordinate search's**,
   and goal 2 scores the coded side under **nested cross-validation**, where every candidate is scored
   on each outer fold's training recordings. Every knob as a product is not runnable, and
   `tune_learned_vs_coact.py` refuses a product over 5,000 configurations rather than guess. Three
   options, and 064's recommendation (run this search inside each outer fold), are in
-  [`docs/todo/2026-09-17-how-is-the-coded-side-searched-inside-nested-cross-validation.md`](docs/todo/2026-09-17-how-is-the-coded-side-searched-inside-nested-cross-validation.md).
+  [`docs/todo/2026-09-17-how-is-the-coded-side-searched-inside-nested-cross-validation.md`](../todo/2026-09-17-how-is-the-coded-side-searched-inside-nested-cross-validation.md).
   **Deciding after the grids are declared means declaring them twice.**
 - **Replace the silent extension cap.** An optimum still at an edge after the last extension is
   reported as `EdgeOfRange`, the bench's own refusal, and never written as a result.
@@ -219,7 +229,7 @@ windows, so any shift in the fitted values can be attributed.
    them: binned SCE 98 against 75, rate+context 4.5 Hz, and locust's anchor.
 2. Land it. The reason given for holding it off `main` no longer applies: WSMIP064's run already
    used this sliding code. What matters to that run is the *values*, and §4 handles those.
-3. Update [`docs/goals/coded-detector-optimization.md`](docs/goals/coded-detector-optimization.md) in
+3. Update [`docs/goals/coded-detector-optimization.md`](../goals/coded-detector-optimization.md) in
    the same PR, and remove its ⚠ branch-only markers for what landed.
 4. The browser's `loco.js` and `coact.js` are still binned. They are owed a port once sliding is on
    `main`.
