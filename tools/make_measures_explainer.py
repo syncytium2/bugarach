@@ -323,6 +323,10 @@ def draw(path, a):
     plt.close(fig)
 
 
+# The slides for review take Figure 0 a row at a time (Tony, 2026-12-08).
+PAGE_SLIDES = ("A", "BC", "DEF", "GHI", "J")
+
+
 def page_figure(a=None):
     """Figure 0 at the journal page's width (``page_style``): 10 pt Arial and up, short axis
     labels, the explanation moved to the legend. Returns the figure; the caller saves it."""

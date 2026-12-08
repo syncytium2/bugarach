@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The explainer figures as PowerPoint slides, one panel per slide, each at the size it prints with
-its part of the legend under it, every drawing editable.
+"""The explainer figures as PowerPoint slides, a row or a panel per slide, each at the size it
+prints with its part of the legend under it, every drawing editable.
 
     python tools/make_explainer_slides.py [--out DIR] [--only NAME ...]
 
@@ -8,9 +8,11 @@ Tony, 2026-12-08: *"we'll need to remake the five figures into editable powerpoi
 *"add [the legends] to each slide at the bottom ... These slides will be scrutinized. Ensure that
 no font is smaller than 10pt. All fonts Arial. We should probably make these page width for
 JNE"*. Then, for that day's review: *"we'll stick with one slide per panel element. add the
-legend for each element at the bottom of the slide"*. So each slide holds one panel, cut from the
-page figure at the size it prints (the figure 174 mm wide, ``page_style``), and under it the
-figure's title, that panel's part of the legend and the legend's notes, in 10 pt Arial.
+legend for each element at the bottom of the slide"*, and then *"lets do the figure 0 by row
+instead of panel"*. So each slide holds a group of panels, cut from the page figure at the size it
+prints (the figure 174 mm wide, ``page_style``), and under it the figure's title, those panels'
+lines of the legend and the legend's notes, in 10 pt Arial. A script names its groups in
+``PAGE_SLIDES`` (Figure 0: its five rows); without it, each panel gets a slide.
 
 **Panels** are the axes a figure script tags with ``page_style.tag``. Each is saved with every
 other axes hidden, so its SVG holds that panel alone. A panel drawn without a legend line, or a
@@ -184,12 +186,12 @@ def build(out: Path, only=None) -> Path:
     blank = prs.slide_layouts[6]
     first = text_box(prs.slides.add_slide(blank), Inches(MARGIN), Inches(TOP),
                      Inches(ps.PAGE_W), Inches(4))
-    _run(first.paragraphs[0], "Explainer figures, one panel per slide", bold=True)
+    _run(first.paragraphs[0], "Explainer figures, one row per slide", bold=True)
     for line in (
-            f"Drawn {dt.date.today().isoformat()} by tools/make_explainer_slides.py. Each panel is "
+            f"Drawn {dt.date.today().isoformat()} by tools/make_explainer_slides.py. Each row is "
             f"shown at the size it prints in a figure {ps.PAGE_MM:.0f} mm wide; no text is smaller "
-            f"than {ps.MIN_PT:.0f} pt, and all of it is Arial. Under each panel is its part of the "
-            "figure legend.",
+            f"than {ps.MIN_PT:.0f} pt, and all of it is Arial. Under each row is the figure "
+            "legend for its panels.",
             f"Real-data panels: dataset {stamp['name']}.",
             "To edit a panel: select it and choose Convert to Shape.",
             "Drafts. Not for public release."):
@@ -207,25 +209,29 @@ def build(out: Path, only=None) -> Path:
             if set(drawn) != set(texts):
                 raise SystemExit(f"{script}: panels drawn {sorted(drawn)} but legend has "
                                  f"{sorted(texts)}")
-            for letter, axes in drawn.items():
-                svg, png = scratch / f"{script}_{letter}.svg", scratch / f"{script}_{letter}.png"
+            module = importlib.import_module(script)
+            groups = getattr(module, "PAGE_SLIDES", None) or tuple(drawn)
+            if sorted("".join(groups)) != sorted(drawn):
+                raise SystemExit(f"{script}: PAGE_SLIDES {groups} do not cover the panels "
+                                 f"{sorted(drawn)} once each")
+            for group in groups:
+                axes = [ax for letter in group for ax in drawn[letter]]
+                part = {"title": leg["title"], "panels": [(c, texts[c]) for c in group],
+                        "notes": leg["notes"]}
+                svg, png = scratch / f"{script}_{group}.svg", scratch / f"{script}_{group}.png"
                 w, h = ps.save_panel(fig, axes, (svg, png))
-                if w > ps.PAGE_W + 0.2 or TOP + h + 0.25 + legend_height(
-                        {"title": leg["title"], "panels": [(letter, texts[letter])],
-                         "notes": leg["notes"]}) > SLIDE_H:
-                    raise SystemExit(f"{script} panel {letter} does not fit its slide")
+                if w > ps.PAGE_W + 0.2 or TOP + h + 0.25 + legend_height(part) > SLIDE_H:
+                    raise SystemExit(f"{script} panels {group} do not fit their slide")
                 slide = prs.slides.add_slide(blank)
                 add_svg_picture(slide, svg, png, Inches(MARGIN), Inches(TOP), Inches(w),
                                 Inches(h))
-                add_legend(slide, {"title": leg["title"], "panels": [(letter, texts[letter])],
-                                   "notes": leg["notes"]},
-                           Inches(MARGIN), Inches(TOP + h + 0.25), Inches(ps.PAGE_W),
-                           Inches(SLIDE_H - TOP - h - 0.25 - TOP))
+                add_legend(slide, part, Inches(MARGIN), Inches(TOP + h + 0.25),
+                           Inches(ps.PAGE_W), Inches(SLIDE_H - TOP - h - 0.25 - TOP))
         out.mkdir(parents=True, exist_ok=True)
         path = out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="pptx",
-                                         topic="explainer-figures-one-panel-per-slide",
+                                         topic="explainer-figures-by-row",
                                          date=dt.date.today().strftime("%Y%m%d"))
-        stamp_properties(prs, "Explainer figures, one panel per slide", stamp["name"])
+        stamp_properties(prs, "Explainer figures, one row per slide", stamp["name"])
         prs.save(path)
     return path
 
