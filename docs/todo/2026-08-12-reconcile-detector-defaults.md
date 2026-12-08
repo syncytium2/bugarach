@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-12
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale settings: the calibrated operating points it reconciles the viewer against are refused (ADR 2026-12-01-c7e4); defaults come from the r5 searches when those run. Redo on r5 only if asked.
 
 # Reconcile viewer defaults against the calibrated operating points
 

@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-22
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench: the companion plan to the case above, overtaken the same way (ADR 43ba, c7e4). Redo on r5 only if asked.
 
 # The revision plan: mechanism before calibration, and what the literature added
 

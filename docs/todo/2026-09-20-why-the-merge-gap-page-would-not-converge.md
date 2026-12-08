@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-09-20
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench (ADR 43ba, c7e4): the merge-gap page's numbers are on the September bench, so its four options no longer need a ruling. Redo on r5 only if asked.
 
 # Why the merge-gap page's review would not converge, and the four things that can be done about it
 

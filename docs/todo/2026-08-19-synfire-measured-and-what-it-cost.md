@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-19
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data: SPIKE-order was measured on the archived 84-recording baseline folder. Redo on r5 only if asked.
 
 # Synfire order, measured — and the null that had to be replaced first
 

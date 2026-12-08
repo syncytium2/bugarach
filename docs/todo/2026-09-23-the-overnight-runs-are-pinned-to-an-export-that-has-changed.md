@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-09-23
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data / stale bench (ADR 43ba, c7e4): every run it labels is development material under FOUNDATIONS §0. Redo on r5 only if asked.
 
 # Everything the overnight run measured is pinned to one export, and the data have changed
 

@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-20
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data: the assembly negative was measured on the archived `revised_2v` folders. Redo on r5 only if asked.
 
 # What could still overturn the assembly negative
 

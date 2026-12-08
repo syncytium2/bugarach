@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-09-19
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** PR #642 (`tune-bench-comparison`) was closed as superseded on 2026-09-25; its tooling landed in #828 and #829, and its runs are on the September bench (ADR 43ba, c7e4). Premise on archived data / stale bench; redo on r5 only if asked.
 
 # Landing `tune-bench-comparison`: what has to be true first
 

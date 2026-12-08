@@ -4,6 +4,8 @@ filed: 2026-08-18
 revised: 2026-08-18
 ---
 
+> **Still applies on r5 (2026-12-08):** what the contract cannot express is a question about the contract, not about the archived folder named here.
+
 # The contract already carried what an analysis went outside for
 
 > **Revision.** The first version of this file said experimental group was missing from

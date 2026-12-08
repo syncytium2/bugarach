@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-09-21
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench (ADR 43ba, c7e4): the chorus-collapse page diagnoses training on the September bench. Redo on r5 only if asked.
 
 # The chorus-collapse page's two remaining majors: Figure 6 by colour alone, Figure 4 with no legend
 

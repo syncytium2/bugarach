@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-12
 ---
 
+> **Still applies on r5 (2026-12-08):** the evidence Tony asked for is a method question; any measurement made for it now is made on r5.
+
 # Evidence before more effort on the ROI swap
 
 Tony, 2026-09-12: *"we need some evidence in our system that this is a valuable approach … a plan to

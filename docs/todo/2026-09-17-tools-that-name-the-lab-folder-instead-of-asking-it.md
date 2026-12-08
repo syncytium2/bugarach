@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-17
 ---
 
+> **Still applies on r5 (2026-12-08):** a tooling defect (recognising a folder by its role name), independent of which folder is the default.
+
 # Tools that recognise the lab folder by its role NAME, and go quiet when the name changes
 
 > Found the day the role name changed. Two of the three instances crashed; the third

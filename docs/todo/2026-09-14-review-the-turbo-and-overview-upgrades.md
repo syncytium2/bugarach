@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-14
 ---
 
+> **Still applies on r5 (2026-12-08):** the upgrades are viewer features; the review can be run on r5.
+
 # Review the turbo and every-slice overview upgrades on real data, and confirm each one works
 
 > **Tony, 2026-09-14**, ending the session that built them: *"can you write up a todo to review

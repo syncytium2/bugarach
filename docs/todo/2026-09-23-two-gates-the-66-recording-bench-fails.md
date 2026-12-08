@@ -1,8 +1,11 @@
 ---
-status: open
+status: superseded
 opened: 2026-09-23
 area: bench
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data / stale bench (ADR 43ba, c7e4): both gates were measured on the 66-recording senktide/TTX bench. Redo on r5 only if asked.
 
 # Two gates the bench fails once it is retuned to the 66-recording default
 

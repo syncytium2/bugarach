@@ -1,5 +1,15 @@
 # HANDOFF — slow shared modulation, re-measured on the producer's de-pinned export
 
+> ⚠ **Moved from the root (`HANDOFF-slow-comodulation-on-the-de-pinned-export.md`) on 2026-12-08.
+> Not in flight, and the page rewrite below should not be done from it.** The measurement was made
+> on September exports that are now archived; FOUNDATIONS §0 and
+> [ADR 2026-12-01-c7e4](../adr/2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md) make
+> every September run development material. The open work moved to
+> [a todo](../todo/2026-12-08-slow-comodulation-was-measured-on-an-archived-export.md): re-measure on
+> r5 after the gap todo, then write the page from that run. Kept for where the September outputs are,
+> the method, and the two lessons (de-pinning against one-recording-deep group orderings). Body
+> unedited.
+
 **State: the measurement is done and the page is not.** The overnight run finished; the
 explainer still carries the superseded run's numbers and a stop notice that is no longer
 true. Everything needed to finish is below; nothing needs re-running.

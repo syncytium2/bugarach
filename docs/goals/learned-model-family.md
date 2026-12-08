@@ -25,7 +25,7 @@
 > **the simulation becomes the bench's fitted field**, with the home spec `generator_spec.json`
 > retired for this program, and **fast stream first**. What that comparison needs from goal 1
 > (WSMIP065) is in
-> [`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md) §4. Where this page and those two
+> [`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md) §4. Where this page and those two
 > disagree, those two win until this page is brought up to date.
 
 ---
@@ -258,7 +258,7 @@ readout planned. Its summary is in `docs/learned/tuned_vs_coact/shakedown_home_s
 *Four more, before the run launched*). Before relaunching, a GPU correctness check agreed with the CPU and the
 Mac: over three seeds each model's mean F1 is within 0.004 to 0.023 of the Mac's. The simulation change
 and goal 1's every-knob grids apply to the next comparison, not to this run:
-[`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md) §4. The untuned home-spec table above
+[`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md) §4. The untuned home-spec table above
 stays as the record.
 
 ## What is settled
@@ -364,7 +364,7 @@ Each is a decision, not a task, and nothing below it can be settled by a session
 
 | decision | why it gates the goal | filed |
 |---|---|---|
-| **Which models and detectors to keep** (Tony, 2026-09-17: *"we're still troubleshooting and figuring out what models/detectors to keep"*) | Decides what the next comparison, on the bench and against every-knob coded detectors, includes. (The Gate 1 step-3 stop that stood here was ruled on 2026-09-16: a low seed draw, not a defect) | [`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md) §4; `docs/learned/tuned_vs_coact/gate1/README.md` ⚠ **not on `main`** |
+| **Which models and detectors to keep** (Tony, 2026-09-17: *"we're still troubleshooting and figuring out what models/detectors to keep"*) | Decides what the next comparison, on the bench and against every-knob coded detectors, includes. (The Gate 1 step-3 stop that stood here was ruled on 2026-09-16: a low seed draw, not a defect) | [`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md) §4; `docs/learned/tuned_vs_coact/gate1/README.md` ⚠ **not on `main`** |
 | **Whether [PR #596](https://github.com/syncytium2/bugarach/pull/596)'s run output lands.** Its registration question is ruled (see *gauge and chorus stay in the model picker*); what remains is its results folder and tools | Decides whether the field-size readout is citable from `main` or only from the branch | the PR, deliberately not set to auto-merge |
 | **Bake-off promotion**, for `line` and for anything the tuning run returns | [`MILESTONES.md`](../MILESTONES.md) reserves it; the `line` row is `held` | [`MILESTONES.md`](../MILESTONES.md) section C |
 | **Whether `trace` and `tiny` get the chorus treatment** — diagnosed as possibly-deaf, or recorded as shapes that cannot learn this task | Decides whether the no-operating-point todo is a bug report or a result | [todo](../todo/2026-08-28-two-architectures-have-no-operating-point.md) |
