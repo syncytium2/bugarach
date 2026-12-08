@@ -91,8 +91,25 @@ def test_facts_come_from_the_folders_table_and_a_flag_overrides(monkeypatch, tmp
     folder.mkdir()
     monkeypatch.setattr(dataset, "declared_exports", lambda: {
         "x": {"name": "an_export", "signal": "roi", "win": "win20min"}})
-    assert mod.naming_facts(folder, {}) == {"signal": "roi", "win": "win20min", "source": None}
+    assert mod.naming_facts(folder, {}) == {"signal": "roi", "win": "win20min", "source": None,
+                                            "thr": None}
     assert mod.naming_facts(folder, {"signal": "pensub"})["signal"] == "pensub"
+
+
+def test_the_threshold_comes_from_the_export_folders_own_name():
+    assert mod.thr_of("export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_"
+                      "20261207_v2") == "thr5x"
+    assert mod.thr_of("export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_"
+                      "20261207") == "thr3x"
+    assert mod.thr_of("an_export") is None
+
+
+def test_a_page_dated_from_the_cutover_carries_its_threshold_or_is_refused():
+    facts = {**MAIN, "thr": "thr5x"}
+    name = mod.page_filename(facts, "DI", "TTX", "combined", [rec("DI")], date="20261208")
+    assert "_thr5x_" in name, name
+    with pytest.raises(artifact_name.NameError_, match="thr"):
+        mod.page_filename(MAIN, "DI", "TTX", "combined", [rec("DI")], date="20261208")
 
 
 def test_an_undeclared_folder_must_say_everything_including_that_it_is_not_a_pilot(

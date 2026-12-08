@@ -107,7 +107,7 @@ def page(tmp_path_factory):
     out = tmp / "pages"
     assert mod.main(["--folder", str(_folder(tmp)), "--out", str(out),
                      "--treatments", "TTX", "--streams", "fast", "--signal", "roi",
-                     "--win", "win20min", "--source", "none"]) == 0
+                     "--win", "win20min", "--source", "none", "--thr", "thr4x"]) == 0
     html = next(out.glob("*.html"))
     with pw.sync_playwright() as p:
         try:

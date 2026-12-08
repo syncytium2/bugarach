@@ -327,6 +327,17 @@
         "sigmaest_3",
         "sig3"
       ]
+    },
+    {
+      "code": "thr5x",
+      "name": "detection threshold 5 x sigma_est (bugarach benches run 3x, 4x and 5x: bugarach ADR 2026-11-24-1063)",
+      "aliases": [
+        "5x",
+        "factor5",
+        "5x_sigma_est",
+        "sigmaest_5",
+        "sig5"
+      ]
     }
   ],
   "mocos": [
@@ -405,7 +416,7 @@
     }
   ],
   "export_files": {
-    "_comment": "Names fixed by a consumer's contract or by the export rules. Checked by exact membership, never renamed. A recording is <slice_id>.csv (bugarach contract). Markdown is prose and is not checked.",
+    "_comment": "Names fixed by a consumer's contract or by the export rules. Checked by exact membership, never renamed. A recording is <slice_id>.csv (bugarach contract). figure.json, rois.csv, treatments.csv, traces.csv, aps.csv, events.csv and runs.csv are the fritz contract (fritz docs/specs/2026-12-07-single-roi-export-for-interface2.md). imaging.csv, thresholds.csv and roi_map.csv are bugarach's optional contract files (bugarach docs/export_folder_spec.md, revisions 10-13). Markdown is prose and is not checked.",
     "fixed": [
       "manifest.json",
       "slices.csv",
@@ -417,7 +428,17 @@
       "field_steps_flagged.tsv",
       "moco_pinned_excluded.tsv",
       "review_blanked_excluded.tsv",
-      "review_blank_windows.tsv"
+      "review_blank_windows.tsv",
+      "figure.json",
+      "rois.csv",
+      "treatments.csv",
+      "traces.csv",
+      "aps.csv",
+      "events.csv",
+      "runs.csv",
+      "imaging.csv",
+      "thresholds.csv",
+      "roi_map.csv"
     ],
     "recording": "^\\d{8}_\\d+\\.csv$",
     "checked_exts": [
@@ -497,5 +518,17 @@
   "default_optional": [
     "thr"
   ],
-  "_comment_thr": "thr on a deliverable is optional (Tony, 2026-10-12): written when the page is not the canonical 4x, or whenever a producer chooses; no thr field means thr4x. On an export it is required."
+  "_comment_thr": "thr on a deliverable: optional until thr_rule.required_from, required from that day (Tony, 2026-11-23: the page title no longer carries the threshold, so the name must). A name dated before that day may omit thr, and then means the canonical 4x; nothing is renamed. Earlier ruling, superseded for new names: optional, written when the page is not 4x (Tony, 2026-10-12). On an export thr has always been required.",
+  "thr_rule": {
+    "_comment": "From required_from (a name's own date field, YYYYMMDD), a name whose layout has a thr field must carry one, and build has no default: a missing threshold is refused rather than assumed to be 4x. The types in optional_types keep thr optional on any date: kernel and recovery have no detection threshold, and heatmap, timecourse, detector-table and report can show data without one (awaiting Tony's ruling per type).",
+    "required_from": "20261201",
+    "optional_types": [
+      "heatmap",
+      "timecourse",
+      "detector-table",
+      "kernel",
+      "recovery",
+      "report"
+    ]
+  }
 }
