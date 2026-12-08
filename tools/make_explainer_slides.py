@@ -252,8 +252,8 @@ def build(out: Path, only=None) -> Path:
                                  f"{sorted(drawn)} once each")
             for group in groups:
                 axes = [ax for letter in group for ax in drawn[letter]]
-                part = {"title": leg["title"], "lead": leg["lead"], "panels": [(c, texts[c]) for c in group],
-                        "notes": leg["notes"]}
+                part = {"title": leg["title"], "lead": leg["lead"],
+                        "panels": [(c, texts[c]) for c in group], "notes": leg["notes"]}
                 svg, png = scratch / f"{script}_{group}.svg", scratch / f"{script}_{group}.png"
                 w, h = ps.save_panel(fig, axes, (svg, png))
                 if w > ps.PAGE_W + 0.2 or TOP + h + 0.25 + legend_height(part) > SLIDE_H:

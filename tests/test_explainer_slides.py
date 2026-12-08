@@ -134,3 +134,10 @@ def test_a_lead_line_is_read_and_printed_before_the_panels(tmp_path):
     text = slide.notes_slide.notes_text_frame.text
     assert text.index("Across all.") < text.index("(A) One.") < text.index("N.") < text.index(
         "Drafts.")
+
+
+def test_an_insets_labels_inside_its_own_panel_are_not_a_collision():
+    fig = small_figure()
+    inset = fig.axes[0].inset_axes([0.55, 0.1, 0.4, 0.4])
+    inset.set_xticks([0, 1], ["lo", "hi"])
+    assert ps.check(fig) == []

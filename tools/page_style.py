@@ -94,11 +94,13 @@ def _texts(fig):
     r = fig.canvas.get_renderer()
     # Tick labels are kept for ticks outside the view as well, with stale boxes; only the ones
     # an axis actually draws count (``Axis._update_ticks``, what ``Axis.draw`` itself uses).
-    drawn, all_ticks = set(), set()
+    drawn, all_ticks, owner = set(), set(), {}
     for ax in fig.findobj(lambda o: hasattr(o, "xaxis") and hasattr(o, "yaxis")):
         for axis in (ax.xaxis, ax.yaxis):
             for tick in axis.get_major_ticks() + axis.get_minor_ticks():
                 all_ticks.update((id(tick.label1), id(tick.label2)))
+                # an inset's tick labels carry no ``.axes``; remember whose they are
+                owner[id(tick.label1)] = owner[id(tick.label2)] = ax
             if not ax.axison or not ax.get_visible():
                 continue
             for tick in axis._update_ticks():
@@ -109,10 +111,10 @@ def _texts(fig):
             continue
         if id(t) in all_ticks and id(t) not in drawn:
             continue
-        ax = t.axes
+        ax = t.axes or owner.get(id(t))
         if ax is not None and not ax.get_visible():
             continue
-        out.append((t, t.get_window_extent(r)))
+        out.append((t, t.get_window_extent(r), ax))
     return out
 
 
@@ -132,7 +134,7 @@ def check(fig, pad_px: float = 0.0) -> list[str]:
     if w > PAGE_W + 1e-6:
         problems.append(f"figure is {w:.2f} in wide; the page is {PAGE_W:.2f} in")
     texts = _texts(fig)
-    for t, _ in texts:
+    for t, _, _ in texts:
         if t.get_fontsize() < MIN_PT - 1e-6:
             problems.append(f"{t.get_text()!r} is {t.get_fontsize():.1f} pt")
         fam = t.get_fontfamily()
@@ -145,8 +147,7 @@ def check(fig, pad_px: float = 0.0) -> list[str]:
             a, b = texts[i][1], texts[j][1]
             if a.width and b.width and a.expanded(1, 1).overlaps(b) and _area(a, b) > 4:
                 problems.append(f"{texts[i][0].get_text()!r} overlaps {texts[j][0].get_text()!r}")
-    for t, box in texts:
-        own = t.axes
+    for t, box, own in texts:
         for ax in fig.axes:
             if not ax.get_visible() or ax is own or (own is not None and _related(ax, own)):
                 continue

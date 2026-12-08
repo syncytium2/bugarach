@@ -128,6 +128,76 @@ def draw(path: Path):
     plt.close(fig)
 
 
+PAGE_SLIDES = ("A", "B", "C", "D")   # a row, one simulated minute, per slide
+
+
+def page_figure():
+    """The same four minutes at the journal page's width (``page_style``): 10 pt Arial and up,
+    short labels, the rest in the legend. Each row is a panel. Returns the figure."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    import page_style as ps
+
+    ps.setup()
+    fig, axes = plt.subplots(4, 3, figsize=(ps.PAGE_W, 8.2), sharex="col", layout="constrained",
+                             gridspec_kw={"width_ratios": [1.45, 1.35, 1]})
+    fig.get_layout_engine().set(h_pad=0.06, w_pad=0.03, hspace=0.07, wspace=0.03)
+    ceil_b = np.geomspace(0.08, 12, 200)
+    for i, (bg, members, jitter, times) in enumerate(ROWS):
+        trains, n_bg, L = simulate(bg, members, jitter, times, np.random.RandomState(SEED + i))
+        obs, exp = (np.asarray(v, float) for v in mjc.pairs(trains, L))
+        x = mjc.excess(obs, exp)
+        k3 = obs[:K].sum() / exp[:K].sum() - 1
+        b = n_bg / N_ROI / (T_SEC / 60)
+        print(f"page row {i + 1}: {sum(map(len, trains))} events, {n_bg} background "
+              f"({b:.2f} per min per ROI), excess 0 to 0.2 s {k3:.2f}, zero-lag {x[0]:.2f}, "
+              f"peak {x.max():.1f}", file=sys.stderr)
+        raster, lag, point = axes[i]
+        for r, v in enumerate(trains):
+            raster.vlines(v * mjc.DT, r + 0.6, r + 1.4, color="k", lw=0.6)
+        raster.set(xlim=(0, T_SEC), ylim=(0.2, N_ROI + 0.8), yticks=[1, N_ROI])
+        raster.set_ylabel("ROI")
+        two = np.concatenate([x[LAG_SHOWN:0:-1], x[:LAG_SHOWN + 1]])
+        edges = (np.arange(2 * LAG_SHOWN + 2) - LAG_SHOWN - 0.5) * mjc.DT
+        top = max(two.max() * 1.08, 20.0)
+        inset = lag.inset_axes([0.68, 0.4, 0.32, 0.58])
+        for ax in (lag, inset):
+            ax.axhline(0, color="#999", lw=0.8, zorder=1)
+            ax.stairs(two, edges, baseline=0, fill=True, color="k")
+            ax.set_ylim(-0.05 * top - 1, top)
+        lag.set_xlim(edges[0], edges[-1])
+        lag.set_ylabel("excess pairs")
+        inset.set_xlim(-0.6, 0.6)
+        inset.set_xticks([-0.5, 0.5], ["−0.5s", "0.5s"])
+        inset.set_yticks([])
+        inset.tick_params(length=2, pad=2)
+        inset.spines[["top", "right", "left"]].set_visible(False)
+        inset.plot([-0.2, 0.2], [0, 0], "D", color="k", ms=3.5, clip_on=False, zorder=5, ls="",
+                   transform=inset.get_xaxis_transform())
+        point.plot(ceil_b, 60 / (20 * mjc.DT * ceil_b), color="#999", lw=1.0, zorder=1)
+        point.axhline(0, color="#999", lw=0.8, zorder=1)
+        point.plot(b, k3, "o", color="k", ms=6, clip_on=False, zorder=3)
+        point.set_xscale("log")
+        point.set(xlim=(0.08, 12), ylim=(-4, 84), yticks=[0, 40, 80])
+        point.set_xticks([], minor=True)
+        point.set_ylabel("excess,\n0 to 0.2 s")
+        ps.letter(raster, "ABCD"[i], x=-0.2, y=1.0)
+        ps.tag("ABCD"[i], raster, lag, point)
+    # every row keeps its tick labels: on the review slides a row is read on its own
+    axes[3, 0].set_xticks([0, 15, 30, 45, 60], ["0s", "15s", "30s", "45s", "1m"])
+    axes[3, 1].set_xticks([-3, 0, 3], ["−3s", "0", "3s"])
+    axes[3, 1].set_xlabel("lag")
+    axes[3, 2].set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
+    for ax in axes.flat:
+        ax.tick_params(labelbottom=True)
+    axes[3, 2].set_xlabel("background\n(per min per ROI)")
+    fig.align_ylabels()
+    return fig
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
