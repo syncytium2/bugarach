@@ -246,7 +246,9 @@ None of these needs a ruling unless it says so.
     report (decision 5) ran on r5 at 4x, 3x and 5x on 2026-12-08**: `tools/measure_coverage.py`,
     [record](../learned/runs/2026-12-08-coverage-r5/README.md). **The twins were built from it the
     same night** for every stream, threshold and participation instrument:
-    `tools/build_twins.py`, [records](../learned/twins/README.md). Nothing is tuned on them yet:
-    the round trip (planted against recovered) and Tony's raster review come first. Next: the
-    round trip, then sweeps; a fifth feature, shared slow change in background rate, is being added (Tony,
+    `tools/build_twins.py`, [records](../learned/twins/README.md). The round trip (decision 3) ran the same
+    night: jitter and width are recovered everywhere; participation by clustering in 15 of 18
+    records and by peaks in 6; events per hour, slow background rate and the per-recording
+    shapes are not. Nothing is tuned on the twins until Tony rules on those, then his raster
+    review. Next after that: sweeps; a fifth feature, shared slow change in background rate, is being added (Tony,
     2026-12-08).

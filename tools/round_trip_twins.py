@@ -174,7 +174,63 @@ def gate(rows):
     return out
 
 
+SHORT = {"participation_peaks": "participation\n(peaks)",
+         "participation_clustering": "participation\n(clustering)",
+         "events_per_hour": "events\nper hour", "median_gap_sec": "median\ngap",
+         "background_per_min": "background\nrate", "jitter_sec": "jitter",
+         "bg_rate_shape": "rate\nshape", "bg_burst_shape_300s": "burst shape\n300 s",
+         "bg_burst_shape_60s": "burst shape\n60 s", "width_median_sec": "median\nwidth"}
+
+
+def figure(records: dict, path: Path, number: int = 1) -> None:
+    """One heatmap: a row per threshold, stream and instrument, a column per feature, the cell
+    the median of recovered ÷ planted. Inside 10 % is pale, outside is coloured, by how far and
+    which way. ``records``: threshold -> that threshold's ``round_trip.json``."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import TwoSlopeNorm
+
+    rows, labels = [], []
+    for thr, rec in records.items():
+        for name, v in rec["records"].items():
+            rows.append([v["gate"][f]["median_ratio"] for f in FEATURES])
+            labels.append(f"{thr} · {v['stream']} · plant from {v['instrument']}")
+    M = np.array([[np.nan if x is None else np.log2(x) for x in r] for r in rows])
+    fig, ax = plt.subplots(figsize=(11, 0.34 * len(rows) + 1.6))
+    im = ax.imshow(M, cmap="PuOr_r", norm=TwoSlopeNorm(0.0, -1.6, 1.6), aspect="auto")
+    for i, r in enumerate(rows):
+        for j, x in enumerate(r):
+            if x is None:
+                ax.text(j, i, "none", ha="center", va="center", fontsize=7, color="0.5")
+                continue
+            ok = abs(x - 1.0) <= TOLERANCE
+            ax.text(j, i, f"{x:.2f}", ha="center", va="center", fontsize=7.5,
+                    weight="normal" if ok else "bold", color="0.35" if ok else "black")
+    ax.set_xticks(range(len(FEATURES)), [SHORT[f] for f in FEATURES], fontsize=8)
+    ax.xaxis.tick_top()
+    ax.set_yticks(range(len(labels)), labels, fontsize=8)
+    ax.set_ylabel(f"{len(rows)} twin records (14 twins × 3 seeds each)")
+    cb = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.01)
+    cb.set_ticks(np.log2([1 / 3, 0.5, 0.9, 1.1, 2, 3]), labels=["÷3", "÷2", "0.9", "1.1", "×2", "×3"])
+    cb.set_label("median recovered ÷ planted (log scale); bold: outside 10 %", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def main(argv=None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv and argv[0] == "figure":
+        # python tools/round_trip_twins.py figure <out.png> <threshold>=<round_trip.json> ...
+        out = Path(argv[1])
+        recs = {k: json.loads(Path(v).read_text(encoding="utf-8"))
+                for k, v in (x.split("=", 1) for x in argv[2:])}
+        figure(recs, out)
+        print(out)
+        return 0
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--twins", type=Path, required=True, help="a threshold's twin folder")
     ap.add_argument("--stage1", type=Path, required=True)
