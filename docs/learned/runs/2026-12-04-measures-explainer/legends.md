@@ -8,7 +8,8 @@ rerunning a script with another seed or dataset changes them, and the legend has
 with it.
 
 Format, for the slide builder: a `## <script>` heading, a `Title:` line, then one line per panel,
-`A:` and so on. A line with no letter (`Note:`) is printed after the panels.
+`A:` and so on. An optional `Lead:` line is printed after the title and before the panels, for
+what holds across them; a `Note:` line is printed after the panels.
 
 ## make_measures_explainer
 

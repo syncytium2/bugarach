@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The explainer figures as PowerPoint slides, a row or a panel per slide, each at the size it
-prints with its part of the legend under it, every drawing editable.
+"""The explainer figures as PowerPoint slides: each figure whole, its legend in the notes, then a
+row or a panel per slide with its part of the legend under it, all at print size and editable.
 
     python tools/make_explainer_slides.py [--out DIR] [--only NAME ...]
 
@@ -12,7 +12,11 @@ legend for each element at the bottom of the slide"*, and then *"lets do the fig
 instead of panel"*. So each slide holds a group of panels, cut from the page figure at the size it
 prints (the figure 174 mm wide, ``page_style``), and under it the figure's title, those panels'
 lines of the legend and the legend's notes, in 10 pt Arial. A script names its groups in
-``PAGE_SLIDES`` (Figure 0: its five rows); without it, each panel gets a slide.
+``PAGE_SLIDES`` (Figure 0: its five rows); without it, each panel gets a slide. Then: *"add a
+slide with the full figure on the first slide, full figure legend in the notes"*. So each figure
+opens with itself whole, at print size, on a portrait letter slide (Figure 0 is 9.3 in tall and
+would not fit a landscape one without shrinking its 10 pt type), and the whole legend is in that
+slide's speaker notes, with the dataset and the deck's status after it.
 
 **Panels** are the axes a figure script tags with ``page_style.tag``. Each is saved with every
 other axes hidden, so its SVG holds that panel alone. A panel drawn without a legend line, or a
@@ -33,7 +37,7 @@ marks and labels become shapes and text boxes. That step is not scripted: throug
 refuses an SVG, and the Convert to Shape command stalled on a dialog (2026-12-08).
 
 **Data.** Three of the five read the default dataset (``dataset.default()``), so the deck holds
-real data and goes to the darkroom only. The dataset is named on the first slide.
+real data and goes to the darkroom only. The dataset is named in each figure's notes.
 """
 from __future__ import annotations
 
@@ -61,9 +65,10 @@ FIGURES = (
 )
 LEGENDS = HERE.parent / "docs/learned/runs/2026-12-04-measures-explainer/legends.md"
 
-SLIDE_W, SLIDE_H = 11.0, 8.5      # inches: a letter page, landscape, for review on screen
+SLIDE_W, SLIDE_H = 8.5, 11.0      # inches: a letter page, portrait, so a whole figure fits
 MARGIN = (SLIDE_W - ps.PAGE_W) / 2
-TOP = 0.6
+TOP = 0.5
+NOTES_PT = 12
 LINE_IN = 1.2 * ps.MIN_PT / 72    # one line of legend
 CHARS_PER_LINE = 108              # 10 pt Arial across 174 mm, measured on Figure 0
 SVG_EXT_URI = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
@@ -71,15 +76,18 @@ SVG_NS = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
 
 
 def read_legends(path: Path = LEGENDS) -> dict[str, dict]:
-    """{script: {"title": str, "panels": [(letter, text)], "notes": [text]}}."""
+    """{script: {"title": str, "lead": [text], "panels": [(letter, text)], "notes": [text]}}."""
     out, cur = {}, None
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
-            cur = out.setdefault(line[3:].strip(), {"title": "", "panels": [], "notes": []})
-        elif cur is not None and (m := re.match(r"^(Title|Note|[A-Z]′?):\s*(.+)$", line)):
+            cur = out.setdefault(line[3:].strip(), {"title": "", "lead": [], "panels": [],
+                                                         "notes": []})
+        elif cur is not None and (m := re.match(r"^(Title|Lead|Note|[A-Z]′?):\s*(.+)$", line)):
             key, text = m.groups()
             if key == "Title":
                 cur["title"] = text
+            elif key == "Lead":
+                cur["lead"].append(text)
             elif key == "Note":
                 cur["notes"].append(text)
             else:
@@ -88,7 +96,7 @@ def read_legends(path: Path = LEGENDS) -> dict[str, dict]:
 
 
 def legend_height(leg: dict) -> float:
-    words = len(leg["title"]) + sum(len(t) + 4 for _, t in leg["panels"]) + sum(
+    words = len(leg["title"]) + sum(len(t) for t in leg.get("lead", [])) + sum(len(t) + 4 for _, t in leg["panels"]) + sum(
         len(t) for t in leg["notes"])
     return (words / CHARS_PER_LINE + 1.5) * LINE_IN
 
@@ -133,11 +141,35 @@ def add_legend(slide, leg: dict, left, top, width, height):
     tf = text_box(slide, left, top, width, height)
     par = tf.paragraphs[0]
     _run(par, leg["title"] + " ", bold=True)
+    for lead in leg.get("lead", []):
+        _run(par, lead + " ")
     for letter, text in leg["panels"]:
         _run(par, f"({letter}) ", bold=True)
         _run(par, text + " ")
     for note in leg["notes"]:
         _run(tf.add_paragraph(), note)
+
+
+def add_notes(slide, leg: dict, extra=()):
+    """The whole legend in the slide's speaker notes, then ``extra`` lines, in Arial."""
+    from pptx.util import Pt
+
+    tf = slide.notes_slide.notes_text_frame
+    par = tf.paragraphs[0]
+
+    def run(p, text, bold=False):
+        r = p.add_run()
+        r.text = text
+        r.font.size, r.font.bold, r.font.name = Pt(NOTES_PT), bold, ps.FONT
+
+    run(par, leg["title"] + " ", bold=True)
+    for lead in leg.get("lead", []):
+        run(par, lead + " ")
+    for letter, text in leg["panels"]:
+        run(par, f"({letter}) ", bold=True)
+        run(par, text + " ")
+    for line in [*leg["notes"], *extra]:
+        run(tf.add_paragraph(), line)
 
 
 def save_page(fig, svg: Path, png: Path) -> tuple[float, float]:
@@ -154,7 +186,8 @@ def save_page(fig, svg: Path, png: Path) -> tuple[float, float]:
 
 
 def build(out: Path, only=None) -> Path:
-    """One slide per panel: the panel alone, at print size, and its legend under it."""
+    """Per figure: the whole figure, its legend in the notes; then each group of panels alone, at
+    print size, with its legend under it."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -184,18 +217,14 @@ def build(out: Path, only=None) -> Path:
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(SLIDE_W), Inches(SLIDE_H)
     blank = prs.slide_layouts[6]
-    first = text_box(prs.slides.add_slide(blank), Inches(MARGIN), Inches(TOP),
-                     Inches(ps.PAGE_W), Inches(4))
-    _run(first.paragraphs[0], "Explainer figures, one row per slide", bold=True)
-    for line in (
-            f"Drawn {dt.date.today().isoformat()} by tools/make_explainer_slides.py. Each row is "
-            f"shown at the size it prints in a figure {ps.PAGE_MM:.0f} mm wide; no text is smaller "
-            f"than {ps.MIN_PT:.0f} pt, and all of it is Arial. Under each row is the figure "
-            "legend for its panels.",
-            f"Real-data panels: dataset {stamp['name']}.",
-            "To edit a panel: select it and choose Convert to Shape.",
-            "Drafts. Not for public release."):
-        _run(first.add_paragraph(), line)
+    about = (
+        f"Drawn {dt.date.today().isoformat()} by tools/make_explainer_slides.py. The figure is "
+        f"shown at the size it prints, {ps.PAGE_MM:.0f} mm wide, and then a row at a time with "
+        f"the legend for that row's panels under it; no text is smaller than {ps.MIN_PT:.0f} pt, "
+        "and all of it is Arial.",
+        f"Real-data panels: dataset {stamp['name']}.",
+        "To edit a drawing: select it and choose Convert to Shape.",
+        "Drafts. Not for public release.")
 
     with tempfile.TemporaryDirectory() as scratch:
         scratch = Path(scratch)
@@ -203,7 +232,14 @@ def build(out: Path, only=None) -> Path:
             leg = legends[script]
             print(f"{leg['title']} ({script})", file=sys.stderr)
             fig = importlib.import_module(script).page_figure()
-            save_page(fig, scratch / "whole.svg", scratch / "whole.png")   # the page rules
+            save_page(fig, scratch / "whole.svg", scratch / "whole.png")   # checks the rules
+            w, h = tuple(fig.get_size_inches())
+            if TOP + h > SLIDE_H:
+                raise SystemExit(f"{script}: the whole figure, {h:.2f} in tall, does not fit")
+            whole = prs.slides.add_slide(blank)
+            add_svg_picture(whole, scratch / "whole.svg", scratch / "whole.png", Inches(MARGIN),
+                            Inches(TOP), Inches(w), Inches(h))
+            add_notes(whole, leg, about)
             drawn = ps.panels(fig)
             texts = dict(leg["panels"])
             if set(drawn) != set(texts):
@@ -216,7 +252,7 @@ def build(out: Path, only=None) -> Path:
                                  f"{sorted(drawn)} once each")
             for group in groups:
                 axes = [ax for letter in group for ax in drawn[letter]]
-                part = {"title": leg["title"], "panels": [(c, texts[c]) for c in group],
+                part = {"title": leg["title"], "lead": leg["lead"], "panels": [(c, texts[c]) for c in group],
                         "notes": leg["notes"]}
                 svg, png = scratch / f"{script}_{group}.svg", scratch / f"{script}_{group}.png"
                 w, h = ps.save_panel(fig, axes, (svg, png))
@@ -229,9 +265,9 @@ def build(out: Path, only=None) -> Path:
                            Inches(ps.PAGE_W), Inches(SLIDE_H - TOP - h - 0.25 - TOP))
         out.mkdir(parents=True, exist_ok=True)
         path = out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="pptx",
-                                         topic="explainer-figures-by-row",
+                                         topic="explainer-figures-whole-and-by-row",
                                          date=dt.date.today().strftime("%Y%m%d"))
-        stamp_properties(prs, "Explainer figures, one row per slide", stamp["name"])
+        stamp_properties(prs, "Explainer figures, whole and by row", stamp["name"])
         prs.save(path)
     return path
 

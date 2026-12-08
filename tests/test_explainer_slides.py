@@ -118,3 +118,19 @@ def test_a_panel_is_cut_out_alone_at_print_size(tmp_path):
     assert 0 < w < ps.PAGE_W * 0.7 and 0 < h <= 2.5
     assert b.get_visible()                                       # the figure is left as it was
     assert a.get_position().bounds == where                      # and A was cut where it sits
+
+
+def test_a_lead_line_is_read_and_printed_before_the_panels(tmp_path):
+    from pptx import Presentation
+
+    f = tmp_path / "l.md"
+    f.write_text("## s\n\nTitle: Figure 9. X.\nLead: Across all.\nA: One.\nNote: N.\n",
+                 encoding="utf-8")
+    leg = mes.read_legends(f)["s"]
+    assert leg["lead"] == ["Across all."] and leg["panels"] == [("A", "One.")]
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    mes.add_notes(slide, leg, ["Drafts."])
+    text = slide.notes_slide.notes_text_frame.text
+    assert text.index("Across all.") < text.index("(A) One.") < text.index("N.") < text.index(
+        "Drafts.")
