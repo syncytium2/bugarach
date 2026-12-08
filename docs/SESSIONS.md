@@ -10,6 +10,12 @@ cannot travel (live process ids, that box's free disk, local scratch paths).
 
 ---
 
+### WSMIP064/lag-explainer — DARKROOM claim: `bugarach/2026-12-01-lag-explainer/` (NEW)
+- **Status:** ACTIVE, claimed 2026-12-01 before any write. Goal: `docs/goals/synthetic-validation.md`. One explainer
+  figure from simulated rasters only (`tools/make_lag_explainer.py`). Released when its pull request merges.
+- **Touches:** that folder, plus one new folder `bugarach/runs/2026-12-01-revised-study-local/` (2026-12-01, before a
+  reboot: a copy of the machine-local run folder of WSMIP064/revised-first-pass; nothing else written).
+
 ### WSMIP064/darkroom-tidy — DARKROOM claim RELEASED 2026-12-01: `bugarach/` top level and `bugarach/archive/`
 - **Status:** **RELEASED 2026-12-01**, moves verified: 28 items archived, 93 items at the top level became
   65 items. Was: claimed 2026-12-01 by WSMIP064 before any move, on Tony's instruction ("there's a

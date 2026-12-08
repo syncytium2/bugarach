@@ -109,3 +109,4 @@ it while it did not exist, because it was written and green on
 `parity-was-the-inheritance` when PR #298 was closed without merging and nobody knew
 whether that was deliberate. Tony answered it on 2026-08-30 by asking for the branch to
 be merged. The nine citations resolve; the question that held the number is closed.
+- [A twin is fitted until it measures like its recording; four measures make it, and what they cannot see is stated](2026-12-04-fe4f-a-twin-is-fitted-until-it-measures-like-its-recording-four-m.md) — Proposed, 2026-12-04

@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Real recordings beside simulated twins that measure the same: how ground truth is simulated.
+
+    BUGARACH_ACK_CONTAMINATION='<why>' python tools/make_ground_truth_twins.py [--out DIR]
+        [--examples C H]
+
+The participation grid (``make_participation_grid_real.py``) measures four properties of a real
+raster: background (events per min per ROI), participation (share of ROIs joining each
+coordinated event), coordinated events per minute, and the width of the correlogram's peak (its
+half-width at half height, ``measure_jitter_correlogram.hwhm``). Each is a setting of the repo's
+generator, ``bugarach.simulate.simulate_coordination``: background rate, participation, number
+of planted events, and jitter. Its ROIs differ in rate as the real ones do (a Gamma shape fitted
+to the real per-ROI counts by moments).
+
+**The twin is fitted, not copied.** The estimator reads participation about 16% low and the
+correlogram width is not the jitter, so planting the measured values would give a twin that
+measures differently from its original. Instead the settings start at the measured values and
+are corrected ``ITERATIONS`` times, each by the ratio of the real measurement to the twin's
+(one seed throughout), so the twin is judged by the same measurements as the real recording.
+
+Each row: the real raster and its correlogram, then the twin's. Above the twin's raster is its
+**ground truth**: a lane of down-pointing triangles, one per planted event, the thing a
+simulation guarantees and a recording cannot. Nothing is drawn on either raster. Both rasters
+show the minute centred on their busiest 1 s bin. The bottom panels put real (letter) and twin
+(letter′) on the participation and events-per-minute axes.
+
+Embargoed data (Tony, 2026-12-04): the darkroom only, redrawn after the re-export. Nothing here
+compares groups.
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+
+import make_participation_grid as pg
+import make_participation_grid_real as gr
+import measure_coordination_rates as mcr
+import measure_jitter_correlogram as mjc
+
+ITERATIONS = 4
+SEED = 20261204
+MIN_SEP_SEC = 2.0     # the event definition's 2 s: planted events no closer than that
+
+
+def measure(trains, L):
+    q, e, found = pg.participation(trains, L)
+    N = len(trains)
+    rate = sum(map(len, trains)) / N / (L * mcr.DT / 60)
+    obs, exp = mjc.pairs(trains, L)
+    return dict(q=q, e=e, found=found, bg=max(rate - e * q, 1e-3), w=mjc.hwhm(obs, exp))
+
+
+def rate_shape(trains):
+    """Gamma shape of the per-ROI rate, by moments net of Poisson noise; None if not over-dispersed."""
+    n = np.array([len(t) for t in trains], float)
+    extra = n.var() - n.mean()
+    return float(n.mean() ** 2 / extra) if extra > 0 else None
+
+
+def simulate(p, N, T, shape, seed=SEED):
+    from bugarach.simulate import simulate_coordination
+
+    n_ev = max(int(round(p["e"] * T / 60)), 1)
+    sl, gt = simulate_coordination(
+        duration_sec=T, n_roi=N, bg_rate_hz=p["bg"] / 60, bg_rate_shape=shape,
+        participation=(float(np.clip(p["q"], 1.5 / N, 1.0)),), n_per_level=(n_ev,),
+        jitter_sec=p["sigma"], min_sep_sec=MIN_SEP_SEC, seed=seed)
+    st = sl.streams["events"]
+    L = int(round(T / mcr.DT))
+    return [mcr._frames(v, 0.0, T) for v in (st.t50rise or st.locs)], L, gt
+
+
+def fit(real):
+    """Settings whose twin measures like ``real``; the twin, its ground truth, and the history."""
+    N, T, L = real["N"], real["T"], real["L"]
+    want = measure(real["trains"], L)
+    shape = rate_shape(real["trains"])
+    # HWHM of the pair-lag peak is about 1.665 sigma for Gaussian jitter; a start, then corrected
+    p = dict(bg=want["bg"], q=want["q"], e=want["e"],
+             sigma=want["w"] / 1.665 if np.isfinite(want["w"]) else 0.2)
+    hist = []
+    for it in range(ITERATIONS + 1):
+        tr, Ls, gt = simulate(p, N, T, shape)
+        got = measure(tr, Ls)
+        hist.append((dict(p), got))
+        if it == ITERATIONS:
+            break
+        for key, m in (("bg", "bg"), ("q", "q"), ("e", "e"), ("sigma", "w")):
+            if got[m] and np.isfinite(got[m]) and np.isfinite(want[m]) and got[m] > 0:
+                p[key] *= float(np.clip(want[m] / got[m], 0.5, 2.0))
+    return want, tr, Ls, gt, hist, shape
+
+
+def draw(path, rows):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import matplotlib.transforms as mtransforms
+    from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
+
+    plt.rcParams["font.size"] = 8.5
+    n = len(rows)
+    fig = plt.figure(figsize=(14, 4.2 * n + 3.6))
+    gs = GridSpec(n + 1, 4, figure=fig, height_ratios=[1] * n + [0.85],
+                  width_ratios=[1.35, 1, 1.35, 1], hspace=0.45, wspace=0.35)
+
+    def correlogram(ax, tr, L):
+        k = pg.LAG_SHOWN
+        obs, exp = (np.asarray(v, float)[:k + 1] for v in mjc.pairs(tr, L, k))
+        obs[0] *= 2
+        exp[0] *= 2
+        o2, e2 = (np.concatenate([v[k:0:-1], v]) for v in (obs, exp))
+        edges = (np.arange(2 * k + 2) - k - 0.5) * mjc.DT
+        ax.stairs(o2, edges, baseline=0, fill=True, color="k")
+        ax.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
+        ax.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
+        ax.set_xticks([-3, 0, 3], ["−3", "0", "3"])
+        ax.set_ylabel("intervals\nper 0.1 s bin")
+        ax.set_xlabel("interval between events in two ROIs (s)")
+
+    def raster(ax, tr, L, N):
+        shown, t0 = gr.excerpt(tr, L)
+        for i, v in enumerate(shown):
+            ax.vlines(v * mjc.DT, i + 0.6, i + 1.4, color="k", lw=0.9)
+        ax.set(xlim=(0, gr.SHOW_SEC), ylim=(0.2, N + 0.8), yticks=[1, N])
+        ax.set_xticks([0, 30, 60], ["0s", "30s", "1m"])
+        ax.set_ylabel(f"ROI ({N})")
+        ax.set_xlabel("time")
+        return t0
+
+    pts = []
+    for i, (letter, real, want, tr, Ls, gt) in enumerate(rows):
+        ax_r = fig.add_subplot(gs[i, 0])
+        raster(ax_r, real["trains"], real["L"], real["N"])
+        ax_r.text(-0.16, 1.04, letter, transform=ax_r.transAxes, fontsize=14,
+                  fontweight="bold", ha="left", va="bottom")
+        correlogram(fig.add_subplot(gs[i, 1]), real["trains"], real["L"])
+        sub = GridSpecFromSubplotSpec(2, 1, gs[i, 2], height_ratios=[0.12, 1], hspace=0.04)
+        lane = fig.add_subplot(sub[0])
+        ax_t = fig.add_subplot(sub[1], sharex=lane)
+        t0 = raster(ax_t, tr, Ls, real["N"])
+        planted = gt.times - t0
+        planted = planted[(planted >= 0) & (planted <= gr.SHOW_SEC)]
+        lane.plot(planted, np.zeros_like(planted), "v", color="k", ms=6, ls="")
+        lane.set(ylim=(-1, 1), yticks=[])
+        lane.set_ylabel("planted", rotation=0, ha="right", va="center")
+        lane.tick_params(labelbottom=False, bottom=False)
+        lane.spines[["top", "right", "left", "bottom"]].set_visible(False)
+        lane.text(-0.16, 1.2, letter + "′", transform=lane.transAxes, fontsize=14,
+                  fontweight="bold", ha="left", va="bottom")
+        correlogram(fig.add_subplot(gs[i, 3]), tr, Ls)
+        for ax in fig.axes[-4:]:
+            if ax is not lane:
+                ax.spines[["top", "right"]].set_visible(False)
+        got = measure(tr, Ls)
+        pts += [(letter, want), (letter + "′", got)]
+
+    bottom = GridSpecFromSubplotSpec(1, 2, gs[n, :], wspace=0.3)
+    for j, (key, label, lim) in enumerate((("q", "share of ROIs joining\neach coordinated event",
+                                            (0, 1.05)),
+                                           ("e", "coordinated\nevents per min", None))):
+        ax = fig.add_subplot(bottom[j])
+        ax.set_xscale("log")
+        ax.set_xlim(0.1, 10)
+        ax.set_ylim(*(lim if lim else (0, max(m["e"] for _, m in pts) * 1.2)))
+        marks = [(letter, m["bg"], m[key]) for letter, m in pts]
+        for (letter, x, y), (dx, dy) in zip(marks, gr.nudges(ax, marks, 2, 16)):
+            at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
+            twin = letter.endswith("′")
+            ax.plot(x, y, "o", mfc="#ddd" if twin else "white", mec="k", mew=1.2,
+                    ms=16, clip_on=False, zorder=5, transform=at)
+            ax.text(x, y, letter, ha="center", va="center", fontsize=8.5,
+                    fontweight="bold", zorder=6, clip_on=False, transform=at)
+        ax.set_xticks([0.1, 0.2, 0.5, 1, 2, 5, 10], ["0.1", "0.2", "0.5", "1", "2", "5", "10"])
+        ax.set_xticks([], minor=True)
+        ax.set_ylabel(label)
+        ax.set_xlabel("background: events per min per ROI (log scale)")
+        ax.spines[["top", "right"]].set_visible(False)
+    fig.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
+PAGE_EXAMPLES = ("C", "F")   # places in the real grid's page version (A to I, centre E)
+PAGE_SLIDES = (("A", "A′"), ("B", "B′"), ("C",))
+
+
+def page_figure():
+    """Two real recordings and their twins at the journal page's width (``page_style``). The
+    real recordings are the real grid's places ``PAGE_EXAMPLES``, lettered A and B here; their
+    twins A′ and B′; C puts all four on the share and events-per-minute axes. Embargoed: the
+    numbers print to the terminal only."""
+    import sys
+
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import matplotlib.transforms as mtransforms
+
+    import page_style as ps
+
+    recs = gr.survey()
+    picks = {pg.LETTERS[3 * r + c]: rec for (r, c), rec in gr.choose(recs).items()}
+    ps.setup()
+    fig = plt.figure(figsize=(ps.PAGE_W, 6.6), layout="constrained")
+    fig.get_layout_engine().set(h_pad=0.05, w_pad=0.03, hspace=0.08, wspace=0.05)
+    gs = fig.add_gridspec(3, 4, height_ratios=[1, 1, 0.95], width_ratios=[1.15, 1, 2.0, 1])
+    pts = []
+
+    def raster(ax, tr, L, N):
+        shown, t0 = gr.excerpt(tr, L)
+        for i, v in enumerate(shown):
+            ax.vlines(v * mjc.DT, i + 0.6, i + 1.4, color="k", lw=0.6)
+        ax.set(xlim=(0, gr.SHOW_SEC), ylim=(0.2, N + 0.8), yticks=[1, N])
+        ax.set_xticks([0, 30, 60], ["0s", "30s", "1m"])
+        ax.set_ylabel("ROI")
+        return t0
+
+    for i, (name, place) in enumerate(zip("AB", PAGE_EXAMPLES)):
+        real = picks[place]
+        want, tr, Ls, gt, hist, shape = fit(real)
+        got = measure(tr, Ls)
+        print(f"{name} (real grid {place}): {real['slice']} {real['stream']}, {real['N']} ROIs; "
+              f"real bg {want['bg']:.2f} share {want['q']:.2f} ev/min {want['e']:.2f} hwhm "
+              f"{want['w']:.3f} s; twin bg {got['bg']:.2f} share {got['q']:.2f} ev/min "
+              f"{got['e']:.2f} hwhm {got['w']:.3f} s", file=sys.stderr)
+        ax_r = fig.add_subplot(gs[i, 0])
+        raster(ax_r, real["trains"], real["L"], real["N"])
+        cr = fig.add_subplot(gs[i, 1])
+        pg.correlogram(cr, real["trains"], real["L"])
+        lane, ax_t = gs[i, 2].subgridspec(2, 1, height_ratios=[0.14, 1], hspace=0.02).subplots(
+            sharex=True)
+        t0 = raster(ax_t, tr, Ls, real["N"])
+        planted = gt.times - t0
+        planted = planted[(planted >= 0) & (planted <= gr.SHOW_SEC)]
+        lane.plot(planted, np.zeros_like(planted), "v", color="k", ms=5, ls="")
+        lane.set(ylim=(-1, 1), yticks=[])
+        lane.set_ylabel("planted", rotation=0, ha="right", va="center")
+        lane.tick_params(labelbottom=False, bottom=False)
+        lane.spines[["left", "bottom"]].set_visible(False)
+        ct = fig.add_subplot(gs[i, 3])
+        pg.correlogram(ct, tr, Ls)
+        ps.letter(ax_r, name, x=-0.2, y=1.04)
+        ps.letter(lane, name + "′", x=-0.2, y=1.0)
+        ps.tag(name, ax_r, cr)
+        ps.tag(name + "′", lane, ax_t, ct)
+        pts += [(name, want), (name + "′", got)]
+
+    bottom = gs[2, :].subgridspec(1, 2, wspace=0.15).subplots()
+    for j, (ax, key, label, lim) in enumerate(zip(bottom, ("q", "e"), (
+            "share of ROIs", "events per min"), ((0, 1.05), None))):
+        ax.set_xscale("log")
+        ax.set_xlim(0.1, 10)
+        ax.set_ylim(*(lim if lim else (0, max(m["e"] for _, m in pts) * 1.25)))
+        marks = [(letter, m["bg"], m[key]) for letter, m in pts]
+        for (letter, x, y), (dx, dy) in zip(marks, gr.nudges(ax, marks, 2, 17)):
+            at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
+            twin = letter.endswith("′")
+            ax.plot(x, y, "o", mfc="#ddd" if twin else "white", mec="k", mew=1.0, ms=17,
+                    clip_on=False, zorder=5, transform=at)
+            ax.text(x, y, letter, ha="center", va="center", fontweight="bold", zorder=6,
+                    clip_on=False, transform=at)
+        ax.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
+        ax.set_xticks([], minor=True)
+        ax.set_ylabel(label)
+        ax.set_xlabel("background (per min per ROI)")
+    ps.letter(bottom[0], "C", x=-0.12, y=1.02)
+    ps.tag("C", *bottom)
+    return fig
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=Path, help="directory (default: the darkroom folder)")
+    ap.add_argument("--examples", nargs="+", default=["C", "E"],
+                    help="letters of the real participation grid to twin")
+    a = ap.parse_args(argv)
+    from naming import artifact_name
+
+    recs = gr.survey()
+    picks = {chr(64 + k): r for k, (_, r) in enumerate(sorted(gr.choose(recs).items()), 1)}
+    rows = []
+    for letter in a.examples:
+        real = picks[letter]
+        want, tr, Ls, gt, hist, shape = fit(real)
+        print(f"{letter}: {real['slice']} {real['stream']}, {real['N']} ROIs; rate shape "
+              f"{shape if shape is None else round(shape, 2)}")
+        print(f"   real:  bg {want['bg']:.2f}  share {want['q']:.2f}  ev/min {want['e']:.2f}  "
+              f"hwhm {want['w']:.3f} s")
+        for p, got in hist:
+            print(f"   set bg {p['bg']:.2f} q {p['q']:.2f} ev/min {p['e']:.2f} sigma "
+                  f"{p['sigma']:.3f}  ->  bg {got['bg']:.2f}  share {got['q']:.2f}  "
+                  f"ev/min {got['e']:.2f}  hwhm {got['w']:.3f}")
+        rows.append((letter, real, want, tr, Ls, gt))
+    if a.out is None:
+        from bugarach import paths
+        a.out = paths.darkroom() / "2026-12-01-lag-explainer"
+    path = a.out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="png",
+                                       topic="ground-truth-twins", date="20261204")
+    draw(path, rows)
+    print("wrote", path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
