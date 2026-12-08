@@ -733,7 +733,11 @@ in for a stranger's data.
 ## Not here
 
 The real-data run; any group or treatment comparison (fireflies' by default, ADR-0017); the
-learned models.
+learned models' own work, which lives on [`learned-model-family.md`](learned-model-family.md).
+This line used to exclude the learned models outright, from the hold of 2026-10-22. Since
+[ADR 2026-11-16-4feb](../adr/2026-11-16-4feb-the-learned-models-are-off-hold-on-the-reviewed-tracked-coho.md)
+(decision 4) they are tuned and trained on the same synthetic sets as the coded detectors and go
+through the same reviews, so the sets this goal builds are theirs too.
 
 ## Where the work lives
 

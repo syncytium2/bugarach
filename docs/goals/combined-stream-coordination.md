@@ -4,8 +4,25 @@
 detection, and — the part that makes it worth doing — identify the individual events from
 each stream inside a coordinated event.
 
+> ⚠ **Read this first (2026-12-08).** Combined is now **the producer's third stream**: the
+> export carries it, and bugarach does not build, split or deduplicate streams
+> ([ADR-0023](../adr/0023-bugarach-does-not-combine-streams-the-export-is-final.md), contract
+> revision 10). It is measured and simulated as a stream in its own right, and nothing in the
+> generator, the search or the scoring reads which stream an onset came from
+> ([ADR 2026-11-24-1063](../adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
+> decision 9). **All three open questions below are closed**: question 1 by
+> [ADR 2026-11-30-4493](../adr/2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md),
+> questions 2 and 3 by Tony on 2026-09-22 (the next paragraph). **Dropped:** the September
+> combined run (18,866 calls on 84 recordings, its raster pages and the combined settings) and
+> the fireflies export prepared from it. They rest on bugarach's own merge, which ADR-0023
+> retired; on the combined bench, which is stale
+> ([ADR 2026-11-13-43ba](../adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md));
+> and on a September export of the senktide/TTX study, which is archived. ⚠ The drop follows from those
+> rulings; no separate word from Tony withdrew the export, so a question about sending it is
+> still his to close.
+
 **Status: built as a third stream, 2026-09-23; measured and searched overnight on a
-workstation.** Tony, 2026-09-22 ~22:00 EDT, asked for fast and slow onsets fed through the
+workstation** (history: see above). Tony, 2026-09-22 ~22:00 EDT, asked for fast and slow onsets fed through the
 pipeline as one stream with their labels kept, characterised and simulated as one stream,
 a third parameter set, two-colour rasters and the fireflies export — *"just like fast and
 slow"*. That answers open questions 2 and 3 below: now, and **beside** the two passes.
@@ -13,9 +30,9 @@ slow"*. That answers open questions 2 and 3 below: now, and **beside** the two p
 | settled | where |
 |---|---|
 | the stream: every fast and slow onset of a ROI, time-ordered, **nothing deduplicated**, each onset labelled with its source | **the producer's export, since 2026-11-12** (ADR-0023; contract revision 10). `src/bugarach/combined.py` reads it (`only_combined`, `stream_of`) and no longer builds it |
-| each event keeps its own stream's width; `width_def` names both rules | `combine` |
+| each event keeps its own stream's width; `width_def` names both rules | the export (it was `combine`, retired by ADR-0023) |
 | detectors run on the combined stream **alone**, never beside fast and slow, so the three shared-RNG ports do not move a fast or slow draw | `detect_folder.detect_slice`, `only_combined` |
-| a third bench, laid out like the slow bench, **provisional** until measured | `src/bugarach/bench_combined.py` — its docstring is the route |
+| a third bench, laid out like the slow bench, **provisional** until measured. ⚠ **Stale**: measured on bugarach's merge and the September folder (ADR-0023, ADR 2026-11-13-43ba); a combined twin per recording replaces it (ADR 2026-11-24-1063, decision 9) | `src/bugarach/bench_combined.py` — its docstring is the route |
 | every stage takes `combined`: correlogram (`--streams combined`), bench measure (`measure_slow_bench.py --stream combined`), coordination rates, budgets (`measure_slow_budgets.py --bench combined`), search (`--bench combined`), settings file (`tools/settings_from_bench.py`), detect (`--stream combined --settings`), rasters (`--streams combined`: fast in the raster ink, slow in the second), call measures (slow's aperture) | `tests/test_combined.py`, `tests/test_group_raster_summary.py` |
 
 **Not deduplicating is a choice, and it keeps question 1 open rather than answering it.**
@@ -147,14 +164,19 @@ coordination calls in the lane above, pointing down. What does not exist yet:
    2026-10-07**, in the working rule above. **Closed 2026-11-30**: the producer's code states the
    rule, and Tony ruled on the pairs it leaves (ADR 2026-11-30-4493, linked above).
 2. **Tony:** does this start before or after the jitter ruling and the slow stream's last
-   step? Both of those move benches this goal would inherit.
+   step? Both of those move benches this goal would inherit. **Answered 2026-09-22**: now
+   (the status paragraph at the top).
 3. **Tony:** does a combined stream **replace** the two passes or sit beside them? Three
-   streams reaching fireflies is a different contract change from two.
+   streams reaching fireflies is a different contract change from two. **Answered 2026-09-22**:
+   beside them, as a third stream; the producer now exports it (ADR-0023).
 
 ## Where the work lives
 
 The code landed 2026-09-23 (`combined.py`, `bench_combined.py`, and a `combined` value on
-every stage). **The real-data run is done:**
+every stage). ⚠ **Dropped, 2026-12-08: everything in this list is history** (see the box at the
+top). It rests on bugarach's merge, the stale combined bench and an archived folder, and the
+producer's combined stream is re-measured rather than carried over (ADR-0023, consequences).
+**The real-data run was:**
 - #754 has the bench measured (jitter 0.148 s), all six detectors searched, and chorus trained
   (best of 5 seeds, mean F1 0.802).
 - #757 installed SPIKE-synch (+0.131) after the integer fix in #755.
@@ -163,9 +185,11 @@ every stage). **The real-data run is done:**
 - The fireflies export is prepared but not sent.
 
 Run records are under `docs/learned/runs/2026-09-23-*` with `combined` in the name. The night's
-record is [`handoffs/2026-09-22-overnight.md`](../handoffs/2026-09-22-overnight.md). **Still
-Tony's:** review of the combined parameter set, which is installed as search picks, and sending
-it to fireflies. **Still the producer's:** question 1, on membership.
+record is [`handoffs/2026-09-22-overnight.md`](../handoffs/2026-09-22-overnight.md). This
+paragraph said review of the combined parameter set and sending it to fireflies were still
+Tony's, and that question 1 was still the producer's. Question 1 closed on 2026-11-30 (ADR
+2026-11-30-4493); the parameter set and the export are dropped with the rest of the run (⚠ by consequence of
+the rulings, as the box at the top says).
 
 ## Keeping this page true
 

@@ -4,7 +4,7 @@
 only, gaps spliced.
 **Why:** the coverage report of ADR 2026-11-24-1063 decision 5 needs stage 1 at every threshold,
 and stage 1 on r5 ([2026-12-07](../2026-12-07-stage1-r5/README.md)) ran at 4x only.
-**Run:** 2026-12-08 on WSMIP065, 12 workers, with the `--role` option these tools gained the
+**Run:** 2026-12-08 on WSMIP064, 12 workers, with the `--role` option these tools gained the
 same day.
 
 | folder | tool |

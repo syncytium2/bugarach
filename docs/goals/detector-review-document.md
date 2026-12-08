@@ -44,11 +44,14 @@ the roles what the previous round found.
   not get the main-text figure and paragraph the reply draft planned. The draft keeps CoactDetect
   in the main text, and chorus waits with the other learned models.
 - **The combined list.** Interface2 assigns events to fast and slow, and the 2 s working rule of
-  2026-10-07 describes how it does that ([`combined-stream-coordination.md`](combined-stream-coordination.md)).
-  bugarach builds combined itself: `bugarach.combined.combine` puts every fast and every slow
-  onset of a ROI into one list, labelled by source, and drops nothing. The reply draft presents the
-  2 s rule as our method. It should say the exporter assigns the streams and combined is the two
-  together.
+  2026-10-07 describes how it does that ([`combined-stream-coordination.md`](combined-stream-coordination.md));
+  since 2026-11-30 the producer's code states it
+  ([ADR 2026-11-30-4493](../adr/2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md)).
+  **The producer builds combined**, and the export carries it as a third stream; bugarach does not
+  combine streams ([ADR-0023](../adr/0023-bugarach-does-not-combine-streams-the-export-is-final.md),
+  2026-11-12). This line said bugarach built it with `bugarach.combined.combine`, which was true
+  from 2026-09-23 to 2026-11-12 and was retired by that ADR. The reply draft presents the 2 s rule
+  as our method. It should say the exporter assigns the streams and builds combined.
 - **Decoys: Tony recalled deprecating them, and no record of it existed**, on any of the three machines,
   on `origin` or on GitHub. ADR-0006 had left the question open ([the search](../todo/2026-10-22-decoys-were-never-deprecated.md)).
   **Ruled 2026-10-23: [ADR-0019](../adr/0019-the-decoys-are-retired-negatives-are-rate-matched.md).** The old decoys are

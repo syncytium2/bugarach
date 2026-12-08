@@ -3446,15 +3446,15 @@ session's work is not a sweep.
 - **Writes:** `4x/` and `3x/`, one page per group (DI, MALE) and stream (fast, slow, combined) as `.html` and `.pdf`, same flags as the 2026-12-02 pages, on `apv-cnqx-then-gz_4x_20261205_v2` and `apv-cnqx-then-gz_3x_20261205_v2`. New folder; nothing older is overwritten. **Not** copied to the deliverables folder until Tony has reviewed them. Darkroom only: real recordings.
 - **Released:** 2026-12-07, at write. 24 files (12 per threshold; combined needs `--streams combined`, since the tool now defaults to fast and slow), plus one PNG of the 4x fast MALE page at the folder's top. Holds nothing.
 
-### darkroom/bugarach/2026-12-07-di-apv-cnqx-then-gz-rasters-r5/ — DI raster pages on r5 (20261207_v2), the group whose recording changed (WSMIP065/register-r5)
+### darkroom/bugarach/2026-12-07-di-apv-cnqx-then-gz-rasters-r5/ — DI raster pages on r5 (20261207_v2), the group whose recording changed (WSMIP064/register-r5)
 - **Claimed:** 2026-12-07, before the write. r5 changes only 20260925_431 (DI); the MALE pages in `2026-12-07-di-male-apv-cnqx-then-gz-rasters/` are unchanged and stand.
 - **Writes:** `4x/` and `3x/`, the DI page per stream (fast, slow, combined) as `.html` and `.pdf`, same flags as the 2026-12-07 pages, on `apv-cnqx-then-gz_4x_20261207_v2` and `apv-cnqx-then-gz_3x_20261207_v2`. New folder; nothing older is overwritten. Not copied to deliverables until Tony has reviewed them. Darkroom only: real recordings.
 - **Released:** 2026-12-07, at write. 12 files (DI fast, slow, combined at 4x and 3x, .html and .pdf). Holds nothing.
 
-### darkroom/bugarach/2026-12-08-coverage-r5/ — the coverage figures on r5, 4x and 3x (WSMIP065/coverage-r5)
+### darkroom/bugarach/2026-12-08-coverage-r5/ — the coverage figures on r5, 4x and 3x (WSMIP064/coverage-r5)
 - **Claimed:** 2026-12-08, before the write.
 - **Writes:** the six coverage figures of `docs/learned/runs/2026-12-08-coverage-r5/` (one per stream at 4x and 3x, named by `tools/naming`), copied. New folder; nothing older is overwritten.
 - **Released:** 2026-12-08, at write. 6 files. Holds nothing.
-- **Claimed again:** 2026-12-08, before the write (WSMIP065/coverage-5x): adds the three 5x figures
+- **Claimed again:** 2026-12-08, before the write (WSMIP064/coverage-5x): adds the three 5x figures
   (`..._thr5x_20261208.png`, one per stream). Nothing older is overwritten.
 - **Released:** 2026-12-08, at write. 3 files. Holds nothing.
