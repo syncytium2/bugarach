@@ -1,6 +1,19 @@
 # ADR 2026-11-24-1063: The benches cover the range the recordings show: a twin for every recording and a sweep along every feature
 
-Status: Proposed, 2026-11-24
+Status: Accepted, 2026-12-08 (proposed 2026-11-24)
+
+## Tony's rulings on the six open points, 2026-12-08
+
+| point | proposal | ruling |
+|---|---|---|
+| 1. extent and spacing | minimum to maximum plus one level beyond each end | **Yes, 7 levels per feature**: 5 across the observed range and one beyond each end |
+| 2. per-group settings | one setting over the whole range | **Both**: one setting over the whole range, and one per group (decision 4) |
+| 3. adoption margin | the margin is Tony's | **0.10 of F1, for now**, to be confirmed once it is seen in action |
+| 4. combined twins | fast twin plus slow twin | **No.** Combined is treated as a third stream, measured and simulated on its own; the generator does not know which stream an onset came from (decision 9) |
+| 5. scale of a twin set | a twin for every recording | **Yes** |
+| 6. thresholds | the thresholds the folder exports, 4x and 3x | **3x, 4x and 5x** (decision 11) |
+
+The decisions below carry the rulings where an open point stood.
 
 Drafted at Tony's request, after he read the per-recording figures behind Review A. Tony,
 2026-11-24: *"these plots along with the other review material suggest that the bench[e]s need
@@ -132,8 +145,8 @@ chosen.
      crossed on a grid, because that is where the present bench fails: high background with
      median coordination is harder than any real recording, and nothing places it.
 
-     **Open point 1: the extent and spacing.** Proposed: from the minimum to the maximum over the
-     recordings, plus one level beyond each end, at 5 levels; on a log scale for a feature that
+     **Extent and spacing (ruled 2026-12-08).** From the minimum to the maximum over the
+     recordings at 5 levels, plus one level beyond each end: 7 levels per feature, on a log scale for a feature that
      spans more than tenfold (background does). A span set by 12 recordings is narrower than a
      span set by 66, and the levels beyond each end are what keep the next folder's extremes
      from being untested.
@@ -155,11 +168,16 @@ chosen.
    search reads one. Groups appear only in the coverage report (decision 5), which describes and
    does not compare (ADR-0017).
 
-   **Open point 2: per-group settings.** Proposed: one setting per detector, stream and threshold,
-   tuned over the whole range. A setting tuned on one group's recordings would be group structure
-   in the instrument, which ADR-0013 rules out for treatment. The per-group sets of 2026-11-12 stay
-   on record as a diagnostic (their cross-scores are Context, point 4) and are not a route to
-   adoption.
+   **Per-group settings (ruled 2026-12-08: both).** Proposed was one setting per detector, stream
+   and threshold, tuned over the whole range, with the per-group sets of 2026-11-12 kept only as a
+   diagnostic. Tony: *"we probably need to do both."* So each search tunes two kinds of setting:
+   one over every twin and sweep level, and one per group over that group's twins. The twins
+   themselves still carry no group: a per-group search is handed its list of twins by the
+   coverage report, and the generator never reads a group. Both kinds are scored and reported side
+   by side, per twin, with the cross-scores (a group's setting on the other group's twins), as
+   Context point 4 did. **Not settled here:** which kind produces the calls a group or treatment
+   comparison is built on. A per-group setting puts group structure into the instrument
+   (ADR-0013), so that choice is Tony's, once the two have been seen side by side.
 
 5. **Coverage is a gate, run at stage 1.** Before a bench is built, every real recording's
    features are placed against the bench's span, per stream and threshold. A recording outside it
@@ -181,37 +199,41 @@ chosen.
    - What is reported is never one pooled number. Every score is given per twin and per sweep
      level, and Review B's capability map (ADR 2026-11-17-b16b, decision 5) is the sweep scores,
      drawn along each feature.
-   - **Open point 3: the adoption rule.** Proposed: a setting is adoptable only if no twin and no
-     sweep level inside the observed range falls more than a stated margin below the setting's
+   - **The adoption rule (margin ruled 2026-12-08).** A setting is adoptable only if no twin and
+     no sweep level inside the observed range falls more than **0.10 of F1** below the setting's
      mean, and where one does, the report names the recording or the level and the adoption
-     waits on Tony's word. The margin is his.
+     waits on Tony's word. The margin is provisional: Tony, *"0.1 for now, let's see it in action
+     to confirm."*
 
 8. **Negatives and learned models follow the same construction.** Rate-matched negatives
    ([ADR-0019](0019-the-decoys-are-retired-negatives-are-rate-matched.md)) are made from each twin,
    so false calls are reported per twin, at that recording's own background. The learned models
    train on twins and sweeps, with seeds kept disjoint between training and scoring.
 
-9. **Combined twins are built the way the export builds the stream.**
-   **Open point 4.** The exported combined stream is exactly the fast onsets plus the slow onsets
-   (ADR-0023: bugarach does not combine streams; the export is final), and 8 to 20 % of combined
-   onsets have another onset in the same ROI within 0.5 s, one from each stream. Proposed: a
-   combined twin is the fast twin plus the slow twin of the same recording, with their coordinated
-   events placed together as the recording's are, rather than a stream simulated on its own. The
-   pairs move the pooled excess little (4.2 to 3.9 in DI, 12.3 to 12.1 in MALE), so this is for
-   fidelity, not to explain decision 2's gap. Such a pair is two events (Tony, 2026-11-30,
-   [ADR 2026-11-30-4493](2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md)).
+9. **Combined is a third stream (ruled 2026-12-08).** Proposed was a combined twin built as the
+   fast twin plus the slow twin of the same recording. **Declined.** Tony: *"treat the combined
+   data set as a new data set. algorithm is blind to the fact that we know the stream for each
+   event."* A combined twin is measured from the exported combined stream and simulated from those
+   measurements, exactly as a fast or a slow twin is, and nothing in the generator, the search or
+   the scoring reads which stream an onset came from. The 8 to 20 % of combined onsets that have
+   another onset in the same ROI within 0.5 s are a property of that stream for the measurements
+   to capture, not something built in. The streams stay as exported (ADR-0023), and a fast event
+   beside a slow one is still two events
+   ([ADR 2026-11-30-4493](2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md)).
 
-10. **The scale of a twin set is the folder's.** **Open point 5.** Twelve recordings give 12
-    twins per stream and threshold; 66 give 66. Proposed: twins for every recording, and if a
+10. **The scale of a twin set is the folder's (ruled 2026-12-08: yes).** Twelve recordings give
+    12 twins per stream and threshold; 66 give 66. Twins for every recording, and if a
     search's cost makes that impractical, a subset chosen to cover each feature's range (its
     extremes kept), with every recording still placed by the coverage report.
 
-11. **Which thresholds.** **Open point 6.** The producer detects every stream at four thresholds in
-    one pass, a floor on peak dF/F0 of k × the ROI's noise estimate for k = 2, 3, 4 and 5, with 4×
-    canonical (interface2 `custardWrapper3.m` and `aCa9a_fast_batch_autothreshold.m`, read by an
-    interface2 session on 2026-11-30). Nobody has measured how onsets change across k. Proposed:
-    "each threshold" in this record means the thresholds the folder exports, 4× and 3× today; 2× and
-    5× are not requested while the work is baseline across four groups (Tony, 2026-11-30). The
+11. **Which thresholds (ruled 2026-12-08: 3×, 4× and 5×).** The producer detects every stream at
+    four thresholds in one pass, a floor on peak dF/F0 of k × the ROI's noise estimate for k = 2,
+    3, 4 and 5, with 4× canonical (interface2 `custardWrapper3.m` and
+    `aCa9a_fast_batch_autothreshold.m`, read by an interface2 session on 2026-11-30). Nobody has
+    measured how onsets change across k. Proposed was the thresholds the folder exports, 4× and 3×
+    today. Tony ruled 3×, 4× and 5×. **The folder does not export 5× yet**, so the 5× benches wait
+    for a 5× export, requested from the producer as the outcome needed (ADR-0007). 2× is not
+    requested. The
     noise estimate is one number per ROI over the whole recording, treatment included, so a
     baseline window's threshold depends on noise outside it. That is recorded, not acted on.
 
@@ -231,10 +253,11 @@ The route's order and its three reviews (ADR 2026-11-17-b16b). Adoption is Tony'
   keeps the pooled shape scaled to its own mean, and says so (decision 2).
 - **Searches cost more.** How much is not measured. A 4x set search took 18 to 178 minutes on 11
   workers, and cross-scoring the nine sets 35 minutes at 12 recordings per background; twins with
-  several seeds each, plus sweep levels, multiply the recordings scored. The first run measures it, and open point 5 is the
+  several seeds each, plus sweep levels, multiply the recordings scored. The first run measures it, and decision 10's subset is the
   release valve for 66 recordings.
-- **The per-group sets and their searches become a diagnostic** (open point 2). Their records
-  stay as they were, as records of their date.
+- **Per-group settings are tuned beside the single setting** (decision 4). The 2026-11-12
+  per-group sets stay as records of their date; their benches are replaced by twins like
+  everything else, and the per-group searches roughly double the search cost.
 - **Review A is rebuilt** with twins and per-recording statistics (decision 6), and Review B waits
   for the sweeps.
 - **Stage 3 gains a question it must answer first**: which participation measurement recovers

@@ -72,7 +72,7 @@ two never disagree, and cross-reference them.
 | [2026-11-16-4feb](2026-11-16-4feb-the-learned-models-are-off-hold-on-the-reviewed-tracked-coho.md) | The learned models are off hold, on the reviewed tracked cohorts; amends ADR-0021 decision 5 | Accepted |
 | [2026-11-16-e860](2026-11-16-e860-treat1-is-apv-plus-cnqx-treat2-is-gz-and-high-k-is-a-positiv.md) | Treat1 is APV plus CNQX, treat2 is GZ, and high K is a positive control; answers ADR-0013 point 5 | Accepted |
 | [2026-11-17-b16b](2026-11-17-b16b-the-route-to-calls-has-three-human-reviews-and-a-treatment-l.md) | The route to calls has three human reviews and a treatment loop that tests before it retunes; revises ADR-0020's route | Accepted |
-| [2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md) | The benches cover the range the recordings show: a twin for every recording and a sweep along every feature | Proposed; open points remain |
+| [2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md) | The benches cover the range the recordings show: a twin for every recording and a sweep along every feature | Accepted 2026-12-08 |
 | [2026-11-30-4493](2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md) | A slow event removes one custard event, and any fast event left beside it is a separate event; closes the route's item 9 | Accepted |
 | [2026-12-01-9372](2026-12-01-9372-the-slice-is-the-unit-of-analysis.md) | The slice is the unit of analysis, not the mouse | Accepted |
 | [2026-12-01-5b0e](2026-12-01-5b0e-each-threshold-is-independent-and-keeps-its-own-live-rois.md) | Each threshold is independent and keeps its own live ROIs | Accepted |
