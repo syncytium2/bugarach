@@ -323,6 +323,172 @@ def draw(path, a):
     plt.close(fig)
 
 
+def page_figure(a=None):
+    """Figure 0 at the journal page's width (``page_style``): 10 pt Arial and up, short axis
+    labels, the explanation moved to the legend. Returns the figure; the caller saves it."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    import page_style as ps
+
+    a = a or analyse()
+    ps.setup()
+    trains, L, wf = a["trains"], a["L"], a["wf"]
+    fig = plt.figure(figsize=(ps.PAGE_W, 9.3), layout="constrained")
+    fig.get_layout_engine().set(h_pad=0.04, w_pad=0.02, hspace=0.06, wspace=0.04)
+    rows = fig.subfigures(5, 1, height_ratios=[1.15, 1.9, 1.55, 1.55, 1.25])
+
+    def lane(ax, times, lo, hi, ms, label=True):
+        ax.set(ylim=(-1, 1), yticks=[], xlim=(0, hi - lo))
+        ax.tick_params(labelbottom=False, bottom=False)
+        ax.spines[["left", "bottom"]].set_visible(False)
+        t = times[(times >= lo) & (times <= hi)] - lo
+        ax.plot(t, np.zeros_like(t), "v", color="k", ms=ms, ls="")
+        if label:
+            ax.set_ylabel("planted", rotation=0, ha="right", va="center")
+
+    # A: the whole recording
+    la, ra = rows[0].subplots(2, 1, sharex=True, height_ratios=[0.16, 1],
+                              gridspec_kw=dict(hspace=0.02))
+    raster = ra
+    for i, v in enumerate(trains):
+        raster.vlines(v * mcr.DT, i + 0.6, i + 1.4, color="k", lw=0.35)
+    raster.set(xlim=(0, T_SEC), ylim=(0.2, N_ROI + 0.8), yticks=[1, N_ROI])
+    raster.set_xticks(np.arange(0, T_SEC + 1, 300), ["0m", "5m", "10m", "15m", "20m"])
+    raster.set_ylabel("ROI")
+    lane(la, a["gt"].times, 0, T_SEC, 4)
+    _, t0 = gr.excerpt(trains, L)
+    a_frame = int(round(t0 / mcr.DT)) // wf * wf
+    t0 = a_frame * mcr.DT
+    raster.axvspan(t0, t0 + gr.SHOW_SEC, ymin=-0.16, ymax=-0.1, color="#888", clip_on=False)
+    ps.letter(la, "A", x=-0.07, y=2.4)
+
+    # B, C: one minute, the recording and a shuffled copy, each with its count
+    n_show = int(round(gr.SHOW_SEC / mcr.DT))
+    sub = rows[1].subfigures(1, 2, wspace=0.02)
+    copies = (trains, a["shuffles"][0])
+    for col, (tr, who) in enumerate(zip(copies, ("recording", "shuffled"))):
+        tr = [t[(t >= a_frame) & (t < a_frame + n_show)] - a_frame for t in tr]
+        lz, rz, cz = sub[col].subplots(3, 1, sharex=True, height_ratios=[0.13, 1, 0.5],
+                                       gridspec_kw=dict(hspace=0.04))
+        raster = rz
+        for i, v in enumerate(tr):
+            raster.vlines(v * mcr.DT, i + 0.6, i + 1.4, color="k", lw=0.7)
+        raster.set(xlim=(0, gr.SHOW_SEC), ylim=(0.2, N_ROI + 0.8), yticks=[1, N_ROI])
+        raster.set_ylabel(f"ROI, {who}")
+        if col == 0:
+            lane(lz, a["gt"].times, t0, t0 + gr.SHOW_SEC, 6, label=True)
+        else:
+            lz.set_axis_off()
+        c = np.bincount(np.concatenate(tr) // wf, minlength=n_show // wf)[:n_show // wf]
+        cz.stairs(c, np.arange(c.size + 1) * pg.WINDOW_SEC, fill=True, color="k")
+        cz.set(ylim=(0, 25), yticks=[0, 20])
+        cz.set_ylabel("events\nper 1 s")
+        cz.set_xticks([0, 15, 30, 45, 60], ["0s", "15s", "30s", "45s", "1m"])
+        ps.letter(lz, "BC"[col], x=-0.16, y=2.4)
+
+    # D, E, F
+    d, e, f1, f2 = rows[2].subplots(1, 4, width_ratios=[1.25, 1.25, 0.62, 0.62])
+    real_c = counts(trains, L, wf)
+    top_c = int(real_c.max())
+    hr = np.bincount(real_c, minlength=top_c + 1)
+    hs = np.mean([np.bincount(np.minimum(counts(s, L, wf), top_c), minlength=top_c + 1)
+                  for s in a["shuffles"]], axis=0)
+    x = np.arange(top_c + 1)
+    d.bar(x, hr, width=0.8, color="k")
+    d.stairs(hs, np.arange(top_c + 2) - 0.5, color="#888", lw=1.2, ls="--", baseline=None)
+    d.set_yscale("log")
+    d.set(ylim=(0.3, 2000), xlim=(-1.2, top_c + 1), xticks=[0, 10, 20])
+    d.set_yticks([1, 10, 100, 1000], ["1", "10", "100", "1000"])
+    d.set_yticks([], minor=True)
+    d.set_xlabel("events per 1 s bin")
+    d.set_ylabel("bins")
+    ps.letter(d, "D", x=-0.3)
+    per = x * (x - 1) / 2
+    cr, cs = np.cumsum(hr * per) / real_c.size, np.cumsum(hs * per) / real_c.size
+    edges = np.arange(top_c + 2) - 0.5
+    e.stairs(cr, edges, color="k", lw=1.4, baseline=None)
+    e.stairs(cs, edges, color="#888", lw=1.2, ls="--", baseline=None)
+    e.annotate("", xy=(top_c + 1.3, cs[-1]), xytext=(top_c + 1.3, cr[-1]),
+               arrowprops=dict(arrowstyle="<->", color="k", lw=0.9, shrinkA=0, shrinkB=0))
+    e.set(xlim=(-1, top_c + 2.2), ylim=(0, cr[-1] * 1.12))
+    e.set_xlabel("events per 1 s bin")
+    e.set_ylabel("pairs per bin,\nadded up")
+    ps.letter(e, "E", x=-0.3)
+    for ax, idx, lab in ((f1, 0, "excess pairs\nper bin"), (f2, 1, "excess triples\nper bin")):
+        s = a["surr_pt"][:, idx]
+        rs = np.random.RandomState(1)
+        ax.plot(1 + rs.uniform(-0.15, 0.15, s.size), s, "o", color="#888", ms=3.5, ls="")
+        ax.plot([0], [a["real_pt"][idx]], "o", color="k", ms=6)
+        ax.hlines(s.mean(), 0.75, 1.25, color="#888", lw=1.3)
+        ax.set_xlim(-0.6, 1.6)
+        ax.set_xticks([])
+        ax.spines["bottom"].set_visible(False)
+        ax.set_ylim(min(0, s.min() * 1.2), a["real_pt"][idx] * 1.15)
+        ax.set_ylabel(lab)
+    ps.letter(f1, "F", x=-0.6)
+
+    # G, H, I
+    g, h, i_ = rows[3].subplots(1, 3, width_ratios=[1.15, 0.45, 1.4])
+    xr = 3 * a["T"] / a["P"]
+    xs = np.linspace(0, N_ROI - 2, 50)
+    g.plot(xs, xs + 2, color="#888", lw=1.1)
+    g.plot([xr], [a["k"]], "o", color="k", ms=6, zorder=5)
+    g.plot([xr, xr], [0, a["k"]], ":", color="k", lw=0.8)
+    g.plot([0, xr], [a["k"], a["k"]], ":", color="k", lw=0.8)
+    g.set(xlim=(0, N_ROI - 2), ylim=(0, N_ROI), yticks=[0, 20, 40], xticks=[0, 15, 30])
+    g.set_xlabel("3 × triples ÷ pairs")
+    g.set_ylabel("ROIs per event, k")
+    right = g.secondary_yaxis("right", functions=(lambda k: k / N_ROI, lambda p: p * N_ROI))
+    right.set_ticks([0, 0.5, 1])
+    right.set_ylabel("share")
+    g.spines["right"].set_visible(True)
+    ps.letter(g, "G", x=-0.3)
+    coord = a["measured"]["e"] * a["measured"]["q"]
+    h.bar([0], [a["measured"]["bg"]], width=0.6, color="k")
+    h.bar([0], [coord], bottom=[a["measured"]["bg"]], width=0.6, color="#bbb")
+    h.set_xlim(-0.6, 0.6)
+    h.set_xticks([])
+    h.spines["bottom"].set_visible(False)
+    h.set_ylabel("events per min\nper ROI")
+    ps.letter(h, "H", x=-0.9)
+    k = pg.LAG_SHOWN
+    obs, exp = (np.asarray(v, float)[:k + 1] for v in mjc.pairs(trains, L, k))
+    obs[0] *= 2
+    exp[0] *= 2
+    o2, e2 = (np.concatenate([v[k:0:-1], v]) for v in (obs, exp))
+    edges = (np.arange(2 * k + 2) - k - 0.5) * mjc.DT
+    i_.stairs(o2, edges, baseline=0, fill=True, color="k")
+    i_.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
+    w = a["measured"]["w"]
+    half = exp[0] + (obs[0] - exp[0]) / 2
+    i_.annotate("", xy=(-w, half), xytext=(w, half),
+                arrowprops=dict(arrowstyle="<->", color="#d33", lw=1.3, shrinkA=0, shrinkB=0))
+    i_.set(xlim=(edges[0], edges[-1]), ylim=(0, o2.max() * 1.1))
+    i_.set_xticks([-3, 0, 3], ["−3", "0", "3"])
+    i_.set_xlabel("lag between ROIs (s)")
+    i_.set_ylabel("intervals\nper 0.1 s")
+    ps.letter(i_, "I", x=-0.25)
+
+    # J: planted against measured
+    js = rows[4].subplots(1, 4)
+    for j, (ax, key, lab, lim) in enumerate(zip(js, ("q", "e", "bg", "w"), (
+            "share of ROIs", "events per min", "background\nper min per ROI",
+            "half-width (s)"), (1.0, None, None, None))):
+        p, m = a["planted"][key], a["measured"][key]
+        ax.plot([0], [p], "v", mfc="white", mec="k", mew=1.2, ms=8)
+        ax.plot([1], [m], "o", color="k", ms=6)
+        ax.set_xlim(-0.7, 1.7)
+        ax.set_ylim(0, lim if lim else max(p, m) * 1.4)
+        ax.set_xticks([])
+        ax.spines["bottom"].set_visible(False)
+        ax.set_ylabel(lab)
+    ps.letter(js[0], "J", x=-0.55)
+    return fig
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)

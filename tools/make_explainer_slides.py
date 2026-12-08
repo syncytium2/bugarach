@@ -1,39 +1,37 @@
 #!/usr/bin/env python3
-"""The five explainer figures as a PowerPoint deck whose drawings can be edited.
+"""The five explainer figures as PowerPoint pages: each figure at journal page width, its legend
+under it, every drawing editable.
 
     python tools/make_explainer_slides.py [--out DIR] [--only NAME ...]
 
-Tony, 2026-12-08: *"we'll need to remake the five figures into editable powerpoint slides"*, by
-route 1: matplotlib to SVG to PowerPoint shapes. The figure scripts are **run, not copied**, so
-the slides cannot drift from them. Each script's ``main(["--out", <scratch>])`` draws its figure
-as it always does; while it runs, ``Figure.savefig`` is wrapped so the finished figure is kept as
-well as saved. The PNGs it writes go to a scratch folder and are thrown away.
+Tony, 2026-12-08: *"we'll need to remake the five figures into editable powerpoint slides"*, then
+*"add [the legends] to each slide at the bottom ... These slides will be scrutinized. Ensure that
+no font is smaller than 10pt. All fonts Arial. We should probably make these page width for
+JNE"*. So each slide is a page: the figure at the size it prints, 174 mm wide (``page_style``),
+and its legend below in 10 pt Arial.
 
-**One slide per row of panels.** Rows are the figure's top-level grid rows (``GridSpec`` or
-``plt.subplots``), found from each axes' subplot spec, so no script needs to name its panels. A
-row is saved alone by hiding every other row's axes and cropping to what is left. Figure 0 is
-13 x 19 in; a row of it fits a slide at about its drawn size, where the whole figure would be
-shrunk to 3-point text.
+**The figures are each script's own ``page_figure()``**, a layout drawn for the page next to the
+script's original one and fed by the same analysis, so a slide cannot drift from its figure. A
+figure that fails ``page_style.check`` (a font under 10 pt or not Arial, text colliding, wider than
+the page) stops the build with the list; nothing half-checked reaches a slide.
 
-**Editable.** Each row goes in as an SVG with its text kept as text (``svg.fonttype = none``, in
-Arial so PowerPoint has the font) and a PNG fallback, the way PowerPoint stores an inserted SVG.
-The pictures are left for PowerPoint to convert: select one and choose *Convert to Shape*
-(right-click, or Graphics Format), and its lines, marks and labels become shapes and text boxes.
-That step was scripted first, and it is not: PowerPoint's ``Ungroup`` refuses an SVG through
-COM, and its Convert to Shape command, run the same way, stalled on a dialog with nobody to
-answer it (2026-12-08). One click per slide is cheaper than a deck that hangs.
+**Legends** come from ``docs/learned/runs/2026-12-04-measures-explainer/legends.md``, one section
+per script. A script without a legend there stops the build too.
 
-**Data.** Three of the five read the default dataset (``dataset.default()``): the participation
-position grid's grey points, the real participation grid and the ground-truth twins. The deck
-therefore holds real data and goes to the darkroom only, never the repo. The dataset is printed
-and written on the first slide.
+**Editable.** Each figure goes in as an SVG with its text kept as text, plus a PNG fallback, the
+way PowerPoint stores an inserted SVG. Select it and choose *Convert to Shape*, and its lines,
+marks and labels become shapes and text boxes. That step is not scripted: through COM, ``Ungroup``
+refuses an SVG, and the Convert to Shape command stalled on a dialog (2026-12-08).
+
+**Data.** Three of the five read the default dataset (``dataset.default()``), so the deck holds
+real data and goes to the darkroom only. The dataset is named on the first slide.
 """
 from __future__ import annotations
 
 import argparse
-import contextlib
 import datetime as dt
 import importlib
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -42,102 +40,47 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-# (module, figure name for the slide title). Deck order: the measures first, as ADR
-# 2026-12-04-fe4f asks for Figure 0 before the twins.
-FIGURES = (
-    ("make_measures_explainer", "How the measures are made"),
-    ("make_lag_explainer", "The lag plot and the background"),
-    ("make_participation_grid", "Participation against background, simulated grid"),
-    ("make_participation_grid_real", "Participation against background, real recordings"),
-    ("make_ground_truth_twins", "Real recordings beside their simulated twins"),
-)
+import page_style as ps  # noqa: E402
 
-SLIDE_W, SLIDE_H = 13.333, 7.5        # inches, 16:9
-MARGIN, TITLE_H = 0.3, 0.55
+# Deck order: the measures first, as ADR 2026-12-04-fe4f asks for Figure 0 before the twins.
+FIGURES = (
+    "make_measures_explainer",
+    "make_lag_explainer",
+    "make_participation_grid",
+    "make_participation_grid_real",
+    "make_ground_truth_twins",
+)
+LEGENDS = HERE.parent / "docs/learned/runs/2026-12-04-measures-explainer/legends.md"
+
+SLIDE_W = 8.5                     # inches: a letter page, portrait
+MARGIN = (SLIDE_W - ps.PAGE_W) / 2
+LINE_IN = 1.2 * ps.MIN_PT / 72    # one line of legend
+CHARS_PER_LINE = 108              # 10 pt Arial across 174 mm, measured on Figure 0
 SVG_EXT_URI = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
 SVG_NS = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
 
 
-@contextlib.contextmanager
-def keep_figures(kept: list):
-    """Run a figure script; keep every figure it saves (the script still saves and closes it)."""
-    import matplotlib
-
-    matplotlib.use("Agg")
-    from matplotlib.figure import Figure
-
-    original = Figure.savefig
-
-    def savefig(self, *a, **k):
-        if self not in kept:
-            kept.append(self)
-        return original(self, *a, **k)
-
-    Figure.savefig = savefig
-    try:
-        yield
-    finally:
-        Figure.savefig = original
+def read_legends(path: Path = LEGENDS) -> dict[str, dict]:
+    """{script: {"title": str, "panels": [(letter, text)], "notes": [text]}}."""
+    out, cur = {}, None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            cur = out.setdefault(line[3:].strip(), {"title": "", "panels": [], "notes": []})
+        elif cur is not None and (m := re.match(r"^(Title|Note|[A-Z]′?):\s*(.+)$", line)):
+            key, text = m.groups()
+            if key == "Title":
+                cur["title"] = text
+            elif key == "Note":
+                cur["notes"].append(text)
+            else:
+                cur["panels"].append((key, text))
+    return out
 
 
-def rows_of(fig) -> list[list]:
-    """The figure's axes, grouped by the top-level grid row they start in, top to bottom.
-
-    Axes with no subplot spec (insets, secondary axes) are children of another axes and are drawn
-    with it, so they are not listed here."""
-    groups: dict[tuple, list] = {}
-    for ax in fig.axes:
-        spec = ax.get_subplotspec()
-        if spec is None:
-            continue
-        top = spec.get_topmost_subplotspec()
-        key = (id(top.get_gridspec()), top.rowspan.start)
-        groups.setdefault(key, []).append(ax)
-    # several top-level grids (rare) are ordered by where they sit on the page
-    def height(axes):
-        return -max(a.get_position().y1 for a in axes)
-    return sorted(groups.values(), key=height)
-
-
-def save_row(fig, row: list, svg: Path, png: Path, pad: float = 0.12) -> tuple[float, float]:
-    """Save one row of panels alone, as SVG (text as text) and PNG; return its size in inches."""
-    from matplotlib.backends.backend_agg import FigureCanvasAgg
-    from matplotlib.transforms import Bbox
-
-    if not hasattr(fig.canvas, "get_renderer"):   # the script closed it: give it a canvas again
-        FigureCanvasAgg(fig)
-    hidden = [a for a in fig.axes if a not in row and a.get_visible()]
-    loose = [t for t in fig.texts + fig.legends + fig.patches + fig.lines if t.get_visible()]
-    for a in hidden + loose:
-        a.set_visible(False)
-    # A column that shares its x axis labels only its bottom panel. Split into rows, every row
-    # needs its own: show the ticks and borrow the column's axis title for this save.
-    relabelled = []
-    for a in row:
-        others = [s for s in a.get_shared_x_axes().get_siblings(a) if s is not a]
-        if a.xaxis.get_label_text() or not others or any(s in row for s in others):
-            continue                      # labelled, unshared, or labelled by a panel below it
-        titled = [s for s in a.get_shared_x_axes().get_siblings(a) if s.xaxis.get_label_text()]
-        hid_ticks = not any(t.get_visible() for t in a.get_xticklabels())
-        if titled or hid_ticks:
-            relabelled.append((a, hid_ticks))
-            a.tick_params(labelbottom=True)
-            if titled:
-                a.set_xlabel(titled[0].xaxis.get_label_text())
-    try:
-        r = fig.canvas.get_renderer()
-        box = Bbox.union([a.get_tightbbox(r) for a in row]).transformed(
-            fig.dpi_scale_trans.inverted()).padded(pad)
-        fig.savefig(svg, format="svg", bbox_inches=box)
-        fig.savefig(png, format="png", dpi=200, bbox_inches=box)
-    finally:
-        for a in hidden + loose:
-            a.set_visible(True)
-        for a, hid_ticks in relabelled:
-            a.set_xlabel("")
-            if hid_ticks:
-                a.tick_params(labelbottom=False)
-    return box.width, box.height
+def legend_height(leg: dict) -> float:
+    words = len(leg["title"]) + sum(len(t) + 4 for _, t in leg["panels"]) + sum(
+        len(t) for t in leg["notes"])
+    return (words / CHARS_PER_LINE + 1.5) * LINE_IN
 
 
 def add_svg_picture(slide, svg: Path, png: Path, left, top, width, height):
@@ -153,22 +96,51 @@ def add_svg_picture(slide, svg: Path, png: Path, left, top, width, height):
     part = Part(PackURI(f"/ppt/media/vector{n}.svg"), "image/svg+xml", package, svg.read_bytes())
     rid = slide.part.relate_to(part, RT.IMAGE)
     blip = pic._element.xpath(".//a:blip")[0]
-    a = blip.nsmap.get("a") or "http://schemas.openxmlformats.org/drawingml/2006/main"
+    a = "http://schemas.openxmlformats.org/drawingml/2006/main"
     r = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-    ext_lst = etree.SubElement(blip, f"{{{a}}}extLst")
-    ext = etree.SubElement(ext_lst, f"{{{a}}}ext", uri=SVG_EXT_URI)
+    ext = etree.SubElement(etree.SubElement(blip, f"{{{a}}}extLst"), f"{{{a}}}ext", uri=SVG_EXT_URI)
     etree.SubElement(ext, f"{{{SVG_NS}}}svgBlip", nsmap={"asvg": SVG_NS}).set(f"{{{r}}}embed", rid)
     return pic
 
 
-def text_box(slide, text, left, top, width, height, size, bold=False):
+def _run(par, text, bold=False):
     from pptx.util import Pt
 
+    run = par.add_run()
+    run.text = text
+    run.font.size, run.font.bold, run.font.name = Pt(ps.MIN_PT), bold, ps.FONT
+
+
+def text_box(slide, left, top, width, height):
     tf = slide.shapes.add_textbox(left, top, width, height).text_frame
     tf.word_wrap = True
-    run = tf.paragraphs[0].add_run()
-    run.text = text
-    run.font.size, run.font.bold, run.font.name = Pt(size), bold, "Arial"
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    return tf
+
+
+def add_legend(slide, leg: dict, left, top, width, height):
+    """Title in bold, then each panel as '(A) text', all one paragraph, then the notes."""
+    tf = text_box(slide, left, top, width, height)
+    par = tf.paragraphs[0]
+    _run(par, leg["title"] + " ", bold=True)
+    for letter, text in leg["panels"]:
+        _run(par, f"({letter}) ", bold=True)
+        _run(par, text + " ")
+    for note in leg["notes"]:
+        _run(tf.add_paragraph(), note)
+
+
+def save_page(fig, svg: Path, png: Path) -> tuple[float, float]:
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    if not hasattr(fig.canvas, "get_renderer"):
+        FigureCanvasAgg(fig)
+    problems = ps.check(fig)
+    if problems:
+        raise SystemExit("the figure breaks the page rules:\n  " + "\n  ".join(problems))
+    fig.savefig(svg, format="svg")
+    fig.savefig(png, format="png", dpi=200)
+    return tuple(fig.get_size_inches())
 
 
 def build(out: Path, only=None) -> Path:
@@ -181,51 +153,53 @@ def build(out: Path, only=None) -> Path:
     from bugarach import dataset
     from naming import artifact_name
 
-    matplotlib.rcParams.update({"svg.fonttype": "none", "font.family": "Arial"})
+    ps.setup()
     stamp = dataset.stamp()
     print(f"dataset: {stamp['name']}", file=sys.stderr)
+    legends = read_legends()
+    scripts = [s for s in FIGURES if not only or s in only]
+    missing = [s for s in scripts if s not in legends]
+    if missing:
+        raise SystemExit(f"no legend in {LEGENDS.name} for: {', '.join(missing)}")
 
-    prs = Presentation()
-    prs.slide_width, prs.slide_height = Inches(SLIDE_W), Inches(SLIDE_H)
-    blank = prs.slide_layouts[6]
-    first = prs.slides.add_slide(blank)
-    text_box(first, "Five explainer figures, one slide per row of panels", Inches(0.8),
-             Inches(2.6), Inches(11.5), Inches(1), 28, bold=True)
-    text_box(first, f"Drawn {dt.date.today().isoformat()} by tools/make_explainer_slides.py from "
-             f"the figure scripts. Real-data panels: dataset {stamp['name']}. Not for public "
-             f"release.", Inches(0.8), Inches(3.7), Inches(11.5), Inches(1.2), 14)
-
-    figures = [f for f in FIGURES if not only or f[0] in only or f[1] in only]
+    pages = []
     with tempfile.TemporaryDirectory() as scratch:
         scratch = Path(scratch)
-        for number, (module, name) in enumerate(figures, 1):
-            print(f"Figure {number}. {name} ({module})", file=sys.stderr)
-            mod = importlib.import_module(module)
-            kept: list = []
-            with keep_figures(kept):
-                (scratch / module).mkdir()
-                mod.main(["--out", str(scratch / module)])
-            fig = kept[-1]
-            rows = rows_of(fig)
-            for i, row in enumerate(rows, 1):
-                svg, png = scratch / f"{module}_{i}.svg", scratch / f"{module}_{i}.png"
-                w, h = save_row(fig, row, svg, png)
-                s = min((SLIDE_W - 2 * MARGIN) / w, (SLIDE_H - TITLE_H - 2 * MARGIN) / h)
-                slide = prs.slides.add_slide(blank)
-                text_box(slide, f"Figure {number}. {name} (row {i} of {len(rows)})",
-                         Inches(MARGIN), Inches(0.1), Inches(SLIDE_W - 2 * MARGIN),
-                         Inches(TITLE_H), 16, bold=True)
-                add_svg_picture(slide, svg, png,
-                                Inches((SLIDE_W - w * s) / 2),
-                                Inches(TITLE_H + (SLIDE_H - TITLE_H - h * s) / 2),
-                                Inches(w * s), Inches(h * s))
-            print(f"  {len(rows)} slides", file=sys.stderr)
+        for script in scripts:
+            print(f"{legends[script]['title']} ({script})", file=sys.stderr)
+            fig = importlib.import_module(script).page_figure()
+            svg, png = scratch / f"{script}.svg", scratch / f"{script}.png"
+            w, h = save_page(fig, svg, png)
+            pages.append((script, svg.read_bytes(), png.read_bytes(), w, h))
 
-    out.mkdir(parents=True, exist_ok=True)
-    path = out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="pptx",
-                                     topic="five-explainer-figures-as-slides",
-                                     date=dt.date.today().strftime("%Y%m%d"))
-    prs.save(path)
+        slide_h = max(h + legend_height(legends[s]) for s, _, _, _, h in pages) + 2.5 * MARGIN
+        prs = Presentation()
+        prs.slide_width, prs.slide_height = Inches(SLIDE_W), Inches(slide_h)
+        blank = prs.slide_layouts[6]
+        first = text_box(prs.slides.add_slide(blank), Inches(MARGIN), Inches(2 * MARGIN),
+                         Inches(ps.PAGE_W), Inches(3))
+        _run(first.paragraphs[0], "Five explainer figures at journal page width", bold=True)
+        for line in (
+                f"Drawn {dt.date.today().isoformat()} by tools/make_explainer_slides.py. Each "
+                f"figure is {ps.PAGE_MM:.0f} mm wide, the size it prints; no text is smaller than "
+                f"{ps.MIN_PT:.0f} pt, and all of it is Arial.",
+                f"Real-data panels: dataset {stamp['name']}.",
+                "To edit a drawing: select it and choose Convert to Shape.",
+                "Drafts. Not for public release."):
+            _run(first.add_paragraph(), line)
+        for script, svg_b, png_b, w, h in pages:
+            slide = prs.slides.add_slide(blank)
+            svg, png = scratch / f"{script}.svg", scratch / f"{script}.png"
+            svg.write_bytes(svg_b)
+            png.write_bytes(png_b)
+            add_svg_picture(slide, svg, png, Inches(MARGIN), Inches(MARGIN), Inches(w), Inches(h))
+            add_legend(slide, legends[script], Inches(MARGIN), Inches(MARGIN + h + 0.2),
+                       Inches(ps.PAGE_W), Inches(slide_h - h - 1.5 * MARGIN))
+        out.mkdir(parents=True, exist_ok=True)
+        path = out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="pptx",
+                                         topic="five-explainer-figures-at-page-width",
+                                         date=dt.date.today().strftime("%Y%m%d"))
+        prs.save(path)
     return path
 
 
@@ -233,13 +207,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, help="directory (default: the darkroom folder)")
-    ap.add_argument("--only", nargs="+", help="module or figure names to include")
+    ap.add_argument("--only", nargs="+", help="figure scripts to include")
     args = ap.parse_args(argv)
     if args.out is None:
         from bugarach import paths
         args.out = paths.darkroom() / "2026-12-01-lag-explainer"
-    path = build(args.out, args.only)
-    print("wrote", path)
+    print("wrote", build(args.out, args.only))
     return 0
 
 
