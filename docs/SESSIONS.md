@@ -3458,3 +3458,11 @@ session's work is not a sweep.
 - **Claimed again:** 2026-12-08, before the write (WSMIP064/coverage-5x): adds the three 5x figures
   (`..._thr5x_20261208.png`, one per stream). Nothing older is overwritten.
 - **Released:** 2026-12-08, at write. 3 files. Holds nothing.
+
+### darkroom/bugarach/2026-12-08-twins-round-trip-r5/ — the twin round-trip figures, 3x, 4x and 5x (WSMIP064/twins)
+- **Claimed:** 2026-12-08, **after** the write, which is the lapse: `tools/show.py` put the three
+  figures at the top of `<darkroom>/bugarach/` that night, and they were moved into this new
+  folder the same night. Nothing older is overwritten.
+- **Writes:** Figures 1 to 3 of `docs/learned/twins/README.md`,
+  `recovery_roi_fast-slow-combined_baseline_di-male_win20min_thr{3x,4x,5x}_20261208.png`, copied.
+- **Released:** 2026-12-08, at the move. 3 files. Holds nothing.
