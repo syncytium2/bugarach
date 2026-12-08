@@ -88,3 +88,17 @@ def test_the_svg_is_embedded_as_powerpoint_embeds_it(tmp_path):
 def test_a_figure_that_breaks_the_rules_does_not_reach_a_slide(tmp_path):
     with pytest.raises(SystemExit, match="page rules"):
         mes.save_page(small_figure(label_pt=8), tmp_path / "f.svg", tmp_path / "f.png")
+
+
+def test_the_deck_does_not_carry_the_templates_2013_properties():
+    import datetime as dt
+
+    from pptx import Presentation
+
+    prs = Presentation()
+    assert prs.core_properties.created.year == 2013          # what the template brings
+    mes.stamp_properties(prs, "A deck", "some_export")
+    p = prs.core_properties
+    assert p.created.date() >= dt.date(2026, 12, 8) and p.modified == p.created
+    assert p.last_modified_by == p.author == "tools/make_explainer_slides.py"
+    assert p.title == "A deck"

@@ -199,8 +199,25 @@ def build(out: Path, only=None) -> Path:
         path = out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="pptx",
                                          topic="five-explainer-figures-at-page-width",
                                          date=dt.date.today().strftime("%Y%m%d"))
+        stamp_properties(prs, "Five explainer figures at journal page width", stamp["name"])
         prs.save(path)
     return path
+
+
+def stamp_properties(prs, title: str, dataset_name: str) -> None:
+    """Replace the document properties python-pptx's built-in template carries.
+
+    Without this every deck says it was created and last saved on 2013-01-27 by the library's
+    author, which is what Tony saw in the file's details (2026-12-08)."""
+    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0, tzinfo=None)
+    p = prs.core_properties
+    p.created = p.modified = now
+    p.author = p.last_modified_by = "tools/make_explainer_slides.py"
+    p.title = title
+    p.subject = f"Draft figures; real-data panels from {dataset_name}"
+    p.revision = 1
+    p.comments = p.keywords = p.category = ""
+
 
 
 def main(argv=None) -> int:
