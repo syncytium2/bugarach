@@ -405,15 +405,18 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--streams", nargs="+", choices=list(BENCHES), default=["fast", "slow"],
                     help="streams to measure (default: fast slow)")
+    ap.add_argument("--role", default="default",
+                    help="the declared table to read (default: the default). Another threshold's "
+                         "eval sibling is read by naming it, e.g. apv-cnqx-then-gz_3x_20261207_v2")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 
     from bugarach import dataset
     from bugarach.io import load_folder
 
-    folder = dataset.default()
+    folder = dataset.current(a.role)
     n = len(load_folder(folder))
-    rec = {"dataset": dataset.stamp(), "dt": DT, "peak_sec": [PEAK[0] * DT, PEAK[1] * DT],
+    rec = {"dataset": dataset.stamp(a.role),"dt": DT, "peak_sec": [PEAK[0] * DT, PEAK[1] * DT],
            "shoulder_sec": [SHOULDER[0] * DT, SHOULDER[1] * DT], "jitters": list(JITTERS),
            "sim_seeds": [SIM_SEEDS[0], SIM_SEEDS[-1]], "boot_draws": a.boot,
            "permutations": (a.perm if a.by_group else None),
