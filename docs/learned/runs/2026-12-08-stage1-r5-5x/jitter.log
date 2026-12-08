@@ -1,0 +1,11 @@
+dataset: export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261207_v2 [apv-cnqx-then-gz_5x_20261207_v2] — export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261207_v2: export folder — 14 recording CSVs
+fast: 14 recordings (bench jitter now 0.105 s)
+  hwhm  real 0.216 s [0.189, 0.268]; calibration 0.05->0.098, 0.1->0.178, 0.15->0.262, 0.2->0.351, 0.3->0.514, 0.36->0.617, 0.46->0.840, 0.6->1.024, 0.8->1.162, 1->1.467; jitter 0.123 s [0.106, 0.153] (0 of 200 draws off the curve)
+  width real 0.539 s [0.239, 0.820]; calibration 0.05->0.344, 0.1->0.290, 0.15->0.311, 0.2->0.382, 0.3->0.486, 0.36->0.558, 0.46->0.676, 0.6->0.842, 0.8->1.067, 1->1.254 NOT MONOTONE; jitter nan s [none] (200 of 200 draws off the curve)
+slow: 14 recordings (bench jitter now 0.131 s)
+  hwhm  real 0.221 s [0.193, 0.273]; calibration 0.05->0.097, 0.1->0.175, 0.15->0.256, 0.2->0.338, 0.3->0.506, 0.36->0.605, 0.46->0.772, 0.6->0.989, 0.8->1.300, 1->1.601; jitter 0.129 s [0.111, 0.160] (0 of 200 draws off the curve)
+  width real 0.397 s [0.367, 0.473]; calibration 0.05->0.081, 0.1->0.144, 0.15->0.208, 0.2->0.272, 0.3->0.402, 0.36->0.479, 0.46->0.603, 0.6->0.772, 0.8->1.012, 1->1.231; jitter 0.296 s [0.273, 0.355] (0 of 200 draws off the curve)
+combined: 14 recordings (bench jitter now 0.15 s)
+  hwhm  real 0.256 s [0.227, 0.295]; calibration 0.05->0.097, 0.1->0.176, 0.15->0.257, 0.2->0.337, 0.3->0.514, 0.36->0.594, 0.46->0.780, 0.6->0.962, 0.8->1.245, 1->1.553; jitter 0.149 s [0.131, 0.173] (0 of 200 draws off the curve)
+  width real 0.489 s [0.445, 0.579]; calibration 0.05->0.086, 0.1->0.155, 0.15->0.219, 0.2->0.284, 0.3->0.404, 0.36->0.475, 0.46->0.593, 0.6->0.772, 0.8->0.996, 1->1.212; jitter 0.372 s [0.334, 0.448] (0 of 200 draws off the curve)
+wrote docs\learned\runs\2026-12-08-stage1-r5-5x\jitter\jitter_correlogram.json

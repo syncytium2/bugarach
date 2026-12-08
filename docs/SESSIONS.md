@@ -3455,3 +3455,6 @@ session's work is not a sweep.
 - **Claimed:** 2026-12-08, before the write.
 - **Writes:** the six coverage figures of `docs/learned/runs/2026-12-08-coverage-r5/` (one per stream at 4x and 3x, named by `tools/naming`), copied. New folder; nothing older is overwritten.
 - **Released:** 2026-12-08, at write. 6 files. Holds nothing.
+- **Claimed again:** 2026-12-08, before the write (WSMIP065/coverage-5x): adds the three 5x figures
+  (`..._thr5x_20261208.png`, one per stream). Nothing older is overwritten.
+- **Released:** 2026-12-08, at write. 3 files. Holds nothing.

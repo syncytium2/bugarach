@@ -1,0 +1,898 @@
+{
+ "dataset": {
+  "role": "apv-cnqx-then-gz_5x_20261207_v2",
+  "name": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261207_v2",
+  "recordings": 14,
+  "use": "eval"
+ },
+ "recordings": 14,
+ "streams": [
+  "fast",
+  "slow",
+  "combined"
+ ],
+ "adr": "2026-11-24-1063, decisions 1, 2 and 5",
+ "levels": {
+  "in_range": 5,
+  "beyond_each_end": 1,
+  "log_spaced_above_ratio": 10.0
+ },
+ "units": {
+  "rois": "ROIs",
+  "background_per_min": "onsets per minute per ROI",
+  "bg_rate_shape": "Gamma shape, dimensionless",
+  "bg_burst_shape_300s": "Gamma shape, dimensionless",
+  "bg_burst_shape_60s": "Gamma shape, dimensionless",
+  "events_per_hour": "coordinated events per hour",
+  "median_gap_sec": "s between coordinated events",
+  "participation_clustering": "share of ROIs",
+  "participation_peaks": "share of ROIs",
+  "jitter_sec": "s",
+  "width_median_sec": "s",
+  "excess_0_to_0p3s": "pairs over chance minus 1, dimensionless"
+ },
+ "spans": {
+  "fast": {
+   "rois": {
+    "min": 18.0,
+    "max": 77.0,
+    "spacing": "linear",
+    "levels": [
+     3,
+     18,
+     33,
+     48,
+     62,
+     77,
+     92
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "background_per_min": {
+    "min": 0.12064661498133049,
+    "max": 3.6073921078330993,
+    "spacing": "log",
+    "levels": [
+     0.05159357108431461,
+     0.12064661498133049,
+     0.2821205316969922,
+     0.6597117906483333,
+     1.5426727154614617,
+     3.6073921078331,
+     8.435540273209448
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "bg_rate_shape": {
+    "min": 0.24988044065546622,
+    "max": 7.929296557575125,
+    "spacing": "log",
+    "levels": [
+     0.10528261508090558,
+     0.24988044065546622,
+     0.5930726034320776,
+     1.4076136252163602,
+     3.34086603634805,
+     7.929296557575128,
+     18.819594444649137
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "bg_burst_shape_300s": {
+    "min": 0.45418302860455334,
+    "max": 23.755721584172978,
+    "spacing": "log",
+    "levels": [
+     0.16888713592654986,
+     0.45418302860455334,
+     1.2214205797303475,
+     3.28472914800996,
+     8.833522011040804,
+     23.755721584172978,
+     63.88553821220964
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "bg_burst_shape_60s": {
+    "min": 0.20047486010893031,
+    "max": 5.106459646479645,
+    "spacing": "log",
+    "levels": [
+     0.08923699202937917,
+     0.20047486010893031,
+     0.45037566396751155,
+     1.0117889025285385,
+     2.2730286407165896,
+     5.106459646479645,
+     11.471888058966284
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "events_per_hour": {
+    "min": 0.0,
+    "max": 99.09083326382516,
+    "spacing": "linear",
+    "levels": [
+     0.0,
+     24.77270831595629,
+     49.54541663191258,
+     74.31812494786887,
+     99.09083326382516,
+     123.86354157978145
+    ],
+    "dropped": [
+     "below -24.77: not above 0"
+    ],
+    "bench_outside_range": []
+   },
+   "median_gap_sec": {
+    "min": 19.849999999999937,
+    "max": 326.79999999999995,
+    "spacing": "log",
+    "levels": [
+     9.854398642254868,
+     19.849999999999937,
+     39.98442871089676,
+     80.54179039480054,
+     162.23765623621676,
+     326.80000000000007,
+     658.2826852756226
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "participation_clustering": {
+    "min": 0.1038961038961039,
+    "max": 0.2777777777777778,
+    "spacing": "linear",
+    "levels": [
+     0.06042568542568543,
+     0.1038961038961039,
+     0.14736652236652237,
+     0.19083694083694086,
+     0.23430735930735933,
+     0.2777777777777778,
+     0.3212481962481963
+    ],
+    "dropped": [],
+    "bench_outside_range": [
+     0.3,
+     0.1
+    ]
+   },
+   "participation_peaks": {
+    "min": 0.2012987012987013,
+    "max": 0.5192307692307693,
+    "spacing": "linear",
+    "levels": [
+     0.12181568431568432,
+     0.2012987012987013,
+     0.2807817182817183,
+     0.3602647352647353,
+     0.4397477522477523,
+     0.5192307692307693,
+     0.5987137862137862
+    ],
+    "dropped": [],
+    "bench_outside_range": [
+     0.1
+    ]
+   },
+   "jitter_sec": {
+    "min": 0.07645192235920795,
+    "max": 0.2003306637409828,
+    "spacing": "linear",
+    "levels": [
+     0.045482237013764235,
+     0.07645192235920795,
+     0.10742160770465166,
+     0.13839129305009537,
+     0.1693609783955391,
+     0.2003306637409828,
+     0.2313003490864265
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "width_median_sec": {
+    "min": 0.8,
+    "max": 1.6,
+    "spacing": "linear",
+    "levels": [
+     0.6000000000000001,
+     0.8,
+     1.0,
+     1.2000000000000002,
+     1.4000000000000001,
+     1.6,
+     1.8
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   }
+  },
+  "slow": {
+   "rois": {
+    "min": 18.0,
+    "max": 77.0,
+    "spacing": "linear",
+    "levels": [
+     3,
+     18,
+     33,
+     48,
+     62,
+     77,
+     92
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "background_per_min": {
+    "min": 0.2320787272029292,
+    "max": 1.3288997442211654,
+    "spacing": "linear",
+    "levels": [
+     0.2320787272029292,
+     0.5062839814574882,
+     0.7804892357120473,
+     1.0546944899666064,
+     1.3288997442211654,
+     1.6031049984757244
+    ],
+    "dropped": [
+     "below -0.04213: not above 0"
+    ],
+    "bench_outside_range": [
+     0.144
+    ]
+   },
+   "bg_rate_shape": {
+    "min": 0.9460926642091266,
+    "max": 143.58602063984637,
+    "spacing": "log",
+    "levels": [
+     0.26954982483819756,
+     0.9460926642091266,
+     3.3206897085079508,
+     11.65528553105152,
+     40.90887518405835,
+     143.58602063984637,
+     503.97243215380644
+    ],
+    "dropped": [],
+    "bench_outside_range": [
+     0.469
+    ]
+   },
+   "bg_burst_shape_300s": {
+    "min": 0.5655753458002392,
+    "max": 16.06244082851531,
+    "spacing": "log",
+    "levels": [
+     0.24499668155071497,
+     0.5655753458002392,
+     1.305631854898594,
+     3.014053835946436,
+     6.957949510728663,
+     16.06244082851531,
+     37.08017785580866
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "bg_burst_shape_60s": {
+    "min": 0.6929480255522248,
+    "max": 46.29671423814466,
+    "spacing": "log",
+    "levels": [
+     0.24237525818055203,
+     0.6929480255522248,
+     1.9811302924287335,
+     5.664028312153632,
+     16.193390633358337,
+     46.29671423814466,
+     132.3617639923451
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "events_per_hour": {
+    "min": 6.0,
+    "max": 177.1623988656268,
+    "spacing": "log",
+    "levels": [
+     2.5739266998353005,
+     6.0,
+     13.986412279069002,
+     32.60328807334868,
+     76.00050477451798,
+     177.16239886562676,
+     412.97772514725375
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "median_gap_sec": {
+    "min": 15.900000000000034,
+    "max": 91.95000000000002,
+    "spacing": "linear",
+    "levels": [
+     15.900000000000034,
+     34.91250000000003,
+     53.925000000000026,
+     72.93750000000003,
+     91.95000000000002,
+     110.9625
+    ],
+    "dropped": [
+     "below -3.112: not above 0"
+    ],
+    "bench_outside_range": []
+   },
+   "participation_clustering": {
+    "min": 0.13636363636363635,
+    "max": 0.6885245901639344,
+    "spacing": "linear",
+    "levels": [
+     0.13636363636363635,
+     0.27440387481371087,
+     0.4124441132637854,
+     0.5504843517138599,
+     0.6885245901639344,
+     0.8265648286140089
+    ],
+    "dropped": [
+     "below -0.001677: not above 0"
+    ],
+    "bench_outside_range": []
+   },
+   "participation_peaks": {
+    "min": 0.18181818181818182,
+    "max": 0.8688524590163934,
+    "spacing": "linear",
+    "levels": [
+     0.010059612518628913,
+     0.18181818181818182,
+     0.35357675111773473,
+     0.5253353204172877,
+     0.6970938897168406,
+     0.8688524590163935
+    ],
+    "dropped": [
+     "above 1.041: a share over 1"
+    ],
+    "bench_outside_range": []
+   },
+   "jitter_sec": {
+    "min": 0.10584765378200361,
+    "max": 0.25864706307331387,
+    "spacing": "linear",
+    "levels": [
+     0.06764780145917605,
+     0.10584765378200361,
+     0.1440475061048312,
+     0.18224735842765874,
+     0.2204472107504863,
+     0.25864706307331387,
+     0.29684691539614144
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "width_median_sec": {
+    "min": 1.7,
+    "max": 2.4,
+    "spacing": "linear",
+    "levels": [
+     1.525,
+     1.7,
+     1.875,
+     2.05,
+     2.2249999999999996,
+     2.4,
+     2.5749999999999997
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   }
+  },
+  "combined": {
+   "rois": {
+    "min": 18.0,
+    "max": 77.0,
+    "spacing": "linear",
+    "levels": [
+     3,
+     18,
+     33,
+     48,
+     62,
+     77,
+     92
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "background_per_min": {
+    "min": 0.34839079499897035,
+    "max": 4.97184922174782,
+    "spacing": "log",
+    "levels": [
+     0.17924780754444153,
+     0.34839079499897035,
+     0.6771415935445758,
+     1.316110368844397,
+     2.5580270352506536,
+     4.971849221747818,
+     9.66341807305106
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "bg_rate_shape": {
+    "min": 0.6978133786117378,
+    "max": 32.94443034438044,
+    "spacing": "log",
+    "levels": [
+     0.2662126041834158,
+     0.6978133786117378,
+     1.8291527287492104,
+     4.794691256488907,
+     12.568149112825193,
+     32.94443034438044,
+     86.35603229820066
+    ],
+    "dropped": [],
+    "bench_outside_range": [
+     0.3579
+    ]
+   },
+   "bg_burst_shape_300s": {
+    "min": 0.5606806055368193,
+    "max": 8.379147394661558,
+    "spacing": "log",
+    "levels": [
+     0.2851638435247171,
+     0.5606806055368193,
+     1.1023934084332345,
+     2.1674928915964418,
+     4.261659584665083,
+     8.379147394661558,
+     16.474828565402948
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "bg_burst_shape_60s": {
+    "min": 0.4584471445722353,
+    "max": 7.341177103516337,
+    "spacing": "log",
+    "levels": [
+     0.22917654336818233,
+     0.4584471445722353,
+     0.9170824434191001,
+     1.8345412726090788,
+     3.6698354712348484,
+     7.341177103516339,
+     14.68536714727931
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "events_per_hour": {
+    "min": 0.0,
+    "max": 201.18441905079655,
+    "spacing": "linear",
+    "levels": [
+     0.0,
+     50.29610476269914,
+     100.59220952539827,
+     150.8883142880974,
+     201.18441905079655,
+     251.4805238134957
+    ],
+    "dropped": [
+     "below -50.3: not above 0"
+    ],
+    "bench_outside_range": []
+   },
+   "median_gap_sec": {
+    "min": 13.350000000000023,
+    "max": 112.70000000000005,
+    "spacing": "linear",
+    "levels": [
+     13.350000000000023,
+     38.18750000000003,
+     63.025000000000034,
+     87.86250000000004,
+     112.70000000000005,
+     137.53750000000005
+    ],
+    "dropped": [
+     "below -11.49: not above 0"
+    ],
+    "bench_outside_range": []
+   },
+   "participation_clustering": {
+    "min": 0.13559322033898305,
+    "max": 0.6311475409836066,
+    "spacing": "linear",
+    "levels": [
+     0.011704640177827158,
+     0.13559322033898305,
+     0.2594818005001389,
+     0.3833703806612948,
+     0.5072589608224507,
+     0.6311475409836066,
+     0.7550361211447625
+    ],
+    "dropped": [],
+    "bench_outside_range": [
+     0.13
+    ]
+   },
+   "participation_peaks": {
+    "min": 0.24,
+    "max": 0.9016393442622951,
+    "spacing": "linear",
+    "levels": [
+     0.07459016393442622,
+     0.24,
+     0.4054098360655738,
+     0.5708196721311476,
+     0.7362295081967213,
+     0.9016393442622951
+    ],
+    "dropped": [
+     "above 1.067: a share over 1"
+    ],
+    "bench_outside_range": [
+     0.13
+    ]
+   },
+   "jitter_sec": {
+    "min": 0.11530119278256197,
+    "max": 0.37409120716125915,
+    "spacing": "linear",
+    "levels": [
+     0.05060368918788767,
+     0.11530119278256197,
+     0.17999869637723626,
+     0.24469619997191056,
+     0.30939370356658485,
+     0.37409120716125915,
+     0.43878871075593345
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   },
+   "width_median_sec": {
+    "min": 1.0,
+    "max": 2.3,
+    "spacing": "linear",
+    "levels": [
+     0.675,
+     1.0,
+     1.325,
+     1.65,
+     1.9749999999999999,
+     2.3,
+     2.625
+    ],
+    "dropped": [],
+    "bench_outside_range": []
+   }
+  }
+ },
+ "shipped_bench": {
+  "fast": {
+   "rois": [
+    32
+   ],
+   "background_per_min": [
+    0.294,
+    1.0139999999999998
+   ],
+   "bg_rate_shape": [
+    0.291
+   ],
+   "participation_clustering": [
+    0.3,
+    0.203,
+    0.1
+   ],
+   "participation_peaks": [
+    0.3,
+    0.203,
+    0.1
+   ],
+   "jitter_sec": [
+    0.105
+   ],
+   "events_per_hour": [
+    20.0
+   ],
+   "bg_burst_shape_300s": [
+    1.77
+   ],
+   "bg_burst_shape_60s": [
+    1.439
+   ]
+  },
+  "slow": {
+   "rois": [
+    32
+   ],
+   "background_per_min": [
+    0.144,
+    0.5579999999999999
+   ],
+   "bg_rate_shape": [
+    0.469
+   ],
+   "participation_clustering": [
+    0.63,
+    0.375,
+    0.21
+   ],
+   "participation_peaks": [
+    0.63,
+    0.375,
+    0.21
+   ],
+   "jitter_sec": [
+    0.131
+   ],
+   "events_per_hour": [
+    20.0
+   ],
+   "bg_burst_shape_300s": [
+    3.7
+   ]
+  },
+  "combined": {
+   "rois": [
+    32
+   ],
+   "background_per_min": [
+    0.42600000000000005,
+    1.752
+   ],
+   "bg_rate_shape": [
+    0.3579
+   ],
+   "participation_clustering": [
+    0.4,
+    0.25,
+    0.13
+   ],
+   "participation_peaks": [
+    0.4,
+    0.25,
+    0.13
+   ],
+   "jitter_sec": [
+    0.15
+   ],
+   "events_per_hour": [
+    20.0
+   ],
+   "bg_burst_shape_300s": [
+    2.1216
+   ]
+  }
+ },
+ "ends_set_by": {
+  "fast": {
+   "rois": {
+    "min": "20261026_455",
+    "max": "20261117_472"
+   },
+   "background_per_min": {
+    "min": "20260917_411",
+    "max": "20260925_431"
+   },
+   "bg_rate_shape": {
+    "min": "20261020_439",
+    "max": "20261117_475"
+   },
+   "bg_burst_shape_300s": {
+    "min": "20261026_458",
+    "max": "20261027_465"
+   },
+   "bg_burst_shape_60s": {
+    "min": "20260917_411",
+    "max": "20261117_475"
+   },
+   "events_per_hour": {
+    "min": "20261020_439",
+    "max": "20261117_475"
+   },
+   "median_gap_sec": {
+    "min": "20261117_475",
+    "max": "20261026_458"
+   },
+   "participation_clustering": {
+    "min": "20261117_472",
+    "max": "20261026_455"
+   },
+   "participation_peaks": {
+    "min": "20261117_472",
+    "max": "20260924_418"
+   },
+   "jitter_sec": {
+    "min": "20261023_452",
+    "max": "20261026_455"
+   },
+   "width_median_sec": {
+    "min": "20260925_431",
+    "max": "20261117_475"
+   }
+  },
+  "slow": {
+   "rois": {
+    "min": "20261026_455",
+    "max": "20261117_472"
+   },
+   "background_per_min": {
+    "min": "20260917_411",
+    "max": "20260925_431"
+   },
+   "bg_rate_shape": {
+    "min": "20260917_411",
+    "max": "20261117_475"
+   },
+   "bg_burst_shape_300s": {
+    "min": "20261026_455",
+    "max": "20261023_452"
+   },
+   "bg_burst_shape_60s": {
+    "min": "20261026_455",
+    "max": "20261020_439"
+   },
+   "events_per_hour": {
+    "min": "20261020_439",
+    "max": "20261117_475"
+   },
+   "median_gap_sec": {
+    "min": "20261117_475",
+    "max": "20260917_411"
+   },
+   "participation_clustering": {
+    "min": "20261020_439",
+    "max": "20261117_475"
+   },
+   "participation_peaks": {
+    "min": "20261020_439",
+    "max": "20261117_475"
+   },
+   "jitter_sec": {
+    "min": "20261027_465",
+    "max": "20260917_411"
+   },
+   "width_median_sec": {
+    "min": "20260924_418",
+    "max": "20261026_455"
+   }
+  },
+  "combined": {
+   "rois": {
+    "min": "20261026_455",
+    "max": "20261117_472"
+   },
+   "background_per_min": {
+    "min": "20260917_411",
+    "max": "20260925_431"
+   },
+   "bg_rate_shape": {
+    "min": "20261020_439",
+    "max": "20261117_475"
+   },
+   "bg_burst_shape_300s": {
+    "min": "20261026_455",
+    "max": "20260924_418"
+   },
+   "bg_burst_shape_60s": {
+    "min": "20261026_455",
+    "max": "20260924_423"
+   },
+   "events_per_hour": {
+    "min": "20261020_439",
+    "max": "20261117_475"
+   },
+   "median_gap_sec": {
+    "min": "20261117_475",
+    "max": "20260917_411"
+   },
+   "participation_clustering": {
+    "min": "20261020_434",
+    "max": "20261117_475"
+   },
+   "participation_peaks": {
+    "min": "20260917_411",
+    "max": "20261117_475"
+   },
+   "jitter_sec": {
+    "min": "20261027_465",
+    "max": "20261026_455"
+   },
+   "width_median_sec": {
+    "min": "20260925_431",
+    "max": "20261023_452"
+   }
+  }
+ },
+ "takes_pooled_value": {
+  "fast": {
+   "rois": [],
+   "background_per_min": [],
+   "bg_rate_shape": [],
+   "bg_burst_shape_300s": [],
+   "bg_burst_shape_60s": [],
+   "events_per_hour": [],
+   "median_gap_sec": [
+    "20260917_411",
+    "20261020_439"
+   ],
+   "participation_clustering": [
+    "20261020_439"
+   ],
+   "participation_peaks": [
+    "20261020_439"
+   ],
+   "jitter_sec": [
+    "20260917_411",
+    "20261020_439"
+   ],
+   "width_median_sec": []
+  },
+  "slow": {
+   "rois": [],
+   "background_per_min": [],
+   "bg_rate_shape": [],
+   "bg_burst_shape_300s": [],
+   "bg_burst_shape_60s": [],
+   "bg_burst_shape_60s (flat: fit at its bound, no spread)": [
+    "20260917_411",
+    "20260924_423",
+    "20261023_452",
+    "20261026_458",
+    "20261027_465",
+    "20261117_475"
+   ],
+   "events_per_hour": [],
+   "median_gap_sec": [],
+   "participation_clustering": [],
+   "participation_peaks": [],
+   "jitter_sec": [],
+   "width_median_sec": []
+  },
+  "combined": {
+   "rois": [],
+   "background_per_min": [],
+   "bg_rate_shape": [],
+   "bg_burst_shape_300s": [],
+   "bg_burst_shape_60s": [],
+   "events_per_hour": [],
+   "median_gap_sec": [
+    "20261020_439"
+   ],
+   "participation_clustering": [],
+   "participation_peaks": [
+    "20261020_439"
+   ],
+   "jitter_sec": [
+    "20261020_439"
+   ],
+   "width_median_sec": []
+  }
+ },
+ "skipped": [],
+ "stage1": "docs/learned/runs/2026-12-08-stage1-r5-5x"
+}

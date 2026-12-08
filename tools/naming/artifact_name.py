@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# vendored from syncytium2/armory @ 4cefdb2 (tools/naming/). This file is a COPY, and so are
+# vendored from syncytium2/armory @ c1be711 (tools/naming/). This file is a COPY, and so are
 # codes.json and cases.json beside it: edits here are overwritten whenever they are
 # re-vendored. Change a code in armory's codes.json and re-vendor all three together.
 # instrument: retrieval
@@ -98,7 +98,9 @@ def load_codes(path=CODES):
            "sources": {}, "default_fields": raw["default_fields"], "type_fields": {},
            "type_optional": {}, "table_fields": {},
            "default_optional": set(raw.get("default_optional", [])),
-           "export_files": raw["export_files"], "export_rules": raw["export_rules"]}
+           "export_files": raw["export_files"], "export_rules": raw["export_rules"],
+           "thr_rule": {"required_from": raw["thr_rule"]["required_from"],
+                        "optional_types": set(raw["thr_rule"]["optional_types"])}}
     problems = []
     for kind in ("types", "forms", "signals", "streams", "treatments", "groups", "windows",
                  "thresholds", "mocos", "reviews", "keeps", "tables"):
@@ -282,6 +284,14 @@ def _single(reg, f, val, kind=None):
     return w
 
 
+def _thr_required(reg, t, date):
+    """Whether a name of type t dated `date` must carry thr (codes.json thr_rule). Before the
+    cutover a missing thr means the canonical 4x; from it, a missing thr is refused, because a
+    default would put back the convention the rule replaces (Tony, 2026-11-23)."""
+    rule = reg["thr_rule"]
+    return t not in rule["optional_types"] and date >= rule["required_from"]
+
+
 def build(reg, *, type, ext=None, source=None, form=None, topic=None, signal=None, stream=None,
           treatment=None, groups=None, win=None, thr=None, moco=None, review=None,
           date=None, version=None):
@@ -314,14 +324,18 @@ def build(reg, *, type, ext=None, source=None, form=None, topic=None, signal=Non
         optional = reg["type_optional"].get(t, set())
     given = {"form": form, "topic": topic, "signal": signal, "stream": stream, "treatment": treatment,
              "groups": groups, "win": win, "thr": thr, "moco": moco, "review": review}
+    day = _date(date or dt.date.today().strftime("%Y%m%d"))
     for f in FIELD_ORDER:
         if f not in spec_fields:
             if given[f]:
                 raise NameError_(f"a {t} name has no {f} field, but one was given")
             continue
         if not given[f]:
-            if f in optional:
+            if f in optional and not (f == "thr" and _thr_required(reg, t, day)):
                 continue
+            if f == "thr":
+                raise NameError_(f"thr is required for a {t} name dated {day} or later "
+                                 f"(from {reg['thr_rule']['required_from']}); pass --thr 4x or 3x")
             raise NameError_(f"{f} is required for a {t} name")
         if f == "topic":
             parts.append(_topic(re.sub(r"[\s_]+", "-", given[f].strip().lower())))
@@ -329,7 +343,7 @@ def build(reg, *, type, ext=None, source=None, form=None, topic=None, signal=Non
             parts.append(_single(reg, f, given[f]))
         else:
             parts.append(canonical_list(reg, f, given[f]))
-    parts.append(_date(date or dt.date.today().strftime("%Y%m%d")))
+    parts.append(day)
     if version not in (None, 1, "1"):
         v = f"v{int(version)}"
         if not VERSION_RE.match(v):
@@ -546,6 +560,10 @@ def parse(reg, name):
             if canon != val:
                 raise NameError_(f"{f} {val!r} should be written {canon!r}")
         out[f] = val
+    if "thr" in want and "thr" not in out and _thr_required(reg, out["type"], out["date"]):
+        raise NameError_(f"no thr: a {out['type']} name dated {out['date']} or later must carry its "
+                         f"threshold (thr4x, thr3x); only names dated before "
+                         f"{reg['thr_rule']['required_from']} may leave it out to mean 4x")
     return out
 
 
