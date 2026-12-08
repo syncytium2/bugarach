@@ -3450,3 +3450,8 @@ session's work is not a sweep.
 - **Claimed:** 2026-12-07, before the write. r5 changes only 20260925_431 (DI); the MALE pages in `2026-12-07-di-male-apv-cnqx-then-gz-rasters/` are unchanged and stand.
 - **Writes:** `4x/` and `3x/`, the DI page per stream (fast, slow, combined) as `.html` and `.pdf`, same flags as the 2026-12-07 pages, on `apv-cnqx-then-gz_4x_20261207_v2` and `apv-cnqx-then-gz_3x_20261207_v2`. New folder; nothing older is overwritten. Not copied to deliverables until Tony has reviewed them. Darkroom only: real recordings.
 - **Released:** 2026-12-07, at write. 12 files (DI fast, slow, combined at 4x and 3x, .html and .pdf). Holds nothing.
+
+### darkroom/bugarach/2026-12-08-coverage-r5/ — the coverage figures on r5, 4x and 3x (WSMIP065/coverage-r5)
+- **Claimed:** 2026-12-08, before the write.
+- **Writes:** the six coverage figures of `docs/learned/runs/2026-12-08-coverage-r5/` (one per stream at 4x and 3x, named by `tools/naming`), copied. New folder; nothing older is overwritten.
+- **Released:** 2026-12-08, at write. 6 files. Holds nothing.

@@ -631,6 +631,9 @@ def main(argv=None) -> int:
                          "`combined` here is bugarach's own merge of fast and slow, which is "
                          "provisional until an export ships that stream; pass `fast slow` to "
                          "leave it out")
+    ap.add_argument("--role", default="default",
+                    help="the declared table to read (default: the default). Another threshold's "
+                         "eval sibling is read by naming it, e.g. apv-cnqx-then-gz_3x_20261207_v2")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -639,9 +642,9 @@ def main(argv=None) -> int:
     from bugarach import dataset
     from bugarach.io import load_folder
 
-    folder = dataset.default()
+    folder = dataset.current(a.role)
     n = len(load_folder(folder))
-    rec = {"dataset": dataset.stamp(), "dt": DT, "windows_sec": list(WINDOWS),
+    rec = {"dataset": dataset.stamp(a.role), "dt": DT, "windows_sec": list(WINDOWS),
            "primary_window_sec": PRIMARY_W, "surrogate": "per-cell circular offsets, all pairs >= 2 windows apart", "surrogates": N_SURR,
            "stretch_sec": STRETCH_SEC, "probe_percentile": PROBE_PCT, "cal_tolerance": CAL_TOL,
            "streams": {}, "calibration": {}}

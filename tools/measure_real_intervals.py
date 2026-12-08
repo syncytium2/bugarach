@@ -161,6 +161,9 @@ def main(argv=None) -> int:
                          "counted in, and the distance under which two events merge. The default "
                          "2 s is ADR-0008's window and reproduces the 2026-09-25 measurement; a "
                          "narrower one is what lets gaps under 2 s be seen at all")
+    ap.add_argument("--role", default="default",
+                    help="the declared table to read (default: the default). Another threshold's "
+                         "eval sibling is read by naming it, e.g. apv-cnqx-then-gz_3x_20261207_v2")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -170,9 +173,9 @@ def main(argv=None) -> int:
     from bugarach.groups import in_group_order
     from bugarach.io import load_folder
 
-    dataset.refuse_if_contaminated()
-    folder = dataset.default()
-    stamp = dataset.stamp()
+    dataset.refuse_if_contaminated(a.role)
+    folder = dataset.current(a.role)
+    stamp = dataset.stamp(a.role)
     n = len(load_folder(folder))
     with mp.Pool(a.workers) as pool:
         recs = pool.map(task, [(i, str(folder), a.draws, a.window_sec) for i in range(n)])
