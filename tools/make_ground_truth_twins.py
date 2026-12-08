@@ -183,6 +183,95 @@ def draw(path, rows):
     plt.close(fig)
 
 
+PAGE_EXAMPLES = ("C", "F")   # places in the real grid's page version (A to I, centre E)
+PAGE_SLIDES = (("A", "A′"), ("B", "B′"), ("C",))
+
+
+def page_figure():
+    """Two real recordings and their twins at the journal page's width (``page_style``). The
+    real recordings are the real grid's places ``PAGE_EXAMPLES``, lettered A and B here; their
+    twins A′ and B′; C puts all four on the share and events-per-minute axes. Embargoed: the
+    numbers print to the terminal only."""
+    import sys
+
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import matplotlib.transforms as mtransforms
+
+    import page_style as ps
+
+    recs = gr.survey()
+    picks = {pg.LETTERS[3 * r + c]: rec for (r, c), rec in gr.choose(recs).items()}
+    ps.setup()
+    fig = plt.figure(figsize=(ps.PAGE_W, 6.6), layout="constrained")
+    fig.get_layout_engine().set(h_pad=0.05, w_pad=0.03, hspace=0.08, wspace=0.05)
+    gs = fig.add_gridspec(3, 4, height_ratios=[1, 1, 0.95], width_ratios=[1.15, 1, 2.0, 1])
+    pts = []
+
+    def raster(ax, tr, L, N):
+        shown, t0 = gr.excerpt(tr, L)
+        for i, v in enumerate(shown):
+            ax.vlines(v * mjc.DT, i + 0.6, i + 1.4, color="k", lw=0.6)
+        ax.set(xlim=(0, gr.SHOW_SEC), ylim=(0.2, N + 0.8), yticks=[1, N])
+        ax.set_xticks([0, 30, 60], ["0s", "30s", "1m"])
+        ax.set_ylabel("ROI")
+        return t0
+
+    for i, (name, place) in enumerate(zip("AB", PAGE_EXAMPLES)):
+        real = picks[place]
+        want, tr, Ls, gt, hist, shape = fit(real)
+        got = measure(tr, Ls)
+        print(f"{name} (real grid {place}): {real['slice']} {real['stream']}, {real['N']} ROIs; "
+              f"real bg {want['bg']:.2f} share {want['q']:.2f} ev/min {want['e']:.2f} hwhm "
+              f"{want['w']:.3f} s; twin bg {got['bg']:.2f} share {got['q']:.2f} ev/min "
+              f"{got['e']:.2f} hwhm {got['w']:.3f} s", file=sys.stderr)
+        ax_r = fig.add_subplot(gs[i, 0])
+        raster(ax_r, real["trains"], real["L"], real["N"])
+        cr = fig.add_subplot(gs[i, 1])
+        pg.correlogram(cr, real["trains"], real["L"])
+        lane, ax_t = gs[i, 2].subgridspec(2, 1, height_ratios=[0.14, 1], hspace=0.02).subplots(
+            sharex=True)
+        t0 = raster(ax_t, tr, Ls, real["N"])
+        planted = gt.times - t0
+        planted = planted[(planted >= 0) & (planted <= gr.SHOW_SEC)]
+        lane.plot(planted, np.zeros_like(planted), "v", color="k", ms=5, ls="")
+        lane.set(ylim=(-1, 1), yticks=[])
+        lane.set_ylabel("planted", rotation=0, ha="right", va="center")
+        lane.tick_params(labelbottom=False, bottom=False)
+        lane.spines[["left", "bottom"]].set_visible(False)
+        ct = fig.add_subplot(gs[i, 3])
+        pg.correlogram(ct, tr, Ls)
+        ps.letter(ax_r, name, x=-0.2, y=1.04)
+        ps.letter(lane, name + "′", x=-0.2, y=1.0)
+        ps.tag(name, ax_r, cr)
+        ps.tag(name + "′", lane, ax_t, ct)
+        pts += [(name, want), (name + "′", got)]
+
+    bottom = gs[2, :].subgridspec(1, 2, wspace=0.15).subplots()
+    for j, (ax, key, label, lim) in enumerate(zip(bottom, ("q", "e"), (
+            "share of ROIs", "events per min"), ((0, 1.05), None))):
+        ax.set_xscale("log")
+        ax.set_xlim(0.1, 10)
+        ax.set_ylim(*(lim if lim else (0, max(m["e"] for _, m in pts) * 1.25)))
+        marks = [(letter, m["bg"], m[key]) for letter, m in pts]
+        for (letter, x, y), (dx, dy) in zip(marks, gr.nudges(ax, marks, 2, 17)):
+            at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
+            twin = letter.endswith("′")
+            ax.plot(x, y, "o", mfc="#ddd" if twin else "white", mec="k", mew=1.0, ms=17,
+                    clip_on=False, zorder=5, transform=at)
+            ax.text(x, y, letter, ha="center", va="center", fontweight="bold", zorder=6,
+                    clip_on=False, transform=at)
+        ax.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
+        ax.set_xticks([], minor=True)
+        ax.set_ylabel(label)
+        ax.set_xlabel("background (per min per ROI)")
+    ps.letter(bottom[0], "C", x=-0.12, y=1.02)
+    ps.tag("C", *bottom)
+    return fig
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)

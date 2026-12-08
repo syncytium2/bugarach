@@ -246,15 +246,18 @@ def build(out: Path, only=None) -> Path:
                 raise SystemExit(f"{script}: panels drawn {sorted(drawn)} but legend has "
                                  f"{sorted(texts)}")
             module = importlib.import_module(script)
-            groups = getattr(module, "PAGE_SLIDES", None) or tuple(drawn)
-            if sorted("".join(groups)) != sorted(drawn):
+            # a group is a string of one-character letters ("BC") or a tuple ("A", "A′")
+            groups = [tuple(g) if isinstance(g, str) else g
+                      for g in getattr(module, "PAGE_SLIDES", None) or [(k,) for k in drawn]]
+            if sorted(k for g in groups for k in g) != sorted(drawn):
                 raise SystemExit(f"{script}: PAGE_SLIDES {groups} do not cover the panels "
                                  f"{sorted(drawn)} once each")
-            for group in groups:
+            for n, group in enumerate(groups):
                 axes = [ax for letter in group for ax in drawn[letter]]
                 part = {"title": leg["title"], "lead": leg["lead"],
                         "panels": [(c, texts[c]) for c in group], "notes": leg["notes"]}
-                svg, png = scratch / f"{script}_{group}.svg", scratch / f"{script}_{group}.png"
+                stem = f"{script}_{n}"
+                svg, png = scratch / f"{stem}.svg", scratch / f"{stem}.png"
                 w, h = ps.save_panel(fig, axes, (svg, png))
                 if w > ps.PAGE_W + 0.2 or TOP + h + 0.25 + legend_height(part) > SLIDE_H:
                     raise SystemExit(f"{script} panels {group} do not fit their slide")

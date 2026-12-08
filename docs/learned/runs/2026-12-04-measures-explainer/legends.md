@@ -65,3 +65,14 @@ G: Lowest third, lowest share.
 H: Middle third, lowest share.
 I: Highest third, lowest share.
 Note: Real recordings, embargoed while the blanking and detection are revised: these examples will be redrawn, and no value from them is quoted here. All recordings are drawn in one grey; nothing compares groups or treatments.
+
+## make_ground_truth_twins
+
+Title: Figure 5. Two recordings beside simulated twins that measure the same: how ground truth is simulated.
+Lead: A and B are two recordings of Figure 4, its places C and F. Each is shown as a raster of 60 s, the minute centred on its busiest 1 s bin (one tick per calcium event, at its onset; y axis, its number of regions of interest, ROIs), beside its correlogram over the whole 20 min baseline window (intervals between events in two different ROIs per 0.1 s bin out to ±3 s, black; what each ROI's event count alone predicts, dashed grey). Its twin (A′, B′) is a simulated recording with the same number of ROIs and the same duration, whose ROIs differ in rate as the recording's do. The twin's four settings (background rate, share of ROIs joining each coordinated event, coordinated events per min and the jitter of their onsets) start at the recording's measured values and are corrected 4 times, each by the ratio of the recording's measurement to the twin's, so the twin is judged by the same four measures as the recording: background, share, events per min and the correlogram's half-width at half height.
+A: A recording from the highest third of background with the highest share of ROIs.
+A′: Its twin. Triangles above the raster mark the coordinated events planted in this minute: the ground truth a simulation has and a recording does not.
+B: A recording from the highest third of background with the share nearest that third's median.
+B′: Its twin, as in A′.
+C: Share of ROIs joining each coordinated event (left) and coordinated events per min (right) against background (events per min per ROI not in a coordinated event, log scale), for the recordings (white circles) and their twins (grey circles, primed letters). Circles closer than their width are pushed apart.
+Note: The recordings are embargoed while the blanking and detection are revised, and the twins are fitted to them: these examples will be redrawn, and no value from either is quoted here. The twins match on the four measures, not on everything: a correlogram's shape away from its half-width is not fitted. Nothing compares groups or treatments.
