@@ -107,30 +107,45 @@ def excerpt(tr, L):
     return [t[(t >= a) & (t < a + n)] - a for t in tr], a * mcr.DT
 
 
-def nudges(ax, marks, i, ms):
+GAP_PT = 3.0   # clear space between two circles, and between a circle and another's +
+
+
+def nudges(ax, marks, i, ms, fixed=()):
     """Offsets in points that keep two lettered circles from covering each other.
 
-    Any two circles closer than one diameter are pushed apart along the line between them, each
-    by half the shortfall, so a letter can sit up to about half a circle from its true place
-    (Tony, 2026-12-04: "nudge C and E apart for clarity"). Repeated until no two overlap, since
-    pushing one pair apart can close another (murderboard 2026-12-09, round 3: one pass left I
-    over C and F touching I in Figure 3)."""
+    Any two circles closer than one diameter plus ``GAP_PT`` are pushed apart along the line
+    between them, each by half the shortfall, so a letter can sit up to about half a circle from
+    its true place (Tony, 2026-12-04: "nudge C and E apart for clarity"). Repeated until no two
+    overlap, since pushing one pair apart can close another (murderboard 2026-12-09, round 3).
+    The gap was 1 pt until round 5 (role 10: circles still read as touching). ``fixed``:
+    [(owner, x, y)] in data units, a planted + that moves only with its owner's circle; any
+    other circle is pushed off it (round 5, role 10: F's + sat on I's circle in Figure 3 E)."""
     fig = ax.figure
     fig.canvas.draw()
     per_pt = fig.dpi / 72
     xy = ax.transData.transform([(m[1], m[i]) for m in marks]) / per_pt   # points
+    pins = [(o, ax.transData.transform((x, y)) / per_pt) for o, x, y in fixed]
     off = np.zeros_like(xy)
-    for _ in range(200):
+    for _ in range(400):
         moved = False
         for a in range(len(xy)):
             for b in range(a + 1, len(xy)):
                 d = (xy[b] + off[b]) - (xy[a] + off[a])
                 dist = float(np.hypot(*d))
-                if dist < ms + 1.0:
+                if dist < ms + GAP_PT:
                     u = d / dist if dist > 0 else np.array([1.0, 0.0])
-                    push = (ms + 1.0 - dist) / 2 + 0.25
+                    push = (ms + GAP_PT - dist) / 2 + 0.25
                     off[a] -= u * push
                     off[b] += u * push
+                    moved = True
+            for owner, p in pins:
+                if owner == a:
+                    continue
+                d = (xy[a] + off[a]) - (p + off[owner])   # a + moves with its own circle
+                dist = float(np.hypot(*d))
+                if dist < ms / 2 + 5.0:
+                    u = d / dist if dist > 0 else np.array([0.0, 1.0])
+                    off[a] += u * (ms / 2 + 5.0 - dist + 0.25)
                     moved = True
         if not moved:
             break

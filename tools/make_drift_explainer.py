@@ -433,6 +433,17 @@ def _reach(r, d):
     return int(sum(1 for x in d if x["e"] and x["e"] >= r["e"]))
 
 
+def _find_k(r, d):
+    """ROIs per coordinated event (share × ROIs) in the draws that found coordination."""
+    return np.array([x["q"] * r["N"] for x in d if x["q"] or x["e"]], float)
+
+
+def _k_cell(k):
+    if not len(k):
+        return "none found"
+    return f"{np.median(k):.0f} ({k.min():.0f} to {k.max():.0f})"
+
+
 def test_table(picks, sims):
     """Table 2 as conditions by recordings (murderboard 2026-12-09, round 4; Tony: "Find rates vs
     chance"): for each condition, the draws in which the estimate found any coordination, set
@@ -440,18 +451,31 @@ def test_table(picks, sims):
     recording's own value. A median of "none found" cannot fail while chance alone finds
     some in a fifth of the draws, so it is not the headline."""
     n = N_DRAWS * len(sims)
-    rows = [("Recording's own coordinated events per min",
+    own_k = [r["q"] * r["N"] for r in picks]
+    rows = [("Recording: coordinated events per min",
              *[_f(r["e"], ".2f") for r in picks],
-             f"{min(r['e'] for r in picks):.2f} to {max(r['e'] for r in picks):.2f}")]
+             f"{min(r['e'] for r in picks):.2f} to {max(r['e'] for r in picks):.2f}"),
+            ("Recording: ROIs per coordinated event", *[f"{k:.0f}" for k in own_k],
+             f"{min(own_k):.0f} to {max(own_k):.0f}")]
+    # Each condition is reported the same four ways, so no row stands without its comparison
+    # (murderboard 2026-12-09, round 5, roles 3, 4, 6 and 8: "at or above the recording's own"
+    # was given for drift only, while one control draw passed it; and a find whose triples
+    # barely exceed chance reads k near 2 and many small events, so the most per min is
+    # reported beside the ROIs per event of the finds).
     for name, key in (("Drift only", "drift_only"), ("No-drift control", "control"),
                       ("Chance only", "chance_only")):
-        cells = [f"{_n_found(s[key])} of {N_DRAWS}; max {_hi(s[key], 'e'):.2f}" for s in sims]
         tot = sum(_n_found(s[key]) for s in sims)
-        rows.append((f"{name}: draws finding coordination; most per min", *cells,
-                     f"{tot} of {n}; max {max(_hi(s[key], 'e') for s in sims):.2f}"))
-    reach = [_reach(r, s["drift_only"]) for r, s in zip(picks, sims)]
-    rows.append(("Drift-only draws at or above the recording's own",
-                 *[f"{v} of {N_DRAWS}" for v in reach], f"{sum(reach)} of {n}"))
+        rows.append((f"{name}: draws finding coordination",
+                     *[f"{_n_found(s[key])} of {N_DRAWS}" for s in sims], f"{tot} of {n}"))
+        rows.append((f"{name}: most coordinated events per min",
+                     *[f"{_hi(s[key], 'e'):.2f}" for s in sims],
+                     f"{max(_hi(s[key], 'e') for s in sims):.2f}"))
+        ks = [_find_k(r, s[key]) for r, s in zip(picks, sims)]
+        rows.append((f"{name}: ROIs per coordinated event in the finds, median (range)",
+                     *[_k_cell(k) for k in ks], _k_cell(np.concatenate(ks))))
+        reach = [_reach(r, s[key]) for r, s in zip(picks, sims)]
+        rows.append((f"{name}: draws at or above the recording's own per min",
+                     *[f"{v} of {N_DRAWS}" for v in reach], f"{sum(reach)} of {n}"))
     rows.append(("Drift (rate CV): recording → drift only, median",
                  *[f"{_f(r['cv'], '.2f')} → {_med(s['drift_only'], 'cv'):.2f}"
                    for r, s in zip(picks, sims)], ""))
@@ -569,12 +593,20 @@ def _table_note(picks, sims):
     def most(name):
         return max(_hi(s[name], "e") for s in sims)
 
+    def reach(name):
+        return sum(_reach(r, s[name]) for r, s in zip(picks, sims))
+
     n = N_DRAWS * len(sims)
-    reach = sum(_reach(r, s["drift_only"]) for r, s in zip(picks, sims))
+    k = np.concatenate([_find_k(r, s["drift_only"]) for r, s in zip(picks, sims)])
+    own = [r["q"] * r["N"] for r in picks]
     return (f"Drift slower than 5 min, alone, found some coordination in {found('drift_only')} of "
             f"{n} draws, against {found('chance_only')} of {n} for chance alone (the difference is "
-            f"not tested), reading at most {most('drift_only'):.2f} coordinated events per min; "
-            f"{reach} of {n} drift-only draws reached their recording's own value.")
+            f"not tested). Its finds were small: at most {most('drift_only'):.2f} coordinated "
+            f"events per min, a median of {np.median(k):.0f} ROIs per event against "
+            f"{min(own):.0f} to {max(own):.0f} in the recordings. Draws at or above the "
+            f"recording's own per min: drift only {reach('drift_only')}, the no-drift control "
+            f"{reach('control')}, chance only {reach('chance_only')}, each of {n}, so that count "
+            f"does not separate drift from chance.")
 
 
 OVERLAY = "#e07b00"      # the simulation's rate over the recording's: the same colour as Figure 5's

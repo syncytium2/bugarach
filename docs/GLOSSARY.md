@@ -436,8 +436,10 @@ load-bearing terms with no glossary entry.
 - **shuffled copy** (the explainer figures; code: `circular_shift`) — a surrogate in which each
   ROI's whole event train is moved in time, circularly, by its own offset, the offsets spread
   at least 2 s apart, so they span about 2 s × the number of ROIs. Keeps each ROI's events and
-  their intervals; removes alignment between ROIs. Per-cell surrogates of this family go back
-  to Cossart, Aronov & Yuste (2003), who reshuffled intervals.
+  their intervals; removes alignment between ROIs. Moving whole trains in time as a chance
+  control goes back to Perkel, Gerstein & Moore (1967); on calcium imaging, Mao et al. (2001)
+  shifted each cell's whole train circularly to test coactivation. Cossart, Aronov & Yuste
+  (2003) reshuffled each cell's intervals, a different surrogate.
 - **no-coordination test** (formerly *empty recording*, *null recording*; code:
   `make_null_recording`, `null_quiet`, `quiet_per_hour`) — a whole bench recording whose
   cells produce events independently at the background rate, with nothing coordinated

@@ -141,10 +141,9 @@ ABOUT_DECK = (
     "gives what such a twin takes, and Figure 5 shows two twins fitted; testing the measures on "
     "the twins is not done yet. Figure 6, drift, then its two tables. The figures keep the "
     "figure numbers planned for the paper; Figure 1 is not drawn yet. References are last.",
-    "Shared change slower than the shuffled copies' span (2 s × the number of ROIs, so it "
-    "differs between recordings) is removed with them; faster change counts as coordination, "
-    "wholly below a few seconds and partly up to the span (Figure 0, C). Only change slower than "
-    "5 min has been tested (Table 2).",
+    "Drift matters because a rise and fall in rate shared by the ROIs can look like "
+    "coordination; Figure 0 C says which shared changes the shuffled copies remove, and only "
+    "change slower than 5 min has been tested (Table 2).",
     "Each figure is shown whole at the size it prints, 174 mm wide, with its title and general "
     "legend under it, then a row at a time with that row's own legend. The rest of each legend "
     "is in the speaker notes.",
@@ -327,11 +326,11 @@ PARAMS_AFTER = (
     "background rates differ between ROIs (the shape of a Gamma distribution, estimated from the "
     "per-ROI event counts less their coordinated events). Planted events are at least 2 s apart.",
     "Fitted, not copied: the share estimate reads low (Figure 0, J) and a half-width is not a "
-    "jitter SD, so planting the measured values would give a twin that measures differently "
-    "from its recording. The four settings start at the measured values (the jitter SD at "
+    "jitter SD, so planting the measured values gives a simulation that measures differently "
+    "from its recording (Table 1). The four settings start at the measured values (the jitter SD at "
     "half-width ÷ 1.665) and are corrected four times, each by the ratio of the recording's "
     "measurement to the twin's, limited to between × 0.5 and × 2; each correction measures the "
-    "twin on one random draw. The twin is judged by the same four measures as the recording "
+    "twin on the same draw (one seed throughout). The twin is judged by the same four measures as the recording "
     "(Figure 5).",
 )
 # Why each constant is what it is, for the speaker notes (murderboard 2026-12-09, round 3: the
@@ -340,6 +339,8 @@ PARAMS_AFTER = (
 PARAMS_WHY = (
     "Why the constants. The 1 s bin: the answer should not depend on the bin once it is well above "
     "the jitter, and the estimator is run at 1, 2 and 4 s to check (measure_coordination_rates). "
+    "For the widest-peaked recordings (half-width near 0.6 s, a jitter SD near 0.4 s) 1 s is not "
+    "well above the jitter, and events split across bin edges lower the share there. "
     "Offsets at least 2 s apart: two ROIs of one coordinated event moved by similar amounts stay "
     "together and are subtracted as chance; on the simulation bench, independent shifts lost 35% of "
     "the planted pairs, and distinct offsets recovered 98%. The cost is that offsets span 2 s × the "

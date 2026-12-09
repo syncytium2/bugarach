@@ -265,7 +265,9 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
     keys = sorted(marks)
     pts = [(LETTERS[3 * r + c], *marks[(r, c)]) for r, c in keys]
     for ax, i in ((top, 2), (bot, 3)):
-        offs = nudge(ax, pts, i, ms) if nudge else [(0, 0)] * len(pts)
+        pins = [(j, marks[key][0], planted[key][i - 2]) for j, key in enumerate(keys)
+                if key in (planted or {})]
+        offs = nudge(ax, pts, i, ms, pins) if nudge else [(0, 0)] * len(pts)
         # A planted + and its line move with their circle when it is pushed aside, so a + under
         # a circle is always that circle's own (murderboard 2026-12-09, round 2: F's + sat
         # under I's circle and read as "measured what was planted").
