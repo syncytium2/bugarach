@@ -149,7 +149,8 @@ def test_the_parameters_slide_names_four_and_lands_in_a_deck_powerpoint_has_save
     from pptx import Presentation
     from pptx.util import Pt
 
-    assert len(mes.PARAMS_ROWS) == 4
+    # four measures plus drift, as Tony's title says
+    assert len(mes.PARAMS_ROWS) == 5 and mes.PARAMS_ROWS[4][0].startswith("5. Drift")
     prs = Presentation()
     blank = prs.slide_layouts[6]
     prs.slides.add_slide(blank).notes_slide.notes_text_frame.text = "a figure's notes"
@@ -163,3 +164,37 @@ def test_the_parameters_slide_names_four_and_lands_in_a_deck_powerpoint_has_save
             for r in p.runs] + [r for s in slide.shapes if s.has_text_frame
                                 for p in s.text_frame.paragraphs for r in p.runs]
     assert runs and all(r.font.size >= Pt(ps.MIN_PT) and r.font.name == ps.FONT for r in runs)
+
+
+def test_the_deck_runs_in_the_order_tony_chose():
+    """Tony, 2026-12-09: Figure 2, 0, 3, 4, the parameters, 5, then 6 with its table."""
+    legends = mes.read_legends()
+    order = [mes.figure_number(legends[s]) if s != mes.PARAMETERS else s for s in mes.FIGURES]
+    assert order == ["Figure 2", "Figure 0", "Figure 3", "Figure 4", mes.PARAMETERS,
+                     "Figure 5", "Figure 6"]
+
+
+def test_a_row_slide_carries_only_its_own_lines():
+    leg = mes.read_legends()["make_measures_explainer"]
+    (head, text), = mes.row_caption(leg, 2, ("B", "C"))
+    assert head == "Figure 0, row 2."
+    assert text.startswith("(B) ") and "(C) " in text and "(A) " not in text
+    assert leg["lead"][0] not in text and leg["title"] not in text
+
+
+def test_a_whole_figure_is_captioned_on_its_face():
+    for script, leg in mes.read_legends().items():
+        (head, text), = mes.whole_caption(leg)
+        assert head.startswith("Figure ") and text == " ".join(leg["lead"]) and text
+
+
+def test_key_colors_are_set_in_their_color():
+    from pptx import Presentation
+
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    tf = mes.text_box(slide, 0, 0, 100, 100)
+    mes._run(tf.paragraphs[0], "the orange line over the gray one")
+    runs = {r.text: r for r in tf.paragraphs[0].runs}
+    assert str(runs["orange"].font.color.rgb) == "E07B00"
+    assert "gray" in runs and runs["the "].font.color.type is None

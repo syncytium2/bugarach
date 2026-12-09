@@ -432,8 +432,9 @@ def page_figure(a=None):
         ax.plot([0], [a["real_pt"][idx]], "o", color="k", ms=6)
         ax.hlines(s.mean(), 0.75, 1.25, color="#888", lw=1.3)
         ax.set_xlim(-0.6, 1.6)
-        ax.set_xticks([])
-        ax.spines["bottom"].set_visible(False)
+        # murderboard 2026-12-09: the two marks are told apart by axis labels, as in J
+        ax.set_xticks([0, 1], ["recording", "shuffled"], rotation=90)
+        ax.tick_params(axis="x", length=0)
         ax.set_ylim(min(0, s.min() * 1.2), a["real_pt"][idx] * 1.15)
         ax.set_ylabel(lab)
     ps.letter(f1, "F", x=-0.6)
@@ -481,10 +482,13 @@ def page_figure(a=None):
     i_.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
     w = a["measured"]["w"]
     half = exp[0] + (obs[0] - exp[0]) / 2
+    # murderboard 2026-12-09: at ±3 s the 0.41 s arrow drew as a red x; show ±1 s so the full
+    # width at half height (twice the half-width) reads as a span
     i_.annotate("", xy=(-w, half), xytext=(w, half),
-                arrowprops=dict(arrowstyle="<->", color="#d33", lw=1.3, shrinkA=0, shrinkB=0))
-    i_.set(xlim=(edges[0], edges[-1]), ylim=(0, o2.max() * 1.1))
-    i_.set_xticks([-3, 0, 3], ["−3", "0", "3"])
+                arrowprops=dict(arrowstyle="<->", color="#d33", lw=1.6, shrinkA=0, shrinkB=0,
+                                mutation_scale=9))
+    i_.set(xlim=(-1.0, 1.0), ylim=(0, o2.max() * 1.1))
+    i_.set_xticks([-1, 0, 1], ["−1", "0", "1"])
     i_.set_xlabel("lag between ROIs (s)")
     i_.set_ylabel("intervals\nper 0.1 s")
     ps.letter(i_, "I", x=-0.36)
@@ -492,11 +496,13 @@ def page_figure(a=None):
 
     # J: planted against measured
     js = rows[4].subplots(1, 4)
-    for j, (ax, key, lab, lim) in enumerate(zip(js, ("q", "e", "bg", "w"), (
-            "share of ROIs", "coordinated\nevents per min", "background\nper min per ROI",
-            "half-width (s)"), (1.0, None, None, None))):
+    # murderboard 2026-12-09: the order of the parameter table (background first), and the
+    # planted value as a + as in Figures 3 and 4 (a down triangle belongs to a lane over a raster)
+    for j, (ax, key, lab, lim) in enumerate(zip(js, ("bg", "q", "e", "w"), (
+            "background, events\nper min per ROI", "share of ROIs",
+            "coordinated\nevents per min", "half-width (s)"), (None, 1.0, None, None))):
         p, m = a["planted"][key], a["measured"][key]
-        ax.plot([0], [p], "v", mfc="white", mec="k", mew=1.2, ms=8)
+        ax.plot([0], [p], "+", color="k", mew=1.6, ms=11)
         ax.plot([1], [m], "o", color="k", ms=6)
         ax.set_xlim(-0.7, 1.7)
         ax.set_ylim(0, lim if lim else max(p, m) * 1.4)

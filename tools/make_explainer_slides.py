@@ -55,35 +55,73 @@ if str(HERE) not in sys.path:
 
 import page_style as ps  # noqa: E402
 
-# Deck order: the measures first, as ADR 2026-12-04-fe4f asks for Figure 0 before the twins.
+# Deck order (Tony, 2026-12-09, after the murderboard: "Reorder as proposed"): why the excess is
+# not enough (Figure 2), how the measures are made (0), what they do on simulations (3) and on
+# recordings (4), the parameters a twin takes, the twins (5), then drift (6) with its table.
+# Figure numbers stay as they were. PARAMETERS marks where the parameters slide goes.
+PARAMETERS = "parameters"
 FIGURES = (
-    "make_measures_explainer",
     "make_lag_explainer",
+    "make_measures_explainer",
     "make_participation_grid",
     "make_participation_grid_real",
+    PARAMETERS,
     "make_ground_truth_twins",
     "make_drift_explainer",      # Figure 6, added to the build in the redesign (2026-12-09)
 )
+# Figures with real recordings on them (Figure 3's gray points are recordings too): only these
+# name the dataset and say that nothing compares groups or treatments.
+READS_DATA = {"make_participation_grid", "make_participation_grid_real",
+              "make_ground_truth_twins", "make_drift_explainer"}
 LEGENDS = HERE.parent / "docs/learned/runs/2026-12-04-measures-explainer/legends.md"
 
 SLIDE_W, SLIDE_H = 8.5, 11.0      # inches: a letter page, portrait, so a whole figure fits
 MARGIN = (SLIDE_W - ps.PAGE_W) / 2
 TOP = 0.5
+WHOLE_TOP = 0.3                   # a whole figure starts higher, to leave room for its caption
+BOTTOM = 0.2
+GAP = 0.12                        # between a picture and its caption
+CAPTION_MARGIN = 0.4              # a caption runs wider than the figure, to the slide's margins
 NOTES_PT = 12
 LINE_IN = 1.2 * ps.MIN_PT / 72    # one line of legend
 CHARS_PER_LINE = 108              # 10 pt Arial across 174 mm, measured on Figure 0
 SVG_EXT_URI = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
 SVG_NS = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
+# A caption names a color where the figure uses it as a key; the name is set in that color.
+KEY_COLORS = {"orange": (0xE0, 0x7B, 0x00), "red": (0xDD, 0x33, 0x33),
+              "gray": (0x77, 0x77, 0x77)}
+REFERENCES = (
+    "Kuhn A, Aertsen A, Rotter S (2003). Higher-order statistics of input ensembles and the "
+    "response of simple model neurons. Neural Computation 15:67–101. "
+    "doi:10.1162/089976603321043702",
+    "Perkel DH, Gerstein GL, Moore GP (1967). Neuronal spike trains and stochastic point "
+    "processes. II. Simultaneous spike trains. Biophysical Journal 7:419–440. "
+    "doi:10.1016/S0006-3495(67)86597-4",
+    "Staude B, Grün S, Rotter S (2010). Higher-order correlations in non-stationary parallel "
+    "spike trains: statistical modeling and inference. Frontiers in Computational Neuroscience "
+    "4:16. doi:10.3389/fncom.2010.00016",
+    "Staude B, Rotter S, Grün S (2010). CuBIC: cumulant based inference of higher-order "
+    "correlations in massively parallel spike trains. Journal of Computational Neuroscience "
+    "29:327–350. doi:10.1007/s10827-009-0195-x",
+)
+ABOUT_DECK = (
+    "Figure 1 is not drawn yet, so the deck runs Figure 2, 0, 3, 4, the parameters, 5 and 6; "
+    "the numbers are the plan's, and the order is the one that reads best.",
+    "Staude, Grün & Rotter (2010) treat coordination in recordings whose rate changes over "
+    "time, the question Figure 6 opens.",
+)
 
 
 def read_legends(path: Path = LEGENDS) -> dict[str, dict]:
-    """{script: {"title": str, "lead": [text], "panels": [(letter, text)], "notes": [text]}}."""
+    """{script: {"title": str, "lead": [text], "panels": [(letter, text)], "notes": [text],
+    "table": str}}."""
     out, cur = {}, None
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
             cur = out.setdefault(line[3:].strip(), {"title": "", "lead": [], "panels": [],
-                                                         "notes": []})
-        elif cur is not None and (m := re.match(r"^(Title|Lead|Note|[A-Z]′?):\s*(.+)$", line)):
+                                                         "notes": [], "table": ""})
+        elif cur is not None and (
+                m := re.match(r"^(Title|Lead|Note|Table|[A-Z]′?):\s*(.+)$", line)):
             key, text = m.groups()
             if key == "Title":
                 cur["title"] = text
@@ -91,15 +129,27 @@ def read_legends(path: Path = LEGENDS) -> dict[str, dict]:
                 cur["lead"].append(text)
             elif key == "Note":
                 cur["notes"].append(text)
+            elif key == "Table":
+                cur["table"] = text
             else:
                 cur["panels"].append((key, text))
     return out
 
 
-def legend_height(leg: dict) -> float:
-    words = len(leg["title"]) + sum(len(t) for t in leg.get("lead", [])) + sum(len(t) + 4 for _, t in leg["panels"]) + sum(
-        len(t) for t in leg["notes"])
-    return (words / CHARS_PER_LINE + 1.5) * LINE_IN
+def figure_number(leg: dict) -> str:
+    """'Figure 0' from 'Figure 0. How the …'."""
+    return leg["title"].split(".")[0]
+
+
+def caption_height(paragraphs, width_in: float) -> float:
+    """Inches a caption of these paragraphs takes at 10 pt, wrapped to ``width_in``, with a
+    line to spare in each for wrapping at word breaks."""
+    import math
+
+    per_line = CHARS_PER_LINE * width_in / ps.PAGE_W
+    lines = sum(math.ceil(len(p) / per_line) for p in paragraphs) + 0.6 * len(paragraphs)
+    return lines * LINE_IN
+
 
 
 def add_svg_picture(slide, svg: Path, png: Path, left, top, width, height):
@@ -122,12 +172,22 @@ def add_svg_picture(slide, svg: Path, png: Path, left, top, width, height):
     return pic
 
 
-def _run(par, text, bold=False):
+def _run(par, text, bold=False, size=None):
+    """Add ``text`` to ``par`` in Arial, each color the figure uses as a key set in that color
+    (murderboard 2026-12-09: a reader matching 'orange' to the figure should not have to guess)."""
+    from pptx.dml.color import RGBColor
     from pptx.util import Pt
 
-    run = par.add_run()
-    run.text = text
-    run.font.size, run.font.bold, run.font.name = Pt(ps.MIN_PT), bold, ps.FONT
+    pattern = r"\b(" + "|".join(KEY_COLORS) + r")\b"
+    for piece in re.split(pattern, text):
+        if not piece:
+            continue
+        run = par.add_run()
+        run.text = piece
+        run.font.size, run.font.bold, run.font.name = Pt(size or ps.MIN_PT), bold, ps.FONT
+        if piece in KEY_COLORS:
+            run.font.color.rgb = RGBColor(*KEY_COLORS[piece])
+            run.font.bold = True
 
 
 def text_box(slide, left, top, width, height):
@@ -137,18 +197,30 @@ def text_box(slide, left, top, width, height):
     return tf
 
 
-def add_legend(slide, leg: dict, left, top, width, height):
-    """Title in bold, then each panel as '(A) text', all one paragraph, then the notes."""
+def add_caption(slide, paragraphs, left, top, width, height):
+    """Paragraphs of (bold head, text) pairs: 'Figure N. Title.' in bold, then the text."""
     tf = text_box(slide, left, top, width, height)
-    par = tf.paragraphs[0]
-    _run(par, leg["title"] + " ", bold=True)
-    for lead in leg.get("lead", []):
-        _run(par, lead + " ")
-    for letter, text in leg["panels"]:
-        _run(par, f"({letter}) ", bold=True)
-        _run(par, text + " ")
-    for note in leg["notes"]:
-        _run(tf.add_paragraph(), note)
+    for k, (head, text) in enumerate(paragraphs):
+        par = tf.paragraphs[0] if k == 0 else tf.add_paragraph()
+        if head:
+            _run(par, head + " ", bold=True)
+        _run(par, text)
+    return tf
+
+
+def whole_caption(leg: dict) -> list[tuple[str, str]]:
+    """What a whole figure's slide carries on its face: its title and its lead. The notes are in
+    the speaker notes, with the rest of the legend."""
+    return [(leg["title"], " ".join(leg["lead"]))]
+
+
+def row_caption(leg: dict, row: int, group) -> list[tuple[str, str]]:
+    """What a row's slide carries: 'Figure N, row X.' and that row's own lines, nothing else
+    (Tony, 2026-12-09: "Caption whole, trim rows")."""
+    texts = dict(leg["panels"])
+    lines = [f"({c}) {texts[c]}" for c in group]
+    return [(f"{figure_number(leg)}, row {row}.", " ".join(lines))]
+
 
 
 def add_notes(slide, leg: dict, extra=()):
@@ -183,7 +255,7 @@ PARAMS_TITLE = ("The parameters each simulated twin takes from its recording: fo
 PARAMS_HEAD = ("Measured on the recording", "How it is measured (Figure 0 panel)",
                "Simulation setting it sets")
 PARAMS_ROWS = (
-    ("1. Background: events per min per ROI not in a coordinated event",
+    ("1. Background: events per min per region of interest (ROI) not in a coordinated event",
      "All events per min per ROI, minus coordinated events per min × share of ROIs (H)",
      "Background event rate of each ROI"),
     ("2. Share of ROIs joining each coordinated event",
@@ -195,19 +267,27 @@ PARAMS_ROWS = (
      "From the excess pairs, once k is known (G)",
      "Number of planted events (events per min × duration)"),
     ("4. Half-width of the correlogram's peak (s)",
-     "Intervals between events in two different ROIs in 0.1 s bins to ±3 s, minus what each "
-     "ROI's event count alone predicts; half-width at half height of the peak (I)",
+     "Intervals between events in two different ROIs in 0.1 s bins, as observed ÷ chance − 1 "
+     "(chance: what each ROI's event count alone predicts), less its mean at lags of 5 to 10 s; "
+     "the half-width of the peak at half its height at lag 0 (I)",
      "Jitter: standard deviation (SD) of onsets around each planted event (Gaussian)"),
+    ("5. Drift (new): coefficient of variation (CV) of the rate of all events in 2 min bins, "
+     "imaged time only",
+     "Figure 6; not yet in Figure 0",
+     "Rate over time: the recording's, smoothed over 1 min, copied"),
 )
 PARAMS_AFTER = (
     "Copied from the recording, not fitted: the number of ROIs, the duration, and how much "
-    "event rates differ between ROIs (a Gamma distribution fitted to the per-ROI event counts). "
-    "Planted events are at least 2 s apart.",
-    "Fitted, not copied: the four settings start at the measured values and are corrected 4 "
-    "times, each by the ratio of the recording's measurement to the twin's. The share estimate "
-    "reads low (Figure 0, J) and a half-width is not a jitter SD, so planting the measured values "
-    "would give a twin that measures differently from its recording. The twin is judged by the "
-    "same four measures as the recording (Figure 5).",
+    "background rates differ between ROIs (the shape of a Gamma distribution, estimated from the "
+    "per-ROI event counts less their coordinated events). Planted events are at least 2 s apart.",
+    "Fitted, not copied: the four settings start at the measured values (the jitter SD at "
+    "half-width ÷ 1.665) and are corrected 4 times, each by the ratio of the recording's "
+    "measurement to the twin's, limited to between × 0.5 and × 2, on one seed. The share "
+    "estimate reads low (Figure 0, J) and a half-width is not a jitter SD, so planting the "
+    "measured values would give a twin that measures differently from its recording. The twin "
+    "is judged by the same four measures as the recording (Figure 5).",
+    "Drift is not in the twins yet. Figure 6's simulations are a prototype: they copy the rate "
+    "over time and plant the four measured values without fitting.",
 )
 
 
@@ -239,7 +319,7 @@ def add_parameters_slide(prs, layout, extra=()):
             run.text = text
             run.font.size, run.font.name = Pt(ps.MIN_PT + 1), ps.FONT
             run.font.bold = i == 0 or j == 0
-    body = text_box(slide, left, Inches(TOP + 4.5), width, Inches(SLIDE_H - TOP - 4.5 - TOP))
+    body = text_box(slide, left, Inches(TOP + 5.7), width, Inches(SLIDE_H - TOP - 5.7 - TOP))
     for k, text in enumerate(PARAMS_AFTER):
         par = body.paragraphs[0] if k == 0 else body.add_paragraph()
         par.space_after = Pt(8)
@@ -265,20 +345,21 @@ def add_parameters_slide(prs, layout, extra=()):
     return slide
 
 
-def add_table_slide(prs, layout, title: str, head, rows):
+def add_table_slide(prs, layout, caption: str, head, rows):
     """A figure's values as a native table on a slide of their own, for a figure that keeps them
-    off its face (``fig._page_table``; the drift figure, 2026-12-09). The values are made when the
-    deck is built, so real ones never pass through the repo."""
+    off its face (``fig._page_table``; the drift figure, 2026-12-09), under its caption ('Table to
+    Figure N. …', the legend's ``Table:`` line). The values are made when the deck is built, so
+    real ones never pass through the repo."""
     from pptx.util import Inches, Pt
 
     slide = prs.slides.add_slide(layout)
     left, width = Inches(MARGIN), Inches(ps.PAGE_W)
-    tf = text_box(slide, left, Inches(TOP), width, Inches(0.6))
-    r = tf.paragraphs[0].add_run()
-    r.text, r.font.size, r.font.bold, r.font.name = title, Pt(12), True, ps.FONT
-    table = slide.shapes.add_table(len(rows) + 1, len(head), left, Inches(TOP + 0.6), width,
-                                   Inches(0.3 * (len(rows) + 1))).table
-    widths = (1.55, 0.5, 1.15, 0.75, 1.1, 0.85, 0.85)[:len(head)]
+    head_text, _, rest = caption.partition(". ")
+    cap_h = caption_height([caption], ps.PAGE_W)
+    add_caption(slide, [(head_text + ".", rest)], left, Inches(TOP), width, Inches(cap_h))
+    table = slide.shapes.add_table(len(rows) + 1, len(head), left, Inches(TOP + cap_h + 0.15),
+                                   width, Inches(0.3 * (len(rows) + 1))).table
+    widths = (1.75, 0.45, 1.1, 0.75, 1.05, 0.8, 0.75, 0.7)[:len(head)]
     for j, w in enumerate(widths):
         table.columns[j].width = Inches(w * ps.PAGE_W / sum(widths))
     for i, row in enumerate((head, *rows)):
@@ -326,6 +407,9 @@ def build(out: Path, only=None, topic="explainer-figures-whole-and-by-row") -> P
     legends = read_legends()
     scripts = []
     for script in FIGURES:
+        if script == PARAMETERS:
+            scripts.append(script)
+            continue
         if only and script not in only:
             continue
         if not hasattr(importlib.import_module(script), "page_figure"):
@@ -340,34 +424,46 @@ def build(out: Path, only=None, topic="explainer-figures-whole-and-by-row") -> P
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(SLIDE_W), Inches(SLIDE_H)
     blank = prs.slide_layouts[6]
-    about = (
-        f"Drawn {dt.date.today().isoformat()} by tools/make_explainer_slides.py. The figure is "
-        f"shown at the size it prints, {ps.PAGE_MM:.0f} mm wide, and then a row at a time with "
-        f"the legend for that row's panels under it; no text is smaller than {ps.MIN_PT:.0f} pt, "
-        "and all of it is Arial.",
-        f"Real-data panels: dataset {stamp['name']}.",
-        "To edit a drawing: select it and choose Convert to Shape.",
-        "Drafts. Not for public release.")
+    def about(script):
+        lines = [f"Drawn {dt.date.today().isoformat()} by tools/make_explainer_slides.py. The "
+                 f"figure is shown at the size it prints, {ps.PAGE_MM:.0f} mm wide, and then a row "
+                 f"at a time with that row's legend under it; no text is smaller than "
+                 f"{ps.MIN_PT:.0f} pt, and all of it is Arial."]
+        if script in READS_DATA:
+            lines.append(f"Recordings from the dataset {stamp['name']}.")
+        lines += ["To edit a drawing: select it and choose Convert to Shape.",
+                  "Drafts. Not for public release."]
+        return lines
 
-    add_parameters_slide(prs, blank, about[1:])
+    cap_w = SLIDE_W - 2 * CAPTION_MARGIN
     with tempfile.TemporaryDirectory() as scratch:
         scratch = Path(scratch)
         for script in scripts:
+            if script == PARAMETERS:
+                add_parameters_slide(prs, blank, [f"Recordings from the dataset {stamp['name']}.",
+                                                  "Drafts. Not for public release."])
+                continue
             leg = legends[script]
             print(f"{leg['title']} ({script})", file=sys.stderr)
             fig = importlib.import_module(script).page_figure()
             save_page(fig, scratch / "whole.svg", scratch / "whole.png")   # checks the rules
             w, h = tuple(fig.get_size_inches())
-            if TOP + h > SLIDE_H:
-                raise SystemExit(f"{script}: the whole figure, {h:.2f} in tall, does not fit")
+            cap = whole_caption(leg)
+            cap_h = caption_height([a + " " + b for a, b in cap], cap_w)
+            if WHOLE_TOP + h + GAP + cap_h + BOTTOM > SLIDE_H:
+                raise SystemExit(f"{script}: the whole figure ({h:.2f} in) and its caption "
+                                 f"({cap_h:.2f} in) do not fit a slide")
             whole = prs.slides.add_slide(blank)
-            add_svg_picture(whole, scratch / "whole.svg", scratch / "whole.png", Inches(MARGIN),
-                            Inches(TOP), Inches(w), Inches(h))
-            add_notes(whole, leg, about)
+            add_svg_picture(whole, scratch / "whole.svg", scratch / "whole.png",
+                            Inches((SLIDE_W - w) / 2), Inches(WHOLE_TOP), Inches(w), Inches(h))
+            add_caption(whole, cap, Inches(CAPTION_MARGIN), Inches(WHOLE_TOP + h + GAP),
+                        Inches(cap_w), Inches(SLIDE_H - WHOLE_TOP - h - GAP - BOTTOM))
+            add_notes(whole, leg, about(script))
             if getattr(fig, "_page_table", None):
+                if not leg["table"]:
+                    raise SystemExit(f"{script}: a table but no Table: line in {LEGENDS.name}")
                 head, rows = fig._page_table
-                add_table_slide(prs, blank, leg["title"].split(". ")[0] + ": the measures",
-                                head, rows)
+                add_table_slide(prs, blank, leg["table"], head, rows)
             drawn = ps.panels(fig)
             texts = dict(leg["panels"])
             if set(drawn) != set(texts):
@@ -382,25 +478,64 @@ def build(out: Path, only=None, topic="explainer-figures-whole-and-by-row") -> P
                                  f"{sorted(drawn)} once each")
             for n, group in enumerate(groups):
                 axes = [ax for letter in group for ax in drawn[letter]]
-                part = {"title": leg["title"], "lead": leg["lead"],
-                        "panels": [(c, texts[c]) for c in group], "notes": leg["notes"]}
                 stem = f"{script}_{n}"
                 svg, png = scratch / f"{stem}.svg", scratch / f"{stem}.png"
                 w, h = ps.save_panel(fig, axes, (svg, png))
-                if w > ps.PAGE_W + 0.2 or TOP + h + 0.25 + legend_height(part) > SLIDE_H:
+                cap = row_caption(leg, n + 1, group)
+                cap_h = caption_height([a + " " + b for a, b in cap], cap_w)
+                if w > ps.PAGE_W + 0.2 or TOP + h + GAP + cap_h + BOTTOM > SLIDE_H:
                     raise SystemExit(f"{script} panels {group} do not fit their slide")
                 slide = prs.slides.add_slide(blank)
-                add_svg_picture(slide, svg, png, Inches(MARGIN), Inches(TOP), Inches(w),
-                                Inches(h))
-                add_legend(slide, part, Inches(MARGIN), Inches(TOP + h + 0.25),
-                           Inches(ps.PAGE_W), Inches(SLIDE_H - TOP - h - 0.25 - TOP))
+                add_svg_picture(slide, svg, png, Inches((SLIDE_W - w) / 2), Inches(TOP),
+                                Inches(w), Inches(h))
+                add_caption(slide, cap, Inches(CAPTION_MARGIN), Inches(TOP + h + 0.25),
+                            Inches(cap_w), Inches(SLIDE_H - TOP - h - 0.25 - BOTTOM))
+        add_references_slide(prs, blank)
         out.mkdir(parents=True, exist_ok=True)
         path = out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="pptx",
                                          topic=topic,
                                          date=dt.date.today().strftime("%Y%m%d"))
-        stamp_properties(prs, "Explainer figures, whole and by row", stamp["name"])
+        stamp_properties(prs, "Explainer figures, redesigned", stamp["name"])
         prs.save(path)
+    fix_app_properties(path, len(prs.slides))
     return path
+
+
+def add_references_slide(prs, layout):
+    """The papers the captions cite, and what a reader of the whole deck should know about it."""
+    slide = prs.slides.add_slide(layout)
+    from pptx.util import Inches
+
+    paragraphs = [("References.", ""), *(("", r) for r in REFERENCES),
+                  ("About this deck.", ""), *(("", a) for a in ABOUT_DECK)]
+    tf = add_caption(slide, paragraphs, Inches(MARGIN), Inches(TOP), Inches(ps.PAGE_W),
+                     Inches(SLIDE_H - 2 * TOP))
+    from pptx.util import Pt
+
+    for par in tf.paragraphs:
+        par.space_after = Pt(6)
+    return slide
+
+
+def fix_app_properties(path: Path, n_slides: int) -> None:
+    """python-pptx's template says the deck is an on-screen show at 4:3 with no slides
+    (docProps/app.xml); say what it is: letter paper, portrait, with its count of slides."""
+    import shutil
+    import zipfile
+
+    tmp = path.with_suffix(".tmp")
+    with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "docProps/app.xml":
+                text = data.decode("utf-8")
+                text = re.sub(r"<PresentationFormat>.*?</PresentationFormat>",
+                              "<PresentationFormat>Letter Paper (8.5x11 in)</PresentationFormat>",
+                              text)
+                text = re.sub(r"<Slides>\d+</Slides>", f"<Slides>{n_slides}</Slides>", text)
+                data = text.encode("utf-8")
+            zout.writestr(item, data)
+    shutil.move(tmp, path)
 
 
 def stamp_properties(prs, title: str, dataset_name: str) -> None:

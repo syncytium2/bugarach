@@ -52,11 +52,25 @@ def measure(trains, L):
     return dict(q=q, e=e, found=found, bg=max(rate - e * q, 1e-3), w=mjc.hwhm(obs, exp))
 
 
-def rate_shape(trains):
-    """Gamma shape of the per-ROI rate, by moments net of Poisson noise; None if not over-dispersed."""
+def rate_shape(trains, m=None, T=None):
+    """Gamma shape of the per-ROI background rate, by moments; None if not over-dispersed.
+
+    The twin applies the shape to its background only, so it is fitted to the background
+    (murderboard 2026-12-09, role 6). A ROI's count n is its background B (Poisson, at a
+    Gamma-distributed rate) plus its share of coordinated events C (binomial: each of n_ev events
+    joins a share q of the ROIs). Then var(n) − mean(n) = var(rate × T) − n_ev q², so the
+    background's spread is var(n) − mean(n) + n_ev q² around a mean of bg × T. Fitted to all
+    events instead, as before, the shape came out several times too large wherever coordinated
+    events are a large part of the count. ``m``: the recording's measures (bg, q, e, per min);
+    ``T``: its duration in s. Without them, the old fit to all events."""
     n = np.array([len(t) for t in trains], float)
     extra = n.var() - n.mean()
-    return float(n.mean() ** 2 / extra) if extra > 0 else None
+    mean = n.mean()
+    if m is not None and T is not None:
+        n_ev = m["e"] * T / 60
+        extra += n_ev * m["q"] ** 2
+        mean = m["bg"] * T / 60
+    return float(mean ** 2 / extra) if extra > 0 and mean > 0 else None
 
 
 def simulate(p, N, T, shape, seed=SEED):
@@ -76,7 +90,7 @@ def fit(real):
     """Settings whose twin measures like ``real``; the twin, its ground truth, and the history."""
     N, T, L = real["N"], real["T"], real["L"]
     want = measure(real["trains"], L)
-    shape = rate_shape(real["trains"])
+    shape = rate_shape(real["trains"], want, T)
     # HWHM of the pair-lag peak is about 1.665 sigma for Gaussian jitter; a start, then corrected
     p = dict(bg=want["bg"], q=want["q"], e=want["e"],
              sigma=want["w"] / 1.665 if np.isfinite(want["w"]) else 0.2)
@@ -248,7 +262,7 @@ def page_figure():
         lane.tick_params(labelbottom=False, bottom=False)
         lane.spines[["left", "bottom"]].set_visible(False)
         ct = fig.add_subplot(gs[i, 3])
-        pg.correlogram(ct, tr, Ls, ymax=ymax, overlay=o_real[0])
+        pg.correlogram(ct, tr, Ls, ymax=ymax)
         ps.letter(ax_r, name, x=-0.2, y=1.04)
         ps.letter(lane, name + "′", x=-0.2, y=1.0)
         ps.tag(name, ax_r, cr)
@@ -261,20 +275,23 @@ def page_figure():
         ax.set_xscale("log")
         ax.set_xlim(0.1, 10)
         ax.set_ylim(*(lim if lim else (0, max(m["e"] for _, m in pts) * 1.25)))
-        marks = [(letter, m["bg"], m[key]) for letter, m in pts]
-        for (_, x0, y0), (_, x1, y1) in zip(marks[0::2], marks[1::2]):   # recording to its twin
-            ax.plot([x0, x1], [y0, y1], color="k", lw=0.9, zorder=3)
-        for (letter, x, y), (dx, dy) in zip(marks, gr.nudges(ax, marks, 2, 17)):
+        marks = [(letter, m["bg"], m[key]) for letter, m in pts if not letter.endswith("′")]
+        twins = [(m["bg"], m[key]) for letter, m in pts if letter.endswith("′")]
+        # a circle pushed aside takes its twin's dot with it, so the dot's place in the circle
+        # is still the twin's difference from its recording
+        for (letter, x, y), (tx, ty), (dx, dy) in zip(marks, twins,
+                                                       gr.nudges(ax, marks, 2, 17)):
             at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
-            twin = letter.endswith("′")
-            ax.plot(x, y, "o", mfc="#ddd" if twin else "white", mec="k", mew=1.0, ms=17,
+            ax.plot(x, y, "o", mfc="white", mec="k", mew=1.0, ms=17,
                     clip_on=False, zorder=5, transform=at)
             ax.text(x, y, letter, ha="center", va="center", fontweight="bold", zorder=6,
                     clip_on=False, transform=at)
+            ax.plot(tx, ty, "o", mfc="none", mec=pg.OVERLAY, mew=1.8, ms=21, clip_on=False,
+                    zorder=5.5, transform=at)   # a halo round the circle, under the letter
         ax.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
         ax.set_xticks([], minor=True)
         ax.set_ylabel(label)
-        ax.set_xlabel("background (per min per ROI)")
+        ax.set_xlabel("background (events per min per ROI)")
     ps.letter(bottom[0], "C", x=-0.12, y=1.02)
     ps.tag("C", *bottom)
     return fig

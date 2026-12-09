@@ -21,9 +21,16 @@ events rise and fall with the background, which the shoulder's correction assume
 Each copies one real recording's ROI count, duration, spread of rates across ROIs and **its rate
 over time** (all events, smoothed over 1 min, mean 1). That profile scales every ROI's background
 and the density of coordinated events alike, because in these recordings both rise and fall
-together. Background, share, events per min and jitter are planted as measured, **not fitted**
-(ADR 2026-12-04-fe4f), so each simulation measures somewhat differently from its recording; the
-figure shows planted against measured.
+together. Background, share and events per min are planted as measured and jitter as a normal
+spread of SD half-width ÷ 1.665. They are **not fitted**, unlike the twins of ADR 2026-12-04-fe4f,
+so each simulation measures somewhat differently from its recording; the table shows planted
+against measured.
+
+Two more simulations per recording go in the table only. **Drift only** plants the recording's
+rate of all events as background, the same rate over time, and no coordinated events: what it
+measures as share and events per min is what drift alone reads as coordination. **No drift**
+plants everything the simulation does on a flat rate over time: its rate CV is the floor the CV
+shows with no drift at all, from counting noise and coordinated events alone.
 
 Embargoed data (Tony, 2026-12-04): the real figure goes to the darkroom only, real values print to
 stderr, and recordings are numbered, not named, in the figure.
@@ -162,7 +169,8 @@ def survey(stream):
                 for i in range(0, len(edges), 2) if edges[i + 1] - edges[i] > 1e-6]
         m = measure_all(tr, L, gaps)
         out.append(dict(slice=sl.slice_id, N=len(tr), T=L * mcr.DT, L=L, trains=tr, gaps=gaps,
-                        shape=tw.rate_shape(tr), prof=profile(tr, L, gaps), **m))
+                        shape=tw.rate_shape(tr, m, L * mcr.DT), prof=profile(tr, L, gaps),
+                        **m))
         print(f"{sl.slice_id:>14} {stream} N {len(tr):3d}  rate {m['rate']:5.2f}  bg {m['bg']:5.2f}  "
               f"share {m['q']:.2f}  ev/min {m['e']:5.2f}  hwhm {m['w']:.3f} s  drift size "
               f"{m['size']:.3f}  rate CV {m['cv']:.2f}  half-decay {m['half']:.0f} s  gaps {sum(b - a for a, b in gaps) * mcr.DT:.0f} s",
@@ -178,22 +186,6 @@ def choose(recs, k=4):
 
 
 # ---------------------------------------------------------------- simulation (prototype)
-def _ou(n, dt, rng, half_s, var):
-    """Mean-one log-normal multiplier, log an OU process with autocorrelation half-decay ``half_s``."""
-    if not (var > 0 and np.isfinite(half_s)):
-        return np.ones(n)
-    tau = half_s / np.log(2)
-    sigma = np.sqrt(np.log1p(var))
-    a = np.exp(-dt / tau)
-    z = np.empty(n)
-    z[0] = rng.randn()
-    e = rng.randn(n) * np.sqrt(1 - a * a)
-    for i in range(1, n):
-        z[i] = a * z[i - 1] + e[i]
-    m = np.exp(sigma * z - 0.5 * sigma ** 2)
-    return m / m.mean()
-
-
 def simulate(N, T, bg, shape, q, e, w, prof, seed):
     """Frame trains and the planted event times (s) of one prototype recording.
 
@@ -319,13 +311,15 @@ def draw(rows, path_stem, sim=False):
     return out
 
 
-def recordings_and_simulations(stream="combined"):
+def recordings_and_simulations(stream="combined", recs=None):
     """The four recordings ``choose`` picks and a prototype simulation of each, as ``main`` draws
     them. Real values go to stderr only."""
-    from bugarach import dataset
+    if recs is None:
+        from bugarach import dataset
 
-    print(f"dataset: {dataset.stamp()['name']}", file=sys.stderr)
-    picks = choose(survey(stream))
+        print(f"dataset: {dataset.stamp()['name']}", file=sys.stderr)
+        recs = survey(stream)
+    picks = choose(recs)
     sims = []
     for i, r in enumerate(picks):
         print(f"Recording {i + 1} = {r['slice']}", file=sys.stderr)
@@ -337,13 +331,25 @@ def recordings_and_simulations(stream="combined"):
         m = sims[-1]
         print(f"   simulation: bg {m['bg']:.2f} share {m['q']:.2f} ev/min {m['e']:.2f} hwhm "
               f"{m['w']:.3f} rate CV {m['cv']:.2f}", file=sys.stderr)
+        # drift only: every event background, on the recording's own rate over time
+        tr, L, _, _ = simulate(r["N"], r["T"], r["rate"], r["shape"], 0.0, 0.0, p["w"],
+                               r["prof"], SEED + 100 + i)
+        m["drift_only"] = dict(planted_bg=r["rate"], **measure_all(tr, L))
+        # no drift: the simulation's own plant on a flat rate over time
+        tr, L, _, _ = simulate(r["N"], r["T"], p["bg"], r["shape"], p["q"], p["e"], p["w"],
+                               np.ones_like(r["prof"]), SEED + 200 + i)
+        m["no_drift_cv"] = measure_all(tr, L)["cv"]
+        d = m["drift_only"]
+        print(f"   drift only: bg {d['bg']:.2f} share {d['q']:.2f} ev/min {d['e']:.2f} rate CV "
+              f"{d['cv']:.2f}; no-drift rate CV {m['no_drift_cv']:.2f}", file=sys.stderr)
     return picks, sims
 
 
 # The slide builder puts a figure's panels on slides in these groups: one recording per slide.
 PAGE_SLIDES = ("A", "B", "C", "D")
-TABLE_HEAD = ("", "ROIs", "background\n(per min per ROI)", "share of ROIs",
-              "coordinated events\nper min", "half-width (s)", "drift (rate CV)")
+TABLE_HEAD = ("", "ROIs", "background\n(events per min\nper ROI)", "share of ROIs",
+              "coordinated events\nper min", "half-width (s)", "drift\n(rate CV)",
+              "rate CV\nwith no drift")
 
 
 def _rate(r, b):
@@ -363,7 +369,7 @@ def page_figure(stream="combined"):
     recording's raster, then the simulation's, with its planted events in a lane above it. No text
     on the figure but axis labels (Tony's rule): the five measures that the first version printed
     over each raster leave the figure for a table, ``fig._page_table``, which the slide builder
-    sets beside it. The table holds real values, so it is made when the deck is built and never
+    puts on the slide after it. The table holds real values, so it is made when the deck is built and never
     written into the repo."""
     import matplotlib
 
@@ -379,6 +385,7 @@ def page_figure(stream="combined"):
     blocks = fig.subfigures(n, 1)
     b = int(round(RATE_BIN_S / mcr.DT))
     rows = []
+    rate_axes = []
     for i, (r, s) in enumerate(zip(picks, sims)):
         rate_ax, rast, lane, srast = blocks[i].subplots(
             4, 1, sharex=True, height_ratios=[1.45, 1.0, 0.12, 1.0], gridspec_kw=dict(hspace=0.08))
@@ -387,18 +394,18 @@ def page_figure(stream="combined"):
             rate_ax.step(x, y, where="mid", color=col, lw=1.1)
         for lo, hi in r.get("gaps", ()):
             if hi - lo > 5 / mcr.DT:
-                for ax in (rate_ax, rast):
-                    ax.axvspan(lo * mcr.DT, hi * mcr.DT, color="0.85", lw=0)
-        rate_ax.set_ylim(0, None)
+                rate_ax.axvspan(lo * mcr.DT, hi * mcr.DT, color="0.85", lw=0)
+        rate_axes.append(rate_ax)
         rate_ax.yaxis.set_major_locator(MaxNLocator(2, integer=True))
-        rate_ax.set_ylabel("events\nper min\nper ROI", rotation=0, ha="right", va="center")
+        rate_ax.set_ylabel("events\nper min\nper ROI", rotation=0, ha="right", va="center",
+                           labelpad=10)
         for ax, who, lab in ((rast, r, f"recording {i + 1}"), (srast, s, f"simulation {i + 1}")):
             for j, t in enumerate(who["trains"]):
                 ax.vlines(t * mcr.DT, j + 0.1, j + 0.9, color="k", lw=0.3)
             ax.set_ylim(0, who["N"])
             ax.set_yticks([])
             # horizontal: a raster is shorter than its name would be on its side
-            ax.set_ylabel(lab.replace(" ", "\n"), rotation=0, ha="right", va="center")
+            ax.set_ylabel(lab, rotation=0, ha="right", va="center")
             ax.spines["left"].set_visible(False)
         lane.plot(s["planted"], np.zeros(len(s["planted"])), "v", color="k", ms=3.5, mew=0,
                   clip_on=False)
@@ -409,18 +416,25 @@ def page_figure(stream="combined"):
         srast.xaxis.set_major_formatter(FuncFormatter(_mm))
         for ax in (rate_ax, rast, lane):
             ax.tick_params(labelbottom=False)
-        if i == n - 1:
-            srast.set_xlabel("time in the 20 min baseline window")
+        srast.set_xlabel("time in the 20 min baseline window")
         letter = "ABCD"[i]
         ps.letter(rate_ax, letter, x=-0.14, y=1.3)
         ps.tag(letter, rate_ax, rast, lane, srast)
         p = s["planted_vals"]
         rows.append((f"Recording {i + 1}", str(r["N"]), _f(r["bg"], ".2f"), _f(r["q"], ".2f"),
-                     _f(r["e"], ".2f"), _f(r["w"], ".2f"), _f(r["cv"], ".2f")))
+                     _f(r["e"], ".2f"), _f(r["w"], ".2f"), _f(r["cv"], ".2f"), ""))
         rows.append((f"Simulation {i + 1}, planted → measured", str(s["N"]),
                      f"{p['bg']:.2f} → {_f(s['bg'], '.2f')}", f"{p['q']:.2f} → {_f(s['q'], '.2f')}",
                      f"{p['e']:.2f} → {_f(s['e'], '.2f')}", f"{p['w']:.2f} → {_f(s['w'], '.2f')}",
-                     f"{p['cv']:.2f} → {_f(s['cv'], '.2f')}"))
+                     f"{p['cv']:.2f} → {_f(s['cv'], '.2f')}", _f(s["no_drift_cv"], ".2f")))
+        d = s["drift_only"]
+        rows.append((f"Drift only {i + 1}, planted → measured", str(s["N"]),
+                     f"{d['planted_bg']:.2f} → {_f(d['bg'], '.2f')}", f"0 → {_f(d['q'], '.2f')}",
+                     f"0 → {_f(d['e'], '.2f')}", "—", f"{p['cv']:.2f} → {_f(d['cv'], '.2f')}",
+                     ""))
+    top = max(ax.get_ylim()[1] for ax in rate_axes)
+    for ax in rate_axes:                  # one y scale across A to D
+        ax.set_ylim(0, top)
     fig._page_table = (TABLE_HEAD, rows)
     return fig
 
@@ -442,18 +456,7 @@ def main(argv=None) -> int:
     recs = survey(a.stream)
     if a.survey:
         return 0
-    picks = choose(recs)
-    sims = []
-    for i, r in enumerate(picks):
-        print(f"Recording {i + 1} = {r['slice']}", file=sys.stderr)
-        p = dict(bg=r["bg"], q=r["q"], e=r["e"], w=r["w"], cv=r["cv"])
-        tr, L, planted, _ = simulate(r["N"], r["T"], p["bg"], r["shape"], p["q"], p["e"], p["w"],
-                                     r["prof"], SEED + i)
-        sims.append(dict(N=r["N"], T=r["T"], L=L, trains=tr, planted=planted, planted_vals=p,
-                         **measure_all(tr, L)))
-        m = sims[-1]
-        print(f"   simulation: bg {m['bg']:.2f} share {m['q']:.2f} ev/min {m['e']:.2f} hwhm "
-              f"{m['w']:.3f} rate CV {m['cv']:.2f}", file=sys.stderr)
+    picks, sims = recordings_and_simulations(a.stream, recs)
     if a.out is None:
         from bugarach import paths
         a.out = paths.darkroom() / "2026-12-01-lag-explainer"

@@ -214,13 +214,14 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
     import page_style as ps
 
     ps.setup()
-    fig = plt.figure(figsize=(ps.PAGE_W, 8.8), layout="constrained")
+    fig = plt.figure(figsize=(ps.PAGE_W, 9.4), layout="constrained")
     fig.get_layout_engine().set(h_pad=0.05, w_pad=0.03, hspace=0.08, wspace=0.06)
     gs = fig.add_gridspec(3, 3, height_ratios=[1, 1.3, 1], width_ratios=[1, 1.3, 1])
     for (row, col), (shown, sec, trains, L) in sorted(cells.items()):
         letter = LETTERS[3 * row + col]
         sub = gs[row, col].subgridspec(2, 1, height_ratios=[1.5, 1], hspace=0.05)
         raster, lag = sub.subplots()
+        lag.set_box_aspect(0.75)        # narrower than the raster, centred under it
         for i, v in enumerate(shown):
             raster.vlines(v * mjc.DT, i + 0.6, i + 1.4, color="k", lw=0.6)
         raster.set(xlim=(0, sec), ylim=(0.2, len(shown) + 0.8), yticks=[1, len(shown)])
@@ -233,6 +234,7 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
             raster.set_xlabel(col_labels[col])
             raster.xaxis.set_label_position("top")
         correlogram(lag, trains, L)
+        lag.set_xlabel("lag between ROIs")
         ps.letter(raster, letter, x=-0.22, y=1.1)
         ps.tag(letter, raster, lag)
     top, bot = gs[1, 1].subgridspec(2, 1, height_ratios=[1.2, 1], hspace=0.05).subplots(
@@ -241,15 +243,16 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
         top.plot(b, q, "o", color="#b5b5b5", ms=4.5, mec="white", mew=0.4, zorder=2)
         bot.plot(b, e, "o", color="#b5b5b5", ms=4.5, mec="white", mew=0.4, zorder=2)
     top.set_xscale("log")
-    top.set(xlim=(0.1, 10), ylim=(-0.03, 1.05), yticks=[0, 0.5, 1])
+    # headroom so a lettered circle at 0 or 1 clears the axes (murderboard 2026-12-09)
+    top.set(xlim=(0.1, 10), ylim=(-0.14, 1.14), yticks=[0, 0.5, 1])
     top.set_ylabel("share of ROIs")
     bot.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
     bot.set_xticks([], minor=True)
-    bot.set_xlabel("background\n(per min per ROI)")
+    bot.set_xlabel("background (events\nper min per ROI)")
     bot.set_ylabel("coordinated\nevents per min")
     ymax = max([6.0] + [m[2] * 1.15 for m in marks.values()] + [g[2] * 1.05 for g in grey]
                + [p[1] * 1.15 for p in (planted or {}).values()])
-    bot.set_ylim(-0.03 * ymax, ymax)
+    bot.set_ylim(-0.14 * ymax, ymax * 1.08)
     ps.letter(top, "E", x=-0.3, y=1.06)
     ps.tag("E", top, bot)
     ms = 14
@@ -300,7 +303,7 @@ def page_figure():
 # What the rows and columns hold, as axis labels (the redesign, 2026-12-09)
 SIM_COLS = ("background 0.2\nper min per ROI", "background 1\nper min per ROI",
             "background 5\nper min per ROI")
-SIM_ROWS = ("1 event, 40 ROIs", "3 events, 14 ROIs", "none planted")
+SIM_ROWS = ("1 coordinated\nevent, 40 ROIs", "3 coordinated\nevents, 14 ROIs", "none planted")
 
 
 def main(argv=None) -> int:
