@@ -118,13 +118,17 @@ def nudges(ax, marks, i, ms, fixed=()):
     its true place (Tony, 2026-12-04: "nudge C and E apart for clarity"). Repeated until no two
     overlap, since pushing one pair apart can close another (murderboard 2026-12-09, round 3).
     The gap was 1 pt until round 5 (role 10: circles still read as touching). ``fixed``:
-    [(owner, x, y)] in data units, a planted + that moves only with its owner's circle; any
-    other circle is pushed off it (round 5, role 10: F's + sat on I's circle in Figure 3 E)."""
+    [(owner, x, y)] in data units, a planted + that stays at its true value; any circle but its
+    owner's is pushed off it (round 5, role 10: F's + sat on I's circle in Figure 3 E). Until
+    round 6 the + moved with its owner's circle, which drew I's planted 0 below zero (roles 3, 4,
+    8, 10). No circle is pushed below the zero line, or below where its own value puts it."""
     fig = ax.figure
     fig.canvas.draw()
     per_pt = fig.dpi / 72
     xy = ax.transData.transform([(m[1], m[i]) for m in marks]) / per_pt   # points
     pins = [(o, ax.transData.transform((x, y)) / per_pt) for o, x, y in fixed]
+    y0 = ax.transData.transform((1, 0))[1] / per_pt if ax.get_yscale() == "linear" else -np.inf
+    floor = np.minimum(xy[:, 1], y0 + ms / 2)            # lowest a circle's centre may go
     off = np.zeros_like(xy)
     for _ in range(400):
         moved = False
@@ -141,12 +145,16 @@ def nudges(ax, marks, i, ms, fixed=()):
             for owner, p in pins:
                 if owner == a:
                     continue
-                d = (xy[a] + off[a]) - (p + off[owner])   # a + moves with its own circle
+                d = (xy[a] + off[a]) - p                  # a + stays at its true value
                 dist = float(np.hypot(*d))
                 if dist < ms / 2 + 5.0:
                     u = d / dist if dist > 0 else np.array([0.0, 1.0])
                     off[a] += u * (ms / 2 + 5.0 - dist + 0.25)
                     moved = True
+        low = xy[:, 1] + off[:, 1] < floor - 1e-6
+        if low.any():
+            off[low, 1] = floor[low] - xy[low, 1]
+            moved = True
         if not moved:
             break
     return [tuple(o) for o in off]

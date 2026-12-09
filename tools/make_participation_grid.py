@@ -241,7 +241,7 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
             top.set_xlabel(col_labels[col])
         correlogram(lag, trains, L)
         lag.set_xlabel("lag between ROIs")
-        ps.letter(raster, letter, x=-0.22, y=1.1)
+        ps.letter(raster, letter, x=-0.22, y=1.17)   # clear of a one-line y label (round 6, role 10)
         ps.tag(letter, raster, lag)
     top, bot = gs[1, 1].subgridspec(2, 1, height_ratios=[1.2, 1], hspace=0.05).subplots(
         sharex=True)
@@ -268,21 +268,24 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
         pins = [(j, marks[key][0], planted[key][i - 2]) for j, key in enumerate(keys)
                 if key in (planted or {})]
         offs = nudge(ax, pts, i, ms, pins) if nudge else [(0, 0)] * len(pts)
-        # A planted + and its line move with their circle when it is pushed aside, so a + under
-        # a circle is always that circle's own (murderboard 2026-12-09, round 2: F's + sat
-        # under I's circle and read as "measured what was planted").
-        for key, (dx, dy) in zip(keys, offs):
+        # A planted + and its line sit at their true values; only the circles are pushed aside,
+        # and a pushed circle gets a thin leader back to its true value (murderboard 2026-12-09,
+        # round 6, roles 3, 4, 8, 10: a + that moved with its circle drew I's planted 0 below 0).
+        for key in keys:
             if key not in (planted or {}):
                 continue
-            at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
             x, my = marks[key][0], marks[key][i - 1]
             py = planted[key][i - 2]
-            ax.plot([x, x], [py, my], color="k", lw=0.8, zorder=3, clip_on=False, transform=at)
+            ax.plot([x, x], [py, my], color="k", lw=0.8, zorder=3, clip_on=False)
             # the + is drawn over every circle, so no + can hide under another minute's circle
-            # (murderboard 2026-12-09, round 3: F's + lay under I's)
-            # dark gray, under the haloed letter: a + crossing a circle no longer reads as part
-            # of its letter (round 4, role 10: "I" read as a dagger)
-            ax.plot(x, py, "+", color="#666", ms=8, mew=1.4, zorder=7, clip_on=False, transform=at)
+            # (round 3: F's + lay under I's); dark gray, so a + crossing a circle does not read
+            # as part of its letter (round 4, role 10: "I" read as a dagger)
+            ax.plot(x, py, "+", color="#666", ms=8, mew=1.4, zorder=7, clip_on=False)
+        for p, (dx, dy) in zip(pts, offs):
+            if np.hypot(dx, dy) > 2:
+                ax.annotate("", xy=(p[1], p[i]), xytext=(dx, dy), textcoords="offset points",
+                            arrowprops=dict(arrowstyle="-", lw=0.6, color="k", shrinkA=ms / 2,
+                                            shrinkB=0), zorder=4, annotation_clip=False)
         for p, (dx, dy) in zip(pts, offs):
             at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
             ax.plot(p[1], p[i], "o", mfc="white", mec="k", mew=1.0, ms=ms, zorder=5,

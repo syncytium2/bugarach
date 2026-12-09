@@ -198,7 +198,7 @@ def page_figure():
         point.set_xscale("log")
         point.set(xlim=(0.08, 12), ylim=(-4, 84), yticks=[0, 40, 80])
         point.set_xticks([], minor=True)
-        point.set_ylabel("excess coincidence,\nlags 0 to 0.2 s")
+        point.set_ylabel("excess coincidence,\nlags to ±0.25 s")
         ps.letter(raster, "ABCD"[i], x=-0.2, y=1.0)
         ps.tag("ABCD"[i], raster, lag, point)
     # every row keeps its tick labels: on the review slides a row is read on its own

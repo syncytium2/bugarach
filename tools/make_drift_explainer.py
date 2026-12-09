@@ -35,7 +35,7 @@ coordinated events back in as minute-long shared bumps; Tony chose to rebuild th
   smoothed over ``DRIFT_TEST_SMOOTH_S`` (5 min, well past the shuffle's span of 2 s × the number of
   ROIs), with no coordinated events: what it measures as share and events per min is what slow
   drift alone reads as coordination.
-- **No-drift control** runs the same path on a recording with no drift: the simulation's own plant
+- **Rate control** (the no-drift control until round 6) runs the same path on a recording with no drift: the simulation's own plant
   on a flat rate, whose rate over time is then smoothed and used for a drift-only run. What it reads
   is what building the profile from a recording with coordinated events leaks back in by itself.
   The control's own rate CV is the floor of the CV with no drift, from counting noise and
@@ -438,6 +438,16 @@ def _find_k(r, d):
     return np.array([x["q"] * r["N"] for x in d if x["q"] or x["e"]], float)
 
 
+def _top(r, d):
+    """(coordinated events per min, ROIs per event) of the draw with the highest per min."""
+    x = max(d, key=lambda x: x["e"] or 0)
+    return (float(x["e"] or 0), float(x["q"] * r["N"]))
+
+
+def _top_cell(t):
+    return f"{t[0]:.2f} ({t[1]:.0f})" if t[0] else "none found"
+
+
 def _k_cell(k):
     if not len(k):
         return "none found"
@@ -462,19 +472,21 @@ def test_table(picks, sims):
     # was given for drift only, while one control draw passed it; and a find whose triples
     # barely exceed chance reads k near 2 and many small events, so the most per min is
     # reported beside the ROIs per event of the finds).
-    for name, key in (("Drift only", "drift_only"), ("No-drift control", "control"),
+    for name, key in (("Drift only", "drift_only"), ("Rate control", "control"),
                       ("Chance only", "chance_only")):
         tot = sum(_n_found(s[key]) for s in sims)
         rows.append((f"{name}: draws finding coordination",
                      *[f"{_n_found(s[key])} of {N_DRAWS}" for s in sims], f"{tot} of {n}"))
-        rows.append((f"{name}: most coordinated events per min",
-                     *[f"{_hi(s[key], 'e'):.2f}" for s in sims],
-                     f"{max(_hi(s[key], 'e') for s in sims):.2f}"))
+        # the highest per min with the size of that same draw (round 6, role 4: the two were
+        # reported apart, so a high reading could not be told from a k-near-2 artefact)
+        tops = [_top(r, s[key]) for r, s in zip(picks, sims)]
+        rows.append((f"{name}: highest coordinated events per min (that draw's ROIs per event)",
+                     *[_top_cell(t) for t in tops], _top_cell(max(tops))))
         ks = [_find_k(r, s[key]) for r, s in zip(picks, sims)]
-        rows.append((f"{name}: ROIs per coordinated event in the finds, median (range)",
+        rows.append((f"{name}: ROIs per event in the finds, median (range)",
                      *[_k_cell(k) for k in ks], _k_cell(np.concatenate(ks))))
         reach = [_reach(r, s[key]) for r, s in zip(picks, sims)]
-        rows.append((f"{name}: draws at or above the recording's own per min",
+        rows.append((f"{name}: draws reaching the recording's coordinated events per min",
                      *[f"{v} of {N_DRAWS}" for v in reach], f"{sum(reach)} of {n}"))
     rows.append(("Drift (rate CV): recording → drift only, median",
                  *[f"{_f(r['cv'], '.2f')} → {_med(s['drift_only'], 'cv'):.2f}"
@@ -574,7 +586,7 @@ def page_figure(stream="combined"):
     fig._page_tables = [dict(legend="table", head=TABLE_HEAD, rows=rows, note=""),
                         dict(legend="table2", head=TEST_HEAD, rows=test_table(picks, sims),
                              note=_table_note(picks, sims),
-                             widths=(1.9, 0.95, 0.95, 0.95, 0.95, 1.05))]
+                             widths=(2.45, 0.83, 0.83, 0.83, 0.83, 0.98))]
     return fig
 
 
@@ -599,13 +611,17 @@ def _table_note(picks, sims):
     n = N_DRAWS * len(sims)
     k = np.concatenate([_find_k(r, s["drift_only"]) for r, s in zip(picks, sims)])
     own = [r["q"] * r["N"] for r in picks]
-    return (f"Drift slower than 5 min, alone, found some coordination in {found('drift_only')} of "
-            f"{n} draws, against {found('chance_only')} of {n} for chance alone (the difference is "
-            f"not tested). Its finds were small: at most {most('drift_only'):.2f} coordinated "
-            f"events per min, a median of {np.median(k):.0f} ROIs per event against "
-            f"{min(own):.0f} to {max(own):.0f} in the recordings. Draws at or above the "
-            f"recording's own per min: drift only {reach('drift_only')}, the no-drift control "
-            f"{reach('control')}, chance only {reach('chance_only')}, each of {n}, so that count "
+    # per recording, not pooled (round 6, roles 1 and 4: one drift-only find read 24 ROIs per
+    # event, and drift's highest per min came within about 4/5 of a recording's own)
+    frac = max(_hi(s["drift_only"], "e") / r["e"] for r, s in zip(picks, sims) if r["e"])
+    return (f"Result: drift slower than 5 min, alone, found some coordination in "
+            f"{found('drift_only')} of {n} draws, against {found('chance_only')} of {n} for chance "
+            f"alone (the difference is not tested). Its finds were mostly small, a median of "
+            f"{np.median(k):.0f} ROIs per event (largest {k.max():.0f}) against {min(own):.0f} to "
+            f"{max(own):.0f} in the recordings, but its highest per-min reading came to "
+            f"{100 * frac:.0f}% of its recording's own. Draws reaching their recording's own "
+            f"coordinated events per min: drift only {reach('drift_only')}, rate control "
+            f"{reach('control')}, chance only {reach('chance_only')}, each of {n}; that count "
             f"does not separate drift from chance.")
 
 

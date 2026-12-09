@@ -558,13 +558,14 @@ def build(out: Path, only=None, topic="explainer-figures-whole-and-by-row") -> P
             # a figure's table follows its rows (Tony, 2026-12-09: "Figure 6 with its table
             # last"), its caption closed by what the values add up to, made with them
             # (round 3: two tables, the measures and then the drift test, each its own slide;
-            # a build-time note opens its caption, after the table's name)
+            # a build-time note closes its caption, after the conditions it needs; round 6,
+            # roles 5, 8 and 11: the result came before the conditions were defined)
             for t in getattr(fig, "_page_tables", None) or []:
                 if not leg[t["legend"]]:
                     raise SystemExit(f"{script}: a table but no {t['legend']} line in "
                                      f"{LEGENDS.name}")
                 name, _, rest = leg[t["legend"]].partition(". ")
-                caption = " ".join(x for x in (name + ".", t["note"], rest) if x)
+                caption = " ".join(x for x in (name + ".", rest, t["note"]) if x)
                 add_table_slide(prs, blank, caption, t["head"], t["rows"], t.get("widths"))
         add_references_slide(prs, blank)
         out.mkdir(parents=True, exist_ok=True)
@@ -664,7 +665,8 @@ def stamp_properties(prs, title: str, dataset_name: str) -> None:
     p.created = p.modified = now
     p.author = p.last_modified_by = "tools/make_explainer_slides.py"
     p.title = title
-    p.subject = f"Draft figures; real-data panels from {dataset_name}"
+    # no export name: it names treatments, and travels with any copy (round 6, role 10)
+    p.subject = "Draft figures; real-data panels embargoed"
     p.revision = 1
     p.comments = p.keywords = p.category = ""
 
