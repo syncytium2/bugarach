@@ -189,6 +189,10 @@ def page_figure():
         inset.plot([-0.2, 0.2], [0, 0], "D", color="k", ms=3.5, clip_on=False, zorder=5, ls="",
                    transform=inset.get_xaxis_transform())
         point.plot(ceil_b, 60 / (20 * mjc.DT * ceil_b), color="#999", lw=1.0, zorder=1)
+        # the reachable region shaded, so a point under a curve that has left the axes (B, at a
+        # background of 0.12) is visibly inside it (murderboard 2026-12-09, round 2)
+        point.fill_between(ceil_b, 0, 60 / (20 * mjc.DT * ceil_b), color="#ececec", lw=0,
+                           zorder=0)
         point.axhline(0, color="#999", lw=0.8, zorder=1)
         point.plot(b, k3, "o", color="k", ms=6, clip_on=False, zorder=3)
         point.set_xscale("log")

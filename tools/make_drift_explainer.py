@@ -190,11 +190,16 @@ def simulate(N, T, bg, shape, q, e, w, prof, seed):
     """Frame trains and the planted event times (s) of one prototype recording.
 
     ``prof`` (mean 1, per frame) is the recording's own rate over time, copied: it scales every
-    ROI's background and the density of coordinated events alike."""
+    ROI's background and the density of coordinated events alike. The ROIs' rates are drawn from
+    a Gamma distribution and then scaled to average ``bg`` exactly, so the background a table
+    calls planted is the one drawn (murderboard 2026-12-09, round 2: unscaled, one draw put
+    9 to 31% more events in the drift-only runs than the recording they copy). ``bugarach.simulate``
+    does not rescale; this prototype does, because its table sets planted against measured."""
     rng = np.random.RandomState(seed)
     L = int(round(T / mcr.DT))
     shape = shape or 50.0
-    rates = rng.gamma(shape, bg / shape, N) / 60.0                       # per s
+    rates = rng.gamma(shape, bg / shape, N)
+    rates = rates * (bg / rates.mean()) / 60.0                           # per s, mean bg per min
     mult = prof[:L]
     tr = [list(np.nonzero(rng.rand(L) < rates[i] * mcr.DT * mult)[0]) for i in range(N)]
     n_ev = int(round(e * T / 60))
@@ -339,6 +344,10 @@ def recordings_and_simulations(stream="combined", recs=None):
         tr, L, _, _ = simulate(r["N"], r["T"], p["bg"], r["shape"], p["q"], p["e"], p["w"],
                                np.ones_like(r["prof"]), SEED + 200 + i)
         m["no_drift_cv"] = measure_all(tr, L)["cv"]
+        # chance only: the drift-only plant on a flat rate, what coincidence alone reads as
+        tr, L, _, _ = simulate(r["N"], r["T"], r["rate"], r["shape"], 0.0, 0.0, p["w"],
+                               np.ones_like(r["prof"]), SEED + 300 + i)
+        m["chance_only"] = dict(planted_bg=r["rate"], **measure_all(tr, L))
         d = m["drift_only"]
         print(f"   drift only: bg {d['bg']:.2f} share {d['q']:.2f} ev/min {d['e']:.2f} rate CV "
               f"{d['cv']:.2f}; no-drift rate CV {m['no_drift_cv']:.2f}", file=sys.stderr)
@@ -348,7 +357,7 @@ def recordings_and_simulations(stream="combined", recs=None):
 # The slide builder puts a figure's panels on slides in these groups: one recording per slide.
 PAGE_SLIDES = ("A", "B", "C", "D")
 TABLE_HEAD = ("", "ROIs", "background\n(events per min\nper ROI)", "share of ROIs",
-              "coordinated events\nper min", "half-width (s)", "drift\n(rate CV)",
+              "coordinated events\nper min", "half-width at\nhalf height (s)", "drift\n(rate CV)",
               "rate CV\nwith no drift")
 
 
@@ -401,7 +410,7 @@ def page_figure(stream="combined"):
                            labelpad=10)
         for ax, who, lab in ((rast, r, f"recording {i + 1}"), (srast, s, f"simulation {i + 1}")):
             for j, t in enumerate(who["trains"]):
-                ax.vlines(t * mcr.DT, j + 0.1, j + 0.9, color="k", lw=0.3)
+                ax.vlines(t * mcr.DT, j + 0.1, j + 0.9, color="k", lw=0.5)
             ax.set_ylim(0, who["N"])
             ax.set_yticks([])
             # horizontal: a raster is shorter than its name would be on its side
@@ -421,22 +430,47 @@ def page_figure(stream="combined"):
         ps.letter(rate_ax, letter, x=-0.14, y=1.3)
         ps.tag(letter, rate_ax, rast, lane, srast)
         p = s["planted_vals"]
+        # the share as planted: whole ROIs, round(q N), at least 2 (``simulate``)
+        k_planted = int(np.clip(round(p["q"] * s["N"]), 2, s["N"])) / s["N"]
         rows.append((f"Recording {i + 1}", str(r["N"]), _f(r["bg"], ".2f"), _f(r["q"], ".2f"),
                      _f(r["e"], ".2f"), _f(r["w"], ".2f"), _f(r["cv"], ".2f"), ""))
         rows.append((f"Simulation {i + 1}, planted → measured", str(s["N"]),
-                     f"{p['bg']:.2f} → {_f(s['bg'], '.2f')}", f"{p['q']:.2f} → {_f(s['q'], '.2f')}",
-                     f"{p['e']:.2f} → {_f(s['e'], '.2f')}", f"{p['w']:.2f} → {_f(s['w'], '.2f')}",
+                     f"{p['bg']:.2f} → {_f(s['bg'], '.2f')}",
+                     f"{k_planted:.2f} → {_found(s, 'q')}", f"{p['e']:.2f} → {_found(s, 'e')}",
+                     f"{p['w']:.2f} → {_f(s['w'], '.2f')}",
                      f"{p['cv']:.2f} → {_f(s['cv'], '.2f')}", _f(s["no_drift_cv"], ".2f")))
-        d = s["drift_only"]
-        rows.append((f"Drift only {i + 1}, planted → measured", str(s["N"]),
-                     f"{d['planted_bg']:.2f} → {_f(d['bg'], '.2f')}", f"0 → {_f(d['q'], '.2f')}",
-                     f"0 → {_f(d['e'], '.2f')}", "—", f"{p['cv']:.2f} → {_f(d['cv'], '.2f')}",
-                     ""))
+        for name, d, cv in (("Drift only", s["drift_only"], p["cv"]),
+                            ("Chance only", s["chance_only"], None)):
+            rows.append((f"{name} {i + 1}, planted → measured", str(s["N"]),
+                         f"{d['planted_bg']:.2f} → {_f(d['bg'], '.2f')}", f"0 → {_found(d, 'q')}",
+                         f"0 → {_found(d, 'e')}", "—",
+                         (f"{cv:.2f} → " if cv is not None else "flat → ") + _f(d["cv"], ".2f"),
+                         ""))
     top = max(ax.get_ylim()[1] for ax in rate_axes)
     for ax in rate_axes:                  # one y scale across A to D
         ax.set_ylim(0, top)
     fig._page_table = (TABLE_HEAD, rows)
+    fig._page_table_note = _table_note(picks, sims)
     return fig
+
+
+def _found(m, key):
+    """A measured share or rate, or 'none found' where the estimate found no coordination."""
+    return "none found" if not (m["q"] or m["e"]) else _f(m[key], ".2f")
+
+
+def _table_note(picks, sims):
+    """What the drift-only and chance-only rows add up to, in words, for the table's caption.
+    Made from the values when the deck is built, like the table, so no real value reaches the
+    repository (murderboard 2026-12-09, round 2: the table's main result was left unstated)."""
+    drift = [s["drift_only"]["e"] for s in sims]
+    chance = [s["chance_only"]["e"] for s in sims]
+    j = int(np.argmax([d / r["e"] if r["e"] else 0 for d, r in zip(drift, picks)]))
+    out = (f"Here, drift alone read as {min(drift):.2f} to {max(drift):.2f} coordinated events "
+           f"per min; the most, against its recording, in Recording {j + 1}: {drift[j]:.2f} of "
+           f"the {picks[j]['e']:.2f} that recording measures. Chance alone, on a flat rate, read "
+           f"as {min(chance):.2f} to {max(chance):.2f}. Each row is one draw.")
+    return out
 
 
 OVERLAY = "#e07b00"      # the simulation's rate over the recording's: the same colour as Figure 5's

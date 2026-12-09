@@ -296,7 +296,7 @@ def draw(path, a):
                 arrowprops=dict(arrowstyle="<->", color="#d33", lw=1.4, shrinkA=0, shrinkB=0))
     ax.set(xlim=(edges[0], edges[-1]), ylim=(0, o2.max() * 1.1))
     ax.set_xticks([-3, -2, -1, 0, 1, 2, 3], ["−3", "−2", "−1", "0", "1", "2", "3"])
-    ax.set_ylabel("intervals per 0.1 s bin")
+    ax.set_ylabel("event pairs per 0.1 s bin")
     ax.set_xlabel("interval between events in two ROIs (s)")
     tidy(ax)
     tag(ax, "I", x=-0.18)
@@ -374,7 +374,7 @@ def page_figure(a=None):
     n_show = int(round(gr.SHOW_SEC / mcr.DT))
     sub = rows[1].subfigures(1, 2, wspace=0.02)
     copies = (trains, a["shuffles"][0])
-    for col, (tr, who) in enumerate(zip(copies, ("recording", "shuffled"))):
+    for col, (tr, who) in enumerate(zip(copies, ("original", "shuffled"))):
         tr = [t[(t >= a_frame) & (t < a_frame + n_show)] - a_frame for t in tr]
         lz, rz, cz = sub[col].subplots(3, 1, sharex=True, height_ratios=[0.13, 1, 0.5],
                                        gridspec_kw=dict(hspace=0.04))
@@ -433,7 +433,7 @@ def page_figure(a=None):
         ax.hlines(s.mean(), 0.75, 1.25, color="#888", lw=1.3)
         ax.set_xlim(-0.6, 1.6)
         # murderboard 2026-12-09: the two marks are told apart by axis labels, as in J
-        ax.set_xticks([0, 1], ["recording", "shuffled"], rotation=90)
+        ax.set_xticks([0, 1], ["original", "shuffled"], rotation=90)
         ax.tick_params(axis="x", length=0)
         ax.set_ylim(min(0, s.min() * 1.2), a["real_pt"][idx] * 1.15)
         ax.set_ylabel(lab)
@@ -490,7 +490,7 @@ def page_figure(a=None):
     i_.set(xlim=(-1.0, 1.0), ylim=(0, o2.max() * 1.1))
     i_.set_xticks([-1, 0, 1], ["−1", "0", "1"])
     i_.set_xlabel("lag between ROIs (s)")
-    i_.set_ylabel("intervals\nper 0.1 s")
+    i_.set_ylabel("event pairs\nper 0.1 s")
     ps.letter(i_, "I", x=-0.36)
     ps.tag("I", i_)
 
@@ -500,7 +500,8 @@ def page_figure(a=None):
     # planted value as a + as in Figures 3 and 4 (a down triangle belongs to a lane over a raster)
     for j, (ax, key, lab, lim) in enumerate(zip(js, ("bg", "q", "e", "w"), (
             "background, events\nper min per ROI", "share of ROIs",
-            "coordinated\nevents per min", "half-width (s)"), (None, 1.0, None, None))):
+            "coordinated\nevents per min", "half-width at\nhalf height (s)"),
+            (None, 1.0, None, None))):
         p, m = a["planted"][key], a["measured"][key]
         ax.plot([0], [p], "+", color="k", mew=1.6, ms=11)
         ax.plot([1], [m], "o", color="k", ms=6)

@@ -42,8 +42,8 @@ import make_lag_explainer as ex
 import measure_coordination_rates as mcr
 
 LAG_SHOWN = 30     # frames: the correlograms run to ±3 s
-WINDOW_SEC = 1.0
-N_SURR = 20
+WINDOW_SEC = mcr.PRIMARY_W        # production's, not a copy (murderboard 2026-12-09)
+N_SURR = mcr.N_SURR
 # (grid row, grid column): background per min per ROI, events in the 60 s, members, jitter SD (s)
 CELLS = {
     (0, 0): (0.2, 1, 40, 0.131),
@@ -133,7 +133,7 @@ def draw(path: Path):
         lag.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
         lag.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
         lag.set_xticks([-3, 0, 3], ["−3", "0", "3"])
-        lag.set_ylabel("intervals\nper 0.1 s bin")
+        lag.set_ylabel("event pairs\nper 0.1 s bin")
         lag.set_xlabel("interval between events in two ROIs (s)")
         for a in (raster, lag):
             a.spines[["top", "right"]].set_visible(False)
@@ -187,7 +187,7 @@ def correlogram(ax, trains, L, ymax=None, overlay=None):
     ax.set(xlim=(edges[0], edges[-1]), ylim=(0, top))
     ax.set_xticks([-3, 0, 3], ["−3s", "0", "3s"])
     ax.yaxis.set_major_locator(__import__("matplotlib").ticker.MaxNLocator(2, integer=True))
-    ax.set_ylabel("intervals\nper 0.1 s")
+    ax.set_ylabel("event pairs\nper 0.1 s")
 
 
 def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, planted=None,
@@ -256,14 +256,21 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
     ps.letter(top, "E", x=-0.3, y=1.06)
     ps.tag("E", top, bot)
     ms = 14
-    for (r, c), (pq, pe) in sorted((planted or {}).items()):
-        x, q, e = marks[(r, c)]
-        for ax, py, my in ((top, pq, q), (bot, pe, e)):
-            ax.plot([x, x], [py, my], color="k", lw=0.8, zorder=3, clip_on=False)
-            ax.plot(x, py, "+", color="k", ms=8, mew=1.4, zorder=4, clip_on=False)
-    pts = [(LETTERS[3 * r + c], *v) for (r, c), v in sorted(marks.items())]
+    keys = sorted(marks)
+    pts = [(LETTERS[3 * r + c], *marks[(r, c)]) for r, c in keys]
     for ax, i in ((top, 2), (bot, 3)):
         offs = nudge(ax, pts, i, ms) if nudge else [(0, 0)] * len(pts)
+        # A planted + and its line move with their circle when it is pushed aside, so a + under
+        # a circle is always that circle's own (murderboard 2026-12-09, round 2: F's + sat
+        # under I's circle and read as "measured what was planted").
+        for key, (dx, dy) in zip(keys, offs):
+            if key not in (planted or {}):
+                continue
+            at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
+            x, my = marks[key][0], marks[key][i - 1]
+            py = planted[key][i - 2]
+            ax.plot([x, x], [py, my], color="k", lw=0.8, zorder=3, clip_on=False, transform=at)
+            ax.plot(x, py, "+", color="k", ms=8, mew=1.4, zorder=4, clip_on=False, transform=at)
         for p, (dx, dy) in zip(pts, offs):
             at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
             ax.plot(p[1], p[i], "o", mfc="white", mec="k", mew=1.0, ms=ms, zorder=5,

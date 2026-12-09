@@ -174,7 +174,7 @@ def draw(path: Path, recs, picks, name):
         lag.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
         lag.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
         lag.set_xticks([-3, 0, 3], ["−3", "0", "3"])
-        lag.set_ylabel("intervals\nper 0.1 s bin")
+        lag.set_ylabel("event pairs\nper 0.1 s bin")
         lag.set_xlabel("interval between events in two ROIs (s)")
         for a in (raster, lag):
             a.spines[["top", "right"]].set_visible(False)

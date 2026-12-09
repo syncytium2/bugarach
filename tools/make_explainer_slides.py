@@ -45,6 +45,7 @@ import argparse
 import datetime as dt
 import importlib
 import re
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -91,24 +92,41 @@ SVG_NS = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
 KEY_COLORS = {"orange": (0xE0, 0x7B, 0x00), "red": (0xDD, 0x33, 0x33),
               "gray": (0x77, 0x77, 0x77)}
 REFERENCES = (
+    "Cossart R, Aronov D, Yuste R (2003). Attractor dynamics of network UP states in the "
+    "neocortex. Nature 423:283–288. doi:10.1038/nature01614",
+    "Ehm W, Staude B, Rotter S (2007). Decomposition of neuronal assembly activity via empirical "
+    "de-Poissonization. Electronic Journal of Statistics 1:473–495. doi:10.1214/07-EJS095",
     "Kuhn A, Aertsen A, Rotter S (2003). Higher-order statistics of input ensembles and the "
     "response of simple model neurons. Neural Computation 15:67–101. "
     "doi:10.1162/089976603321043702",
     "Perkel DH, Gerstein GL, Moore GP (1967). Neuronal spike trains and stochastic point "
     "processes. II. Simultaneous spike trains. Biophysical Journal 7:419–440. "
     "doi:10.1016/S0006-3495(67)86597-4",
-    "Staude B, Grün S, Rotter S (2010). Higher-order correlations in non-stationary parallel "
-    "spike trains: statistical modeling and inference. Frontiers in Computational Neuroscience "
-    "4:16. doi:10.3389/fncom.2010.00016",
-    "Staude B, Rotter S, Grün S (2010). CuBIC: cumulant based inference of higher-order "
+    "Staude B, Rotter S, Grün S (2010a). CuBIC: cumulant based inference of higher-order "
     "correlations in massively parallel spike trains. Journal of Computational Neuroscience "
     "29:327–350. doi:10.1007/s10827-009-0195-x",
+    "Staude B, Grün S, Rotter S (2010b). Higher-order correlations in non-stationary parallel "
+    "spike trains: statistical modeling and inference. Frontiers in Computational Neuroscience "
+    "4:16. doi:10.3389/fncom.2010.00016",
 )
+# The deck's opening slide (murderboard 2026-12-09, round 2: the order was explained only on
+# the last slide, and a reader met "Figure 2" then "Figure 0" with nothing in between).
+ABOUT_TITLE = "About these figures"
 ABOUT_DECK = (
-    "Figure 1 is not drawn yet, so the deck runs Figure 2, 0, 3, 4, the parameters, 5 and 6; "
-    "the numbers are the plan's, and the order is the one that reads best.",
-    "Staude, Grün & Rotter (2010) treat coordination in recordings whose rate changes over "
-    "time, the question Figure 6 opens.",
+    "These are the explainer figures for how this project measures coordination among calcium "
+    "events in brain-slice recordings, one region of interest (ROI) per cell. A coordinated "
+    "event is a moment when many ROIs have an event within a fraction of a second.",
+    "The figures keep the numbers planned for the paper, and Figure 1 is not drawn yet. They run "
+    "in the order that reads best: Figure 2, why a plain excess of coincidences is not enough; "
+    "Figure 0, how the four measures are made; Figures 3 and 4, the measures on simulations and "
+    "on recordings; the parameters a simulated twin of a recording takes; Figure 5, the twins; "
+    "Figure 6, drift in event rate, with its table after its rows. References are on the last "
+    "slide.",
+    "Each figure is shown whole at the size it prints, 174 mm wide, with its title and general "
+    "legend under it, then a row at a time with that row's own legend. The rest of each legend "
+    "is in the speaker notes.",
+    "Drafts, not for public release. Real recordings are embargoed while their preprocessing is "
+    "revised, and nothing here compares groups or treatments.",
 )
 
 
@@ -266,23 +284,26 @@ PARAMS_ROWS = (
     ("3. Coordinated events per min",
      "From the excess pairs, once k is known (G)",
      "Number of planted events (events per min × duration)"),
-    ("4. Half-width of the correlogram's peak (s)",
+    ("4. Half-width at half height of the correlogram's peak (s)",
      "Intervals between events in two different ROIs in 0.1 s bins, as observed ÷ chance − 1 "
      "(chance: what each ROI's event count alone predicts), less its mean at lags of 5 to 10 s; "
      "the half-width of the peak at half its height at lag 0 (I)",
      "Jitter: standard deviation (SD) of onsets around each planted event (Gaussian)"),
     ("5. Drift (new): coefficient of variation (CV) of the rate of all events in 2 min bins, "
-     "imaged time only",
+     "leaving out time not imaged",
      "Figure 6; not yet in Figure 0",
      "Rate over time: the recording's, smoothed over 1 min, copied"),
 )
 PARAMS_AFTER = (
+    "A twin is a simulated recording made to measure like one real recording, so that its "
+    "planted coordinated events give that recording a ground truth. "
     "Copied from the recording, not fitted: the number of ROIs, the duration, and how much "
     "background rates differ between ROIs (the shape of a Gamma distribution, estimated from the "
     "per-ROI event counts less their coordinated events). Planted events are at least 2 s apart.",
     "Fitted, not copied: the four settings start at the measured values (the jitter SD at "
     "half-width ÷ 1.665) and are corrected 4 times, each by the ratio of the recording's "
-    "measurement to the twin's, limited to between × 0.5 and × 2, on one seed. The share "
+    "measurement to the twin's, limited to between × 0.5 and × 2, from one random draw. Share and events per min are "
+    "solved for each recording from its own pairs and triples. The share "
     "estimate reads low (Figure 0, J) and a half-width is not a jitter SD, so planting the "
     "measured values would give a twin that measures differently from its recording. The twin "
     "is judged by the same four measures as the recording (Figure 5).",
@@ -436,8 +457,10 @@ def build(out: Path, only=None, topic="explainer-figures-whole-and-by-row") -> P
         return lines
 
     cap_w = SLIDE_W - 2 * CAPTION_MARGIN
+    add_about_slide(prs, blank)
     with tempfile.TemporaryDirectory() as scratch:
         scratch = Path(scratch)
+        thumb = None
         for script in scripts:
             if script == PARAMETERS:
                 add_parameters_slide(prs, blank, [f"Recordings from the dataset {stamp['name']}.",
@@ -459,11 +482,9 @@ def build(out: Path, only=None, topic="explainer-figures-whole-and-by-row") -> P
             add_caption(whole, cap, Inches(CAPTION_MARGIN), Inches(WHOLE_TOP + h + GAP),
                         Inches(cap_w), Inches(SLIDE_H - WHOLE_TOP - h - GAP - BOTTOM))
             add_notes(whole, leg, about(script))
-            if getattr(fig, "_page_table", None):
-                if not leg["table"]:
-                    raise SystemExit(f"{script}: a table but no Table: line in {LEGENDS.name}")
-                head, rows = fig._page_table
-                add_table_slide(prs, blank, leg["table"], head, rows)
+            if thumb is None:   # the deck's thumbnail is its first figure
+                thumb = scratch / "thumb.png"
+                shutil.copy(scratch / "whole.png", thumb)
             drawn = ps.panels(fig)
             texts = dict(leg["panels"])
             if set(drawn) != set(texts):
@@ -490,6 +511,14 @@ def build(out: Path, only=None, topic="explainer-figures-whole-and-by-row") -> P
                                 Inches(w), Inches(h))
                 add_caption(slide, cap, Inches(CAPTION_MARGIN), Inches(TOP + h + 0.25),
                             Inches(cap_w), Inches(SLIDE_H - TOP - h - 0.25 - BOTTOM))
+            # a figure's table follows its rows (Tony, 2026-12-09: "Figure 6 with its table
+            # last"), its caption closed by what the values add up to, made with them
+            if getattr(fig, "_page_table", None):
+                if not leg["table"]:
+                    raise SystemExit(f"{script}: a table but no Table: line in {LEGENDS.name}")
+                head, rows = fig._page_table
+                note = getattr(fig, "_page_table_note", "")
+                add_table_slide(prs, blank, (leg["table"] + " " + note).strip(), head, rows)
         add_references_slide(prs, blank)
         out.mkdir(parents=True, exist_ok=True)
         path = out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="pptx",
@@ -497,8 +526,24 @@ def build(out: Path, only=None, topic="explainer-figures-whole-and-by-row") -> P
                                          date=dt.date.today().strftime("%Y%m%d"))
         stamp_properties(prs, "Explainer figures, redesigned", stamp["name"])
         prs.save(path)
-    fix_app_properties(path, len(prs.slides))
+        fix_app_properties(path, len(prs.slides), thumb)
     return path
+
+
+def add_about_slide(prs, layout):
+    """The opening slide: what the figures are, why they run in this order, how to read them."""
+    from pptx.util import Inches, Pt
+
+    slide = prs.slides.add_slide(layout)
+    tf = text_box(slide, Inches(MARGIN), Inches(TOP), Inches(ps.PAGE_W), Inches(0.5))
+    _run(tf.paragraphs[0], ABOUT_TITLE, bold=True, size=14)
+    body = add_caption(slide, [("", a) for a in ABOUT_DECK], Inches(MARGIN), Inches(TOP + 0.6),
+                       Inches(ps.PAGE_W), Inches(SLIDE_H - TOP - 0.6 - TOP))
+    for par in body.paragraphs:
+        par.space_after = Pt(8)
+        for r in par.runs:
+            r.font.size = Pt(ps.MIN_PT + 1)
+    return slide
 
 
 def add_references_slide(prs, layout):
@@ -506,8 +551,7 @@ def add_references_slide(prs, layout):
     slide = prs.slides.add_slide(layout)
     from pptx.util import Inches
 
-    paragraphs = [("References.", ""), *(("", r) for r in REFERENCES),
-                  ("About this deck.", ""), *(("", a) for a in ABOUT_DECK)]
+    paragraphs = [("References.", ""), *(("", r) for r in REFERENCES)]
     tf = add_caption(slide, paragraphs, Inches(MARGIN), Inches(TOP), Inches(ps.PAGE_W),
                      Inches(SLIDE_H - 2 * TOP))
     from pptx.util import Pt
@@ -517,11 +561,27 @@ def add_references_slide(prs, layout):
     return slide
 
 
-def fix_app_properties(path: Path, n_slides: int) -> None:
-    """python-pptx's template says the deck is an on-screen show at 4:3 with no slides
-    (docProps/app.xml); say what it is: letter paper, portrait, with its count of slides."""
+def fix_app_properties(path: Path, n_slides: int, thumb: Path | None = None) -> None:
+    """python-pptx's template says the deck is an on-screen show at 4:3 with no slides, saved by
+    Macintosh PowerPoint 14 (docProps/app.xml), and carries a blank landscape thumbnail; say what
+    it is: letter paper, portrait, its count of slides and of notes pages, made by this script,
+    and its first figure as the thumbnail."""
+    import io
     import shutil
     import zipfile
+
+    from PIL import Image
+
+    with zipfile.ZipFile(path) as z:
+        n_notes = sum(1 for n in z.namelist()
+                      if n.startswith("ppt/notesSlides/") and n.endswith(".xml"))
+    jpeg = None
+    if thumb is not None:
+        im = Image.open(thumb).convert("RGB")
+        im.thumbnail((256, 256))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=85)
+        jpeg = buf.getvalue()
 
     tmp = path.with_suffix(".tmp")
     with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
@@ -533,7 +593,16 @@ def fix_app_properties(path: Path, n_slides: int) -> None:
                               "<PresentationFormat>Letter Paper (8.5x11 in)</PresentationFormat>",
                               text)
                 text = re.sub(r"<Slides>\d+</Slides>", f"<Slides>{n_slides}</Slides>", text)
+                text = re.sub(r"<Notes>\d+</Notes>", f"<Notes>{n_notes}</Notes>", text)
+                text = re.sub(r"<Application>.*?</Application>",
+                              "<Application>tools/make_explainer_slides.py</Application>", text)
+                text = re.sub(r"<AppVersion>.*?</AppVersion>", "", text)
+                text = re.sub(r"<TotalTime>\d+</TotalTime>", "", text)
+                text = re.sub(r"<Words>\d+</Words>", "", text)
+                text = re.sub(r"<Paragraphs>\d+</Paragraphs>", "", text)
                 data = text.encode("utf-8")
+            elif item.filename == "docProps/thumbnail.jpeg" and jpeg is not None:
+                data = jpeg
             zout.writestr(item, data)
     shutil.move(tmp, path)
 

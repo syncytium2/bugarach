@@ -13,7 +13,9 @@ Two independent axes. Each gets ONE word; the words do not overlap.
 Canonical stores carry exactly `fast` and `slow`; foreign data may carry one
 stream or several under any names (`Slice.streams` is the iteration
 surface). Use "stream", "per-stream". **RETIRED:** "modality"/"multimodal" —
-they collide with the detector axis (inherited ban).
+they collide with the detector axis (inherited ban). The **combined** stream is the
+fast and slow events of each ROI taken together, analyzed as a third stream (the
+explainer figures, Figures 3 to 6, use all three).
 
 **AXIS 2 — DETECTOR (the algorithm):** which coordination detection method,
 always by proper name:
@@ -422,6 +424,20 @@ load-bearing terms with no glossary entry.
   of real baseline rates. The code's word is *regime*. Not the elevated-rate test.
   Every test below runs at one background or both; the tests are never named *quiet*
   or *busy* themselves, so that "the quiet background" always means this.
+- **background** (coordination measures; the explainer figures,
+  `learned/runs/2026-12-04-measures-explainer/`) — events per min per ROI **not** in a
+  coordinated event: all events per min per ROI less coordinated events per min × share of
+  ROIs. Measured on a recording, set on a simulation. Same idea as the bench's sense above,
+  a different number and unit; say which.
+- **twin** (of a recording; the explainer figures, Figure 5) — a simulated recording fitted to
+  measure like one real recording on the four coordination measures, so that its planted
+  coordinated events give that recording a ground truth. Not the configuration **twin** of
+  the learned-net section.
+- **shuffled copy** (the explainer figures; code: `circular_shift`) — a surrogate in which each
+  ROI's whole event train is moved in time, circularly, by its own offset, the offsets spread
+  at least 2 s apart, so they span about 2 s × the number of ROIs. Keeps each ROI's events and
+  their intervals; removes alignment between ROIs. Per-cell surrogates of this family go back
+  to Cossart, Aronov & Yuste (2003), who reshuffled intervals.
 - **no-coordination test** (formerly *empty recording*, *null recording*; code:
   `make_null_recording`, `null_quiet`, `quiet_per_hour`) — a whole bench recording whose
   cells produce events independently at the background rate, with nothing coordinated
@@ -589,7 +605,13 @@ Added 2026-09-10, when that plan's review found them used undefined.
   together without any two onsets being aligned. Distinct from a **coordinated event**,
   where onsets align within a fraction of a second.
 - **drift** — shared modulation over a minute or more. Whether it is coordination,
-  background or a producer question is an open decision.
+  background or a producer question is an open decision. In the explainer figures (Figure 6)
+  drift is *measured* as the coefficient of variation of the rate of all events in 2 min bins,
+  leaving out time not imaged — a measure of the rate's change over time, not of whether the
+  ROIs change together — and it is the fifth parameter a simulation copies (Tony, 2026-12-08:
+  *"four, plus drift (new) for simulating coordination"*). There, a shared change slower than
+  the shuffled copies' offsets is subtracted with them, and a faster one counts as
+  coordination (Tony, 2026-12-09: *"Yes, caption it"*).
 - **excess coincidence** — onset pairs between distinct ROIs at a given lag *ℓ* (not τ,
   which is the dead time above), pooled over
   ROI pairs and recordings, divided by the count expected if each pair's onsets fell

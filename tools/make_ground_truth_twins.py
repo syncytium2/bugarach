@@ -132,7 +132,7 @@ def draw(path, rows):
         ax.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
         ax.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
         ax.set_xticks([-3, 0, 3], ["−3", "0", "3"])
-        ax.set_ylabel("intervals\nper 0.1 s bin")
+        ax.set_ylabel("event pairs\nper 0.1 s bin")
         ax.set_xlabel("interval between events in two ROIs (s)")
 
     def raster(ax, tr, L, N):
