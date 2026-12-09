@@ -1,14 +1,16 @@
+<!-- copied from syncytium2/armory @ b07cc04 docs/process_checks.md; do not edit in place -->
 # Process checks: what derailed four months of analysis work, and the check that catches each
 
-**Portable.** Written in bugarach on 2026-12-08 for any repository where sessions build analyses
-on data that someone else produces. It names no tool of this repository except as the example
+**Portable.** For any repository where sessions build analyses on data that someone else
+produces. Armory hosts it and vendors it out. It names no tool of bugarach except as the example
 of where each lesson came from. To adopt it, copy this file whole and put on line 1
-`<!-- copied from syncytium2/bugarach @ <sha> docs/process_checks.md; do not edit in place -->`.
-Then, for each check, write down where your repository enforces it, or that it doesn't yet.
-A check nobody enforces is a wish.
+`<!-- copied from syncytium2/armory @ <sha> docs/process_checks.md; do not edit in place -->`.
+Then, for each check, write down where your repository enforces it, or that it doesn't yet, in
+a file your repository owns (see *Adopting this*). A check nobody enforces is a wish.
 
-**Where it comes from.** A reading of bugarach's whole history, 955 merged PRs from August to
-December 2026 ([`learned/2026-12-08-the-whole-history.md`](learned/2026-12-08-the-whole-history.md)).
+**Where it comes from.** Bugarach is the origin: written there on 2026-12-08, from a reading of
+its whole history, 955 merged PRs from August to December 2026
+([`learned/2026-12-08-the-whole-history.md`](https://github.com/syncytium2/bugarach/blob/b956b5d8f1c94bca0a5d05c6e855f4c97e5f5623/docs/learned/2026-12-08-the-whole-history.md)).
 The project started over three times. By the third start, almost every result it had produced
 stood on data or a simulated benchmark ("bench") that had since been declared history. The work
 itself was rarely wrong. **Results stayed tied to inputs after the inputs changed**, and
@@ -83,7 +85,7 @@ as "validated", "parity" as "the product", a ranking as a mandate.
 - edits made inside another team's repository.
 
 **Check.** Before building, ask who owns the step: the producer, this consumer, another
-repository, or the principal investigator's judgement. Write the answer down where the next
+repository, or the principal investigator's judgment. Write the answer down where the next
 session reads first. A request across a boundary states the outcome needed, not the tool or
 function to use.
 
@@ -106,13 +108,13 @@ function to use.
 - Citation IDs were written from memory, and one sent the principal investigator to a wrong
   paper.
 - A count with no source was stated as expected.
-- A session labelled two days of run records with the wrong machine name, without once
+- A session labeled two days of run records with the wrong machine name, without once
   running `hostname`.
 
 **Check.**
 - Every machine name, dataset name, count and identifier in a record comes from a command run
   in that session, not from memory or another session's message.
-- Numbers from a quick probe are labelled as probe numbers.
+- Numbers from a quick probe are labeled as probe numbers.
 
 ## 9. A known defect in the input stops the work
 
@@ -135,7 +137,7 @@ test suite.
 ## 11. Land small steps; leave nothing local
 
 **Failure.**
-- 90 % of four months' commits came in the first seven weeks, far ahead of anything checked
+- 90% of four months' commits came in the first seven weeks, far ahead of anything checked
   against the data, and nearly all of it became history.
 - Finished runs sat on one machine's disk.
 - Uncommitted edits from a September session were found in a worktree in December.
@@ -157,9 +159,12 @@ page, and a session reads it before reasoning about what a condition does.
 
 ## Adopting this
 
-Copy the file and stamp line 1, as above. Then add a short table under this heading: one row
-per check, saying where your repository enforces it (a test, a hook, a loader refusal, a review
-step) or that it does not yet. In bugarach the mechanized ones are:
+Copy the file and stamp line 1, as above, and leave it unedited. Then write a separate file your
+repository owns, for example `docs/process_checks.local.md`, with one row per check saying where
+your repository enforces it (a test, a hook, a loader refusal, a review step) or that it does
+not yet. Refreshing the copy then never touches your table.
+
+**Worked example: bugarach's.** In bugarach the mechanized ones are:
 - check 1, a dataset stamp on every result and a scored-dataset check at start-up;
 - check 5, a milestone strength column and its checker;
 - check 7, a pre-commit board guard and tested index links;
