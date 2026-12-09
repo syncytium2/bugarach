@@ -90,7 +90,10 @@ def counts(trains, L, wf, off=0):
 
 
 def pair_triple(trains, L, wf):
-    """(excess pairs, excess triples) per bin over a Poisson count of the same mean."""
+    """(excess pairs, excess triples) per bin: the second and third factorial cumulants of the
+    count, divided by 2 and by 6. Pairs are those beyond a Poisson count of the same mean; triples,
+    those beyond what a Poisson count and the excess pairs together would hold (murderboard
+    2026-12-09, round 4, roles 2 and 6: "beyond Poisson" alone is wrong for triples)."""
     f2, f3 = mcr.population_cumulants(trains, L, wf)
     return f2 / 2, f3 / 6
 
@@ -296,7 +299,7 @@ def draw(path, a):
                 arrowprops=dict(arrowstyle="<->", color="#d33", lw=1.4, shrinkA=0, shrinkB=0))
     ax.set(xlim=(edges[0], edges[-1]), ylim=(0, o2.max() * 1.1))
     ax.set_xticks([-3, -2, -1, 0, 1, 2, 3], ["−3", "−2", "−1", "0", "1", "2", "3"])
-    ax.set_ylabel("intervals per 0.1 s bin")
+    ax.set_ylabel("event pairs per 0.1 s bin")
     ax.set_xlabel("interval between events in two ROIs (s)")
     tidy(ax)
     tag(ax, "I", x=-0.18)
@@ -362,6 +365,7 @@ def page_figure(a=None):
     raster.set(xlim=(0, T_SEC), ylim=(0.2, N_ROI + 0.8), yticks=[1, N_ROI])
     raster.set_xticks(np.arange(0, T_SEC + 1, 300), ["0m", "5m", "10m", "15m", "20m"])
     raster.set_ylabel("ROI")
+    raster.set_xlabel("time")
     lane(la, a["gt"].times, 0, T_SEC, 4)
     _, t0 = gr.excerpt(trains, L)
     a_frame = int(round(t0 / mcr.DT)) // wf * wf
@@ -374,7 +378,7 @@ def page_figure(a=None):
     n_show = int(round(gr.SHOW_SEC / mcr.DT))
     sub = rows[1].subfigures(1, 2, wspace=0.02)
     copies = (trains, a["shuffles"][0])
-    for col, (tr, who) in enumerate(zip(copies, ("recording", "shuffled"))):
+    for col, (tr, who) in enumerate(zip(copies, ("original", "shuffled"))):
         tr = [t[(t >= a_frame) & (t < a_frame + n_show)] - a_frame for t in tr]
         lz, rz, cz = sub[col].subplots(3, 1, sharex=True, height_ratios=[0.13, 1, 0.5],
                                        gridspec_kw=dict(hspace=0.04))
@@ -392,6 +396,7 @@ def page_figure(a=None):
         cz.set(ylim=(0, 25), yticks=[0, 20])
         cz.set_ylabel("events\nper 1 s")
         cz.set_xticks([0, 15, 30, 45, 60], ["0s", "15s", "30s", "45s", "1m"])
+        cz.set_xlabel("time")
         ps.letter(lz, "BC"[col], x=-0.16, y=2.4)
         ps.tag("BC"[col], lz, rz, cz)
 
@@ -428,19 +433,21 @@ def page_figure(a=None):
     for ax, idx, lab in ((f1, 0, "excess pairs\nper bin"), (f2, 1, "excess triples\nper bin")):
         s = a["surr_pt"][:, idx]
         rs = np.random.RandomState(1)
-        ax.plot(1 + rs.uniform(-0.15, 0.15, s.size), s, "o", color="#888", ms=3.5, ls="")
+        ax.plot(1 + rs.uniform(-0.15, 0.15, s.size), s, "o", color="#888", ms=3.5, ls="",
+                clip_on=False)            # points at 0 sit on the axis whole (round 4, role 10)
         ax.plot([0], [a["real_pt"][idx]], "o", color="k", ms=6)
         ax.hlines(s.mean(), 0.75, 1.25, color="#888", lw=1.3)
         ax.set_xlim(-0.6, 1.6)
-        ax.set_xticks([])
-        ax.spines["bottom"].set_visible(False)
+        # murderboard 2026-12-09: the two marks are told apart by axis labels, as in J
+        ax.set_xticks([0, 1], ["original", "shuffled"], rotation=90)
+        ax.tick_params(axis="x", length=0)
         ax.set_ylim(min(0, s.min() * 1.2), a["real_pt"][idx] * 1.15)
         ax.set_ylabel(lab)
     ps.letter(f1, "F", x=-0.6)
     ps.tag("F", f1, f2)
 
     # G, H, I
-    g, h, i_ = rows[3].subplots(1, 3, width_ratios=[1.15, 0.45, 1.4])
+    g, h, i_ = rows[3].subplots(1, 3, width_ratios=[1.05, 0.95, 1.2])
     xr = 3 * a["T"] / a["P"]
     xs = np.linspace(0, N_ROI - 2, 50)
     g.plot(xs, xs + 2, color="#888", lw=1.1)
@@ -448,22 +455,28 @@ def page_figure(a=None):
     g.plot([xr, xr], [0, a["k"]], ":", color="k", lw=0.8)
     g.plot([0, xr], [a["k"], a["k"]], ":", color="k", lw=0.8)
     g.set(xlim=(0, N_ROI - 2), ylim=(0, N_ROI), yticks=[0, 20, 40], xticks=[0, 15, 30])
-    g.set_xlabel("3 × triples ÷ pairs")
+    g.set_xlabel("3 × triples ÷ pairs = k − 2")
     g.set_ylabel("ROIs per event, k")
     right = g.secondary_yaxis("right", functions=(lambda k: k / N_ROI, lambda p: p * N_ROI))
     right.set_ticks([0, 0.5, 1])
     right.set_ylabel("share")
     g.spines["right"].set_visible(True)
-    ps.letter(g, "G", x=-0.3)
+    ps.letter(g, "G", x=-0.42)
     ps.tag("G", g)
+    # Redesign, 2026-12-09: the split says what its parts are in its own tick labels (no text on
+    # a figure but axis labels): all events, then background and coordinated, which sum to it.
     coord = a["measured"]["e"] * a["measured"]["q"]
-    h.bar([0], [a["measured"]["bg"]], width=0.6, color="k")
-    h.bar([0], [coord], bottom=[a["measured"]["bg"]], width=0.6, color="#bbb")
-    h.set_xlim(-0.6, 0.6)
-    h.set_xticks([])
-    h.spines["bottom"].set_visible(False)
-    h.set_ylabel("events per min\nper ROI")
-    ps.letter(h, "H", x=-0.9)
+    bgv = a["measured"]["bg"]
+    h.barh([2], [bgv], height=0.6, color="k")
+    h.barh([2], [coord], left=[bgv], height=0.6, color="#bbb")
+    h.barh([1], [bgv], height=0.6, color="k")
+    h.barh([0], [coord], height=0.6, color="#bbb")
+    h.set_ylim(-0.6, 2.6)
+    h.set_yticks([0, 1, 2], ["coordinated", "background", "all"])
+    h.tick_params(axis="y", length=0)
+    h.spines["left"].set_visible(False)
+    h.set_xlabel("events per min\nper ROI")
+    ps.letter(h, "H", x=-0.75)
     ps.tag("H", h)
     k = pg.LAG_SHOWN
     obs, exp = (np.asarray(v, float)[:k + 1] for v in mjc.pairs(trains, L, k))
@@ -475,27 +488,33 @@ def page_figure(a=None):
     i_.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
     w = a["measured"]["w"]
     half = exp[0] + (obs[0] - exp[0]) / 2
+    # murderboard 2026-12-09: at ±3 s the 0.41 s arrow drew as a red x; show ±1 s so the full
+    # width at half height (twice the half-width) reads as a span
     i_.annotate("", xy=(-w, half), xytext=(w, half),
-                arrowprops=dict(arrowstyle="<->", color="#d33", lw=1.3, shrinkA=0, shrinkB=0))
-    i_.set(xlim=(edges[0], edges[-1]), ylim=(0, o2.max() * 1.1))
-    i_.set_xticks([-3, 0, 3], ["−3", "0", "3"])
+                arrowprops=dict(arrowstyle="<->", color="#d33", lw=1.6, shrinkA=0, shrinkB=0,
+                                mutation_scale=9))
+    i_.set(xlim=(-1.0, 1.0), ylim=(0, o2.max() * 1.1))
+    i_.set_xticks([-1, 0, 1], ["−1", "0", "1"])
     i_.set_xlabel("lag between ROIs (s)")
-    i_.set_ylabel("intervals\nper 0.1 s")
-    ps.letter(i_, "I", x=-0.25)
+    i_.set_ylabel("event pairs\nper 0.1 s")
+    ps.letter(i_, "I", x=-0.36)
     ps.tag("I", i_)
 
     # J: planted against measured
     js = rows[4].subplots(1, 4)
-    for j, (ax, key, lab, lim) in enumerate(zip(js, ("q", "e", "bg", "w"), (
-            "share of ROIs", "events per min", "background\nper min per ROI",
-            "half-width (s)"), (1.0, None, None, None))):
+    # murderboard 2026-12-09: the order of the parameter table (background first), and the
+    # planted value as a + as in Figures 3 and 4 (a down triangle belongs to a lane over a raster)
+    for j, (ax, key, lab, lim) in enumerate(zip(js, ("bg", "q", "e", "w"), (
+            "background, events\nper min per ROI", "share of ROIs",
+            "coordinated\nevents per min", "half-width at\nhalf height (s)"),
+            (None, 1.0, None, None))):
         p, m = a["planted"][key], a["measured"][key]
-        ax.plot([0], [p], "v", mfc="white", mec="k", mew=1.2, ms=8)
+        ax.plot([0], [p], "+", color="k", mew=1.6, ms=11)
         ax.plot([1], [m], "o", color="k", ms=6)
         ax.set_xlim(-0.7, 1.7)
         ax.set_ylim(0, lim if lim else max(p, m) * 1.4)
-        ax.set_xticks([])
-        ax.spines["bottom"].set_visible(False)
+        ax.set_xticks([0, 1], ["planted", "measured"], rotation=90)
+        ax.tick_params(axis="x", length=0)
         ax.set_ylabel(lab)
     ps.letter(js[0], "J", x=-0.55)
     ps.tag("J", *js)

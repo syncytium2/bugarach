@@ -34,18 +34,30 @@ import numpy as np
 
 import make_participation_grid as pg
 import measure_coordination_rates as mcr
+import measure_jitter_correlogram as mjc
 
 SHOW_SEC = 60.0
 STREAMS = ("fast", "slow", "combined")
 
 
+PAD_S = max(max(mcr.WINDOWS), mjc.MAX_LAG * mjc.DT)    # s: 10, the correlogram's widest lag
+
+
 def survey():
     from bugarach import dataset
     from bugarach.assess_folder import generation_window
+    from bugarach.imaging import for_measurement, imaged_seconds
     from bugarach.io import load_folder
 
     out = []
     for sl in load_folder(dataset.default()):
+        # Gaps (blanked windows included) spliced out and padded by the widest counting window,
+        # as the production route reads a recording (``measure_coordination_rates._real``;
+        # ADR 2026-12-06-da74), so no count or shuffled copy spans time not imaged and a rate is
+        # per imaged second (murderboard 2026-12-09, round 3, role 7).
+        # the pad is the wider of the two tools' windows, so the correlogram's baseline lags
+        # (5 to 10 s) never span a gap either (murderboard 2026-12-09, round 4, role 7)
+        sl, sp = for_measurement(sl, pad_sec=PAD_S)
         (lo, hi), _ = generation_window(sl)
         label = next((r.name for r in sl.regions if r.start_sec <= lo and hi <= r.end_sec), "")
         if label.lower() != "baseline":
@@ -53,12 +65,13 @@ def survey():
         L = int(round((hi - lo) / mcr.DT))
         for s in STREAMS:
             st = sl.streams[s]
-            tr = [mcr._frames(v, lo, hi) for v in (st.t50rise or st.locs)]
+            tr = [np.minimum(mcr._frames(v, lo, hi), L - 1) for v in (st.t50rise or st.locs)]
             N = len(tr)
             q, e, found = pg.participation(tr, L)
-            rate = sum(map(len, tr)) / N / (L * mcr.DT / 60)       # events per min per ROI
+            T = imaged_seconds(sp, lo, hi)
+            rate = sum(map(len, tr)) / N / (T / 60)                 # events per min per ROI
             bg = max(rate - (e * q if found else 0.0), 1e-3)        # λk/N per min = e·q
-            out.append(dict(slice=sl.slice_id, stream=s, N=N, T=L * mcr.DT, trains=tr, L=L,
+            out.append(dict(slice=sl.slice_id, stream=s, N=N, T=T, trains=tr, L=L,
                             bg=bg, q=q, e=e, found=found))
     return out
 
@@ -94,26 +107,56 @@ def excerpt(tr, L):
     return [t[(t >= a) & (t < a + n)] - a for t in tr], a * mcr.DT
 
 
-def nudges(ax, marks, i, ms):
+GAP_PT = 3.0   # clear space between two circles, and between a circle and another's +
+
+
+def nudges(ax, marks, i, ms, fixed=()):
     """Offsets in points that keep two lettered circles from covering each other.
 
-    Any two circles closer than one diameter are pushed apart along the line between them, each
-    by half the shortfall, so a letter can sit up to about half a circle from its true place
-    (Tony, 2026-12-04: "nudge C and E apart for clarity")."""
+    Any two circles closer than one diameter plus ``GAP_PT`` are pushed apart along the line
+    between them, each by half the shortfall, so a letter can sit up to about half a circle from
+    its true place (Tony, 2026-12-04: "nudge C and E apart for clarity"). Repeated until no two
+    overlap, since pushing one pair apart can close another (murderboard 2026-12-09, round 3).
+    The gap was 1 pt until round 5 (role 10: circles still read as touching). ``fixed``:
+    [(owner, x, y)] in data units, a planted + that stays at its true value; any circle but its
+    owner's is pushed off it (round 5, role 10: F's + sat on I's circle in Figure 3 E). Until
+    round 6 the + moved with its owner's circle, which drew I's planted 0 below zero (roles 3, 4,
+    8, 10). No circle is pushed below the zero line, or below where its own value puts it."""
     fig = ax.figure
     fig.canvas.draw()
     per_pt = fig.dpi / 72
     xy = ax.transData.transform([(m[1], m[i]) for m in marks]) / per_pt   # points
+    pins = [(o, ax.transData.transform((x, y)) / per_pt) for o, x, y in fixed]
+    y0 = ax.transData.transform((1, 0))[1] / per_pt if ax.get_yscale() == "linear" else -np.inf
+    floor = np.minimum(xy[:, 1], y0 + ms / 2)            # lowest a circle's centre may go
     off = np.zeros_like(xy)
-    for a in range(len(xy)):
-        for b in range(a + 1, len(xy)):
-            d = xy[b] - xy[a]
-            dist = float(np.hypot(*d))
-            if dist < ms:
-                u = d / dist if dist > 0 else np.array([1.0, 0.0])
-                push = (ms - dist) / 2 + 0.5
-                off[a] -= u * push
-                off[b] += u * push
+    for _ in range(400):
+        moved = False
+        for a in range(len(xy)):
+            for b in range(a + 1, len(xy)):
+                d = (xy[b] + off[b]) - (xy[a] + off[a])
+                dist = float(np.hypot(*d))
+                if dist < ms + GAP_PT:
+                    u = d / dist if dist > 0 else np.array([1.0, 0.0])
+                    push = (ms + GAP_PT - dist) / 2 + 0.25
+                    off[a] -= u * push
+                    off[b] += u * push
+                    moved = True
+            for owner, p in pins:
+                if owner == a:
+                    continue
+                d = (xy[a] + off[a]) - p                  # a + stays at its true value
+                dist = float(np.hypot(*d))
+                if dist < ms / 2 + 5.0:
+                    u = d / dist if dist > 0 else np.array([0.0, 1.0])
+                    off[a] += u * (ms / 2 + 5.0 - dist + 0.25)
+                    moved = True
+        low = xy[:, 1] + off[:, 1] < floor - 1e-6
+        if low.any():
+            off[low, 1] = floor[low] - xy[low, 1]
+            moved = True
+        if not moved:
+            break
     return [tuple(o) for o in off]
 
 
@@ -174,7 +217,7 @@ def draw(path: Path, recs, picks, name):
         lag.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
         lag.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
         lag.set_xticks([-3, 0, 3], ["−3", "0", "3"])
-        lag.set_ylabel("intervals\nper 0.1 s bin")
+        lag.set_ylabel("event pairs\nper 0.1 s bin")
         lag.set_xlabel("interval between events in two ROIs (s)")
         for a in (raster, lag):
             a.spines[["top", "right"]].set_visible(False)
@@ -211,7 +254,15 @@ def page_figure():
         print(f"{pg.LETTERS[3 * row + c]}: {r['slice']} {r['stream']}, {r['N']} ROIs, "
               f"{r['T'] / 60:.1f} min; background {r['bg']:.2f}, share {r['q']:.2f}, events per "
               f"min {r['e']:.2f}; raster from {t0:.0f} s", file=sys.stderr)
-    return pg.page_grid(cells, [(r["bg"], r["q"], r["e"]) for r in recs], marks, nudge=nudges)
+    labels = {rc: f"ROI, {r['stream']}" for rc, r in picks.items()}
+    return pg.page_grid(cells, [(r["bg"], r["q"], r["e"]) for r in recs], marks, nudge=nudges,
+                        col_labels=REAL_COLS, row_labels=REAL_ROWS, roi_labels=labels)
+
+
+# The rule that picked each place, as axis labels (the redesign, 2026-12-09)
+REAL_COLS = ("background:\nlowest third", "background:\nmiddle third",
+             "background:\nhighest third")
+REAL_ROWS = ("highest share", "share nearest\nthe median", "lowest share")
 
 
 def main(argv=None) -> int:

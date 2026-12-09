@@ -42,8 +42,8 @@ import make_lag_explainer as ex
 import measure_coordination_rates as mcr
 
 LAG_SHOWN = 30     # frames: the correlograms run to ±3 s
-WINDOW_SEC = 1.0
-N_SURR = 20
+WINDOW_SEC = mcr.PRIMARY_W        # production's, not a copy (murderboard 2026-12-09)
+N_SURR = mcr.N_SURR
 # (grid row, grid column): background per min per ROI, events in the 60 s, members, jitter SD (s)
 CELLS = {
     (0, 0): (0.2, 1, 40, 0.131),
@@ -133,7 +133,7 @@ def draw(path: Path):
         lag.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
         lag.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
         lag.set_xticks([-3, 0, 3], ["−3", "0", "3"])
-        lag.set_ylabel("intervals\nper 0.1 s bin")
+        lag.set_ylabel("event pairs\nper 0.1 s bin")
         lag.set_xlabel("interval between events in two ROIs (s)")
         for a in (raster, lag):
             a.spines[["top", "right"]].set_visible(False)
@@ -157,10 +157,9 @@ PAGE_SLIDES = ("ABC", "DEF", "GHI")   # a grid row per slide
 LETTERS = "ABCDEFGHI"                  # reading order; the centre plot is E
 
 
-def correlogram(ax, trains, L):
-    """Intervals between events in two different ROIs per 0.1 s bin to ±3 s (black), and what
-    each ROI's event count alone predicts (dashed). Mirrored: every signed lag counts ordered ROI
-    pairs, so ``pairs()``'s halved lag 0 is doubled back."""
+def correlogram_counts(trains, L):
+    """(observed, chance, bin edges in s) of the mirrored correlogram: every signed lag counts
+    ordered ROI pairs, so ``pairs()``'s halved lag 0 is doubled back."""
     import measure_jitter_correlogram as mjc
 
     obs, exp = (np.asarray(v, float)[:LAG_SHOWN + 1] for v in mjc.pairs(trains, L, LAG_SHOWN))
@@ -168,43 +167,81 @@ def correlogram(ax, trains, L):
     exp[0] *= 2
     o2, e2 = (np.concatenate([v[LAG_SHOWN:0:-1], v]) for v in (obs, exp))
     edges = (np.arange(2 * LAG_SHOWN + 2) - LAG_SHOWN - 0.5) * mjc.DT
+    return o2, e2, edges
+
+
+OVERLAY = "#e07b00"    # a second correlogram drawn over the first (Figure 5's twin and recording)
+
+
+def correlogram(ax, trains, L, ymax=None, overlay=None):
+    """Intervals between events in two different ROIs per 0.1 s bin to ±3 s (black), and what
+    each ROI's event count alone predicts (dashed). ``overlay``: another correlogram's observed
+    counts, drawn over this one as a line (the redesign of Figure 5, 2026-12-09); ``ymax`` sets a
+    y scale shared with it."""
+    o2, e2, edges = correlogram_counts(trains, L)
     ax.stairs(o2, edges, baseline=0, fill=True, color="k")
     ax.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
-    ax.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
+    if overlay is not None:
+        ax.stairs(overlay, edges, baseline=None, color=OVERLAY, lw=1.3, zorder=4)
+    top = ymax if ymax is not None else max(o2.max(), e2.max(), 1) * 1.1
+    ax.set(xlim=(edges[0], edges[-1]), ylim=(0, top))
     ax.set_xticks([-3, 0, 3], ["−3s", "0", "3s"])
     ax.yaxis.set_major_locator(__import__("matplotlib").ticker.MaxNLocator(2, integer=True))
-    ax.set_ylabel("intervals\nper 0.1 s")
+    ax.set_ylabel("event pairs\nper 0.1 s")
 
 
-def page_grid(cells, grey, marks, nudge=None):
+def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, planted=None,
+              roi_labels=None):
     """The grid at the journal page's width (``page_style``), shared by the simulated and the
     real figure. ``cells``: {(row, col): (shown trains, seconds shown, all trains, L)};
     ``grey``: [(background, share, events per min)] for the centre; ``marks``: {(row, col):
-    (background, share, events per min)}; ``nudge(ax, marks, i, ms)`` keeps circles apart."""
+    (background, share, events per min)}; ``nudge(ax, marks, i, ms)`` keeps circles apart.
+
+    The redesign of 2026-12-09 (Tony: *"Run the full redesign"*, keeping his rule that a figure
+    carries no text but axis labels) says what the rows and columns are where a reader looks:
+    ``col_labels`` are the top row's x-axis labels, drawn above it, and ``row_labels`` go in the
+    left column's y-axis labels. ``planted``: {(row, col): (share, events per min)}, drawn in the
+    centre as a small + joined to its lettered circle by a line, so what the estimate reads can be
+    seen against what was planted. ``roi_labels``: {(row, col): y label} for a raster, in place
+    of "ROI"."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import matplotlib.patheffects as patheffects
     import matplotlib.transforms as mtransforms
 
     import measure_jitter_correlogram as mjc
     import page_style as ps
 
     ps.setup()
-    fig = plt.figure(figsize=(ps.PAGE_W, 8.8), layout="constrained")
+    fig = plt.figure(figsize=(ps.PAGE_W, 9.4), layout="constrained")
     fig.get_layout_engine().set(h_pad=0.05, w_pad=0.03, hspace=0.08, wspace=0.06)
     gs = fig.add_gridspec(3, 3, height_ratios=[1, 1.3, 1], width_ratios=[1, 1.3, 1])
     for (row, col), (shown, sec, trains, L) in sorted(cells.items()):
         letter = LETTERS[3 * row + col]
         sub = gs[row, col].subgridspec(2, 1, height_ratios=[1.5, 1], hspace=0.05)
         raster, lag = sub.subplots()
+        lag.set_box_aspect(0.75)        # narrower than the raster, centred under it
         for i, v in enumerate(shown):
             raster.vlines(v * mjc.DT, i + 0.6, i + 1.4, color="k", lw=0.6)
         raster.set(xlim=(0, sec), ylim=(0.2, len(shown) + 0.8), yticks=[1, len(shown)])
         raster.set_xticks([0, sec / 2, sec], ["0s", f"{sec / 2:.0f}s", "1m"])
-        raster.set_ylabel("ROI")
+        ylab = (roi_labels or {}).get((row, col), "ROI")
+        if row_labels and col == 0:
+            ylab = f"{row_labels[row]}\n{ylab}"
+        raster.set_ylabel(ylab)
+        # every raster names its time axis (murderboard 2026-12-09, round 4, role 10); the
+        # column title, an axis label too, moves to an empty axis on top
+        raster.set_xlabel("time")
+        if col_labels and row == 0:
+            top = raster.secondary_xaxis("top")
+            top.set_xticks([])
+            top.spines["top"].set_visible(False)
+            top.set_xlabel(col_labels[col])
         correlogram(lag, trains, L)
-        ps.letter(raster, letter, x=-0.22, y=1.1)
+        lag.set_xlabel("lag between ROIs")
+        ps.letter(raster, letter, x=-0.22, y=1.17)   # clear of a one-line y label (round 6, role 10)
         ps.tag(letter, raster, lag)
     top, bot = gs[1, 1].subgridspec(2, 1, height_ratios=[1.2, 1], hspace=0.05).subplots(
         sharex=True)
@@ -212,26 +249,52 @@ def page_grid(cells, grey, marks, nudge=None):
         top.plot(b, q, "o", color="#b5b5b5", ms=4.5, mec="white", mew=0.4, zorder=2)
         bot.plot(b, e, "o", color="#b5b5b5", ms=4.5, mec="white", mew=0.4, zorder=2)
     top.set_xscale("log")
-    top.set(xlim=(0.1, 10), ylim=(-0.03, 1.05), yticks=[0, 0.5, 1])
+    # headroom so a lettered circle at 0 or 1 clears the axes (murderboard 2026-12-09)
+    top.set(xlim=(0.1, 10), ylim=(-0.14, 1.14), yticks=[0, 0.5, 1])
     top.set_ylabel("share of ROIs")
     bot.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
     bot.set_xticks([], minor=True)
-    bot.set_xlabel("background\n(per min per ROI)")
-    bot.set_ylabel("events\nper min")
-    ymax = max([6.0] + [m[2] * 1.15 for m in marks.values()] + [g[2] * 1.05 for g in grey])
-    bot.set_ylim(-0.03 * ymax, ymax)
+    bot.set_xlabel("background (events\nper min per ROI)")
+    bot.set_ylabel("coordinated\nevents per min")
+    ymax = max([6.0] + [m[2] * 1.15 for m in marks.values()] + [g[2] * 1.05 for g in grey]
+               + [p[1] * 1.15 for p in (planted or {}).values()])
+    bot.set_ylim(-0.14 * ymax, ymax * 1.08)
     ps.letter(top, "E", x=-0.3, y=1.06)
     ps.tag("E", top, bot)
     ms = 14
-    pts = [(LETTERS[3 * r + c], *v) for (r, c), v in sorted(marks.items())]
+    keys = sorted(marks)
+    pts = [(LETTERS[3 * r + c], *marks[(r, c)]) for r, c in keys]
     for ax, i in ((top, 2), (bot, 3)):
-        offs = nudge(ax, pts, i, ms) if nudge else [(0, 0)] * len(pts)
+        pins = [(j, marks[key][0], planted[key][i - 2]) for j, key in enumerate(keys)
+                if key in (planted or {})]
+        offs = nudge(ax, pts, i, ms, pins) if nudge else [(0, 0)] * len(pts)
+        # A planted + and its line sit at their true values; only the circles are pushed aside,
+        # and a pushed circle gets a thin leader back to its true value (murderboard 2026-12-09,
+        # round 6, roles 3, 4, 8, 10: a + that moved with its circle drew I's planted 0 below 0).
+        for key in keys:
+            if key not in (planted or {}):
+                continue
+            x, my = marks[key][0], marks[key][i - 1]
+            py = planted[key][i - 2]
+            ax.plot([x, x], [py, my], color="k", lw=0.8, zorder=3, clip_on=False)
+            # the + is drawn over every circle, so no + can hide under another minute's circle
+            # (round 3: F's + lay under I's); dark gray, so a + crossing a circle does not read
+            # as part of its letter (round 4, role 10: "I" read as a dagger)
+            ax.plot(x, py, "+", color="#666", ms=8, mew=1.4, zorder=7, clip_on=False)
+        for p, (dx, dy) in zip(pts, offs):
+            if np.hypot(dx, dy) > 2:
+                ax.annotate("", xy=(p[1], p[i]), xytext=(dx, dy), textcoords="offset points",
+                            arrowprops=dict(arrowstyle="-", lw=0.6, color="k", shrinkA=ms / 2,
+                                            shrinkB=0), zorder=4, annotation_clip=False)
         for p, (dx, dy) in zip(pts, offs):
             at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
             ax.plot(p[1], p[i], "o", mfc="white", mec="k", mew=1.0, ms=ms, zorder=5,
                     clip_on=False, transform=at)
-            ax.text(p[1], p[i], p[0], ha="center", va="center", fontweight="bold", zorder=6,
-                    clip_on=False, transform=at)
+            # the letter sits over the +, haloed in white, so a + crossing a circle never
+            # strikes through its letter
+            ax.text(p[1], p[i], p[0], ha="center", va="center", fontweight="bold", zorder=8,
+                    clip_on=False, transform=at,
+                    path_effects=[patheffects.withStroke(linewidth=2.5, foreground="white")])
     return fig
 
 
@@ -245,7 +308,7 @@ def page_figure():
     except SystemExit as stop:
         print(f"recordings not drawn: {stop}", file=sys.stderr)
         grey = []
-    cells, marks = {}, {}
+    cells, marks, planted = {}, {}, {}
     for k, ((r, c), (bg, m, p, j)) in enumerate(sorted(CELLS.items()), 1):
         tr, n_bg, L = ex.simulate(bg, p, j, times_for(m), np.random.RandomState(ex.SEED + 97 * k))
         q, e, found = participation(tr, L, seed=k)
@@ -255,9 +318,17 @@ def page_figure():
               file=sys.stderr)
         cells[(r, c)] = (tr, ex.T_SEC, tr, L)
         marks[(r, c)] = (x, q, e)
+        planted[(r, c)] = (p / ex.N_ROI if m else 0.0, m / (ex.T_SEC / 60))
     print(f"centre: {len(grey)} recordings and streams, "
           f"{sum(1 for g in grey if g[1] == 0)} with none found", file=sys.stderr)
-    return page_grid(cells, grey, marks, nudge=pgr.nudges)
+    return page_grid(cells, grey, marks, nudge=pgr.nudges, col_labels=SIM_COLS,
+                     row_labels=SIM_ROWS, planted=planted)
+
+
+# What the rows and columns hold, as axis labels (the redesign, 2026-12-09)
+SIM_COLS = ("background 0.2\nper min per ROI", "background 1\nper min per ROI",
+            "background 5\nper min per ROI")
+SIM_ROWS = ("1 coordinated\nevent, 40 ROIs", "3 coordinated\nevents, 14 ROIs", "none planted")
 
 
 def main(argv=None) -> int:

@@ -44,19 +44,35 @@ SEED = 20261204
 MIN_SEP_SEC = 2.0     # the event definition's 2 s: planted events no closer than that
 
 
-def measure(trains, L):
+def measure(trains, L, T=None):
+    """The four measures. ``T``: the imaged seconds, when ``L`` holds pads (a spliced recording);
+    the rate is per imaged second, as production's (``measure_coordination_rates.measure``)."""
     q, e, found = pg.participation(trains, L)
     N = len(trains)
-    rate = sum(map(len, trains)) / N / (L * mcr.DT / 60)
+    rate = sum(map(len, trains)) / N / ((T if T else L * mcr.DT) / 60)
     obs, exp = mjc.pairs(trains, L)
     return dict(q=q, e=e, found=found, bg=max(rate - e * q, 1e-3), w=mjc.hwhm(obs, exp))
 
 
-def rate_shape(trains):
-    """Gamma shape of the per-ROI rate, by moments net of Poisson noise; None if not over-dispersed."""
+def rate_shape(trains, m=None, T=None):
+    """Gamma shape of the per-ROI background rate, by moments; None if not over-dispersed.
+
+    The twin applies the shape to its background only, so it is fitted to the background
+    (murderboard 2026-12-09, role 6). A ROI's count n is its background B (Poisson, at a
+    Gamma-distributed rate) plus its share of coordinated events C (binomial: each of n_ev events
+    joins a share q of the ROIs). Then var(n) − mean(n) = var(rate × T) − n_ev q², so the
+    background's spread is var(n) − mean(n) + n_ev q² around a mean of bg × T. Fitted to all
+    events instead, as before, the shape came out several times too large wherever coordinated
+    events are a large part of the count. ``m``: the recording's measures (bg, q, e, per min);
+    ``T``: its duration in s. Without them, the old fit to all events."""
     n = np.array([len(t) for t in trains], float)
     extra = n.var() - n.mean()
-    return float(n.mean() ** 2 / extra) if extra > 0 else None
+    mean = n.mean()
+    if m is not None and T is not None:
+        n_ev = m["e"] * T / 60
+        extra += n_ev * m["q"] ** 2
+        mean = m["bg"] * T / 60
+    return float(mean ** 2 / extra) if extra > 0 and mean > 0 else None
 
 
 def simulate(p, N, T, shape, seed=SEED):
@@ -75,8 +91,8 @@ def simulate(p, N, T, shape, seed=SEED):
 def fit(real):
     """Settings whose twin measures like ``real``; the twin, its ground truth, and the history."""
     N, T, L = real["N"], real["T"], real["L"]
-    want = measure(real["trains"], L)
-    shape = rate_shape(real["trains"])
+    want = measure(real["trains"], L, T)
+    shape = rate_shape(real["trains"], want, T)
     # HWHM of the pair-lag peak is about 1.665 sigma for Gaussian jitter; a start, then corrected
     p = dict(bg=want["bg"], q=want["q"], e=want["e"],
              sigma=want["w"] / 1.665 if np.isfinite(want["w"]) else 0.2)
@@ -118,7 +134,7 @@ def draw(path, rows):
         ax.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
         ax.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
         ax.set_xticks([-3, 0, 3], ["−3", "0", "3"])
-        ax.set_ylabel("intervals\nper 0.1 s bin")
+        ax.set_ylabel("event pairs\nper 0.1 s bin")
         ax.set_xlabel("interval between events in two ROIs (s)")
 
     def raster(ax, tr, L, N):
@@ -205,9 +221,15 @@ def page_figure():
     recs = gr.survey()
     picks = {pg.LETTERS[3 * r + c]: rec for (r, c), rec in gr.choose(recs).items()}
     ps.setup()
-    fig = plt.figure(figsize=(ps.PAGE_W, 6.6), layout="constrained")
-    fig.get_layout_engine().set(h_pad=0.05, w_pad=0.03, hspace=0.08, wspace=0.05)
-    gs = fig.add_gridspec(3, 4, height_ratios=[1, 1, 0.95], width_ratios=[1.15, 1, 2.0, 1])
+    # Redesign, 2026-12-09: taller, so C is not squeezed and the page is not two-thirds empty;
+    # each correlogram carries the other's as a line, on one y scale, so the match at the peak
+    # and the mismatch in the shoulders show at once.
+    fig = plt.figure(figsize=(ps.PAGE_W, 7.8), layout="constrained")
+    # rect stops short of the right edge: the last column's "lag between ROIs" is wider than
+    # its axes and constrained layout alone let it run 6 px off the page
+    fig.get_layout_engine().set(h_pad=0.05, w_pad=0.03, hspace=0.08, wspace=0.05,
+                                rect=(0, 0, 0.985, 1))
+    gs = fig.add_gridspec(3, 4, height_ratios=[1, 1, 1.25], width_ratios=[1.15, 1, 2.0, 1])
     pts = []
 
     def raster(ax, tr, L, N):
@@ -217,6 +239,7 @@ def page_figure():
         ax.set(xlim=(0, gr.SHOW_SEC), ylim=(0.2, N + 0.8), yticks=[1, N])
         ax.set_xticks([0, 30, 60], ["0s", "30s", "1m"])
         ax.set_ylabel("ROI")
+        ax.set_xlabel("time")
         return t0
 
     for i, (name, place) in enumerate(zip("AB", PAGE_EXAMPLES)):
@@ -230,7 +253,11 @@ def page_figure():
         ax_r = fig.add_subplot(gs[i, 0])
         raster(ax_r, real["trains"], real["L"], real["N"])
         cr = fig.add_subplot(gs[i, 1])
-        pg.correlogram(cr, real["trains"], real["L"])
+        o_real = pg.correlogram_counts(real["trains"], real["L"])
+        o_twin = pg.correlogram_counts(tr, Ls)
+        ymax = max(o_real[0].max(), o_twin[0].max(), 1) * 1.1
+        pg.correlogram(cr, real["trains"], real["L"], ymax=ymax, overlay=o_twin[0])
+        cr.set_xlabel("lag between ROIs")
         lane, ax_t = gs[i, 2].subgridspec(2, 1, height_ratios=[0.14, 1], hspace=0.02).subplots(
             sharex=True)
         t0 = raster(ax_t, tr, Ls, real["N"])
@@ -242,7 +269,8 @@ def page_figure():
         lane.tick_params(labelbottom=False, bottom=False)
         lane.spines[["left", "bottom"]].set_visible(False)
         ct = fig.add_subplot(gs[i, 3])
-        pg.correlogram(ct, tr, Ls)
+        pg.correlogram(ct, tr, Ls, ymax=ymax)
+        ct.set_xlabel("lag between ROIs")
         ps.letter(ax_r, name, x=-0.2, y=1.04)
         ps.letter(lane, name + "′", x=-0.2, y=1.0)
         ps.tag(name, ax_r, cr)
@@ -251,22 +279,27 @@ def page_figure():
 
     bottom = gs[2, :].subgridspec(1, 2, wspace=0.15).subplots()
     for j, (ax, key, label, lim) in enumerate(zip(bottom, ("q", "e"), (
-            "share of ROIs", "events per min"), ((0, 1.05), None))):
+            "share of ROIs", "coordinated events per min"), ((0, 1.05), None))):
         ax.set_xscale("log")
         ax.set_xlim(0.1, 10)
         ax.set_ylim(*(lim if lim else (0, max(m["e"] for _, m in pts) * 1.25)))
-        marks = [(letter, m["bg"], m[key]) for letter, m in pts]
-        for (letter, x, y), (dx, dy) in zip(marks, gr.nudges(ax, marks, 2, 17)):
+        marks = [(letter, m["bg"], m[key]) for letter, m in pts if not letter.endswith("′")]
+        twins = [(m["bg"], m[key]) for letter, m in pts if letter.endswith("′")]
+        # a circle pushed aside takes its twin's dot with it, so the dot's place in the circle
+        # is still the twin's difference from its recording
+        for (letter, x, y), (tx, ty), (dx, dy) in zip(marks, twins,
+                                                       gr.nudges(ax, marks, 2, 17)):
             at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
-            twin = letter.endswith("′")
-            ax.plot(x, y, "o", mfc="#ddd" if twin else "white", mec="k", mew=1.0, ms=17,
+            ax.plot(x, y, "o", mfc="white", mec="k", mew=1.0, ms=17,
                     clip_on=False, zorder=5, transform=at)
             ax.text(x, y, letter, ha="center", va="center", fontweight="bold", zorder=6,
                     clip_on=False, transform=at)
+            ax.plot(tx, ty, "o", mfc="none", mec=pg.OVERLAY, mew=1.8, ms=21, clip_on=False,
+                    zorder=5.5, transform=at)   # a halo round the circle, under the letter
         ax.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
         ax.set_xticks([], minor=True)
         ax.set_ylabel(label)
-        ax.set_xlabel("background (per min per ROI)")
+        ax.set_xlabel("background (events per min per ROI)")
     ps.letter(bottom[0], "C", x=-0.12, y=1.02)
     ps.tag("C", *bottom)
     return fig

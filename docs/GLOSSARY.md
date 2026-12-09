@@ -13,7 +13,9 @@ Two independent axes. Each gets ONE word; the words do not overlap.
 Canonical stores carry exactly `fast` and `slow`; foreign data may carry one
 stream or several under any names (`Slice.streams` is the iteration
 surface). Use "stream", "per-stream". **RETIRED:** "modality"/"multimodal" —
-they collide with the detector axis (inherited ban).
+they collide with the detector axis (inherited ban). The **combined** stream is the
+fast and slow events of each ROI taken together, analyzed as a third stream (the
+explainer figures, Figures 3 to 6, use all three).
 
 **AXIS 2 — DETECTOR (the algorithm):** which coordination detection method,
 always by proper name:
@@ -422,6 +424,22 @@ load-bearing terms with no glossary entry.
   of real baseline rates. The code's word is *regime*. Not the elevated-rate test.
   Every test below runs at one background or both; the tests are never named *quiet*
   or *busy* themselves, so that "the quiet background" always means this.
+- **background** (coordination measures; the explainer figures,
+  `learned/runs/2026-12-04-measures-explainer/`) — events per min per ROI **not** in a
+  coordinated event: all events per min per ROI less coordinated events per min × share of
+  ROIs. Measured on a recording, set on a simulation. Same idea as the bench's sense above,
+  a different number and unit; say which.
+- **twin** (of a recording; the explainer figures, Figure 5) — a simulated recording fitted to
+  measure like one real recording on the four coordination measures, so that its planted
+  coordinated events give that recording a ground truth. Not the configuration **twin** of
+  the learned-net section.
+- **shuffled copy** (the explainer figures; code: `circular_shift`) — a surrogate in which each
+  ROI's whole event train is moved in time, circularly, by its own offset, the offsets spread
+  at least 2 s apart, so they span about 2 s × the number of ROIs. Keeps each ROI's events and
+  their intervals; removes alignment between ROIs. Moving whole trains in time as a chance
+  control goes back to Perkel, Gerstein & Moore (1967); on calcium imaging, Mao et al. (2001)
+  shifted each cell's whole train circularly to test coactivation. Cossart, Aronov & Yuste
+  (2003) reshuffled each cell's intervals, a different surrogate.
 - **no-coordination test** (formerly *empty recording*, *null recording*; code:
   `make_null_recording`, `null_quiet`, `quiet_per_hour`) — a whole bench recording whose
   cells produce events independently at the background rate, with nothing coordinated
@@ -479,7 +497,10 @@ load-bearing terms with no glossary entry.
     ***J***, the surrogate's jitter radius below (± 20 s for the event floor's null), which is
     how far a surrogate moves an onset, not a property of the data.
   - **participation** — the share of a recording's ROIs that take part in one coordinated
-    event (0.20 fast, 0.38 slow, 0.25 combined at the bench's middle level).
+    event (0.20 fast, 0.38 slow, 0.25 combined at the bench's middle level). The explainer
+    figures call the estimate of it **share of ROIs** (k ÷ number of ROIs, from 3 × excess
+    triples ÷ excess pairs = k − 2); it is not "share of ROIs lit", which counts ROIs with an
+    onset in one bin.
 - **participant floor** — the recruitment level below which a detector stops
   finding events. Reported as recall broken down by participation fraction.
 - **event floor** (ADR-0008; code: `bugarach.event_floor`, `bench.recording_floor`) — a
@@ -589,7 +610,13 @@ Added 2026-09-10, when that plan's review found them used undefined.
   together without any two onsets being aligned. Distinct from a **coordinated event**,
   where onsets align within a fraction of a second.
 - **drift** — shared modulation over a minute or more. Whether it is coordination,
-  background or a producer question is an open decision.
+  background or a producer question is an open decision. In the explainer figures (Figure 6)
+  drift is *measured* as the coefficient of variation of the rate of all events in 2 min bins,
+  leaving out time not imaged — a measure of the rate's change over time, not of whether the
+  ROIs change together — and it is the fifth parameter a simulation copies (Tony, 2026-12-08:
+  *"four, plus drift (new) for simulating coordination"*). There, a shared change slower than
+  the shuffled copies' offsets is subtracted with them, and a faster one counts as
+  coordination (Tony, 2026-12-09: *"Yes, caption it"*).
 - **excess coincidence** — onset pairs between distinct ROIs at a given lag *ℓ* (not τ,
   which is the dead time above), pooled over
   ROI pairs and recordings, divided by the count expected if each pair's onsets fell
@@ -611,7 +638,11 @@ Added 2026-09-10, when that plan's review found them used undefined.
   lit ROIs responds to. Schluter's (1984) variance ratio; it grows with the number of
   ROIs for the same pairwise correlation.
 - **circular shift** — each ROI's whole train slid by its own lag, wrapping around the
-  window: removes every relation between ROIs at every timescale. The assessor's null.
+  window: removes the relations between ROIs at timescales shorter than the lags. With lags
+  drawn independently over the whole window, as here, that is nearly every timescale; with
+  lags spread only about 2 s × the number of ROIs, as in the coordination estimator's
+  **shuffled copy**, a shared change slower than that span survives into the copy (see
+  **drift**). The assessor's null.
 - **block control** — the circular shift done inside each fixed block (2 minutes on the
   slow co-modulation page) separately. Keeps every ROI's count per block, so it keeps
   shared change in block counts **from any source, events included**. In the code,
