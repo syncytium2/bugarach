@@ -205,9 +205,12 @@ def page_figure():
     recs = gr.survey()
     picks = {pg.LETTERS[3 * r + c]: rec for (r, c), rec in gr.choose(recs).items()}
     ps.setup()
-    fig = plt.figure(figsize=(ps.PAGE_W, 6.6), layout="constrained")
+    # Redesign, 2026-12-09: taller, so C is not squeezed and the page is not two-thirds empty;
+    # each correlogram carries the other's as a line, on one y scale, so the match at the peak
+    # and the mismatch in the shoulders show at once.
+    fig = plt.figure(figsize=(ps.PAGE_W, 7.8), layout="constrained")
     fig.get_layout_engine().set(h_pad=0.05, w_pad=0.03, hspace=0.08, wspace=0.05)
-    gs = fig.add_gridspec(3, 4, height_ratios=[1, 1, 0.95], width_ratios=[1.15, 1, 2.0, 1])
+    gs = fig.add_gridspec(3, 4, height_ratios=[1, 1, 1.25], width_ratios=[1.15, 1, 2.0, 1])
     pts = []
 
     def raster(ax, tr, L, N):
@@ -230,7 +233,10 @@ def page_figure():
         ax_r = fig.add_subplot(gs[i, 0])
         raster(ax_r, real["trains"], real["L"], real["N"])
         cr = fig.add_subplot(gs[i, 1])
-        pg.correlogram(cr, real["trains"], real["L"])
+        o_real = pg.correlogram_counts(real["trains"], real["L"])
+        o_twin = pg.correlogram_counts(tr, Ls)
+        ymax = max(o_real[0].max(), o_twin[0].max(), 1) * 1.1
+        pg.correlogram(cr, real["trains"], real["L"], ymax=ymax, overlay=o_twin[0])
         lane, ax_t = gs[i, 2].subgridspec(2, 1, height_ratios=[0.14, 1], hspace=0.02).subplots(
             sharex=True)
         t0 = raster(ax_t, tr, Ls, real["N"])
@@ -242,7 +248,7 @@ def page_figure():
         lane.tick_params(labelbottom=False, bottom=False)
         lane.spines[["left", "bottom"]].set_visible(False)
         ct = fig.add_subplot(gs[i, 3])
-        pg.correlogram(ct, tr, Ls)
+        pg.correlogram(ct, tr, Ls, ymax=ymax, overlay=o_real[0])
         ps.letter(ax_r, name, x=-0.2, y=1.04)
         ps.letter(lane, name + "′", x=-0.2, y=1.0)
         ps.tag(name, ax_r, cr)
@@ -251,11 +257,13 @@ def page_figure():
 
     bottom = gs[2, :].subgridspec(1, 2, wspace=0.15).subplots()
     for j, (ax, key, label, lim) in enumerate(zip(bottom, ("q", "e"), (
-            "share of ROIs", "events per min"), ((0, 1.05), None))):
+            "share of ROIs", "coordinated events per min"), ((0, 1.05), None))):
         ax.set_xscale("log")
         ax.set_xlim(0.1, 10)
         ax.set_ylim(*(lim if lim else (0, max(m["e"] for _, m in pts) * 1.25)))
         marks = [(letter, m["bg"], m[key]) for letter, m in pts]
+        for (_, x0, y0), (_, x1, y1) in zip(marks[0::2], marks[1::2]):   # recording to its twin
+            ax.plot([x0, x1], [y0, y1], color="k", lw=0.9, zorder=3)
         for (letter, x, y), (dx, dy) in zip(marks, gr.nudges(ax, marks, 2, 17)):
             at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
             twin = letter.endswith("′")

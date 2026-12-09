@@ -131,6 +131,11 @@ def draw(path: Path):
 PAGE_SLIDES = ("A", "B", "C", "D")   # a row, one simulated minute, per slide
 
 
+# What each row plants, as the raster's y-axis label (redesign, 2026-12-09: no text on a figure
+# but axis labels, so the row's identity goes where the house rules put identity).
+ROW_LABELS = ("none planted", "1 event, 20 ROIs", "1 event, 23 ROIs", "8 events, 40 ROIs")
+
+
 def page_figure():
     """The same four minutes at the journal page's width (``page_style``): 10 pt Arial and up,
     short labels, the rest in the legend. Each row is a panel. Returns the figure."""
@@ -159,7 +164,7 @@ def page_figure():
         for r, v in enumerate(trains):
             raster.vlines(v * mjc.DT, r + 0.6, r + 1.4, color="k", lw=0.6)
         raster.set(xlim=(0, T_SEC), ylim=(0.2, N_ROI + 0.8), yticks=[1, N_ROI])
-        raster.set_ylabel("ROI")
+        raster.set_ylabel(f"{ROW_LABELS[i]}\nROI")
         two = np.concatenate([x[LAG_SHOWN:0:-1], x[:LAG_SHOWN + 1]])
         edges = (np.arange(2 * LAG_SHOWN + 2) - LAG_SHOWN - 0.5) * mjc.DT
         top = max(two.max() * 1.08, 20.0)

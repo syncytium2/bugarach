@@ -157,10 +157,9 @@ PAGE_SLIDES = ("ABC", "DEF", "GHI")   # a grid row per slide
 LETTERS = "ABCDEFGHI"                  # reading order; the centre plot is E
 
 
-def correlogram(ax, trains, L):
-    """Intervals between events in two different ROIs per 0.1 s bin to ±3 s (black), and what
-    each ROI's event count alone predicts (dashed). Mirrored: every signed lag counts ordered ROI
-    pairs, so ``pairs()``'s halved lag 0 is doubled back."""
+def correlogram_counts(trains, L):
+    """(observed, chance, bin edges in s) of the mirrored correlogram: every signed lag counts
+    ordered ROI pairs, so ``pairs()``'s halved lag 0 is doubled back."""
     import measure_jitter_correlogram as mjc
 
     obs, exp = (np.asarray(v, float)[:LAG_SHOWN + 1] for v in mjc.pairs(trains, L, LAG_SHOWN))
@@ -168,19 +167,43 @@ def correlogram(ax, trains, L):
     exp[0] *= 2
     o2, e2 = (np.concatenate([v[LAG_SHOWN:0:-1], v]) for v in (obs, exp))
     edges = (np.arange(2 * LAG_SHOWN + 2) - LAG_SHOWN - 0.5) * mjc.DT
+    return o2, e2, edges
+
+
+OVERLAY = "#e07b00"    # a second correlogram drawn over the first (Figure 5's twin and recording)
+
+
+def correlogram(ax, trains, L, ymax=None, overlay=None):
+    """Intervals between events in two different ROIs per 0.1 s bin to ±3 s (black), and what
+    each ROI's event count alone predicts (dashed). ``overlay``: another correlogram's observed
+    counts, drawn over this one as a line (the redesign of Figure 5, 2026-12-09); ``ymax`` sets a
+    y scale shared with it."""
+    o2, e2, edges = correlogram_counts(trains, L)
     ax.stairs(o2, edges, baseline=0, fill=True, color="k")
     ax.stairs(e2, edges, baseline=None, color="#999", lw=1.0, ls="--", zorder=3)
-    ax.set(xlim=(edges[0], edges[-1]), ylim=(0, max(o2.max(), e2.max(), 1) * 1.1))
+    if overlay is not None:
+        ax.stairs(overlay, edges, baseline=None, color=OVERLAY, lw=1.3, zorder=4)
+    top = ymax if ymax is not None else max(o2.max(), e2.max(), 1) * 1.1
+    ax.set(xlim=(edges[0], edges[-1]), ylim=(0, top))
     ax.set_xticks([-3, 0, 3], ["−3s", "0", "3s"])
     ax.yaxis.set_major_locator(__import__("matplotlib").ticker.MaxNLocator(2, integer=True))
     ax.set_ylabel("intervals\nper 0.1 s")
 
 
-def page_grid(cells, grey, marks, nudge=None):
+def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, planted=None,
+              roi_labels=None):
     """The grid at the journal page's width (``page_style``), shared by the simulated and the
     real figure. ``cells``: {(row, col): (shown trains, seconds shown, all trains, L)};
     ``grey``: [(background, share, events per min)] for the centre; ``marks``: {(row, col):
-    (background, share, events per min)}; ``nudge(ax, marks, i, ms)`` keeps circles apart."""
+    (background, share, events per min)}; ``nudge(ax, marks, i, ms)`` keeps circles apart.
+
+    The redesign of 2026-12-09 (Tony: *"Run the full redesign"*, keeping his rule that a figure
+    carries no text but axis labels) says what the rows and columns are where a reader looks:
+    ``col_labels`` are the top row's x-axis labels, drawn above it, and ``row_labels`` go in the
+    left column's y-axis labels. ``planted``: {(row, col): (share, events per min)}, drawn in the
+    centre as a small + joined to its lettered circle by a line, so what the estimate reads can be
+    seen against what was planted. ``roi_labels``: {(row, col): y label} for a raster, in place
+    of "ROI"."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -202,7 +225,13 @@ def page_grid(cells, grey, marks, nudge=None):
             raster.vlines(v * mjc.DT, i + 0.6, i + 1.4, color="k", lw=0.6)
         raster.set(xlim=(0, sec), ylim=(0.2, len(shown) + 0.8), yticks=[1, len(shown)])
         raster.set_xticks([0, sec / 2, sec], ["0s", f"{sec / 2:.0f}s", "1m"])
-        raster.set_ylabel("ROI")
+        ylab = (roi_labels or {}).get((row, col), "ROI")
+        if row_labels and col == 0:
+            ylab = f"{row_labels[row]}\n{ylab}"
+        raster.set_ylabel(ylab)
+        if col_labels and row == 0:
+            raster.set_xlabel(col_labels[col])
+            raster.xaxis.set_label_position("top")
         correlogram(lag, trains, L)
         ps.letter(raster, letter, x=-0.22, y=1.1)
         ps.tag(letter, raster, lag)
@@ -217,12 +246,18 @@ def page_grid(cells, grey, marks, nudge=None):
     bot.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
     bot.set_xticks([], minor=True)
     bot.set_xlabel("background\n(per min per ROI)")
-    bot.set_ylabel("events\nper min")
-    ymax = max([6.0] + [m[2] * 1.15 for m in marks.values()] + [g[2] * 1.05 for g in grey])
+    bot.set_ylabel("coordinated\nevents per min")
+    ymax = max([6.0] + [m[2] * 1.15 for m in marks.values()] + [g[2] * 1.05 for g in grey]
+               + [p[1] * 1.15 for p in (planted or {}).values()])
     bot.set_ylim(-0.03 * ymax, ymax)
     ps.letter(top, "E", x=-0.3, y=1.06)
     ps.tag("E", top, bot)
     ms = 14
+    for (r, c), (pq, pe) in sorted((planted or {}).items()):
+        x, q, e = marks[(r, c)]
+        for ax, py, my in ((top, pq, q), (bot, pe, e)):
+            ax.plot([x, x], [py, my], color="k", lw=0.8, zorder=3, clip_on=False)
+            ax.plot(x, py, "+", color="k", ms=8, mew=1.4, zorder=4, clip_on=False)
     pts = [(LETTERS[3 * r + c], *v) for (r, c), v in sorted(marks.items())]
     for ax, i in ((top, 2), (bot, 3)):
         offs = nudge(ax, pts, i, ms) if nudge else [(0, 0)] * len(pts)
@@ -245,7 +280,7 @@ def page_figure():
     except SystemExit as stop:
         print(f"recordings not drawn: {stop}", file=sys.stderr)
         grey = []
-    cells, marks = {}, {}
+    cells, marks, planted = {}, {}, {}
     for k, ((r, c), (bg, m, p, j)) in enumerate(sorted(CELLS.items()), 1):
         tr, n_bg, L = ex.simulate(bg, p, j, times_for(m), np.random.RandomState(ex.SEED + 97 * k))
         q, e, found = participation(tr, L, seed=k)
@@ -255,9 +290,17 @@ def page_figure():
               file=sys.stderr)
         cells[(r, c)] = (tr, ex.T_SEC, tr, L)
         marks[(r, c)] = (x, q, e)
+        planted[(r, c)] = (p / ex.N_ROI if m else 0.0, m / (ex.T_SEC / 60))
     print(f"centre: {len(grey)} recordings and streams, "
           f"{sum(1 for g in grey if g[1] == 0)} with none found", file=sys.stderr)
-    return page_grid(cells, grey, marks, nudge=pgr.nudges)
+    return page_grid(cells, grey, marks, nudge=pgr.nudges, col_labels=SIM_COLS,
+                     row_labels=SIM_ROWS, planted=planted)
+
+
+# What the rows and columns hold, as axis labels (the redesign, 2026-12-09)
+SIM_COLS = ("background 0.2\nper min per ROI", "background 1\nper min per ROI",
+            "background 5\nper min per ROI")
+SIM_ROWS = ("1 event, 40 ROIs", "3 events, 14 ROIs", "none planted")
 
 
 def main(argv=None) -> int:

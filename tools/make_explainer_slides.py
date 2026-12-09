@@ -62,6 +62,7 @@ FIGURES = (
     "make_participation_grid",
     "make_participation_grid_real",
     "make_ground_truth_twins",
+    "make_drift_explainer",      # Figure 6, added to the build in the redesign (2026-12-09)
 )
 LEGENDS = HERE.parent / "docs/learned/runs/2026-12-04-measures-explainer/legends.md"
 
@@ -176,7 +177,9 @@ def add_notes(slide, leg: dict, extra=()):
 # that clearly identifies the four parameters we extract from real data to generate the simulated
 # data. that should be first". The words are Figure 0's and Figure 5's legends'; the code is
 # make_ground_truth_twins.measure / fit and bugarach.simulate.simulate_coordination.
-PARAMS_TITLE = "The four parameters each simulated twin takes from its recording"
+# Tony's own wording from his edit of the deck (2026-12-08), with the missing space restored.
+PARAMS_TITLE = ("The parameters each simulated twin takes from its recording: four, plus drift "
+                "(new) for simulating coordination")
 PARAMS_HEAD = ("Measured on the recording", "How it is measured (Figure 0 panel)",
                "Simulation setting it sets")
 PARAMS_ROWS = (
@@ -262,6 +265,36 @@ def add_parameters_slide(prs, layout, extra=()):
     return slide
 
 
+def add_table_slide(prs, layout, title: str, head, rows):
+    """A figure's values as a native table on a slide of their own, for a figure that keeps them
+    off its face (``fig._page_table``; the drift figure, 2026-12-09). The values are made when the
+    deck is built, so real ones never pass through the repo."""
+    from pptx.util import Inches, Pt
+
+    slide = prs.slides.add_slide(layout)
+    left, width = Inches(MARGIN), Inches(ps.PAGE_W)
+    tf = text_box(slide, left, Inches(TOP), width, Inches(0.6))
+    r = tf.paragraphs[0].add_run()
+    r.text, r.font.size, r.font.bold, r.font.name = title, Pt(12), True, ps.FONT
+    table = slide.shapes.add_table(len(rows) + 1, len(head), left, Inches(TOP + 0.6), width,
+                                   Inches(0.3 * (len(rows) + 1))).table
+    widths = (1.55, 0.5, 1.15, 0.75, 1.1, 0.85, 0.85)[:len(head)]
+    for j, w in enumerate(widths):
+        table.columns[j].width = Inches(w * ps.PAGE_W / sum(widths))
+    for i, row in enumerate((head, *rows)):
+        for j, text in enumerate(row):
+            cell = table.cell(i, j)
+            cell.margin_left = cell.margin_right = Inches(0.04)
+            cell.margin_top = cell.margin_bottom = Inches(0.03)
+            par = cell.text_frame.paragraphs[0]
+            par.text = ""
+            run = par.add_run()
+            run.text = text
+            run.font.size, run.font.name = Pt(ps.MIN_PT), ps.FONT
+            run.font.bold = i == 0 or j == 0
+    return slide
+
+
 def save_page(fig, svg: Path, png: Path) -> tuple[float, float]:
     from matplotlib.backends.backend_agg import FigureCanvasAgg
 
@@ -275,7 +308,7 @@ def save_page(fig, svg: Path, png: Path) -> tuple[float, float]:
     return tuple(fig.get_size_inches())
 
 
-def build(out: Path, only=None) -> Path:
+def build(out: Path, only=None, topic="explainer-figures-whole-and-by-row") -> Path:
     """Per figure: the whole figure, its legend in the notes; then each group of panels alone, at
     print size, with its legend under it."""
     import matplotlib
@@ -331,6 +364,10 @@ def build(out: Path, only=None) -> Path:
             add_svg_picture(whole, scratch / "whole.svg", scratch / "whole.png", Inches(MARGIN),
                             Inches(TOP), Inches(w), Inches(h))
             add_notes(whole, leg, about)
+            if getattr(fig, "_page_table", None):
+                head, rows = fig._page_table
+                add_table_slide(prs, blank, leg["title"].split(". ")[0] + ": the measures",
+                                head, rows)
             drawn = ps.panels(fig)
             texts = dict(leg["panels"])
             if set(drawn) != set(texts):
@@ -359,7 +396,7 @@ def build(out: Path, only=None) -> Path:
                            Inches(ps.PAGE_W), Inches(SLIDE_H - TOP - h - 0.25 - TOP))
         out.mkdir(parents=True, exist_ok=True)
         path = out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="pptx",
-                                         topic="explainer-figures-whole-and-by-row",
+                                         topic=topic,
                                          date=dt.date.today().strftime("%Y%m%d"))
         stamp_properties(prs, "Explainer figures, whole and by row", stamp["name"])
         prs.save(path)
@@ -386,11 +423,13 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, help="directory (default: the darkroom folder)")
     ap.add_argument("--only", nargs="+", help="figure scripts to include")
+    ap.add_argument("--topic", default="explainer-figures-whole-and-by-row",
+                    help="the deck's topic in its file name; a new one keeps an earlier deck")
     args = ap.parse_args(argv)
     if args.out is None:
         from bugarach import paths
         args.out = paths.darkroom() / "2026-12-01-lag-explainer"
-    print("wrote", build(args.out, args.only))
+    print("wrote", build(args.out, args.only, args.topic))
     return 0
 
 

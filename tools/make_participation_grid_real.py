@@ -211,7 +211,15 @@ def page_figure():
         print(f"{pg.LETTERS[3 * row + c]}: {r['slice']} {r['stream']}, {r['N']} ROIs, "
               f"{r['T'] / 60:.1f} min; background {r['bg']:.2f}, share {r['q']:.2f}, events per "
               f"min {r['e']:.2f}; raster from {t0:.0f} s", file=sys.stderr)
-    return pg.page_grid(cells, [(r["bg"], r["q"], r["e"]) for r in recs], marks, nudge=nudges)
+    labels = {rc: f"ROI, {r['stream']}" for rc, r in picks.items()}
+    return pg.page_grid(cells, [(r["bg"], r["q"], r["e"]) for r in recs], marks, nudge=nudges,
+                        col_labels=REAL_COLS, row_labels=REAL_ROWS, roi_labels=labels)
+
+
+# The rule that picked each place, as axis labels (the redesign, 2026-12-09)
+REAL_COLS = ("background:\nlowest third", "background:\nmiddle third",
+             "background:\nhighest third")
+REAL_ROWS = ("highest share", "share nearest\nthe median", "lowest share")
 
 
 def main(argv=None) -> int:

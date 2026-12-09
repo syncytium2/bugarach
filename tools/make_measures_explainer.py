@@ -440,7 +440,7 @@ def page_figure(a=None):
     ps.tag("F", f1, f2)
 
     # G, H, I
-    g, h, i_ = rows[3].subplots(1, 3, width_ratios=[1.15, 0.45, 1.4])
+    g, h, i_ = rows[3].subplots(1, 3, width_ratios=[1.05, 0.95, 1.2])
     xr = 3 * a["T"] / a["P"]
     xs = np.linspace(0, N_ROI - 2, 50)
     g.plot(xs, xs + 2, color="#888", lw=1.1)
@@ -448,22 +448,28 @@ def page_figure(a=None):
     g.plot([xr, xr], [0, a["k"]], ":", color="k", lw=0.8)
     g.plot([0, xr], [a["k"], a["k"]], ":", color="k", lw=0.8)
     g.set(xlim=(0, N_ROI - 2), ylim=(0, N_ROI), yticks=[0, 20, 40], xticks=[0, 15, 30])
-    g.set_xlabel("3 × triples ÷ pairs")
+    g.set_xlabel("3 × triples ÷ pairs = k − 2")
     g.set_ylabel("ROIs per event, k")
     right = g.secondary_yaxis("right", functions=(lambda k: k / N_ROI, lambda p: p * N_ROI))
     right.set_ticks([0, 0.5, 1])
     right.set_ylabel("share")
     g.spines["right"].set_visible(True)
-    ps.letter(g, "G", x=-0.3)
+    ps.letter(g, "G", x=-0.42)
     ps.tag("G", g)
+    # Redesign, 2026-12-09: the split says what its parts are in its own tick labels (no text on
+    # a figure but axis labels): all events, then background and coordinated, which sum to it.
     coord = a["measured"]["e"] * a["measured"]["q"]
-    h.bar([0], [a["measured"]["bg"]], width=0.6, color="k")
-    h.bar([0], [coord], bottom=[a["measured"]["bg"]], width=0.6, color="#bbb")
-    h.set_xlim(-0.6, 0.6)
-    h.set_xticks([])
-    h.spines["bottom"].set_visible(False)
-    h.set_ylabel("events per min\nper ROI")
-    ps.letter(h, "H", x=-0.9)
+    bgv = a["measured"]["bg"]
+    h.barh([2], [bgv], height=0.6, color="k")
+    h.barh([2], [coord], left=[bgv], height=0.6, color="#bbb")
+    h.barh([1], [bgv], height=0.6, color="k")
+    h.barh([0], [coord], height=0.6, color="#bbb")
+    h.set_ylim(-0.6, 2.6)
+    h.set_yticks([0, 1, 2], ["coordinated", "background", "all"])
+    h.tick_params(axis="y", length=0)
+    h.spines["left"].set_visible(False)
+    h.set_xlabel("events per min\nper ROI")
+    ps.letter(h, "H", x=-0.75)
     ps.tag("H", h)
     k = pg.LAG_SHOWN
     obs, exp = (np.asarray(v, float)[:k + 1] for v in mjc.pairs(trains, L, k))
@@ -481,21 +487,21 @@ def page_figure(a=None):
     i_.set_xticks([-3, 0, 3], ["−3", "0", "3"])
     i_.set_xlabel("lag between ROIs (s)")
     i_.set_ylabel("intervals\nper 0.1 s")
-    ps.letter(i_, "I", x=-0.25)
+    ps.letter(i_, "I", x=-0.36)
     ps.tag("I", i_)
 
     # J: planted against measured
     js = rows[4].subplots(1, 4)
     for j, (ax, key, lab, lim) in enumerate(zip(js, ("q", "e", "bg", "w"), (
-            "share of ROIs", "events per min", "background\nper min per ROI",
+            "share of ROIs", "coordinated\nevents per min", "background\nper min per ROI",
             "half-width (s)"), (1.0, None, None, None))):
         p, m = a["planted"][key], a["measured"][key]
         ax.plot([0], [p], "v", mfc="white", mec="k", mew=1.2, ms=8)
         ax.plot([1], [m], "o", color="k", ms=6)
         ax.set_xlim(-0.7, 1.7)
         ax.set_ylim(0, lim if lim else max(p, m) * 1.4)
-        ax.set_xticks([])
-        ax.spines["bottom"].set_visible(False)
+        ax.set_xticks([0, 1], ["planted", "measured"], rotation=90)
+        ax.tick_params(axis="x", length=0)
         ax.set_ylabel(lab)
     ps.letter(js[0], "J", x=-0.55)
     ps.tag("J", *js)

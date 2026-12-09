@@ -319,6 +319,115 @@ def draw(rows, path_stem, sim=False):
     return out
 
 
+def recordings_and_simulations(stream="combined"):
+    """The four recordings ``choose`` picks and a prototype simulation of each, as ``main`` draws
+    them. Real values go to stderr only."""
+    from bugarach import dataset
+
+    print(f"dataset: {dataset.stamp()['name']}", file=sys.stderr)
+    picks = choose(survey(stream))
+    sims = []
+    for i, r in enumerate(picks):
+        print(f"Recording {i + 1} = {r['slice']}", file=sys.stderr)
+        p = dict(bg=r["bg"], q=r["q"], e=r["e"], w=r["w"], cv=r["cv"])
+        tr, L, planted, _ = simulate(r["N"], r["T"], p["bg"], r["shape"], p["q"], p["e"], p["w"],
+                                     r["prof"], SEED + i)
+        sims.append(dict(N=r["N"], T=r["T"], L=L, trains=tr, planted=planted, planted_vals=p,
+                         **measure_all(tr, L)))
+        m = sims[-1]
+        print(f"   simulation: bg {m['bg']:.2f} share {m['q']:.2f} ev/min {m['e']:.2f} hwhm "
+              f"{m['w']:.3f} rate CV {m['cv']:.2f}", file=sys.stderr)
+    return picks, sims
+
+
+# The slide builder puts a figure's panels on slides in these groups: one recording per slide.
+PAGE_SLIDES = ("A", "B", "C", "D")
+TABLE_HEAD = ("", "ROIs", "background\n(per min per ROI)", "share of ROIs",
+              "coordinated events\nper min", "half-width (s)", "drift (rate CV)")
+
+
+def _rate(r, b):
+    nb = r["L"] // b
+    cover = _valid_bins(r["L"], b, r.get("gaps", ()))
+    cnt = np.bincount(np.concatenate(r["trains"]) // b, minlength=nb)[:nb].astype(float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        y = np.where(cover > 0.2, cnt / (cover * RATE_BIN_S / 60) / r["N"], np.nan)
+    return (np.arange(nb) + 0.5) * RATE_BIN_S, y
+
+
+def page_figure(stream="combined"):
+    """The drift figure redrawn for the page (Tony, 2026-12-09: *"Run the full redesign"*).
+
+    One panel per recording, A to D, each the recording above its simulation: their rates over
+    time on one axis and one y scale (the recording black, the simulation orange), then the
+    recording's raster, then the simulation's, with its planted events in a lane above it. No text
+    on the figure but axis labels (Tony's rule): the five measures that the first version printed
+    over each raster leave the figure for a table, ``fig._page_table``, which the slide builder
+    sets beside it. The table holds real values, so it is made when the deck is built and never
+    written into the repo."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter, MaxNLocator, MultipleLocator
+
+    picks, sims = recordings_and_simulations(stream)
+    ps.setup()
+    n = len(picks)
+    fig = plt.figure(figsize=(ps.PAGE_W, 9.3), layout="constrained")
+    fig.get_layout_engine().set(h_pad=0.04, w_pad=0.02, hspace=0.05)
+    blocks = fig.subfigures(n, 1)
+    b = int(round(RATE_BIN_S / mcr.DT))
+    rows = []
+    for i, (r, s) in enumerate(zip(picks, sims)):
+        rate_ax, rast, lane, srast = blocks[i].subplots(
+            4, 1, sharex=True, height_ratios=[1.45, 1.0, 0.12, 1.0], gridspec_kw=dict(hspace=0.08))
+        for who, col in ((r, "k"), (s, OVERLAY)):
+            x, y = _rate(who, b)
+            rate_ax.step(x, y, where="mid", color=col, lw=1.1)
+        for lo, hi in r.get("gaps", ()):
+            if hi - lo > 5 / mcr.DT:
+                for ax in (rate_ax, rast):
+                    ax.axvspan(lo * mcr.DT, hi * mcr.DT, color="0.85", lw=0)
+        rate_ax.set_ylim(0, None)
+        rate_ax.yaxis.set_major_locator(MaxNLocator(2, integer=True))
+        rate_ax.set_ylabel("events\nper min\nper ROI", rotation=0, ha="right", va="center")
+        for ax, who, lab in ((rast, r, f"recording {i + 1}"), (srast, s, f"simulation {i + 1}")):
+            for j, t in enumerate(who["trains"]):
+                ax.vlines(t * mcr.DT, j + 0.1, j + 0.9, color="k", lw=0.3)
+            ax.set_ylim(0, who["N"])
+            ax.set_yticks([])
+            # horizontal: a raster is shorter than its name would be on its side
+            ax.set_ylabel(lab.replace(" ", "\n"), rotation=0, ha="right", va="center")
+            ax.spines["left"].set_visible(False)
+        lane.plot(s["planted"], np.zeros(len(s["planted"])), "v", color="k", ms=3.5, mew=0,
+                  clip_on=False)
+        lane.set_ylim(-1, 1)
+        lane.axis("off")
+        srast.set_xlim(0, r["T"])
+        srast.xaxis.set_major_locator(MultipleLocator(300))
+        srast.xaxis.set_major_formatter(FuncFormatter(_mm))
+        for ax in (rate_ax, rast, lane):
+            ax.tick_params(labelbottom=False)
+        if i == n - 1:
+            srast.set_xlabel("time in the 20 min baseline window")
+        letter = "ABCD"[i]
+        ps.letter(rate_ax, letter, x=-0.14, y=1.3)
+        ps.tag(letter, rate_ax, rast, lane, srast)
+        p = s["planted_vals"]
+        rows.append((f"Recording {i + 1}", str(r["N"]), _f(r["bg"], ".2f"), _f(r["q"], ".2f"),
+                     _f(r["e"], ".2f"), _f(r["w"], ".2f"), _f(r["cv"], ".2f")))
+        rows.append((f"Simulation {i + 1}, planted → measured", str(s["N"]),
+                     f"{p['bg']:.2f} → {_f(s['bg'], '.2f')}", f"{p['q']:.2f} → {_f(s['q'], '.2f')}",
+                     f"{p['e']:.2f} → {_f(s['e'], '.2f')}", f"{p['w']:.2f} → {_f(s['w'], '.2f')}",
+                     f"{p['cv']:.2f} → {_f(s['cv'], '.2f')}"))
+    fig._page_table = (TABLE_HEAD, rows)
+    return fig
+
+
+OVERLAY = "#e07b00"      # the simulation's rate over the recording's: the same colour as Figure 5's
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
