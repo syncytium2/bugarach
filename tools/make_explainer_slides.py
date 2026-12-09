@@ -92,6 +92,8 @@ SVG_NS = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
 KEY_COLORS = {"orange": (0xE0, 0x7B, 0x00), "red": (0xDD, 0x33, 0x33),
               "gray": (0x77, 0x77, 0x77)}
 REFERENCES = (
+    "Buchmann B, Grübel R (2003). Decompounding: an estimation problem for Poisson random sums. "
+    "Annals of Statistics 31:1054–1074. doi:10.1214/aos/1059655905",
     "Cossart R, Aronov D, Yuste R (2003). Attractor dynamics of network UP states in the "
     "neocortex. Nature 423:283–288. doi:10.1038/nature01614",
     "Ehm W, Staude B, Rotter S (2007). Decomposition of neuronal assembly activity via empirical "
@@ -99,6 +101,8 @@ REFERENCES = (
     "Kuhn A, Aertsen A, Rotter S (2003). Higher-order statistics of input ensembles and the "
     "response of simple model neurons. Neural Computation 15:67–101. "
     "doi:10.1162/089976603321043702",
+    "Mao BQ, Hamzei-Sichani F, Aronov D, Froemke RC, Yuste R (2001). Dynamics of spontaneous "
+    "activity in neocortical slices. Neuron 32:883–898. doi:10.1016/S0896-6273(01)00518-9",
     "Perkel DH, Gerstein GL, Moore GP (1967). Neuronal spike trains and stochastic point "
     "processes. II. Simultaneous spike trains. Biophysical Journal 7:419–440. "
     "doi:10.1016/S0006-3495(67)86597-4",
@@ -115,31 +119,41 @@ ABOUT_TITLE = "About these figures"
 ABOUT_DECK = (
     "These are the explainer figures for how this project measures coordination among calcium "
     "events in brain-slice recordings, one region of interest (ROI) per cell. A coordinated "
-    "event is a moment when many ROIs have an event within a fraction of a second.",
-    "The figures keep the numbers planned for the paper, and Figure 1 is not drawn yet. They run "
-    "in the order that reads best: Figure 2, why a plain excess of coincidences is not enough; "
-    "Figure 0, how the four measures are made; Figures 3 and 4, the measures on simulations and "
-    "on recordings; the parameters a simulated twin of a recording takes; Figure 5, the twins; "
-    "Figure 6, drift in event rate, with its table after its rows. References are on the last "
-    "slide.",
+    "event is a moment when many ROIs have an event together. As measured, \"together\" means "
+    "in the same 1 s bin beyond what chance would put there, so any change the ROIs share that "
+    "is faster than about a minute counts (Figure 0, C).",
+    "The problem: the usual measure, an excess of coincidences, rises and falls with how busy a "
+    "recording is as well as with how coordinated it is, so two recordings cannot be compared on "
+    "it. The figures build four measures that do not depend on that in the same way: background "
+    "(events per min per ROI outside coordinated events), the share of ROIs joining each "
+    "coordinated event, coordinated events per min, and the half-width of the correlogram's peak "
+    "(how tightly the events of a coordinated event line up). A fifth, drift, is the change in "
+    "event rate over time.",
+    "Each figure needs the one before it: Figure 2, why the plain excess is not enough; Figure 0, "
+    "how the four measures are made; Figure 3, the measures on simulations with a known answer; "
+    "Figure 4, on recordings; the parameters a twin (a simulation fitted to measure like one "
+    "recording) takes; Figure 5, the twins; Figure 6, drift, then its two tables. The figures "
+    "keep the numbers planned for the paper; Figure 1 is not drawn yet. References are last.",
     "Each figure is shown whole at the size it prints, 174 mm wide, with its title and general "
     "legend under it, then a row at a time with that row's own legend. The rest of each legend "
     "is in the speaker notes.",
-    "Drafts, not for public release. Real recordings are embargoed while their preprocessing is "
-    "revised, and nothing here compares groups or treatments.",
+    "Drafts, not for public release. Real recordings are embargoed while their preprocessing and "
+    "detection are revised, and nothing here compares groups or treatments.",
 )
 
 
 def read_legends(path: Path = LEGENDS) -> dict[str, dict]:
     """{script: {"title": str, "lead": [text], "panels": [(letter, text)], "notes": [text],
-    "table": str}}."""
+    "table": str, "table2": str}}. A figure with two tables has a ``Table:`` and a ``Table 2:``
+    line."""
     out, cur = {}, None
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
             cur = out.setdefault(line[3:].strip(), {"title": "", "lead": [], "panels": [],
-                                                         "notes": [], "table": ""})
+                                                         "notes": [], "table": "",
+                                                         "table2": ""})
         elif cur is not None and (
-                m := re.match(r"^(Title|Lead|Note|Table|[A-Z]′?):\s*(.+)$", line)):
+                m := re.match(r"^(Title|Lead|Note|Table(?: 2)?|[A-Z]′?):\s*(.+)$", line)):
             key, text = m.groups()
             if key == "Title":
                 cur["title"] = text
@@ -147,8 +161,8 @@ def read_legends(path: Path = LEGENDS) -> dict[str, dict]:
                 cur["lead"].append(text)
             elif key == "Note":
                 cur["notes"].append(text)
-            elif key == "Table":
-                cur["table"] = text
+            elif key.startswith("Table"):
+                cur["table2" if key.endswith("2") else "table"] = text
             else:
                 cur["panels"].append((key, text))
     return out
@@ -292,23 +306,41 @@ PARAMS_ROWS = (
     ("5. Drift (new): coefficient of variation (CV) of the rate of all events in 2 min bins, "
      "leaving out time not imaged",
      "Figure 6; not yet in Figure 0",
-     "Rate over time: the recording's, smoothed over 1 min, copied"),
+     "Rate over time: the recording's, smoothed over 1 min, copied. Figure 6's prototype "
+     "only; not yet in the twins"),
 )
 PARAMS_AFTER = (
-    "A twin is a simulated recording made to measure like one real recording, so that its "
-    "planted coordinated events give that recording a ground truth. "
+    "A twin is a simulated recording made to measure like one real recording, so that the "
+    "measures can be checked against a known answer in a simulation like that recording. "
     "Copied from the recording, not fitted: the number of ROIs, the duration, and how much "
     "background rates differ between ROIs (the shape of a Gamma distribution, estimated from the "
-    "per-ROI event counts less their coordinated events). Planted events are at least 2 s apart.",
+    "per-ROI event counts less their coordinated events).",
     "Fitted, not copied: the four settings start at the measured values (the jitter SD at "
-    "half-width ÷ 1.665) and are corrected 4 times, each by the ratio of the recording's "
-    "measurement to the twin's, limited to between × 0.5 and × 2, from one random draw. Share and events per min are "
-    "solved for each recording from its own pairs and triples. The share "
+    "half-width ÷ 1.665) and are corrected four times, each by the ratio of the recording's "
+    "measurement to the twin's, limited to between × 0.5 and × 2; each correction measures the "
+    "twin on one random draw. Planted events are at least 2 s apart. The share "
     "estimate reads low (Figure 0, J) and a half-width is not a jitter SD, so planting the "
     "measured values would give a twin that measures differently from its recording. The twin "
     "is judged by the same four measures as the recording (Figure 5).",
     "Drift is not in the twins yet. Figure 6's simulations are a prototype: they copy the rate "
     "over time and plant the four measured values without fitting.",
+)
+# Why each constant is what it is, for the speaker notes (murderboard 2026-12-09, round 3: the
+# constants were defined and never justified). The reasons are the code's own, where it has one,
+# and say so where it has none.
+PARAMS_WHY = (
+    "Why the constants. The 1 s bin: the answer should not depend on the bin once it is well above "
+    "the jitter, and the estimator is run at 1, 2 and 4 s to check (measure_coordination_rates). "
+    "Offsets at least 2 s apart: two ROIs of one coordinated event moved by similar amounts stay "
+    "together and are subtracted as chance; on the simulation bench, independent shifts lost 35% of "
+    "the planted pairs, and distinct offsets recovered 98%. The cost is that offsets span 2 s × the "
+    "number of ROIs, so only shared change slower than that survives into the shuffled copies, and "
+    "partly so below it. 20 shuffled copies, lags 5 to 10 s as the correlogram's baseline, four "
+    "corrections limited to × 0.5 to × 2, 2 min bins for the rate CV and 1 min smoothing for the "
+    "copied rate are settings chosen, not tuned; none has been swept.",
+    "Share and events per min are solved for each recording from its own pairs and triples, as a "
+    "twin needs. The project's pooled report (measure_coordination_rates) pools the ratio of "
+    "triples to pairs across recordings, so its values for the same recording differ.",
 )
 
 
@@ -340,7 +372,9 @@ def add_parameters_slide(prs, layout, extra=()):
             run.text = text
             run.font.size, run.font.name = Pt(ps.MIN_PT + 1), ps.FONT
             run.font.bold = i == 0 or j == 0
-    body = text_box(slide, left, Inches(TOP + 5.7), width, Inches(SLIDE_H - TOP - 5.7 - TOP))
+    # below the table as PowerPoint draws it, which grows each row to its text: about 6.25 in
+    # down (murderboard 2026-12-09, round 3: at TOP + 5.7 the first line touched the last row)
+    body = text_box(slide, left, Inches(TOP + 6.2), width, Inches(SLIDE_H - TOP - 6.2 - TOP))
     for k, text in enumerate(PARAMS_AFTER):
         par = body.paragraphs[0] if k == 0 else body.add_paragraph()
         par.space_after = Pt(8)
@@ -359,16 +393,16 @@ def add_parameters_slide(prs, layout, extra=()):
             tree.append(copy.deepcopy(sp))
         notes = slide.notes_slide.notes_text_frame
         notes.clear()
-    for k, line in enumerate((PARAMS_TITLE, *PARAMS_AFTER, *extra)):
+    for k, line in enumerate((PARAMS_TITLE, *PARAMS_AFTER, *PARAMS_WHY, *extra)):
         par = notes.paragraphs[0] if k == 0 else notes.add_paragraph()
         r = par.add_run()
         r.text, r.font.size, r.font.name, r.font.bold = line, Pt(NOTES_PT), ps.FONT, k == 0
     return slide
 
 
-def add_table_slide(prs, layout, caption: str, head, rows):
+def add_table_slide(prs, layout, caption: str, head, rows, widths=None):
     """A figure's values as a native table on a slide of their own, for a figure that keeps them
-    off its face (``fig._page_table``; the drift figure, 2026-12-09), under its caption ('Table to
+    off its face (``fig._page_tables``; the drift figure, 2026-12-09), under its caption ('Table to
     Figure N. …', the legend's ``Table:`` line). The values are made when the deck is built, so
     real ones never pass through the repo."""
     from pptx.util import Inches, Pt
@@ -380,7 +414,7 @@ def add_table_slide(prs, layout, caption: str, head, rows):
     add_caption(slide, [(head_text + ".", rest)], left, Inches(TOP), width, Inches(cap_h))
     table = slide.shapes.add_table(len(rows) + 1, len(head), left, Inches(TOP + cap_h + 0.15),
                                    width, Inches(0.3 * (len(rows) + 1))).table
-    widths = (1.75, 0.45, 1.1, 0.75, 1.05, 0.8, 0.75, 0.7)[:len(head)]
+    widths = widths or (1.75, 0.45, 1.1, 0.75, 1.05, 0.8, 0.75, 0.7)[:len(head)]
     for j, w in enumerate(widths):
         table.columns[j].width = Inches(w * ps.PAGE_W / sum(widths))
     for i, row in enumerate((head, *rows)):
@@ -513,18 +547,21 @@ def build(out: Path, only=None, topic="explainer-figures-whole-and-by-row") -> P
                             Inches(cap_w), Inches(SLIDE_H - TOP - h - 0.25 - BOTTOM))
             # a figure's table follows its rows (Tony, 2026-12-09: "Figure 6 with its table
             # last"), its caption closed by what the values add up to, made with them
-            if getattr(fig, "_page_table", None):
-                if not leg["table"]:
-                    raise SystemExit(f"{script}: a table but no Table: line in {LEGENDS.name}")
-                head, rows = fig._page_table
-                note = getattr(fig, "_page_table_note", "")
-                add_table_slide(prs, blank, (leg["table"] + " " + note).strip(), head, rows)
+            # (round 3: two tables, the measures and then the drift test, each its own slide;
+            # a build-time note opens its caption, after the table's name)
+            for t in getattr(fig, "_page_tables", None) or []:
+                if not leg[t["legend"]]:
+                    raise SystemExit(f"{script}: a table but no {t['legend']} line in "
+                                     f"{LEGENDS.name}")
+                name, _, rest = leg[t["legend"]].partition(". ")
+                caption = " ".join(x for x in (name + ".", t["note"], rest) if x)
+                add_table_slide(prs, blank, caption, t["head"], t["rows"], t.get("widths"))
         add_references_slide(prs, blank)
         out.mkdir(parents=True, exist_ok=True)
         path = out / artifact_name.build(artifact_name.load_codes(), type="explainer", ext="pptx",
                                          topic=topic,
                                          date=dt.date.today().strftime("%Y%m%d"))
-        stamp_properties(prs, "Explainer figures, redesigned", stamp["name"])
+        stamp_properties(prs, "Explainer figures", stamp["name"])
         prs.save(path)
         fix_app_properties(path, len(prs.slides), thumb)
     return path

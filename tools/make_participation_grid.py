@@ -208,6 +208,7 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import matplotlib.patheffects as patheffects
     import matplotlib.transforms as mtransforms
 
     import measure_jitter_correlogram as mjc
@@ -270,13 +271,18 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
             x, my = marks[key][0], marks[key][i - 1]
             py = planted[key][i - 2]
             ax.plot([x, x], [py, my], color="k", lw=0.8, zorder=3, clip_on=False, transform=at)
-            ax.plot(x, py, "+", color="k", ms=8, mew=1.4, zorder=4, clip_on=False, transform=at)
+            # the + is drawn over every circle, so no + can hide under another minute's circle
+            # (murderboard 2026-12-09, round 3: F's + lay under I's)
+            ax.plot(x, py, "+", color="k", ms=8, mew=1.4, zorder=7, clip_on=False, transform=at)
         for p, (dx, dy) in zip(pts, offs):
             at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
             ax.plot(p[1], p[i], "o", mfc="white", mec="k", mew=1.0, ms=ms, zorder=5,
                     clip_on=False, transform=at)
-            ax.text(p[1], p[i], p[0], ha="center", va="center", fontweight="bold", zorder=6,
-                    clip_on=False, transform=at)
+            # the letter sits over the +, haloed in white, so a + crossing a circle never
+            # strikes through its letter
+            ax.text(p[1], p[i], p[0], ha="center", va="center", fontweight="bold", zorder=8,
+                    clip_on=False, transform=at,
+                    path_effects=[patheffects.withStroke(linewidth=1.5, foreground="white")])
     return fig
 
 

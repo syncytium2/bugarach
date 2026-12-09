@@ -26,11 +26,21 @@ spread of SD half-width ÷ 1.665. They are **not fitted**, unlike the twins of A
 so each simulation measures somewhat differently from its recording; the table shows planted
 against measured.
 
-Two more simulations per recording go in the table only. **Drift only** plants the recording's
-rate of all events as background, the same rate over time, and no coordinated events: what it
-measures as share and events per min is what drift alone reads as coordination. **No drift**
-plants everything the simulation does on a flat rate over time: its rate CV is the floor the CV
-shows with no drift at all, from counting noise and coordinated events alone.
+Three more simulations per recording go in the second table only, each drawn ``N_DRAWS`` times
+and reported as median and range (murderboard 2026-12-09, round 3: one draw of each could not tell
+drift from chance, and the drift-only profile, smoothed over 1 min, carried the recording's own
+coordinated events back in as minute-long shared bumps; Tony chose to rebuild the test).
+
+- **Drift only** plants the recording's rate of all events as background, on its rate over time
+  smoothed over ``DRIFT_TEST_SMOOTH_S`` (5 min, well past the shuffle's span of 2 s × the number of
+  ROIs), with no coordinated events: what it measures as share and events per min is what slow
+  drift alone reads as coordination.
+- **No-drift control** runs the same path on a recording with no drift: the simulation's own plant
+  on a flat rate, whose rate over time is then smoothed and used for a drift-only run. What it reads
+  is what building the profile from a recording with coordinated events leaks back in by itself.
+  The control's own rate CV is the floor of the CV with no drift, from counting noise and
+  coordinated events alone.
+- **Chance only** plants the drift-only events on a flat rate: what coincidence alone reads.
 
 Embargoed data (Tony, 2026-12-04): the real figure goes to the darkroom only, real values print to
 stderr, and recordings are numbered, not named, in the figure.
@@ -54,7 +64,9 @@ DECAY_BANDS = ((5, 10), (10, 20), (20, 40), (40, 80), (80, 160), (160, 320))
 MAX_LAG_S = 300
 RATE_BIN_S = 30.0
 CV_BIN_S = 120.0
-PROFILE_SMOOTH_S = 60.0
+PROFILE_SMOOTH_S = 60.0           # the drawn simulation copies the rate at this smoothing
+DRIFT_TEST_SMOOTH_S = 300.0       # the drift test's profile: past the shuffle's span (2 s × N)
+N_DRAWS = 20                      # draws of each drift-test simulation
 
 
 # ---------------------------------------------------------------- measurement
@@ -123,13 +135,14 @@ def rate_cv(trains, L, gaps=()):
     return float(r.std() / r.mean()) if r.mean() > 0 else float("nan")
 
 
-def profile(trains, L, gaps=()):
-    """The recording's rate over time, smoothed over 1 min, mean 1 over imaged time, per frame."""
+def profile(trains, L, gaps=(), smooth_s=PROFILE_SMOOTH_S):
+    """The recording's rate over time, smoothed over ``smooth_s`` (1 min unless given), mean 1 over
+    imaged time, per frame."""
     b = int(round(1.0 / mcr.DT))
     n = L // b
     cover = _valid_bins(L, b, gaps)
     cnt = np.bincount(np.concatenate(trains) // b, minlength=n)[:n].astype(float)
-    k = np.ones(int(PROFILE_SMOOTH_S))
+    k = np.ones(int(smooth_s))
     num, den = np.convolve(cnt, k, "same"), np.convolve(cover, k, "same")
     with np.errstate(invalid="ignore", divide="ignore"):
         prof = np.where(den > 5, num / den, np.nan)
@@ -170,7 +183,7 @@ def survey(stream):
         m = measure_all(tr, L, gaps)
         out.append(dict(slice=sl.slice_id, N=len(tr), T=L * mcr.DT, L=L, trains=tr, gaps=gaps,
                         shape=tw.rate_shape(tr, m, L * mcr.DT), prof=profile(tr, L, gaps),
-                        **m))
+                        prof_test=profile(tr, L, gaps, DRIFT_TEST_SMOOTH_S), **m))
         print(f"{sl.slice_id:>14} {stream} N {len(tr):3d}  rate {m['rate']:5.2f}  bg {m['bg']:5.2f}  "
               f"share {m['q']:.2f}  ev/min {m['e']:5.2f}  hwhm {m['w']:.3f} s  drift size "
               f"{m['size']:.3f}  rate CV {m['cv']:.2f}  half-decay {m['half']:.0f} s  gaps {sum(b - a for a, b in gaps) * mcr.DT:.0f} s",
@@ -336,22 +349,61 @@ def recordings_and_simulations(stream="combined", recs=None):
         m = sims[-1]
         print(f"   simulation: bg {m['bg']:.2f} share {m['q']:.2f} ev/min {m['e']:.2f} hwhm "
               f"{m['w']:.3f} rate CV {m['cv']:.2f}", file=sys.stderr)
-        # drift only: every event background, on the recording's own rate over time
-        tr, L, _, _ = simulate(r["N"], r["T"], r["rate"], r["shape"], 0.0, 0.0, p["w"],
-                               r["prof"], SEED + 100 + i)
-        m["drift_only"] = dict(planted_bg=r["rate"], **measure_all(tr, L))
-        # no drift: the simulation's own plant on a flat rate over time
-        tr, L, _, _ = simulate(r["N"], r["T"], p["bg"], r["shape"], p["q"], p["e"], p["w"],
-                               np.ones_like(r["prof"]), SEED + 200 + i)
-        m["no_drift_cv"] = measure_all(tr, L)["cv"]
-        # chance only: the drift-only plant on a flat rate, what coincidence alone reads as
-        tr, L, _, _ = simulate(r["N"], r["T"], r["rate"], r["shape"], 0.0, 0.0, p["w"],
-                               np.ones_like(r["prof"]), SEED + 300 + i)
-        m["chance_only"] = dict(planted_bg=r["rate"], **measure_all(tr, L))
-        d = m["drift_only"]
-        print(f"   drift only: bg {d['bg']:.2f} share {d['q']:.2f} ev/min {d['e']:.2f} rate CV "
-              f"{d['cv']:.2f}; no-drift rate CV {m['no_drift_cv']:.2f}", file=sys.stderr)
+        m.update(drift_tests(r, p, i))
+        for name in ("drift_only", "control", "chance_only"):
+            d = m[name]
+            print(f"   {name}: median share {_med(d, 'q'):.2f} ev/min {_med(d, 'e'):.2f} "
+                  f"(range {_lo(d, 'e'):.2f} to {_hi(d, 'e'):.2f}), found in {_n_found(d)} of "
+                  f"{N_DRAWS}; rate CV {_med(d, 'cv'):.2f}", file=sys.stderr)
     return picks, sims
+
+
+def _light(tr, L):
+    """The measures the drift test reports: share, events per min and rate CV (no correlogram)."""
+    m = tw.measure(tr, L)
+    return dict(q=m["q"] or 0.0, e=m["e"] or 0.0, bg=m["bg"], cv=rate_cv(tr, L))
+
+
+def drift_tests(r, p, i):
+    """The drift test, ``N_DRAWS`` draws of each of its three simulations (module docstring)."""
+    out = dict(drift_only=[], control=[], chance_only=[], planted_bg=r["rate"])
+    flat = np.ones_like(r["prof"])
+    for k in range(N_DRAWS):
+        seed = SEED + 1000 * (i + 1) + 10 * k
+        tr, L, _, _ = simulate(r["N"], r["T"], r["rate"], r["shape"], 0.0, 0.0, p["w"],
+                               r["prof_test"], seed + 1)
+        out["drift_only"].append(_light(tr, L))
+        tr, L, _, _ = simulate(r["N"], r["T"], p["bg"], r["shape"], p["q"], p["e"], p["w"],
+                               flat, seed + 2)
+        floor_cv = rate_cv(tr, L)
+        rate = sum(map(len, tr)) / len(tr) / (L * mcr.DT / 60)
+        prof = profile(tr, L, (), DRIFT_TEST_SMOOTH_S)
+        tr, L, _, _ = simulate(r["N"], r["T"], rate, r["shape"], 0.0, 0.0, p["w"], prof, seed + 3)
+        out["control"].append(dict(_light(tr, L), floor_cv=floor_cv))
+        tr, L, _, _ = simulate(r["N"], r["T"], r["rate"], r["shape"], 0.0, 0.0, p["w"], flat,
+                               seed + 4)
+        out["chance_only"].append(_light(tr, L))
+    return out
+
+
+def _vals(d, key):
+    return np.array([x[key] for x in d], float)
+
+
+def _med(d, key):
+    return float(np.median(_vals(d, key)))
+
+
+def _lo(d, key):
+    return float(_vals(d, key).min())
+
+
+def _hi(d, key):
+    return float(_vals(d, key).max())
+
+
+def _n_found(d):
+    return int(sum(1 for x in d if x["q"] or x["e"]))
 
 
 # The slide builder puts a figure's panels on slides in these groups: one recording per slide.
@@ -359,6 +411,9 @@ PAGE_SLIDES = ("A", "B", "C", "D")
 TABLE_HEAD = ("", "ROIs", "background\n(events per min\nper ROI)", "share of ROIs",
               "coordinated events\nper min", "half-width at\nhalf height (s)", "drift\n(rate CV)",
               "rate CV\nwith no drift")
+TEST_HEAD = ("", "ROIs", "background\nplanted (events\nper min per ROI)",
+             "share of ROIs,\nmedian (range)", "coordinated events\nper min, median\n(range)",
+             "draws finding\ncoordination", "drift (rate CV),\nmedian")
 
 
 def _rate(r, b):
@@ -377,7 +432,7 @@ def page_figure(stream="combined"):
     time on one axis and one y scale (the recording black, the simulation orange), then the
     recording's raster, then the simulation's, with its planted events in a lane above it. No text
     on the figure but axis labels (Tony's rule): the five measures that the first version printed
-    over each raster leave the figure for a table, ``fig._page_table``, which the slide builder
+    over each raster leave the figure for two tables, ``fig._page_tables``, which the slide builder
     puts on the slide after it. The table holds real values, so it is made when the deck is built and never
     written into the repo."""
     import matplotlib
@@ -393,7 +448,7 @@ def page_figure(stream="combined"):
     fig.get_layout_engine().set(h_pad=0.04, w_pad=0.02, hspace=0.05)
     blocks = fig.subfigures(n, 1)
     b = int(round(RATE_BIN_S / mcr.DT))
-    rows = []
+    rows, test_rows = [], []
     rate_axes = []
     for i, (r, s) in enumerate(zip(picks, sims)):
         rate_ax, rast, lane, srast = blocks[i].subplots(
@@ -434,23 +489,27 @@ def page_figure(stream="combined"):
         k_planted = int(np.clip(round(p["q"] * s["N"]), 2, s["N"])) / s["N"]
         rows.append((f"Recording {i + 1}", str(r["N"]), _f(r["bg"], ".2f"), _f(r["q"], ".2f"),
                      _f(r["e"], ".2f"), _f(r["w"], ".2f"), _f(r["cv"], ".2f"), ""))
-        rows.append((f"Simulation {i + 1}, planted → measured", str(s["N"]),
+        floor = float(np.median([c["floor_cv"] for c in s["control"]]))
+        rows.append((f"Simulation {i + 1}", str(s["N"]),
                      f"{p['bg']:.2f} → {_f(s['bg'], '.2f')}",
                      f"{k_planted:.2f} → {_found(s, 'q')}", f"{p['e']:.2f} → {_found(s, 'e')}",
                      f"{p['w']:.2f} → {_f(s['w'], '.2f')}",
-                     f"{p['cv']:.2f} → {_f(s['cv'], '.2f')}", _f(s["no_drift_cv"], ".2f")))
-        for name, d, cv in (("Drift only", s["drift_only"], p["cv"]),
-                            ("Chance only", s["chance_only"], None)):
-            rows.append((f"{name} {i + 1}, planted → measured", str(s["N"]),
-                         f"{d['planted_bg']:.2f} → {_f(d['bg'], '.2f')}", f"0 → {_found(d, 'q')}",
-                         f"0 → {_found(d, 'e')}", "—",
-                         (f"{cv:.2f} → " if cv is not None else "flat → ") + _f(d["cv"], ".2f"),
-                         ""))
+                     f"{p['cv']:.2f} → {_f(s['cv'], '.2f')}", f"{floor:.2f}"))
+        for name, d in (("Drift only", s["drift_only"]), ("No-drift control", s["control"]),
+                        ("Chance only", s["chance_only"])):
+            test_rows.append((f"{name} {i + 1}", str(s["N"]), f"{s['planted_bg']:.2f}",
+                              f"{_med(d, 'q'):.2f} ({_lo(d, 'q'):.2f}–{_hi(d, 'q'):.2f})",
+                              f"{_med(d, 'e'):.2f} ({_lo(d, 'e'):.2f}–{_hi(d, 'e'):.2f})",
+                              f"{_n_found(d)} of {N_DRAWS}", f"{_med(d, 'cv'):.2f}"))
     top = max(ax.get_ylim()[1] for ax in rate_axes)
     for ax in rate_axes:                  # one y scale across A to D
         ax.set_ylim(0, top)
-    fig._page_table = (TABLE_HEAD, rows)
-    fig._page_table_note = _table_note(picks, sims)
+    # two tables after the rows (round 3: twenty rows do not fit one slide): the measures, then
+    # the drift test; the second's caption opens with what its values add up to
+    fig._page_tables = [dict(legend="table", head=TABLE_HEAD, rows=rows, note=""),
+                        dict(legend="table2", head=TEST_HEAD, rows=test_rows,
+                             note=_table_note(picks, sims),
+                             widths=(1.6, 0.45, 1.05, 1.15, 1.2, 0.85, 0.85))]
     return fig
 
 
@@ -460,17 +519,28 @@ def _found(m, key):
 
 
 def _table_note(picks, sims):
-    """What the drift-only and chance-only rows add up to, in words, for the table's caption.
-    Made from the values when the deck is built, like the table, so no real value reaches the
-    repository (murderboard 2026-12-09, round 2: the table's main result was left unstated)."""
-    drift = [s["drift_only"]["e"] for s in sims]
-    chance = [s["chance_only"]["e"] for s in sims]
-    j = int(np.argmax([d / r["e"] if r["e"] else 0 for d, r in zip(drift, picks)]))
-    out = (f"Here, drift alone read as {min(drift):.2f} to {max(drift):.2f} coordinated events "
-           f"per min; the most, against its recording, in Recording {j + 1}: {drift[j]:.2f} of "
-           f"the {picks[j]['e']:.2f} that recording measures. Chance alone, on a flat rate, read "
-           f"as {min(chance):.2f} to {max(chance):.2f}. Each row is one draw.")
-    return out
+    """What the drift test adds up to, in words, to open the second table's caption. Made from the
+    values when the deck is built, like the table, so no real value reaches the repository
+    (murderboard 2026-12-09, rounds 2 and 3: the result was left unstated, then buried)."""
+    def found(name):
+        return sum(_n_found(s[name]) for s in sims)
+
+    def most(name):
+        return max(_hi(s[name], "e") for s in sims)
+
+    def median(name):
+        v = [_med(s[name], "e") for s in sims]
+        return ("none found in every recording" if max(v) == 0
+                else f"{min(v):.2f} to {max(v):.2f} coordinated events per min")
+
+    n = N_DRAWS * len(sims)
+    return (f"Over {N_DRAWS} draws for each recording, slow drift alone read a median of "
+            f"{median('drift_only')}. It found some coordination in "
+            f"{found('drift_only')} of {n} draws, at most {most('drift_only'):.2f} per min; the "
+            f"no-drift control in {found('control')} of {n}, at most {most('control'):.2f}; chance "
+            f"alone in {found('chance_only')} of {n}, at most {most('chance_only'):.2f}. The "
+            f"recordings measure {min(r['e'] for r in picks):.2f} to "
+            f"{max(r['e'] for r in picks):.2f} coordinated events per min.")
 
 
 OVERLAY = "#e07b00"      # the simulation's rate over the recording's: the same colour as Figure 5's

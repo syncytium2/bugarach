@@ -633,7 +633,11 @@ Added 2026-09-10, when that plan's review found them used undefined.
   lit ROIs responds to. Schluter's (1984) variance ratio; it grows with the number of
   ROIs for the same pairwise correlation.
 - **circular shift** — each ROI's whole train slid by its own lag, wrapping around the
-  window: removes every relation between ROIs at every timescale. The assessor's null.
+  window: removes the relations between ROIs at timescales shorter than the lags. With lags
+  drawn independently over the whole window, as here, that is nearly every timescale; with
+  lags spread only about 2 s × the number of ROIs, as in the coordination estimator's
+  **shuffled copy**, a shared change slower than that span survives into the copy (see
+  **drift**). The assessor's null.
 - **block control** — the circular shift done inside each fixed block (2 minutes on the
   slow co-modulation page) separately. Keeps every ROI's count per block, so it keeps
   shared change in block counts **from any source, events included**. In the code,

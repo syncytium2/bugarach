@@ -44,10 +44,12 @@ SEED = 20261204
 MIN_SEP_SEC = 2.0     # the event definition's 2 s: planted events no closer than that
 
 
-def measure(trains, L):
+def measure(trains, L, T=None):
+    """The four measures. ``T``: the imaged seconds, when ``L`` holds pads (a spliced recording);
+    the rate is per imaged second, as production's (``measure_coordination_rates.measure``)."""
     q, e, found = pg.participation(trains, L)
     N = len(trains)
-    rate = sum(map(len, trains)) / N / (L * mcr.DT / 60)
+    rate = sum(map(len, trains)) / N / ((T if T else L * mcr.DT) / 60)
     obs, exp = mjc.pairs(trains, L)
     return dict(q=q, e=e, found=found, bg=max(rate - e * q, 1e-3), w=mjc.hwhm(obs, exp))
 
@@ -89,7 +91,7 @@ def simulate(p, N, T, shape, seed=SEED):
 def fit(real):
     """Settings whose twin measures like ``real``; the twin, its ground truth, and the history."""
     N, T, L = real["N"], real["T"], real["L"]
-    want = measure(real["trains"], L)
+    want = measure(real["trains"], L, T)
     shape = rate_shape(real["trains"], want, T)
     # HWHM of the pair-lag peak is about 1.665 sigma for Gaussian jitter; a start, then corrected
     p = dict(bg=want["bg"], q=want["q"], e=want["e"],
@@ -223,7 +225,10 @@ def page_figure():
     # each correlogram carries the other's as a line, on one y scale, so the match at the peak
     # and the mismatch in the shoulders show at once.
     fig = plt.figure(figsize=(ps.PAGE_W, 7.8), layout="constrained")
-    fig.get_layout_engine().set(h_pad=0.05, w_pad=0.03, hspace=0.08, wspace=0.05)
+    # rect stops short of the right edge: the last column's "lag between ROIs" is wider than
+    # its axes and constrained layout alone let it run 6 px off the page
+    fig.get_layout_engine().set(h_pad=0.05, w_pad=0.03, hspace=0.08, wspace=0.05,
+                                rect=(0, 0, 0.985, 1))
     gs = fig.add_gridspec(3, 4, height_ratios=[1, 1, 1.25], width_ratios=[1.15, 1, 2.0, 1])
     pts = []
 
@@ -234,6 +239,7 @@ def page_figure():
         ax.set(xlim=(0, gr.SHOW_SEC), ylim=(0.2, N + 0.8), yticks=[1, N])
         ax.set_xticks([0, 30, 60], ["0s", "30s", "1m"])
         ax.set_ylabel("ROI")
+        ax.set_xlabel("time")
         return t0
 
     for i, (name, place) in enumerate(zip("AB", PAGE_EXAMPLES)):
@@ -251,6 +257,7 @@ def page_figure():
         o_twin = pg.correlogram_counts(tr, Ls)
         ymax = max(o_real[0].max(), o_twin[0].max(), 1) * 1.1
         pg.correlogram(cr, real["trains"], real["L"], ymax=ymax, overlay=o_twin[0])
+        cr.set_xlabel("lag between ROIs")
         lane, ax_t = gs[i, 2].subgridspec(2, 1, height_ratios=[0.14, 1], hspace=0.02).subplots(
             sharex=True)
         t0 = raster(ax_t, tr, Ls, real["N"])
@@ -263,6 +270,7 @@ def page_figure():
         lane.spines[["left", "bottom"]].set_visible(False)
         ct = fig.add_subplot(gs[i, 3])
         pg.correlogram(ct, tr, Ls, ymax=ymax)
+        ct.set_xlabel("lag between ROIs")
         ps.letter(ax_r, name, x=-0.2, y=1.04)
         ps.letter(lane, name + "′", x=-0.2, y=1.0)
         ps.tag(name, ax_r, cr)

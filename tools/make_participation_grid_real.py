@@ -42,10 +42,16 @@ STREAMS = ("fast", "slow", "combined")
 def survey():
     from bugarach import dataset
     from bugarach.assess_folder import generation_window
+    from bugarach.imaging import for_measurement, imaged_seconds
     from bugarach.io import load_folder
 
     out = []
     for sl in load_folder(dataset.default()):
+        # Gaps (blanked windows included) spliced out and padded by the widest counting window,
+        # as the production route reads a recording (``measure_coordination_rates._real``;
+        # ADR 2026-12-06-da74), so no count or shuffled copy spans time not imaged and a rate is
+        # per imaged second (murderboard 2026-12-09, round 3, role 7).
+        sl, sp = for_measurement(sl, pad_sec=max(mcr.WINDOWS))
         (lo, hi), _ = generation_window(sl)
         label = next((r.name for r in sl.regions if r.start_sec <= lo and hi <= r.end_sec), "")
         if label.lower() != "baseline":
@@ -53,12 +59,13 @@ def survey():
         L = int(round((hi - lo) / mcr.DT))
         for s in STREAMS:
             st = sl.streams[s]
-            tr = [mcr._frames(v, lo, hi) for v in (st.t50rise or st.locs)]
+            tr = [np.minimum(mcr._frames(v, lo, hi), L - 1) for v in (st.t50rise or st.locs)]
             N = len(tr)
             q, e, found = pg.participation(tr, L)
-            rate = sum(map(len, tr)) / N / (L * mcr.DT / 60)       # events per min per ROI
+            T = imaged_seconds(sp, lo, hi)
+            rate = sum(map(len, tr)) / N / (T / 60)                 # events per min per ROI
             bg = max(rate - (e * q if found else 0.0), 1e-3)        # λk/N per min = e·q
-            out.append(dict(slice=sl.slice_id, stream=s, N=N, T=L * mcr.DT, trains=tr, L=L,
+            out.append(dict(slice=sl.slice_id, stream=s, N=N, T=T, trains=tr, L=L,
                             bg=bg, q=q, e=e, found=found))
     return out
 
@@ -99,21 +106,28 @@ def nudges(ax, marks, i, ms):
 
     Any two circles closer than one diameter are pushed apart along the line between them, each
     by half the shortfall, so a letter can sit up to about half a circle from its true place
-    (Tony, 2026-12-04: "nudge C and E apart for clarity")."""
+    (Tony, 2026-12-04: "nudge C and E apart for clarity"). Repeated until no two overlap, since
+    pushing one pair apart can close another (murderboard 2026-12-09, round 3: one pass left I
+    over C and F touching I in Figure 3)."""
     fig = ax.figure
     fig.canvas.draw()
     per_pt = fig.dpi / 72
     xy = ax.transData.transform([(m[1], m[i]) for m in marks]) / per_pt   # points
     off = np.zeros_like(xy)
-    for a in range(len(xy)):
-        for b in range(a + 1, len(xy)):
-            d = xy[b] - xy[a]
-            dist = float(np.hypot(*d))
-            if dist < ms:
-                u = d / dist if dist > 0 else np.array([1.0, 0.0])
-                push = (ms - dist) / 2 + 0.5
-                off[a] -= u * push
-                off[b] += u * push
+    for _ in range(200):
+        moved = False
+        for a in range(len(xy)):
+            for b in range(a + 1, len(xy)):
+                d = (xy[b] + off[b]) - (xy[a] + off[a])
+                dist = float(np.hypot(*d))
+                if dist < ms + 1.0:
+                    u = d / dist if dist > 0 else np.array([1.0, 0.0])
+                    push = (ms + 1.0 - dist) / 2 + 0.25
+                    off[a] -= u * push
+                    off[b] += u * push
+                    moved = True
+        if not moved:
+            break
     return [tuple(o) for o in off]
 
 

@@ -362,6 +362,7 @@ def page_figure(a=None):
     raster.set(xlim=(0, T_SEC), ylim=(0.2, N_ROI + 0.8), yticks=[1, N_ROI])
     raster.set_xticks(np.arange(0, T_SEC + 1, 300), ["0m", "5m", "10m", "15m", "20m"])
     raster.set_ylabel("ROI")
+    raster.set_xlabel("time")
     lane(la, a["gt"].times, 0, T_SEC, 4)
     _, t0 = gr.excerpt(trains, L)
     a_frame = int(round(t0 / mcr.DT)) // wf * wf
@@ -392,6 +393,7 @@ def page_figure(a=None):
         cz.set(ylim=(0, 25), yticks=[0, 20])
         cz.set_ylabel("events\nper 1 s")
         cz.set_xticks([0, 15, 30, 45, 60], ["0s", "15s", "30s", "45s", "1m"])
+        cz.set_xlabel("time")
         ps.letter(lz, "BC"[col], x=-0.16, y=2.4)
         ps.tag("BC"[col], lz, rz, cz)
 
