@@ -147,8 +147,8 @@ ABOUT_DECK = (
     "Each figure is shown whole at the size it prints, 174 mm wide, with its title and general "
     "legend under it, then a row at a time with that row's own legend. The rest of each legend "
     "is in the speaker notes.",
-    "Drafts, not for public release. Real recordings are embargoed while their preprocessing and "
-    "detection are revised, and nothing here compares groups or treatments.",
+    "Drafts for internal use. The real recordings' preprocessing and detection are still being "
+    "revised, and nothing here compares groups or treatments.",
 )
 
 
@@ -666,7 +666,7 @@ def stamp_properties(prs, title: str, dataset_name: str) -> None:
     p.author = p.last_modified_by = "tools/make_explainer_slides.py"
     p.title = title
     # no export name: it names treatments, and travels with any copy (round 6, role 10)
-    p.subject = "Draft figures; real-data panels embargoed"
+    p.subject = "Draft figures for internal use"
     p.revision = 1
     p.comments = p.keywords = p.category = ""
 
