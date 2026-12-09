@@ -98,6 +98,8 @@ REFERENCES = (
     "neocortex. Nature 423:283–288. doi:10.1038/nature01614",
     "Ehm W, Staude B, Rotter S (2007). Decomposition of neuronal assembly activity via empirical "
     "de-Poissonization. Electronic Journal of Statistics 1:473–495. doi:10.1214/07-EJS095",
+    "Gerstein GL, Perkel DH (1972). Mutual temporal relationships among neuronal spike trains. "
+    "Biophysical Journal 12:453–473. doi:10.1016/S0006-3495(72)86097-1",
     "Kuhn A, Aertsen A, Rotter S (2003). Higher-order statistics of input ensembles and the "
     "response of simple model neurons. Neural Computation 15:67–101. "
     "doi:10.1162/089976603321043702",
@@ -106,6 +108,9 @@ REFERENCES = (
     "Perkel DH, Gerstein GL, Moore GP (1967). Neuronal spike trains and stochastic point "
     "processes. II. Simultaneous spike trains. Biophysical Journal 7:419–440. "
     "doi:10.1016/S0006-3495(67)86597-4",
+    "Pipa G, Wheeler DW, Singer W, Nikolić D (2008). NeuroXidence: reliable and efficient "
+    "analysis of an excess or deficiency of joint-spike events. Journal of Computational "
+    "Neuroscience 25:64–88. doi:10.1007/s10827-007-0065-3",
     "Staude B, Rotter S, Grün S (2010a). CuBIC: cumulant based inference of higher-order "
     "correlations in massively parallel spike trains. Journal of Computational Neuroscience "
     "29:327–350. doi:10.1007/s10827-009-0195-x",
@@ -117,23 +122,29 @@ REFERENCES = (
 # the last slide, and a reader met "Figure 2" then "Figure 0" with nothing in between).
 ABOUT_TITLE = "About these figures"
 ABOUT_DECK = (
-    "These are the explainer figures for how this project measures coordination among calcium "
-    "events in brain-slice recordings, one region of interest (ROI) per cell. A coordinated "
-    "event is a moment when many ROIs have an event together. As measured, \"together\" means "
-    "in the same 1 s bin beyond what chance would put there, so any change the ROIs share that "
-    "is faster than about a minute counts (Figure 0, C).",
-    "The problem: the usual measure, an excess of coincidences, rises and falls with how busy a "
-    "recording is as well as with how coordinated it is, so two recordings cannot be compared on "
-    "it. The figures build four measures that do not depend on that in the same way: background "
+    "The problem: the usual measure of coordination among calcium events, an excess of "
+    "coincidences, rises and falls with how busy a recording is as well as with how coordinated "
+    "it is, so two recordings cannot be compared on it. These figures explain how this project "
+    "measures coordination in brain-slice recordings instead, one region of interest (ROI) per "
+    "cell. A coordinated event is a moment when many ROIs have an event together: in the same 1 s "
+    "bin, beyond what shuffled copies of the recording put there.",
+    "The figures build four measures meant to separate how busy a recording is from how "
+    "coordinated it is: background "
     "(events per min per ROI outside coordinated events), the share of ROIs joining each "
     "coordinated event, coordinated events per min, and the half-width of the correlogram's peak "
     "(how tightly the events of a coordinated event line up). A fifth, drift, is the change in "
     "event rate over time.",
     "Each figure needs the one before it: Figure 2, why the plain excess is not enough; Figure 0, "
-    "how the four measures are made; Figure 3, the measures on simulations with a known answer; "
-    "Figure 4, on recordings; the parameters a twin (a simulation fitted to measure like one "
-    "recording) takes; Figure 5, the twins; Figure 6, drift, then its two tables. The figures "
-    "keep the numbers planned for the paper; Figure 1 is not drawn yet. References are last.",
+    "how the four measures are made, and what they get wrong; Figure 3, the measures on "
+    "simulations with a known answer; Figure 4, on recordings. The measures' errors depend on "
+    "the recording, so each recording needs a simulation like itself: the parameters slide "
+    "gives what such a twin takes, and Figure 5 shows two twins fitted; testing the measures on "
+    "the twins is not done yet. Figure 6, drift, then its two tables. The figures keep the "
+    "figure numbers planned for the paper; Figure 1 is not drawn yet. References are last.",
+    "Shared change slower than the shuffled copies' span (2 s × the number of ROIs, so it "
+    "differs between recordings) is removed with them; faster change counts as coordination, "
+    "wholly below a few seconds and partly up to the span (Figure 0, C). Only change slower than "
+    "5 min has been tested (Table 2).",
     "Each figure is shown whole at the size it prints, 174 mm wide, with its title and general "
     "legend under it, then a row at a time with that row's own legend. The rest of each legend "
     "is in the speaker notes.",
@@ -299,7 +310,7 @@ PARAMS_ROWS = (
      "From the excess pairs, once k is known (G)",
      "Number of planted events (events per min × duration)"),
     ("4. Half-width at half height of the correlogram's peak (s)",
-     "Intervals between events in two different ROIs in 0.1 s bins, as observed ÷ chance − 1 "
+     "Lags between events in two different ROIs in 0.1 s bins, as observed ÷ chance − 1 "
      "(chance: what each ROI's event count alone predicts), less its mean at lags of 5 to 10 s; "
      "the half-width of the peak at half its height at lag 0 (I)",
      "Jitter: standard deviation (SD) of onsets around each planted event (Gaussian)"),
@@ -314,16 +325,14 @@ PARAMS_AFTER = (
     "measures can be checked against a known answer in a simulation like that recording. "
     "Copied from the recording, not fitted: the number of ROIs, the duration, and how much "
     "background rates differ between ROIs (the shape of a Gamma distribution, estimated from the "
-    "per-ROI event counts less their coordinated events).",
-    "Fitted, not copied: the four settings start at the measured values (the jitter SD at "
+    "per-ROI event counts less their coordinated events). Planted events are at least 2 s apart.",
+    "Fitted, not copied: the share estimate reads low (Figure 0, J) and a half-width is not a "
+    "jitter SD, so planting the measured values would give a twin that measures differently "
+    "from its recording. The four settings start at the measured values (the jitter SD at "
     "half-width ÷ 1.665) and are corrected four times, each by the ratio of the recording's "
     "measurement to the twin's, limited to between × 0.5 and × 2; each correction measures the "
-    "twin on one random draw. Planted events are at least 2 s apart. The share "
-    "estimate reads low (Figure 0, J) and a half-width is not a jitter SD, so planting the "
-    "measured values would give a twin that measures differently from its recording. The twin "
-    "is judged by the same four measures as the recording (Figure 5).",
-    "Drift is not in the twins yet. Figure 6's simulations are a prototype: they copy the rate "
-    "over time and plant the four measured values without fitting.",
+    "twin on one random draw. The twin is judged by the same four measures as the recording "
+    "(Figure 5).",
 )
 # Why each constant is what it is, for the speaker notes (murderboard 2026-12-09, round 3: the
 # constants were defined and never justified). The reasons are the code's own, where it has one,

@@ -55,6 +55,7 @@ import numpy as np
 
 import make_ground_truth_twins as tw
 import measure_coordination_rates as mcr
+import measure_jitter_correlogram as mjc
 import page_style as ps
 
 SEED = 20261208
@@ -66,6 +67,7 @@ RATE_BIN_S = 30.0
 CV_BIN_S = 120.0
 PROFILE_SMOOTH_S = 60.0           # the drawn simulation copies the rate at this smoothing
 DRIFT_TEST_SMOOTH_S = 300.0       # the drift test's profile: past the shuffle's span (2 s × N)
+PAD_S = max(max(mcr.WINDOWS), mjc.MAX_LAG * mjc.DT)  # s, as Figure 4's survey pads gaps
 N_DRAWS = 20                      # draws of each drift-test simulation
 
 
@@ -152,10 +154,11 @@ def profile(trains, L, gaps=(), smooth_s=PROFILE_SMOOTH_S):
     return np.concatenate([out, np.full(L - len(out), out[-1])])[:L]
 
 
-def measure_all(trains, L, gaps=()):
-    m = tw.measure(trains, L)
+def measure_all(trains, L, gaps=(), T=None):
+    """``T``: imaged seconds, when ``L`` holds pads (a spliced recording)."""
+    m = tw.measure(trains, L, T)
     m["cv"] = rate_cv(trains, L, gaps)
-    rate = sum(map(len, trains)) / len(trains) / (L * mcr.DT / 60)
+    rate = sum(map(len, trains)) / len(trains) / ((T or L * mcr.DT) / 60)
     lag, x = shoulder(trains, L, gaps)
     m["rate"] = rate
     m["size"], m["half"] = drift(lag, x, m["bg"] / rate)
@@ -167,21 +170,32 @@ def measure_all(trains, L, gaps=()):
 def survey(stream):
     from bugarach import dataset
     from bugarach.assess_folder import generation_window
+    from bugarach.imaging import for_measurement, imaged_seconds
     from bugarach.io import load_folder
 
     out = []
     for sl in load_folder(dataset.default()):
+        # As production and Figure 4 read a recording (murderboard 2026-12-09, round 4, roles 1
+        # and 7): gaps spliced out and padded, frames clamped, rates per imaged second. The pads
+        # were never imaged, so the rate CV and the profile leave them out as gaps.
+        sl, sp = for_measurement(sl, pad_sec=PAD_S)
         (lo, hi), _ = generation_window(sl)
         L = int(round((hi - lo) / mcr.DT))
         st = sl.streams[stream]
-        tr = [mcr._frames(v, lo, hi) for v in (st.t50rise or st.locs)]
-        stretches = [(max(a, lo), min(b, hi)) for a, b in (sl.imaging or [(lo, hi)])
-                     if b > lo and a < hi]
+        tr = [np.minimum(mcr._frames(v, lo, hi), L - 1) for v in (st.t50rise or st.locs)]
+        if sp is None:
+            stretches = [(lo, hi)]
+        else:
+            a = sp.spliced_starts
+            stretches = [(max(x, lo), min(x + d, hi)) for x, d in zip(a, sp.durations)
+                         if x + d > lo and x < hi]
         edges = [lo] + [v for s in stretches for v in s] + [hi]
         gaps = [((edges[i] - lo) / mcr.DT, (edges[i + 1] - lo) / mcr.DT)
                 for i in range(0, len(edges), 2) if edges[i + 1] - edges[i] > 1e-6]
-        m = measure_all(tr, L, gaps)
-        out.append(dict(slice=sl.slice_id, N=len(tr), T=L * mcr.DT, L=L, trains=tr, gaps=gaps,
+        T_img = imaged_seconds(sp, lo, hi)
+        m = measure_all(tr, L, gaps, T_img)
+        out.append(dict(slice=sl.slice_id, N=len(tr), T=L * mcr.DT, T_img=T_img, L=L, trains=tr,
+                        gaps=gaps,
                         shape=tw.rate_shape(tr, m, L * mcr.DT), prof=profile(tr, L, gaps),
                         prof_test=profile(tr, L, gaps, DRIFT_TEST_SMOOTH_S), **m))
         print(f"{sl.slice_id:>14} {stream} N {len(tr):3d}  rate {m['rate']:5.2f}  bg {m['bg']:5.2f}  "
@@ -411,9 +425,37 @@ PAGE_SLIDES = ("A", "B", "C", "D")
 TABLE_HEAD = ("", "ROIs", "background\n(events per min\nper ROI)", "share of ROIs",
               "coordinated events\nper min", "half-width at\nhalf height (s)", "drift\n(rate CV)",
               "rate CV\nwith no drift")
-TEST_HEAD = ("", "ROIs", "background\nplanted (events\nper min per ROI)",
-             "share of ROIs,\nmedian (range)", "coordinated events\nper min, median\n(range)",
-             "draws finding\ncoordination", "drift (rate CV),\nmedian")
+TEST_HEAD = ("", "Recording 1", "Recording 2", "Recording 3", "Recording 4", "all four")
+
+
+def _reach(r, d):
+    """Draws whose coordinated events per min reach the recording's own."""
+    return int(sum(1 for x in d if x["e"] and x["e"] >= r["e"]))
+
+
+def test_table(picks, sims):
+    """Table 2 as conditions by recordings (murderboard 2026-12-09, round 4; Tony: "Find rates vs
+    chance"): for each condition, the draws in which the estimate found any coordination, set
+    against chance only, and the most it read; then how many drift-only draws reach the
+    recording's own value. A median of "none found" cannot fail while chance alone finds
+    some in a fifth of the draws, so it is not the headline."""
+    n = N_DRAWS * len(sims)
+    rows = [("Recording's own coordinated events per min",
+             *[_f(r["e"], ".2f") for r in picks],
+             f"{min(r['e'] for r in picks):.2f} to {max(r['e'] for r in picks):.2f}")]
+    for name, key in (("Drift only", "drift_only"), ("No-drift control", "control"),
+                      ("Chance only", "chance_only")):
+        cells = [f"{_n_found(s[key])} of {N_DRAWS}; max {_hi(s[key], 'e'):.2f}" for s in sims]
+        tot = sum(_n_found(s[key]) for s in sims)
+        rows.append((f"{name}: draws finding coordination; most per min", *cells,
+                     f"{tot} of {n}; max {max(_hi(s[key], 'e') for s in sims):.2f}"))
+    reach = [_reach(r, s["drift_only"]) for r, s in zip(picks, sims)]
+    rows.append(("Drift-only draws at or above the recording's own",
+                 *[f"{v} of {N_DRAWS}" for v in reach], f"{sum(reach)} of {n}"))
+    rows.append(("Drift (rate CV): recording → drift only, median",
+                 *[f"{_f(r['cv'], '.2f')} → {_med(s['drift_only'], 'cv'):.2f}"
+                   for r, s in zip(picks, sims)], ""))
+    return rows
 
 
 def _rate(r, b):
@@ -448,7 +490,7 @@ def page_figure(stream="combined"):
     fig.get_layout_engine().set(h_pad=0.04, w_pad=0.02, hspace=0.05)
     blocks = fig.subfigures(n, 1)
     b = int(round(RATE_BIN_S / mcr.DT))
-    rows, test_rows = [], []
+    rows = []
     rate_axes = []
     for i, (r, s) in enumerate(zip(picks, sims)):
         rate_ax, rast, lane, srast = blocks[i].subplots(
@@ -474,7 +516,12 @@ def page_figure(stream="combined"):
         lane.plot(s["planted"], np.zeros(len(s["planted"])), "v", color="k", ms=3.5, mew=0,
                   clip_on=False)
         lane.set_ylim(-1, 1)
-        lane.axis("off")
+        # the lane named as in Figures 0 and 5 (murderboard 2026-12-09, round 4, role 10)
+        lane.set_yticks([])
+        lane.tick_params(bottom=False)
+        for side in ("left", "bottom", "top", "right"):
+            lane.spines[side].set_visible(False)
+        lane.set_ylabel("planted", rotation=0, ha="right", va="center")
         srast.set_xlim(0, r["T"])
         srast.xaxis.set_major_locator(MultipleLocator(300))
         srast.xaxis.set_major_formatter(FuncFormatter(_mm))
@@ -495,21 +542,15 @@ def page_figure(stream="combined"):
                      f"{k_planted:.2f} → {_found(s, 'q')}", f"{p['e']:.2f} → {_found(s, 'e')}",
                      f"{p['w']:.2f} → {_f(s['w'], '.2f')}",
                      f"{p['cv']:.2f} → {_f(s['cv'], '.2f')}", f"{floor:.2f}"))
-        for name, d in (("Drift only", s["drift_only"]), ("No-drift control", s["control"]),
-                        ("Chance only", s["chance_only"])):
-            test_rows.append((f"{name} {i + 1}", str(s["N"]), f"{s['planted_bg']:.2f}",
-                              f"{_med(d, 'q'):.2f} ({_lo(d, 'q'):.2f}–{_hi(d, 'q'):.2f})",
-                              f"{_med(d, 'e'):.2f} ({_lo(d, 'e'):.2f}–{_hi(d, 'e'):.2f})",
-                              f"{_n_found(d)} of {N_DRAWS}", f"{_med(d, 'cv'):.2f}"))
     top = max(ax.get_ylim()[1] for ax in rate_axes)
     for ax in rate_axes:                  # one y scale across A to D
         ax.set_ylim(0, top)
     # two tables after the rows (round 3: twenty rows do not fit one slide): the measures, then
     # the drift test; the second's caption opens with what its values add up to
     fig._page_tables = [dict(legend="table", head=TABLE_HEAD, rows=rows, note=""),
-                        dict(legend="table2", head=TEST_HEAD, rows=test_rows,
+                        dict(legend="table2", head=TEST_HEAD, rows=test_table(picks, sims),
                              note=_table_note(picks, sims),
-                             widths=(1.6, 0.45, 1.05, 1.15, 1.2, 0.85, 0.85))]
+                             widths=(1.9, 0.95, 0.95, 0.95, 0.95, 1.05))]
     return fig
 
 
@@ -528,19 +569,12 @@ def _table_note(picks, sims):
     def most(name):
         return max(_hi(s[name], "e") for s in sims)
 
-    def median(name):
-        v = [_med(s[name], "e") for s in sims]
-        return ("none found in every recording" if max(v) == 0
-                else f"{min(v):.2f} to {max(v):.2f} coordinated events per min")
-
     n = N_DRAWS * len(sims)
-    return (f"Over {N_DRAWS} draws for each recording, slow drift alone read a median of "
-            f"{median('drift_only')}. It found some coordination in "
-            f"{found('drift_only')} of {n} draws, at most {most('drift_only'):.2f} per min; the "
-            f"no-drift control in {found('control')} of {n}, at most {most('control'):.2f}; chance "
-            f"alone in {found('chance_only')} of {n}, at most {most('chance_only'):.2f}. The "
-            f"recordings measure {min(r['e'] for r in picks):.2f} to "
-            f"{max(r['e'] for r in picks):.2f} coordinated events per min.")
+    reach = sum(_reach(r, s["drift_only"]) for r, s in zip(picks, sims))
+    return (f"Drift slower than 5 min, alone, found some coordination in {found('drift_only')} of "
+            f"{n} draws, against {found('chance_only')} of {n} for chance alone (the difference is "
+            f"not tested), reading at most {most('drift_only'):.2f} coordinated events per min; "
+            f"{reach} of {n} drift-only draws reached their recording's own value.")
 
 
 OVERLAY = "#e07b00"      # the simulation's rate over the recording's: the same colour as Figure 5's

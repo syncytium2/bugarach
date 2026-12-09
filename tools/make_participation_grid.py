@@ -231,9 +231,14 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
         if row_labels and col == 0:
             ylab = f"{row_labels[row]}\n{ylab}"
         raster.set_ylabel(ylab)
+        # every raster names its time axis (murderboard 2026-12-09, round 4, role 10); the
+        # column title, an axis label too, moves to an empty axis on top
+        raster.set_xlabel("time")
         if col_labels and row == 0:
-            raster.set_xlabel(col_labels[col])
-            raster.xaxis.set_label_position("top")
+            top = raster.secondary_xaxis("top")
+            top.set_xticks([])
+            top.spines["top"].set_visible(False)
+            top.set_xlabel(col_labels[col])
         correlogram(lag, trains, L)
         lag.set_xlabel("lag between ROIs")
         ps.letter(raster, letter, x=-0.22, y=1.1)
@@ -273,7 +278,9 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
             ax.plot([x, x], [py, my], color="k", lw=0.8, zorder=3, clip_on=False, transform=at)
             # the + is drawn over every circle, so no + can hide under another minute's circle
             # (murderboard 2026-12-09, round 3: F's + lay under I's)
-            ax.plot(x, py, "+", color="k", ms=8, mew=1.4, zorder=7, clip_on=False, transform=at)
+            # dark gray, under the haloed letter: a + crossing a circle no longer reads as part
+            # of its letter (round 4, role 10: "I" read as a dagger)
+            ax.plot(x, py, "+", color="#666", ms=8, mew=1.4, zorder=7, clip_on=False, transform=at)
         for p, (dx, dy) in zip(pts, offs):
             at = mtransforms.offset_copy(ax.transData, fig=fig, x=dx, y=dy, units="points")
             ax.plot(p[1], p[i], "o", mfc="white", mec="k", mew=1.0, ms=ms, zorder=5,
@@ -282,7 +289,7 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
             # strikes through its letter
             ax.text(p[1], p[i], p[0], ha="center", va="center", fontweight="bold", zorder=8,
                     clip_on=False, transform=at,
-                    path_effects=[patheffects.withStroke(linewidth=1.5, foreground="white")])
+                    path_effects=[patheffects.withStroke(linewidth=2.5, foreground="white")])
     return fig
 
 

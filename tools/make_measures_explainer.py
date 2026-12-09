@@ -90,7 +90,10 @@ def counts(trains, L, wf, off=0):
 
 
 def pair_triple(trains, L, wf):
-    """(excess pairs, excess triples) per bin over a Poisson count of the same mean."""
+    """(excess pairs, excess triples) per bin: the second and third factorial cumulants of the
+    count, divided by 2 and by 6. Pairs are those beyond a Poisson count of the same mean; triples,
+    those beyond what a Poisson count and the excess pairs together would hold (murderboard
+    2026-12-09, round 4, roles 2 and 6: "beyond Poisson" alone is wrong for triples)."""
     f2, f3 = mcr.population_cumulants(trains, L, wf)
     return f2 / 2, f3 / 6
 
@@ -430,7 +433,8 @@ def page_figure(a=None):
     for ax, idx, lab in ((f1, 0, "excess pairs\nper bin"), (f2, 1, "excess triples\nper bin")):
         s = a["surr_pt"][:, idx]
         rs = np.random.RandomState(1)
-        ax.plot(1 + rs.uniform(-0.15, 0.15, s.size), s, "o", color="#888", ms=3.5, ls="")
+        ax.plot(1 + rs.uniform(-0.15, 0.15, s.size), s, "o", color="#888", ms=3.5, ls="",
+                clip_on=False)            # points at 0 sit on the axis whole (round 4, role 10)
         ax.plot([0], [a["real_pt"][idx]], "o", color="k", ms=6)
         ax.hlines(s.mean(), 0.75, 1.25, color="#888", lw=1.3)
         ax.set_xlim(-0.6, 1.6)

@@ -34,9 +34,13 @@ import numpy as np
 
 import make_participation_grid as pg
 import measure_coordination_rates as mcr
+import measure_jitter_correlogram as mjc
 
 SHOW_SEC = 60.0
 STREAMS = ("fast", "slow", "combined")
+
+
+PAD_S = max(max(mcr.WINDOWS), mjc.MAX_LAG * mjc.DT)    # s: 10, the correlogram's widest lag
 
 
 def survey():
@@ -51,7 +55,9 @@ def survey():
         # as the production route reads a recording (``measure_coordination_rates._real``;
         # ADR 2026-12-06-da74), so no count or shuffled copy spans time not imaged and a rate is
         # per imaged second (murderboard 2026-12-09, round 3, role 7).
-        sl, sp = for_measurement(sl, pad_sec=max(mcr.WINDOWS))
+        # the pad is the wider of the two tools' windows, so the correlogram's baseline lags
+        # (5 to 10 s) never span a gap either (murderboard 2026-12-09, round 4, role 7)
+        sl, sp = for_measurement(sl, pad_sec=PAD_S)
         (lo, hi), _ = generation_window(sl)
         label = next((r.name for r in sl.regions if r.start_sec <= lo and hi <= r.end_sec), "")
         if label.lower() != "baseline":

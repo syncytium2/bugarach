@@ -495,7 +495,10 @@ load-bearing terms with no glossary entry.
     ***J***, the surrogate's jitter radius below (± 20 s for the event floor's null), which is
     how far a surrogate moves an onset, not a property of the data.
   - **participation** — the share of a recording's ROIs that take part in one coordinated
-    event (0.20 fast, 0.38 slow, 0.25 combined at the bench's middle level).
+    event (0.20 fast, 0.38 slow, 0.25 combined at the bench's middle level). The explainer
+    figures call the estimate of it **share of ROIs** (k ÷ number of ROIs, from 3 × excess
+    triples ÷ excess pairs = k − 2); it is not "share of ROIs lit", which counts ROIs with an
+    onset in one bin.
 - **participant floor** — the recruitment level below which a detector stops
   finding events. Reported as recall broken down by participation fraction.
 - **event floor** (ADR-0008; code: `bugarach.event_floor`, `bench.recording_floor`) — a
