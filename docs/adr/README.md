@@ -111,3 +111,4 @@ it while it did not exist, because it was written and green on
 `parity-was-the-inheritance` when PR #298 was closed without merging and nobody knew
 whether that was deliberate. Tony answered it on 2026-08-30 by asking for the branch to
 be merged. The nine citations resolve; the question that held the number is closed.
+- [Ground truth from the recordings: observed facts and population-level estimates, and a detector's totals must agree with stage 1](2026-12-10-923b-ground-truth-from-the-recordings-observed-facts-and-populati.md) — Proposed, 2026-12-10
