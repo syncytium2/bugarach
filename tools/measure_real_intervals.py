@@ -163,7 +163,7 @@ def main(argv=None) -> int:
                          "narrower one is what lets gaps under 2 s be seen at all")
     ap.add_argument("--role", default="default",
                     help="the declared table to read (default: the default). Another threshold's "
-                         "eval sibling is read by naming it, e.g. apv-cnqx-then-gz_3x_20261207_v2")
+                         "eval sibling is read by naming it, e.g. apv-cnqx-then-gz_3x_20261209_v2")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 

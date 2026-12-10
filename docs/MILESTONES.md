@@ -53,8 +53,10 @@ decided K"* — one of them an incident report about decisions being ignored. A 
 
 **Every row below predates the first valid dataset, or was made at stage 1 of it.** The
 tracked APV+CNQX then gabazine study (7 DI and 7 MALE slices, first received 2026-11-30) is the
-only valid data. Its current export is r5, `apv-cnqx-then-gz_4x_20261207_v2`, the default, with
-3x and 5x siblings; the 2026-11-30 and 2026-12-02 exports were stopped, and r4 was replaced the
+only valid data. Its current export is r5 labelled by viewer id, `apv-cnqx-then-gz_4x_20261209_v2`, the
+default since 2026-12-10, with 3x and 5x siblings. It differs from r5's first folders
+(`_20261207_v2`, on which every r5 result below was measured) only in 20261023_452's ROI labels
+and cell set, so those results are owed a rerun; the 2026-11-30 and 2026-12-02 exports were stopped, and r4 was replaced the
 day after it arrived ([`FOUNDATIONS.md`](FOUNDATIONS.md) §0). r5 has been through stage 1 of the
 pipeline, baseline characterization, at all three thresholds, and the coverage report of
 [ADR 2026-11-24-1063](adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),

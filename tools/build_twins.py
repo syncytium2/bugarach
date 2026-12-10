@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the twin specifications of one export: one twin per baseline recording and stream.
 
-    python tools/build_twins.py --role apv-cnqx-then-gz_4x_20261207_v2 \\
+    python tools/build_twins.py --role apv-cnqx-then-gz_4x_20261209_v2 \\
         --stage1 docs/learned/runs/2026-12-07-stage1-r5 \\
         --coverage docs/learned/runs/2026-12-08-coverage-r5/4x --participation peaks
 

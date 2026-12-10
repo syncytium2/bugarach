@@ -52,7 +52,7 @@
 # `tools/check_scored_dataset.py` flags, at session start, every result scored on a folder
 # other than the default.
 
-default = "apv-cnqx-then-gz_4x_20261207_v2"
+default = "apv-cnqx-then-gz_4x_20261209_v2"
 
 # FILENAME FACTS. Optional per table: `signal` ("roi" or "pensub"), `win` (the analysis window,
 # e.g. "win20min") and `source` ("pilot-YYYYMMDD"; absent = the main imaging series). Figure
@@ -143,9 +143,57 @@ CONFORMING (producer, 2026-11-23). NOT FINAL, for the reason given under `full_s
 # that gets lost. this should be apv-cnqx-then-gz with whatever version this is"). The version is
 # the producer's export date. Until that day these two tables were `revised_study` and
 # `revised_study_3x`, and records made then carry those names.
-[apv-cnqx-then-gz_4x_20261207_v2]
+[apv-cnqx-then-gz_4x_20261209_v2]
 use = "input"
-# THE DEFAULT since 2026-12-07 (evening). Replaces `apv-cnqx-then-gz_4x_20261205_v2`.
+# THE DEFAULT since 2026-12-10. Replaces `apv-cnqx-then-gz_4x_20261207_v2`.
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261209_v2"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+r5 with its ROIs labelled by viewer id (interface2 RECORD roi_tracking/runs/r5_20261207/RECORD.md,
+"bugarach re-export by viewer id"; branch r5-bugarach-viewerid, interface2 PR #55). The 20261207
+folders labelled ROIs by store position. In 20261023_452 viewer ROI 26 had been dropped before
+extraction, so labels 26-35 were one below the viewer id, and ruling 31 removed viewer 32 while
+viewer 31, a duplicate of cell 18, shipped. 452 now ships 1-9, 12-25, 27-30 and 32-36, the
+same cells as kernel and jsMLspike; its 2,460 rows replace 2,414. 53,619 combined events.
+Checked on arrival, 2026-12-10: `bugarach check` 14 of 14 CONFORMING. Against
+`apv-cnqx-then-gz_4x_20261207_v2` only `20261023_452.csv`, the register files (GAPS.md,
+PREFLIGHT, PROVENANCE, manifest.json, review_blanked_excluded.tsv) differ, and two
+`roi_identity_*.tsv` files are new: the producer's check that each label is bound to its store
+events, 14 of 14 PASS. `imaging.csv` is byte-identical, so no gap moved in this folder.
+Anything measured on 452 in the 20261207 folders is to be rerun.
+"""
+
+[apv-cnqx-then-gz_3x_20261209_v2]
+use = "eval"
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261209_v2"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+The sibling of `apv-cnqx-then-gz_4x_20261209_v2` at threshold 3 x sigma_est, with the same
+relabelling of 452 (3,558 rows replace 3,514). 75,559 combined events. `bugarach check` 14 of 14
+CONFORMING; ROI identity 14 of 14 PASS. Against the 20261207_v2 3x folder the same files differ
+and `imaging.csv` is byte-identical. `eval`, read by name, because one folder is the default.
+"""
+
+[apv-cnqx-then-gz_5x_20261209_v2]
+use = "eval"
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261209_v2"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+The sibling of `apv-cnqx-then-gz_4x_20261209_v2` at threshold 5 x sigma_est, with the same
+relabelling of 452 (1,944 rows replace 1,906). 41,973 combined events. `bugarach check` 14 of 14
+CONFORMING; ROI identity 14 of 14 PASS. Against the 20261207_v2 5x folder the same files differ
+and `imaging.csv` is byte-identical. `eval`, read by name, because one folder is the default.
+"""
+
+[apv-cnqx-then-gz_4x_20261207_v2]
+use = "archive"       # superseded 2026-12-10 by apv-cnqx-then-gz_4x_20261209_v2 (452 labelled by viewer id)
+# The default from 2026-12-07 (evening) to 2026-12-10. Replaces `apv-cnqx-then-gz_4x_20261205_v2`.
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261207_v2"
 signal = "roi"
 win = "win20min"
@@ -167,7 +215,7 @@ producer re-detected the recording with its new window and documents why the eve
 """
 
 [apv-cnqx-then-gz_3x_20261207_v2]
-use = "eval"
+use = "archive"       # superseded 2026-12-10 by apv-cnqx-then-gz_3x_20261209_v2
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261207_v2"
 signal = "roi"
 win = "win20min"
@@ -180,7 +228,7 @@ default.
 """
 
 [apv-cnqx-then-gz_5x_20261207_v2]
-use = "eval"
+use = "archive"       # superseded 2026-12-10 by apv-cnqx-then-gz_5x_20261209_v2
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261207_v2"
 signal = "roi"
 win = "win20min"

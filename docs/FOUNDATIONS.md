@@ -16,9 +16,11 @@
 detectors. everything is in dev and we don't know anything yet"*.)
 
 - **One valid dataset exists**: the tracked APV+CNQX then gabazine study, 7 DI and 7 MALE
-  slices. Its current export is **r5**: `apv-cnqx-then-gz_4x_20261207_v2`, the default, with
-  its siblings at the other two thresholds, `apv-cnqx-then-gz_3x_20261207_v2` and
-  `apv-cnqx-then-gz_5x_20261207_v2`, read by name
+  slices. Its current export is **r5 labelled by viewer id**: `apv-cnqx-then-gz_4x_20261209_v2`,
+  the default since 2026-12-10, with its siblings at the other two thresholds,
+  `apv-cnqx-then-gz_3x_20261209_v2` and `apv-cnqx-then-gz_5x_20261209_v2`, read by name. It
+  differs from r5's first folders (`_20261207_v2`) only in 20261023_452, whose ROIs had been
+  labelled by store position and now carry the viewer's ids and cell set
   ([`current_export.toml`](../current_export.toml)). It is the study's fourth export in a week:
   the 2026-11-30 export was withdrawn on 2026-12-02 when the producer corrected its dF/F0 (#965),
   the 2026-12-02 re-export was stopped on 2026-12-03 for artifacts that persisted (#967), and the
