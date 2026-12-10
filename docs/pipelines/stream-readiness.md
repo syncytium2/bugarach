@@ -44,11 +44,18 @@ Tony's step numbers are given beside each stage.
 
 ### Stage 0 — the folder
 
-    bugarach check <folder>
+    bugarach check <folder> --against default
     python -m bugarach.dataset
 
-**Gate: `dataset.default()` does not refuse.** The default is r5,
-`apv-cnqx-then-gz_4x_20261207_v2`, with its 3x and 5x siblings read by name
+**Gate: the check exits 0, and `dataset.default()` does not refuse.** The check fails on a
+recording the producer's `roi_identity.tsv` does not PASS, and on an ROI label that moved since
+the folder it replaces with no `roi_map.csv` row saying so; at each threshold, compare with that
+threshold's previous folder (`--against <role>`). Both were added after r5's 20261023_452 shipped
+labelled by store position, ten labels one below the viewer's ids and a duplicate cell in place
+of one the ruling kept
+([ADR 2026-12-10-aa08](../adr/2026-12-10-aa08-a-new-export-is-checked-for-roi-identity-and-against-the-one.md)).
+The default is r5 labelled by viewer id,
+`apv-cnqx-then-gz_4x_20261209_v2`, with its 3x and 5x siblings read by name
 (`current_export.toml`, [FOUNDATIONS](../FOUNDATIONS.md) §0), and it does not refuse. Stage 1
 has run on it at all three thresholds, and the coverage report after it. The stop is what a
 week of analyses over four contaminated recordings earned (2026-09-10 to 2026-09-17), and it

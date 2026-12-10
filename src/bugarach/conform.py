@@ -127,16 +127,55 @@ class RecordingReport:
         return not self.errors
 
 
+#: The producer's record that each ROI label is bound to its own events (revision 14).
+#: The name is the one registered in armory naming (armory PR #61, 2026-12-10).
+IDENTITY_FILE = "roi_identity.tsv"
+
+
+@dataclass
+class Comparison:
+    """One recording held against its copy in an earlier export, ROI by ROI.
+
+    An ROI is matched by its events: the same event times in every stream. That is
+    the only identity two folders share, and it is exactly what a label bound to the
+    wrong cell breaks (20261023_452, 2026-12-09: eight labels shifted one place).
+    """
+
+    slice_id: str
+    same: int = 0          # same label (after roi_map) and the same events
+    renumbered: int = 0    # a roi_map.csv row maps it, and the events agree
+    changed: int = 0       # same label, different events: a re-export can do this
+    new: list[str] = field(default_factory=list)    # in this folder, not in the earlier one
+    gone: list[str] = field(default_factory=list)   # in the earlier one, not in this
+    #: changes nothing in either folder explains. Each one fails the comparison.
+    unexplained: list[str] = field(default_factory=list)
+
+    @property
+    def quiet(self) -> bool:
+        return not (self.changed or self.new or self.gone or self.unexplained)
+
+
 @dataclass
 class FolderReport:
     folder: Path
     recordings: list[RecordingReport] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    #: "roi_identity.tsv: 14 of 14 recordings PASS" when the folder carries the record
+    identity: str | None = None
+    #: the earlier export this folder was compared with (``--against``), if any
+    against: Path | None = None
+    comparisons: list[Comparison] = field(default_factory=list)
+    #: recordings or roi_map rows that exist on one side only, said once per folder
+    against_notes: list[str] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
         return not self.errors and all(r.ok for r in self.recordings)
+
+    @property
+    def unexplained(self) -> int:
+        return sum(len(c.unexplained) for c in self.comparisons)
 
     @property
     def n_ok(self) -> int:
@@ -148,7 +187,7 @@ def _header(path: Path) -> list[str]:
         return next(csv.reader(f), [])
 
 
-def check_folder(folder) -> FolderReport:
+def check_folder(folder, against=None) -> FolderReport:
     """Read a folder as the contract and report what conformed.
 
     Errors are things that stop a recording being read at all. Notes are things
@@ -156,6 +195,16 @@ def check_folder(folder) -> FolderReport:
     with no silent ROIs declared, a table that missed a recording, an interval
     nobody supplied. Notes never fail the check; they are what a human should
     look at before believing the numbers.
+
+    When the folder carries ``roi_identity.tsv`` (revision 14), every recording
+    needs a row in it saying PASS, with the ROI count the file actually holds.
+
+    ``against`` names an earlier export of the same recordings. Each recording
+    is then held against its copy there ROI by ROI (:func:`compare`), and an ROI
+    whose label moved with no ``roi_map.csv`` row saying so is counted in
+    ``FolderReport.unexplained``. That is a second verdict beside conformance:
+    the folder can conform and still have arrived with its labels on the wrong
+    cells.
     """
     folder = Path(folder)
     rep = FolderReport(folder=folder)
@@ -299,7 +348,196 @@ def check_folder(folder) -> FolderReport:
         r.errors.extend(_pooled_stream_errors(s))
         rep.recordings.append(r)
 
+    _check_identity(folder, rep)
+    if against is not None:
+        _compare_folder(slices, folder, Path(against), rep)
     return rep
+
+
+def _check_identity(folder: Path, rep: FolderReport) -> None:
+    """Hold the producer's ``roi_identity.tsv`` to the folder it describes.
+
+    Absent is allowed: the record is the producer's, and a folder without it is
+    what every export before 2026-12-10 was. Present, it fails on anything but a
+    PASS for every recording, and on an ROI count that is not the file's own,
+    because a record that disagrees with the folder it sits in is not evidence
+    of anything.
+    """
+    stray = sorted(p.name for p in folder.glob("roi_identity_*.tsv"))
+    if stray:
+        rep.notes.append(
+            f"{', '.join(stray)}: not read — the registered name is {IDENTITY_FILE}, "
+            f"one file per folder")
+    p = folder / IDENTITY_FILE
+    if not p.is_file():
+        return
+    header = _tsv_header(p)
+    missing = [c for c in ("slice_id", "verdict") if c not in header]
+    if missing:
+        rep.errors.append(f"{IDENTITY_FILE}: missing column(s) {', '.join(missing)}")
+        return
+    with p.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    # a record may cover several consumers' folders; only bugarach's rows are this one's
+    rows = [row for row in rows
+            if (row.get("consumer") or "bugarach").strip() == "bugarach"]
+    by_id: dict[str, dict] = {}
+    for row in rows:
+        sid = (row["slice_id"] or "").strip()
+        if sid in by_id:
+            rep.errors.append(f"{IDENTITY_FILE}: two rows for {sid}")
+        by_id[sid] = row
+    here = {r.slice_id for r in rep.recordings}
+    for sid in sorted(set(by_id) - here):
+        rep.errors.append(f"{IDENTITY_FILE} has a row for {sid}, which is not in this folder")
+
+    n_pass = 0
+    for r in rep.recordings:
+        row = by_id.get(r.slice_id)
+        if row is None:
+            r.errors.append(f"{IDENTITY_FILE} has no row for it, so its ROI labels "
+                            f"are unchecked")
+            continue
+        verdict = (row["verdict"] or "").strip()
+        if verdict != "PASS":
+            said = "; ".join(f"{k} {row[k].strip()}" for k in ("missing", "extra", "unbound")
+                             if (row.get(k) or "").strip())
+            r.errors.append(f"{IDENTITY_FILE} says {verdict or '(empty)'}"
+                            f"{': ' + said if said else ''}")
+            continue
+        shipped = (row.get("n_shipped") or "").strip()
+        if shipped:
+            try:
+                n = int(shipped)
+            except ValueError:
+                r.errors.append(f"{IDENTITY_FILE}: n_shipped is {shipped!r}, not a count")
+                continue
+            if n != r.n_rois:
+                r.errors.append(f"{IDENTITY_FILE} says {n} ROIs were shipped and the "
+                                f"file holds {r.n_rois}")
+                continue
+        n_pass += 1
+    rep.identity = f"{n_pass} of {len(rep.recordings)} recordings PASS ({IDENTITY_FILE})"
+
+
+def _tsv_header(p: Path) -> list[str]:
+    with p.open(newline="", encoding="utf-8") as f:
+        return next(csv.reader(f, delimiter="\t"), [])
+
+
+def _signature(s, i: int):
+    """ROI ``i``'s events, every stream, as something two folders can compare."""
+    return tuple((name, tuple(np.round(np.sort(st.locs[i]), 6).tolist()))
+                 for name, st in sorted(s.streams.items()))
+
+
+def _roi_ids(s) -> list[str]:
+    n = next(iter(s.streams.values())).n_rois
+    return [str(x) for x in s.roi_ids] if s.roi_ids else [str(i + 1) for i in range(n)]
+
+
+def compare(new, old, renumbered: dict[str, str] | None = None) -> Comparison:
+    """Hold one recording against its earlier export, ROI by ROI.
+
+    ``renumbered`` maps this folder's ROI id to the earlier one, from
+    ``roi_map.csv``; an ROI it does not name is expected under its own id.
+
+    What fails is a label that moved without a map row: ROI *L* now holds the
+    events ROI *X* held, and nothing says *X* became *L*. A map row whose two
+    ROIs do not exist fails too. An ROI that is new or gone, or whose events
+    changed under the same label, is reported and does not fail: a re-export
+    with new blanking changes events, and a revised cell set adds and drops
+    cells. Those are for a person to read; the moved label is the one a machine
+    can be sure of.
+    """
+    renumbered = renumbered or {}
+    c = Comparison(slice_id=new.slice_id)
+    new_ids, old_ids = _roi_ids(new), _roi_ids(old)
+    old_sig = {rid: _signature(old, i) for i, rid in enumerate(old_ids)}
+    holders: dict[tuple, list[str]] = {}
+    for rid, sig in old_sig.items():
+        if any(times for _, times in sig):       # an ROI with no events matches nothing
+            holders.setdefault(sig, []).append(rid)
+
+    for roi, prev in sorted(renumbered.items()):
+        if roi not in new_ids:
+            c.unexplained.append(f"roi_map.csv maps {prev} to {roi}, and this folder "
+                                 f"has no ROI {roi}")
+        if prev not in old_sig:
+            c.unexplained.append(f"roi_map.csv maps {prev} to {roi}, and the earlier "
+                                 f"export has no ROI {prev}")
+
+    # an earlier id the map moved to another ROI is that ROI's; an unmapped ROI here
+    # that reuses it is a different cell, and is new
+    moved_away = set(renumbered.values())
+    accounted = set()
+    for i, rid in enumerate(new_ids):
+        expected = renumbered.get(rid, None if rid in moved_away else rid)
+        sig = _signature(new, i)
+        if expected in old_sig and old_sig[expected] == sig:
+            accounted.add(expected)
+            if rid in renumbered:
+                c.renumbered += 1
+            else:
+                c.same += 1
+            continue
+        moved = [x for x in holders.get(sig, []) if x != expected]
+        if moved:
+            accounted.update(moved)
+            c.unexplained.append(
+                f"ROI {rid} holds the events ROI {moved[0]} held, and no roi_map.csv "
+                f"row maps {moved[0]} to {rid}")
+        elif expected in old_sig:
+            accounted.add(expected)
+            c.changed += 1
+        else:
+            c.new.append(rid)
+    c.gone = [rid for rid in old_ids if rid not in accounted]
+    return c
+
+
+def _read_roi_map(folder: Path, against: Path, rep: FolderReport) -> dict[str, dict[str, str]]:
+    """``roi_map.csv`` rows naming ``against`` as the earlier export, by recording."""
+    p = folder / "roi_map.csv"
+    out: dict[str, dict[str, str]] = {}
+    if not p.is_file():
+        return out
+    other = set()
+    with p.open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            prev_export = (row.get("previous_export") or "").strip()
+            if prev_export and prev_export != against.name:
+                other.add(prev_export)
+                continue
+            out.setdefault(row["slice_id"].strip(), {})[row["roi"].strip()] = \
+                row["roi_previous"].strip()
+    for name in sorted(other):
+        rep.against_notes.append(f"roi_map.csv rows naming {name} are not about "
+                                 f"{against.name} and were not applied")
+    return out
+
+
+def _compare_folder(slices, folder: Path, against: Path, rep: FolderReport) -> None:
+    rep.against = against
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            earlier = {s.slice_id: s for s in load_folder(against)}
+    except (ValueError, OSError) as exc:
+        rep.errors.append(f"cannot read the earlier export {against}: {exc}")
+        return
+    maps = _read_roi_map(folder, against, rep)
+    here = {s.slice_id for s in slices}
+    for s in slices:
+        if s.slice_id not in earlier:
+            rep.against_notes.append(f"{s.slice_id} is new: {against.name} does not have it")
+            continue
+        rep.comparisons.append(compare(s, earlier[s.slice_id], maps.get(s.slice_id)))
+    for sid in sorted(set(earlier) - here):
+        rep.against_notes.append(f"{sid} is gone: {against.name} has it and this folder "
+                                 f"does not")
+    for sid in sorted(set(maps) - here):
+        rep.against_notes.append(f"roi_map.csv has rows for {sid}, which is not in this folder")
 
 
 def _pooled_stream_errors(s) -> list[str]:
@@ -454,6 +692,8 @@ def format_report(rep: FolderReport) -> str:
         n_with = sum(1 for r in rep.recordings if r.width_defs)
         out.append(f"per-event width: {', '.join(widths)} "
                    f"({n_with} of {len(rep.recordings)} recordings)")
+    if rep.identity:
+        out.append(f"ROI identity: {rep.identity}")
 
     # Directly under the verdict, above the per-recording lines. The whole point
     # is position: as notes these two printed at line 91 of 94.
@@ -498,4 +738,39 @@ def format_report(rep: FolderReport) -> str:
         out.extend(_wrap(NOTE_DETAIL[n]) if n in NOTE_DETAIL else [])
     for n in folder_notes:
         out.append(f"       · {n}")
+    out.extend(_format_comparison(rep))
     return "\n".join(out)
+
+
+def _format_comparison(rep: FolderReport) -> list[str]:
+    """The second verdict: did the labels arrive on the cells they were on before?"""
+    if rep.against is None:
+        return []
+    n_bad = rep.unexplained
+    quiet = [c for c in rep.comparisons if c.quiet]
+    out = ["", f"against the earlier export: {rep.against.name}",
+           (f"LABELS MOVED — {n_bad} change(s) no roi_map.csv row explains"
+            if n_bad else "no label moved without a roi_map.csv row"),
+           f"  {len(quiet)} of {len(rep.comparisons)} recordings: every ROI has the "
+           f"same events under the same label"
+           + (" (or the label roi_map.csv gives it)" if any(c.renumbered for c in quiet)
+              else "")]
+    for c in rep.comparisons:
+        if c.quiet:
+            continue
+        parts = [f"{c.same} same"]
+        if c.renumbered:
+            parts.append(f"{c.renumbered} renumbered by roi_map.csv")
+        if c.changed:
+            parts.append(f"{c.changed} with changed events")
+        if c.new:
+            parts.append(f"new ROI {', '.join(c.new)}")
+        if c.gone:
+            parts.append(f"gone ROI {', '.join(c.gone)}")
+        out.append(f"  {'MOVED' if c.unexplained else 'look '} {c.slice_id}  "
+                   + " · ".join(parts))
+        for u in c.unexplained:
+            out.append(f"       ! {u}")
+    for n in rep.against_notes:
+        out.append(f"       · {n}")
+    return out
