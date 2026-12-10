@@ -4,7 +4,7 @@ Status: Proposed, 2026-12-10
 
 Drafted at Tony's request. Tony, 2026-12-10, on whether the project assumes there is no ground
 truth: *"the tools we use to characterize real data to create simulations actually provide ground
-truth info from the real data"*, and then *"draft it"*. Seven points below are marked open; they
+truth info from the real data"*, and then *"draft it"*. Six points below are open and one is conditional; they
 are his.
 
 ## Context
@@ -98,25 +98,29 @@ copies is wrong about that recording, and the route has no check that would say 
    An estimate whose null has not been run at the recording's own values is a simulation input
    and nothing more.
 
-   **A nothing-planted twin carries the recording's rate structure over time, not only its
-   rates.** Flat rates are not enough, because the recordings' background is not independent of
-   their coordinated events over time. A twin with flat background and nothing planted is an
-   easier null than the recording it stands for. Each nothing-planted twin therefore carries:
-   - the recording's **shared change in rate at a minute or more**
-     ([slow co-modulation](../learned/slow_comodulation/README.md); #768 measured it at 2.2 to
-     2.5 times the independent count variance in 1-minute bins, on every stream, with the
-     episodes removed);
-   - the recording's **rate structure around its events, with the events removed**. In the
-     precursors run (PR #922, preserved as tag `preserve/precursors-of-coordinated-events`),
-     background on fast rose in the 5 to 30 s before an event, with event onsets removed
-     (within-recording AUC 0.61 [0.55, 0.72]). On slow, the ROIs that join an event were more
-     active both before and after it (0.75 and 0.74 of nearby onsets, against 0.66 at random
-     times): a slow active state.
+   **The background stays simple unless a richer one is shown to matter.** A nothing-planted
+   twin keeps the background the twins already use: each ROI's own rate and burstiness (`bg_rate_shape`, `bg_burst_shape`), with no
+   shared change between ROIs built in. Tony, 2026-12-10: colleagues already find this approach hard to
+   follow, and a richer background is harder still to explain, so its value has to be shown
+   first.
 
-   Both were measured on archived exports, the precursors run past a contamination stop at
-   Tony's say. Neither is a result (FOUNDATIONS §0). Each is re-measured on the default
-   dataset before a twin takes it. Each is itself a population-level estimate under decision 1,
-   and carries its own null.
+   Two richer backgrounds are on record as candidates. Neither is adopted:
+   - **slow drift:** shared change in rate over a minute or more
+     ([slow co-modulation](../learned/slow_comodulation/README.md));
+   - **a pre-event rise:** on fast, background rose in the 5 to 30 s before an event. This comes
+     from the precursors run (PR #922, tag `preserve/precursors-of-coordinated-events`).
+
+   Both were measured on archived exports, so neither is a result (FOUNDATIONS §0).
+
+   **The demonstration.** On the default dataset, run the null of this decision twice for each
+   recording's twin: once with the simple background and once with the candidate added. A
+   candidate earns its place only if it changes something a reader would act on:
+   - the null floor of the coordinated share, by more than its own interval; or
+   - the agreement check's verdict (decision 3) on at least one recording.
+
+   If it changes neither, the simple background stays, and the record says it was tested. If it
+   does, it is adopted in a decision of its own, written with the explanation colleagues will
+   need.
 
 3. **The agreement check.** For every detector at every setting a search proposes, and for every
    recording in the default dataset, compute the coordinated share and the participation the
@@ -174,14 +178,11 @@ copies is wrong about that recording, and the route has no check that would say 
    two participation instruments already disagree by about a factor of two
    ([the whole history](../learned/2026-12-08-the-whole-history.md), class C). The check needs
    one, named.
-7. **Is the pre-event rise background or part of coordination?** The rise in background on
-   fast 5 to 30 s before an event, and the slow stream's active state of the joining ROIs, sit
-   between the events (under a second) and the shared change that
-   [ADR-0006](0006-a-false-alarm-is-coincidence-the-event-rates-explain.md) decision 2 calls
-   background (a minute or more). This is the 10 to 45 s band the rigid-shift work left open. A
-   per-ROI shift at a J of about 20 s partly scrambles it, so the choice of J settles the
-   question unless it is ruled first. Proposed: rule on it before J is chosen for the null in
-   decision 2, so that J follows from the ruling and does not decide it.
+7. **Only if the demonstration in decision 2 adopts the pre-event rise: is it background or
+   part of coordination?** It sits between the events (under a second) and the shared change
+   [ADR-0006](0006-a-false-alarm-is-coincidence-the-event-rates-explain.md) calls background (a
+   minute or more). That makes the answer a convention, and it would need a ruling. Not asked
+   now.
 
 ## Consequences
 
@@ -189,9 +190,9 @@ copies is wrong about that recording, and the route has no check that would say 
   the share from `docs/learned/runs/2026-09-23-coordination-rates-senktide-ttx/`, a September
   record on an archived folder. It has no r5 counterpart
   ([the whole history](../learned/2026-12-08-the-whole-history.md), section 2, item 3). The
-  r5 share comes first. Two re-measures join it before a nothing-planted twin can be built:
-  the shared minute-scale change and the precursors measurement. Neither has an r5
-  counterpart (decision 2).
+  r5 share comes first. The demonstration in decision 2 also needs the two candidate
+  backgrounds re-measured on r5. That work is only for the demonstration, and nothing waits on
+  it.
 - **Stage 1's record must carry its null.** Every population-level estimate it writes names its
   null, K or bin, surrogate count and interval, so the check can match them exactly.
 - **The null test becomes a precondition, not a note.** Decision 2 makes RESET's "plant
