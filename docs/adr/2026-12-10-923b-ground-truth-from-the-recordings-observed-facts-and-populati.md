@@ -85,9 +85,18 @@ copies is wrong about that recording, and the route has no check that would say 
    label on an event.
 
 2. **A population-level estimate is used on the real recordings only after its null passes.**
-   The null passes when it is run on a recording with the coordination removed (a twin with
-   nothing planted, at that recording's observed facts) and reads zero within its interval. An
-   estimate whose null has not passed is a simulation input and nothing more.
+   The null is run on twins with nothing planted, at that recording's observed facts. The test
+   has two parts, because the two kinds of quantity behave differently under it:
+   - a **signed excess** (the excess pairs and triples, f2 and f3, against their surrogate
+     mean) passes when its mean over draws is zero within its standard error;
+   - a **floored measure** derived from it (the coordinated share, coordinated events per
+     minute) cannot be negative, so it cannot average zero. It does not pass or fail. It
+     carries its **null floor** instead: the share of nothing-planted draws in which it reports
+     a find, and the mean value it reports there. Both are written beside every value on a
+     real recording.
+
+   An estimate whose null has not been run at the recording's own values is a simulation input
+   and nothing more.
 
 3. **The agreement check.** For every detector at every setting a search proposes, and for every
    recording in the default dataset, compute the coordinated share and the participation the
@@ -118,11 +127,28 @@ copies is wrong about that recording, and the route has no check that would say 
    detector's totals could be required to move the way stage 1's do across them. That is a
    statement about a treatment, so it is fireflies' by default and is not part of this
    decision unless Tony says so.
-5. **What "reads zero" means in decision 2: per draw or on average.** Raised by the explainer
-   session on 2026-12-10. The explainer's estimator, run on twins with nothing planted, finds
-   coordination in about 1 draw in 5 under its own rule (excess pairs and triples both above
-   zero), and is still applied to the recordings. Read per draw, that estimator fails decision 2.
-   Read on average, it passes.
+5. **What "reads zero" means in decision 2. Partly answered; the floor's use is open.** The
+   explainer session raised it and then ran the null at Tony's request (2026-12-10; script and
+   output in `<darkroom>/bugarach/2026-12-01-lag-explainer/null-check/`). It used the
+   explainer's estimator (1 s bins, 20 circular-shift copies, the fixed-k solve), with nothing
+   planted and flat rates. There were 8 settings of 1,000 draws each: N = 15, 40 and 100 ROIs,
+   T = 1,200 s, backgrounds from 0.2 to 8 events per minute per ROI, and near-equal or very
+   uneven ROI rates.
+   - The signed excess passes: 15 of 16 means lie within 2 standard errors of zero, and the
+     one outlier (z = −2.08) is what 16 tests give by chance.
+   - Its noise is small. One draw's standard deviation of excess pairs per bin is 0.005 to
+     0.19. For scale, one coordinated event per minute joined by 20 ROIs gives about 6.3.
+   - The estimator still reports a find in 18 % to 23 % of draws. The sign of each excess is
+     close to a coin flip, and the rule calls a find when both are above zero. So this is sign
+     noise, not bias, and it is the floor decision 2 now requires.
+
+   **Open:** whether the floor is only reported, or becomes a detection threshold that a
+   recording's value must clear.
+
+   **Not covered by that check:** drift, which the explainer's own drift-only rows read as
+   coordination; each real recording's own N, T and rates; and bin widths other than 1 s. Drift
+   is the larger gap. A null with flat rates cannot show whether the estimate on a drifting
+   recording is coordination.
 6. **Which participation instrument the agreement check uses.** Stage 1 reports participation
    at K = 4 from `assess_coactivity`. The explainer's share is k = 3 × triples ÷ pairs + 2. The
    two participation instruments already disagree by about a factor of two
