@@ -40,6 +40,13 @@ own live ROIs (ADR 2026-12-01-5b0e). The streams are fast, slow and combined.
   were measured on the 20261207 folders and were rerun on the new ones the same day: no stage 1
   verdict moved, three coverage spans moved, and 6 of 168 round-trip verdicts flipped near the
   10 % edge with no conclusion changed (`docs/learned/twins/README.md`).
+- ✅ **A new folder's labels are now checked, 2026-12-10** (Tony: *"build both checks"*).
+  `bugarach check` fails a recording the producer's `roi_identity.tsv` does not PASS, and
+  `--against` fails a label that moved since the folder it replaces with no `roi_map.csv` row.
+  The three 20261209_v2 folders pass both against their 20261207_v2 predecessors. The
+  comparison would not have caught 452's fault, which the export before it already had; a fault
+  of that kind is the producer's record's to catch
+  ([ADR 2026-12-10-aa08](../adr/2026-12-10-aa08-a-new-export-is-checked-for-roi-identity-and-against-the-one.md)).
 - **Still pending from Tony's waterfall review, not in r5:** the bursts at the start of 475
   and 465, and 423's window at 229.8–233.7 s. interface2's clearance review holds them.
 - **Tony's review of the rebuilt rasters.** The 2026-12-07 pages were built from

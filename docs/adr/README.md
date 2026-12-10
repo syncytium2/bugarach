@@ -80,6 +80,7 @@ two never disagree, and cross-reference them.
 | [2026-12-06-da74](2026-12-06-da74-blanked-time-is-a-gap.md) | Blanked time is a gap, declared in `imaging.csv` (export contract revision 13) | Accepted |
 | [2026-12-07-3f7e](2026-12-07-3f7e-paper-and-group-figures-are-fritzs.md) | Paper and group figures are Fritz's; diagnostic figures stay here | Accepted |
 | [2026-12-08-0efc](2026-12-08-0efc-the-current-goal-is-the-apv-cnqx-then-gz-cohort.md) | The current goal is the APV+CNQX-then-GZ cohort; supersedes ADR-0020 decision 3 (backfilled; ruled 2026-12-06) | Accepted |
+| [2026-12-10-aa08](2026-12-10-aa08-a-new-export-is-checked-for-roi-identity-and-against-the-one.md) | A new export is checked for ROI identity and against the one it replaces (export contract revision 14) | Accepted |
 
 **Numbers are closed.** The rule below governed 0001 to 0023 and is kept as history; a new
 record takes a date-and-hash ID (Convention, above) and needs no such check.

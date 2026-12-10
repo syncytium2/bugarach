@@ -390,3 +390,173 @@ def test_a_note_only_one_recording_has_stays_on_that_recording(tmp_path: Path):
     msg = format_report(rep)
     assert msg.count(NO_WIDTH) == 1
     assert "3 of 4 recordings" in msg and "s00" in msg
+
+
+# ---- roi_identity.tsv (revision 14) -------------------------------------------------
+
+IDENT_HEAD = "cohort\tconsumer\tfile\tslice_id\tn_expected\tn_shipped\tmissing\textra\tunbound\tverdict\n"
+
+
+def _identity(d: Path, *rows: str) -> Path:
+    (d / "roi_identity.tsv").write_text(IDENT_HEAD + "".join(r + "\n" for r in rows))
+    return d
+
+
+def _ident_row(sid, n, verdict="PASS", unbound=""):
+    return f"c\tbugarach\t{sid}.csv\t{sid}\t{n}\t{n}\t\t\t{unbound}\t{verdict}"
+
+
+def test_a_folder_without_the_identity_record_is_unchanged(tmp_path: Path):
+    rep = check_folder(_write(tmp_path / "e", s1=GOOD))
+    assert rep.ok and rep.identity is None
+    assert "ROI identity" not in format_report(rep)
+
+
+def test_an_identity_record_of_passes_is_reported_under_the_verdict(tmp_path: Path):
+    d = _identity(_write(tmp_path / "e", s1=GOOD, s2=GOOD),
+                  _ident_row("s1", 2), _ident_row("s2", 2))
+    rep = check_folder(d)
+    assert rep.ok
+    assert "ROI identity: 2 of 2 recordings PASS (roi_identity.tsv)" in format_report(rep)
+
+
+def test_anything_but_a_pass_fails_that_recording_and_says_what_the_record_said(tmp_path):
+    d = _identity(_write(tmp_path / "e", s1=GOOD, s2=GOOD),
+                  _ident_row("s1", 2), _ident_row("s2", 2, "FAIL", unbound="2"))
+    rep = check_folder(d)
+    assert not rep.ok
+    s1, s2 = rep.recordings
+    assert s1.ok
+    assert s2.errors == ["roi_identity.tsv says FAIL: unbound 2"]
+
+
+def test_a_recording_the_record_does_not_name_is_unchecked_and_fails(tmp_path: Path):
+    d = _identity(_write(tmp_path / "e", s1=GOOD, s2=GOOD), _ident_row("s1", 2))
+    rep = check_folder(d)
+    assert not rep.recordings[0].errors
+    assert "no row for it" in rep.recordings[1].errors[0]
+
+
+def test_a_record_that_counts_other_rois_than_the_file_holds_fails(tmp_path: Path):
+    d = _identity(_write(tmp_path / "e", s1=GOOD), _ident_row("s1", 3))
+    rep = check_folder(d)
+    assert rep.recordings[0].errors == [
+        "roi_identity.tsv says 3 ROIs were shipped and the file holds 2"]
+
+
+def test_a_row_for_a_recording_not_in_the_folder_fails_the_folder(tmp_path: Path):
+    d = _identity(_write(tmp_path / "e", s1=GOOD), _ident_row("s1", 2), _ident_row("s9", 4))
+    rep = check_folder(d)
+    assert rep.errors == ["roi_identity.tsv has a row for s9, which is not in this folder"]
+
+
+def test_rows_for_another_consumer_are_not_this_folders(tmp_path: Path):
+    d = _identity(_write(tmp_path / "e", s1=GOOD), _ident_row("s1", 2),
+                  "c\tfireflies\tx.csv\ts9\t4\t4\t\t\t\tFAIL")
+    assert check_folder(d).ok
+
+
+def test_the_unregistered_per_cohort_name_is_not_read_and_says_so(tmp_path: Path):
+    d = _write(tmp_path / "e", s1=GOOD)
+    (d / "roi_identity_di.tsv").write_text(IDENT_HEAD + _ident_row("s1", 2, "FAIL") + "\n")
+    rep = check_folder(d)
+    assert rep.ok and rep.identity is None
+    assert any("roi_identity_di.tsv: not read" in n for n in rep.notes)
+
+
+# ---- --against: ROI labels held against the earlier export --------------------------
+
+#: Four cells with events of their own; the 2026-12-09 fault shifted labels by one.
+EARLIER = "roi,time_sec\n1,1.0\n2,2.0\n3,3.0\n4,4.0\n"
+SHIFTED = "roi,time_sec\n1,1.0\n3,2.0\n4,3.0\n5,4.0\n"     # 2..4 moved to 3..5
+
+
+def _pair(tmp_path: Path, new: str, roi_map: str | None = None):
+    old = _write(tmp_path / "old", s1=EARLIER)
+    d = _write(tmp_path / "new", s1=new)
+    if roi_map is not None:
+        (d / "roi_map.csv").write_text("slice_id,roi_previous,roi,previous_export\n" + roi_map)
+    return d, old
+
+
+def test_an_unchanged_folder_compares_quietly(tmp_path: Path):
+    d, old = _pair(tmp_path, EARLIER)
+    rep = check_folder(d, against=old)
+    assert rep.unexplained == 0
+    c, = rep.comparisons
+    assert c.quiet and c.same == 4
+    assert "no label moved without a roi_map.csv row" in format_report(rep)
+
+
+def test_labels_that_moved_with_no_map_row_are_named_and_counted(tmp_path: Path):
+    d, old = _pair(tmp_path, SHIFTED)
+    rep = check_folder(d, against=old)
+    assert rep.ok                       # it conforms; the labels are the other verdict
+    assert rep.unexplained == 3
+    c, = rep.comparisons
+    assert c.unexplained[0] == ("ROI 3 holds the events ROI 2 held, and no roi_map.csv "
+                                "row maps 2 to 3")
+    msg = format_report(rep)
+    assert "LABELS MOVED — 3 change(s)" in msg and "MOVED s1" in msg
+
+
+def test_the_same_move_with_its_map_rows_is_explained(tmp_path: Path):
+    rows = "".join(f"s1,{a},{a + 1},old\n" for a in (2, 3, 4))
+    d, old = _pair(tmp_path, SHIFTED, rows)
+    rep = check_folder(d, against=old)
+    assert rep.unexplained == 0
+    c, = rep.comparisons
+    assert (c.same, c.renumbered, c.new, c.gone) == (1, 3, [], [])
+
+
+def test_map_rows_about_another_export_are_not_applied(tmp_path: Path):
+    rows = "".join(f"s1,{a},{a + 1},some_other_export\n" for a in (2, 3, 4))
+    d, old = _pair(tmp_path, SHIFTED, rows)
+    rep = check_folder(d, against=old)
+    assert rep.unexplained == 3
+    assert any("some_other_export" in n for n in rep.against_notes)
+
+
+def test_a_dropped_cell_and_an_added_one_are_shown_and_do_not_fail(tmp_path: Path):
+    # cell 3 removed; a new cell takes label 5 — what a revised cell set does
+    d, old = _pair(tmp_path, "roi,time_sec\n1,1.0\n2,2.0\n4,4.0\n5,9.0\n")
+    rep = check_folder(d, against=old)
+    assert rep.unexplained == 0
+    c, = rep.comparisons
+    assert (c.same, c.new, c.gone) == (3, ["5"], ["3"])
+    assert "look  s1" in format_report(rep)
+
+
+def test_an_unmapped_roi_reusing_a_label_the_map_moved_away_is_new(tmp_path: Path):
+    # 2 became 3 by the map; the new ROI 2 is a different cell, not "changed events"
+    d, old = _pair(tmp_path, "roi,time_sec\n1,1.0\n2,8.0\n3,2.0\n4,4.0\n",
+                   "s1,2,3,old\n")
+    c, = check_folder(d, against=old).comparisons
+    assert (c.renumbered, c.changed, c.new, c.gone) == (1, 0, ["2"], ["3"])
+
+
+def test_a_map_row_naming_an_roi_that_does_not_exist_fails(tmp_path: Path):
+    d, old = _pair(tmp_path, EARLIER, "s1,9,4,old\n")
+    rep = check_folder(d, against=old)
+    assert any("the earlier export has no ROI 9" in u for u in rep.comparisons[0].unexplained)
+
+
+def test_recordings_on_one_side_only_are_said_once(tmp_path: Path):
+    old = _write(tmp_path / "old", s1=EARLIER, s2=EARLIER)
+    d = _write(tmp_path / "new", s1=EARLIER, s3=EARLIER)
+    rep = check_folder(d, against=old)
+    assert rep.against_notes == ["s3 is new: old does not have it",
+                                 "s2 is gone: old has it and this folder does not"]
+
+
+def test_the_command_fails_on_a_moved_label_and_passes_without_one(tmp_path: Path):
+    from bugarach.cli import main
+    import pytest
+
+    d, old = _pair(tmp_path, SHIFTED)
+    with pytest.raises(SystemExit) as e:
+        main(["check", str(d), "--against", str(old)])
+    assert e.value.code == 1
+    with pytest.raises(SystemExit) as e:
+        main(["check", str(old), "--against", str(old)])
+    assert e.value.code == 0
