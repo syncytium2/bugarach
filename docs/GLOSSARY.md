@@ -596,6 +596,9 @@ Added 2026-09-10, when that plan's review found them used undefined.
   ([ADR-0006](adr/0006-a-false-alarm-is-coincidence-the-event-rates-explain.md) decision 2);
   what it is in the preparation is open. Dated run folders, review records and darkroom
   folders keep the old name.
+  **For a lay audience: "busy spells"** (Tony, 2026-12-10, tentative): stretches of minutes
+  when the whole population is busier, as against a coordinated event, everyone at once. Not
+  "waves", "mood" or anything "slow".
 - **drift** — avoid. Earlier pages use it for shared rate change, but to an imaging reader
   it means baseline fluorescence drift or motion drift, which are artifacts. Say
   **shared rate change**.
