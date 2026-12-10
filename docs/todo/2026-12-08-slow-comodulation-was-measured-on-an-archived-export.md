@@ -3,9 +3,9 @@ status: open
 filed: 2026-12-08
 ---
 
-# Slow shared modulation was measured on an export that is now archived; delivering it means re-measuring on r5
+# Shared rate change was measured on an export that is now archived; delivering it means re-measuring on r5
 
-The co-modulation measurement (is shared change in event rate over a minute or more real, and how
+The shared rate change measurement (is shared change in event rate over a minute or more real, and how
 much of it survives surrogates that remove CoactDetect's episodes) was finished in September and
 never delivered: the root handoff that carried it said *"the measurement is done and the page is
 not"* from 2026-09-17 until it was moved to
@@ -27,11 +27,11 @@ page now; they would describe data the lab no longer treats as valid.
 - the three-stream run (fast, slow, combined):
   [`docs/learned/runs/2026-09-23-comodulation-three-streams/`](../learned/runs/2026-09-23-comodulation-three-streams/);
 - the page, still on the contaminated run with its stop banner:
-  [`docs/learned/slow_comodulation/README.md`](../learned/slow_comodulation/README.md), and its
+  [`docs/learned/shared_rate_change/README.md`](../learned/shared_rate_change/README.md), and its
   murderboard record `docs/reviews/slow-comodulation-2026-09-17.md`;
-- the tools: `tools/measure_slow_comodulation.py` and `tools/make_slow_comodulation_figure.py`.
+- the tools: `tools/measure_shared_rate_change.py` and `tools/make_shared_rate_change_figure.py`.
 
-**To deliver it now:** re-measure co-modulation on r5, `apv-cnqx-then-gz_4x_20261207_v2` (the
+**To deliver it now:** re-measure shared rate change on r5, `apv-cnqx-then-gz_4x_20261207_v2` (the
 default), through `dataset.default()`, **after**
 [`2026-12-06-gaps-outside-the-detection-route`](2026-12-06-gaps-outside-the-detection-route.md) has
 made the measuring tool splice or refuse gaps: a count over a minute is exactly where a blanked

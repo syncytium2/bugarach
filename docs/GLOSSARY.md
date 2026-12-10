@@ -534,14 +534,14 @@ Added 2026-09-10, when that plan's review found them used undefined.
   shows power against the alternative it was built for: per-onset dither breaks
   intervals, which rigid shift never does, so it cannot show power against a leak rigid
   shift could have (the third murderboard of that report, 2026-09-17).
-- **small-J control** — rigid shift at a displacement too small to move slow
-  co-modulation (1.6 s on the fast stream). A scorer that separates real from rigid
-  shift at 10–20 s but not at the small *J* is reading slow shared modulation, not
+- **small-J control** — rigid shift at a displacement too small to move
+  shared modulation (1.6 s on the fast stream). A scorer that separates real from rigid
+  shift at 10–20 s but not at the small *J* is reading shared modulation, not
   sub-second coordination.
 - **shared-modulation twin / independent-modulation twin** — synthetic recordings with
   no events whose ROIs' rates follow one slow sinusoid (shared) or one each
   (independent). The first separates from its rigid shift for any scorer that sees
-  co-modulation; the second must read chance.
+  shared modulation; the second must read chance.
 - **count baselines** — zero-parameter scorers run through the same thresholds and
   checks as a trained model: `count_share` (share of ROIs with an onset within ±2
   frames), `count_excess` (that minus its 30 s moving mean) and `slow_modulation` (the
@@ -583,13 +583,22 @@ Added 2026-09-10, when that plan's review found them used undefined.
   under *validation vocabulary*, which is a MATLAB reference output.
 
 **Shared-activity vocabulary** — added 2026-09-17 with
-[`learned/slow_comodulation/`](learned/slow_comodulation/README.md).
+[`learned/shared_rate_change/`](learned/shared_rate_change/README.md).
 
-- **shared modulation (co-modulation)** — every ROI's onset rate rising and falling
-  together without any two onsets being aligned. Distinct from a **coordinated event**,
-  where onsets align within a fraction of a second.
-- **drift** — shared modulation over a minute or more. Whether it is coordination,
-  background or a producer question is an open decision.
+- **shared modulation** — every ROI's onset rate rising and falling together without any
+  two onsets being aligned, at any timescale. Distinct from a **coordinated event**, where
+  onsets align within a fraction of a second.
+- **shared rate change** (formerly *slow co-modulation*, *slow shared modulation*, and
+  *co-modulation*) — shared modulation over a minute or more. **It has nothing to do with
+  the slow stream**: it is measured on fast, slow and combined alike, and the old name's
+  "slow" meant only the timescale. Tony renamed it on 2026-12-10 because the old name read
+  as a stream to people and to sessions alike. For scoring and tuning it is background
+  ([ADR-0006](adr/0006-a-false-alarm-is-coincidence-the-event-rates-explain.md) decision 2);
+  what it is in the preparation is open. Dated run folders, review records and darkroom
+  folders keep the old name.
+- **drift** — avoid. Earlier pages use it for shared rate change, but to an imaging reader
+  it means baseline fluorescence drift or motion drift, which are artifacts. Say
+  **shared rate change**.
 - **excess coincidence** — onset pairs between distinct ROIs at a given lag *ℓ* (not τ,
   which is the dead time above), pooled over
   ROI pairs and recordings, divided by the count expected if each pair's onsets fell
@@ -613,7 +622,7 @@ Added 2026-09-10, when that plan's review found them used undefined.
 - **circular shift** — each ROI's whole train slid by its own lag, wrapping around the
   window: removes every relation between ROIs at every timescale. The assessor's null.
 - **block control** — the circular shift done inside each fixed block (2 minutes on the
-  slow co-modulation page) separately. Keeps every ROI's count per block, so it keeps
+  shared rate change page) separately. Keeps every ROI's count per block, so it keeps
   shared change in block counts **from any source, events included**. In the code,
   `surrogates.window_circular_shift`, registered as a known-bad control. A variant of
   interval jitter, which re-places onsets independently inside fixed windows.

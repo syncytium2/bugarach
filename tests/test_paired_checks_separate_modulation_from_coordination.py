@@ -1,4 +1,4 @@
-"""The paired checks can tell a scorer that learned slow co-modulation from one that learned
+"""The paired checks can tell a scorer that learned shared modulation from one that learned
 coordination, which the checks before 2026-09-17 could not.
 
 A murderboard reviewer ran a scorer with no notion of events (the share of ROIs active, averaged
@@ -34,7 +34,7 @@ def _smooth(v, k):
 
 
 def slow_modulation_score(x):
-    """Knows only co-modulation: share of ROIs active, averaged over 10 s; mean of its top 1 %."""
+    """Knows only shared modulation: share of ROIs active, averaged over 10 s; mean of its top 1 %."""
     s = _smooth(x.mean(axis=0), 101)
     k = max(1, int(ts.TOPK_FRAC * s.size))
     return float(np.sort(s)[-k:].mean())
