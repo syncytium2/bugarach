@@ -1,4 +1,5 @@
 # Coverage on r5: every recording placed on every bench feature, 4x, 3x and 5x
+> **Superseded 2026-12-10 by [`2026-12-10-coverage-r5-viewerid`](../2026-12-10-coverage-r5-viewerid/README.md)**, the same run on the re-export that labels 20261023_452's ROIs by viewer id. This page measured the `_20261207_v2` folders, which shipped a duplicate cell in 452; it stays as the record.
 
 **Use this page when** you need where each r5 recording sits on a feature the bench plants, the
 7 sweep levels each feature gets, or how far the shipped bench sits from the recordings.
