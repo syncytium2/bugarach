@@ -1,0 +1,143 @@
+# ADR 2026-12-10-923b: Ground truth from the recordings: observed facts and population-level estimates, and a detector's totals must agree with stage 1
+
+Status: Proposed, 2026-12-10
+
+Drafted at Tony's request. Tony, 2026-12-10, on whether the project assumes there is no ground
+truth: *"the tools we use to characterize real data to create simulations actually provide ground
+truth info from the real data"*, and then *"draft it"*. Four points below are marked open; they
+are his.
+
+## Context
+
+### What the repo says today
+
+[`RESET.md`](../RESET.md) §1 (2026-08-24) rules that there is no ground truth about a real
+recording, and §10 fixes the word: *ground truth* means planted events in a simulation, and
+nothing else. That ruling is why there is no autonomous assessor, and nothing here reverses it.
+
+The same section also corrects Tony's loop statement: what the app takes from the recordings is
+**parameters, not ground truth**. Since then the route has built a whole stage on taking those
+parameters: stage 1's tools, `tools/remeasure_bench.py`, and the twin for every recording
+([ADR 2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md)).
+The RESET vocabulary gives them no status. They are not ground truth, and they are treated as
+inputs to the simulation and nothing more. They are never used to check a detector on the
+recording itself.
+
+### What stage 1 actually measures
+
+The values fall into two kinds. They differ in whether a convention stands between the export
+and the number.
+
+**Read directly off the export** (no K, no bin, no null):
+
+- onset times, and the event rate per ROI (region of interest) over a baseline analysis window;
+- inter-event intervals, and the fitted rate and burst shapes
+  (`tools/fit_background_shape.py`);
+- ROI counts, and the gap structure declared in `imaging.csv`
+  ([ADR 2026-12-06-da74](2026-12-06-da74-blanked-time-is-a-gap.md)).
+
+These are the data as exported. The producer's upstream processing is already applied and is
+not in question here.
+
+**Estimated against a null, at a convention:**
+
+- `participation`: `assess_coactivity` at K = 4 ROIs, against circular-shift surrogates
+  (`tools/remeasure_bench.py`, 1,000 surrogate draws per recording by default);
+- the **coordinated share** of each recording's onset rate: factorial cumulants of the
+  population count against circular-shift surrogates
+  (`tools/measure_coordination_rates.py`);
+- the **background** rate: the per-ROI rate minus the coordinated share, so it inherits the
+  share's null;
+- `jitter_sec`: the cross-ROI correlogram's calibrated half-width
+  (`tools/measure_jitter_correlogram.py`), an excess over the correlogram's own baseline.
+
+Change K, the bin or the null, and these values move. RESET makes the same point about K moving
+the headline by an order of magnitude.
+
+### What the second kind is, and what it is not
+
+A null-dependent estimate cannot say **which** onsets are coordinated. It can say **how much**
+coordination a recording holds, and with an interval, because the bootstrap in
+`remeasure_bench.py` resamples recordings. That is population-level information about the
+recording itself, in the way a prevalence is known without knowing which patients are ill. It is
+as good as its null and no better. RESET already names the one test of the null that is not
+circular: plant nothing, and the excess must read zero.
+
+### What follows that nobody uses
+
+A detector run on a recording implies totals of its own: calls per minute, and from them a
+coordinated share and a participation. Stage 1 estimates the same totals from the same
+recording. Today a detector is judged only on twins, by F1 against planted events. A detector
+that scores well on a twin and implies a share far from stage 1's on the recording that twin
+copies is wrong about that recording, and the route has no check that would say so.
+
+## Decision
+
+1. **Three terms, not one.** RESET §10's definition of *ground truth* stands: planted events
+   in a simulation, known by construction. Two terms join it:
+   - an **observed fact** is a value read directly off the export, with no K, bin or null
+     between the folder and the number (the first list above);
+   - a **population-level estimate** is a value about a whole recording or window that
+     depends on a null and a convention (the second list above). It is always written with its
+     null, its K or bin, its interval and its `dataset.stamp()`, and never as a bare number.
+
+   Neither term may be called ground truth. A population-level estimate is never read as a
+   label on an event.
+
+2. **A population-level estimate is used on the real recordings only after its null passes.**
+   The null passes when it is run on a recording with the coordination removed (a twin with
+   nothing planted, at that recording's observed facts) and reads zero within its interval. An
+   estimate whose null has not passed is a simulation input and nothing more.
+
+3. **The agreement check.** For every detector at every setting a search proposes, and for every
+   recording in the default dataset, compute the coordinated share and the participation the
+   detector's calls imply. Compare each with stage 1's estimate for the same recording, under the
+   same null, K, stream, threshold and baseline window. Report it per recording beside the twin
+   score: the detector's value, stage 1's 95% interval, and whether the detector's value lies
+   inside it. Whether this gates adoption is open point 2.
+
+4. **The check states when it cannot inform.** A detector whose decision rule uses the same
+   circular-shift null as stage 1 will tend to agree with stage 1 by construction. Such a detector
+   is marked as sharing stage 1's null, and its agreement is reported but not counted as evidence.
+
+5. **Baseline windows only, and no group or treatment finding.** The check runs on baseline
+   analysis windows, as stage 1 does (FOUNDATIONS §9). Per-recording results may be listed by
+   group because the route already runs per-group searches ([ADR 2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md), decision 4). A comparison
+   between groups or treatments made from them is fireflies' work
+   ([ADR-0017](0017-group-and-treatment-comparisons-default-to-fireflies.md)).
+
+## Open points (Tony's)
+
+1. **The names.** "Observed fact" and "population-level estimate" are the session's proposal.
+2. **Does disagreement gate adoption?** Proposal: report only for the first r5 search, then
+   decide once the spread is seen. The alternative is a hard gate beside the 0.10 F1 margin
+   ([ADR 2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md), point 3).
+3. **What counts as agreement.** Proposal: inside stage 1's bootstrap interval, the same rule
+   `remeasure_bench.py` uses, not a fixed tolerance.
+4. **A perturbation check.** The APV+CNQX and GZ windows are pharmacological perturbations, and a
+   detector's totals could be required to move the way stage 1's do across them. That is a
+   statement about a treatment, so it is fireflies' by default and is not part of this
+   decision unless Tony says so.
+
+## Consequences
+
+- **Re-measure the coordinated shares before the check can run.** `remeasure_bench.py` reads
+  the share from `docs/learned/runs/2026-09-23-coordination-rates-senktide-ttx/`, a September
+  record on an archived folder. It has no r5 counterpart
+  ([the whole history](../learned/2026-12-08-the-whole-history.md), section 2, item 3). The
+  r5 share comes first.
+- **Stage 1's record must carry its null.** Every population-level estimate it writes names its
+  null, K or bin, surrogate count and interval, so the check can match them exactly.
+- **The null test becomes a precondition, not a note.** Decision 2 makes RESET's "plant
+  nothing, the excess reads zero" a step every estimate passes before it is used on real
+  recordings.
+- **RESET §10 gets a pointer note** once this is accepted: the two new terms, linked here, with
+  §1's ruling unchanged. RESET is not edited before acceptance.
+- **What this adds, in the terms of the literature on validating coordination measures:** the
+  route had recovery under a known generative model (the twins). This adds a check against the
+  real recordings themselves, at the level of totals. It still has no perturbation check (open
+  point 4).
+- **Cost.** One pass of each detector over the default dataset at each proposed setting. The
+  searches already score twins at seven levels per feature, so this adds the real recordings as
+  one more scoring set. No cost is quoted until one search is timed
+  ([the whole history](../learned/2026-12-08-the-whole-history.md), class E).
