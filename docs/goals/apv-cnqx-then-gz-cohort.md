@@ -37,7 +37,9 @@ own live ROIs (ADR 2026-12-01-5b0e). The streams are fast, slow and combined.
   that put labels 26–35 one below the viewer id and shipped a duplicate of cell 18 in place of
   viewer 32. Only 452 changed: it now ships the same cells as kernel and jsMLspike. Checked on
   arrival, 14 of 14 CONFORMING at each threshold. Stage 1, the coverage report and the twins
-  were measured on the 20261207 folders and are to be rerun.
+  were measured on the 20261207 folders and were rerun on the new ones the same day: no stage 1
+  verdict moved, three coverage spans moved, and 6 of 168 round-trip verdicts flipped near the
+  10 % edge with no conclusion changed (`docs/learned/twins/README.md`).
 - **Still pending from Tony's waterfall review, not in r5:** the bursts at the start of 475
   and 465, and 423's window at 229.8–233.7 s. interface2's clearance review holds them.
 - **Tony's review of the rebuilt rasters.** The 2026-12-07 pages were built from

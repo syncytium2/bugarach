@@ -1,0 +1,849 @@
+{
+ "dataset": {
+  "role": "apv-cnqx-then-gz_3x_20261209_v2",
+  "name": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261209_v2",
+  "recordings": 14,
+  "use": "eval"
+ },
+ "dt": 0.1,
+ "windows_sec": [
+  1.0,
+  2.0,
+  4.0
+ ],
+ "primary_window_sec": 1.0,
+ "surrogate": "per-cell circular offsets, all pairs >= 2 windows apart",
+ "surrogates": 20,
+ "stretch_sec": 300.0,
+ "probe_percentile": 99.0,
+ "cal_tolerance": 0.25,
+ "streams": {
+  "fast": {
+   "by_window": {
+    "1.0": {
+     "recordings": 14,
+     "window_sec": 1.0,
+     "stretches": 431,
+     "recordings_shape_usable": 14,
+     "quiet_raw_hz": 0.01430118757697906,
+     "busy_raw_hz": 0.04571156388942912,
+     "quiet_raw_hz_all_recordings": 0.01430118757697906,
+     "busy_raw_hz_all_recordings": 0.04571156388942912,
+     "probe_raw_hz": 0.13717948717948714,
+     "bench_probe_hz": 0.1334,
+     "bench_probe_percentile_raw": 98.37587006960557,
+     "fixed": {
+      "participants_per_moment": 15.387125488319695,
+      "participation": 0.4277502066251035,
+      "shared_moments_per_min": 0.6982412782770625,
+      "coordinated_share_hz": 0.0036111494802941423,
+      "coordinated_share_of_rate": 0.13756114522854165,
+      "quiet_background_hz": 0.00988564471150969,
+      "busy_background_hz": 0.03410177608366646,
+      "quiet_background_hz_all_recordings": 0.00988564471150969,
+      "busy_background_hz_all_recordings": 0.03410177608366646,
+      "probe_background_hz": 0.11941566557422492
+     },
+     "binomial": {
+      "participants_per_moment": 8.447277550972121,
+      "participation": 0.23464659863811446,
+      "shared_moments_per_min": 1.2228343099289305,
+      "coordinated_share_hz": 0.004782231858713491,
+      "coordinated_share_of_rate": 0.2764150032953486,
+      "quiet_background_hz": 0.008592674277375777,
+      "busy_background_hz": 0.03167842360631391,
+      "quiet_background_hz_all_recordings": 0.008592674277375777,
+      "busy_background_hz_all_recordings": 0.03167842360631391,
+      "probe_background_hz": 0.10311134098434173
+     }
+    },
+    "2.0": {
+     "recordings": 14,
+     "window_sec": 2.0,
+     "stretches": 431,
+     "recordings_shape_usable": 14,
+     "quiet_raw_hz": 0.01430118757697906,
+     "busy_raw_hz": 0.04571156388942912,
+     "quiet_raw_hz_all_recordings": 0.01430118757697906,
+     "busy_raw_hz_all_recordings": 0.04571156388942912,
+     "probe_raw_hz": 0.13717948717948714,
+     "bench_probe_hz": 0.1334,
+     "bench_probe_percentile_raw": 98.37587006960557,
+     "fixed": {
+      "participants_per_moment": 17.534887810675006,
+      "participation": 0.48745634068285726,
+      "shared_moments_per_min": 0.6179199372443749,
+      "coordinated_share_hz": 0.0036193392911034582,
+      "coordinated_share_of_rate": 0.1214897096246457,
+      "quiet_background_hz": 0.00887140945150852,
+      "busy_background_hz": 0.03532770306625958,
+      "quiet_background_hz_all_recordings": 0.00887140945150852,
+      "busy_background_hz_all_recordings": 0.03532770306625958,
+      "probe_background_hz": 0.12409102642592201
+     },
+     "binomial": {
+      "participants_per_moment": 9.586080258577795,
+      "participation": 0.2662800071827165,
+      "shared_moments_per_min": 1.2528464341966914,
+      "coordinated_share_hz": 0.005560132624945596,
+      "coordinated_share_of_rate": 0.3017603522019714,
+      "quiet_background_hz": 0.007404614939183228,
+      "busy_background_hz": 0.031892187111796554,
+      "quiet_background_hz_all_recordings": 0.007404614939183228,
+      "busy_background_hz_all_recordings": 0.031892187111796554,
+      "probe_background_hz": 0.10911666191696903
+     }
+    },
+    "4.0": {
+     "recordings": 14,
+     "window_sec": 4.0,
+     "stretches": 431,
+     "recordings_shape_usable": 14,
+     "quiet_raw_hz": 0.01430118757697906,
+     "busy_raw_hz": 0.04571156388942912,
+     "quiet_raw_hz_all_recordings": 0.01430118757697906,
+     "busy_raw_hz_all_recordings": 0.04571156388942912,
+     "probe_raw_hz": 0.13717948717948714,
+     "bench_probe_hz": 0.1334,
+     "bench_probe_percentile_raw": 98.37587006960557,
+     "fixed": {
+      "participants_per_moment": 20.363155801298877,
+      "participation": 0.5660800068314745,
+      "shared_moments_per_min": 0.5552419795068835,
+      "coordinated_share_hz": 0.0038062576914976074,
+      "coordinated_share_of_rate": 0.1315443590786273,
+      "quiet_background_hz": 0.007857702361412235,
+      "busy_background_hz": 0.03705131670876927,
+      "quiet_background_hz_all_recordings": 0.007857702361412235,
+      "busy_background_hz_all_recordings": 0.03705131670876927,
+      "probe_background_hz": 0.1269284577671283
+     },
+     "binomial": {
+      "participants_per_moment": 11.366328842786615,
+      "participation": 0.3157313567440726,
+      "shared_moments_per_min": 1.2720437873622983,
+      "coordinated_share_hz": 0.006693735180362783,
+      "coordinated_share_of_rate": 0.30374297113180737,
+      "quiet_background_hz": 0.006742917040580827,
+      "busy_background_hz": 0.030919021115144815,
+      "quiet_background_hz_all_recordings": 0.006742917040580827,
+      "busy_background_hz_all_recordings": 0.030919021115144815,
+      "probe_background_hz": 0.11381455506627228
+     }
+    }
+   },
+   "adopted": {
+    "window_sec": 1.0,
+    "model": "fixed"
+   },
+   "per_recording": [
+    {
+     "slice_id": "20260917_411",
+     "N": 30,
+     "rate_hz": 0.004833333333333334,
+     "shape_usable": true,
+     "share_hz": 0.00024496276901245733
+    },
+    {
+     "slice_id": "20260924_418",
+     "N": 26,
+     "rate_hz": 0.11615384615384615,
+     "shape_usable": true,
+     "share_hz": 0.019545872887313534
+    },
+    {
+     "slice_id": "20260924_423",
+     "N": 75,
+     "rate_hz": 0.023642061281337043,
+     "shape_usable": true,
+     "share_hz": 0.012711486315022261
+    },
+    {
+     "slice_id": "20260925_427",
+     "N": 26,
+     "rate_hz": 0.05011003676446999,
+     "shape_usable": true,
+     "share_hz": 0.006692183515725771
+    },
+    {
+     "slice_id": "20260925_431",
+     "N": 37,
+     "rate_hz": 0.0946749042505299,
+     "shape_usable": true,
+     "share_hz": 0.009201940605585388
+    },
+    {
+     "slice_id": "20261020_434",
+     "N": 59,
+     "rate_hz": 0.029364406779661015,
+     "shape_usable": true,
+     "share_hz": 0.00353961694211641
+    },
+    {
+     "slice_id": "20261020_439",
+     "N": 44,
+     "rate_hz": 0.02335227272727273,
+     "shape_usable": true,
+     "share_hz": 0.0005595156169756773
+    },
+    {
+     "slice_id": "20261023_452",
+     "N": 32,
+     "rate_hz": 0.014249874034262679,
+     "shape_usable": true,
+     "share_hz": 0.0020173906881200522
+    },
+    {
+     "slice_id": "20261026_455",
+     "N": 18,
+     "rate_hz": 0.016450264594396715,
+     "shape_usable": true,
+     "share_hz": 0.0012443273398073003
+    },
+    {
+     "slice_id": "20261026_458",
+     "N": 26,
+     "rate_hz": 0.014455128205128205,
+     "shape_usable": true,
+     "share_hz": 0.0013550686226100072
+    },
+    {
+     "slice_id": "20261027_465",
+     "N": 50,
+     "rate_hz": 0.010235825388861012,
+     "shape_usable": true,
+     "share_hz": 0.003682682018471875
+    },
+    {
+     "slice_id": "20261027_468",
+     "N": 35,
+     "rate_hz": 0.012285714285714285,
+     "shape_usable": true,
+     "share_hz": 0.002748379659139625
+    },
+    {
+     "slice_id": "20261117_472",
+     "N": 77,
+     "rate_hz": 0.05199134199134199,
+     "shape_usable": true,
+     "share_hz": 0.01513057049230157
+    },
+    {
+     "slice_id": "20261117_475",
+     "N": 61,
+     "rate_hz": 0.03251614526430649,
+     "shape_usable": true,
+     "share_hz": 0.02395454644751586
+    }
+   ]
+  },
+  "slow": {
+   "by_window": {
+    "1.0": {
+     "recordings": 14,
+     "window_sec": 1.0,
+     "stretches": 431,
+     "recordings_shape_usable": 14,
+     "quiet_raw_hz": 0.01704964826839827,
+     "busy_raw_hz": 0.034958738218366835,
+     "quiet_raw_hz_all_recordings": 0.01704964826839827,
+     "busy_raw_hz_all_recordings": 0.034958738218366835,
+     "probe_raw_hz": 0.07408196721311475,
+     "bench_probe_hz": 0.0321,
+     "bench_probe_percentile_raw": 64.03712296983758,
+     "fixed": {
+      "participants_per_moment": 34.2157986960995,
+      "participation": 0.9511727822853915,
+      "shared_moments_per_min": 0.28689965790714783,
+      "coordinated_share_hz": 0.0057043235067544724,
+      "coordinated_share_of_rate": 0.22771946794586578,
+      "quiet_background_hz": 0.011965958905025494,
+      "busy_background_hz": 0.017839142792941038,
+      "quiet_background_hz_all_recordings": 0.011965958905025494,
+      "busy_background_hz_all_recordings": 0.017839142792941038,
+      "probe_background_hz": 0.0404199641227603
+     },
+     "binomial": {
+      "participants_per_moment": 19.378419515941957,
+      "participation": 0.5382894309983877,
+      "shared_moments_per_min": 1.0568460195534897,
+      "coordinated_share_hz": 0.009481484041972646,
+      "coordinated_share_of_rate": 0.4838203894722098,
+      "quiet_background_hz": 0.008675616801222936,
+      "busy_background_hz": 0.016990884707609594,
+      "quiet_background_hz_all_recordings": 0.008675616801222936,
+      "busy_background_hz_all_recordings": 0.016990884707609594,
+      "probe_background_hz": 0.035721415235556046
+     }
+    },
+    "2.0": {
+     "recordings": 14,
+     "window_sec": 2.0,
+     "stretches": 431,
+     "recordings_shape_usable": 14,
+     "quiet_raw_hz": 0.01704964826839827,
+     "busy_raw_hz": 0.034958738218366835,
+     "quiet_raw_hz_all_recordings": 0.01704964826839827,
+     "busy_raw_hz_all_recordings": 0.034958738218366835,
+     "probe_raw_hz": 0.07408196721311475,
+     "bench_probe_hz": 0.0321,
+     "bench_probe_percentile_raw": 64.03712296983758,
+     "fixed": {
+      "participants_per_moment": 35.32817332788561,
+      "participation": 0.9820959380724957,
+      "shared_moments_per_min": 0.33323068482409157,
+      "coordinated_share_hz": 0.006639211089965937,
+      "coordinated_share_of_rate": 0.27758104833909725,
+      "quiet_background_hz": 0.01033401709113214,
+      "busy_background_hz": 0.01672321672987924,
+      "quiet_background_hz_all_recordings": 0.01033401709113214,
+      "busy_background_hz_all_recordings": 0.01672321672987924,
+      "probe_background_hz": 0.0392735366943403
+     },
+     "binomial": {
+      "participants_per_moment": 20.057552410861113,
+      "participation": 0.5571542336350309,
+      "shared_moments_per_min": 1.1700270628518012,
+      "coordinated_share_hz": 0.010864758858924024,
+      "coordinated_share_of_rate": 0.5607174320355026,
+      "quiet_background_hz": 0.005696736007725817,
+      "busy_background_hz": 0.015913599475109483,
+      "quiet_background_hz_all_recordings": 0.005696736007725817,
+      "busy_background_hz_all_recordings": 0.015913599475109483,
+      "probe_background_hz": 0.033776284257663956
+     }
+    },
+    "4.0": {
+     "recordings": 14,
+     "window_sec": 4.0,
+     "stretches": 431,
+     "recordings_shape_usable": 14,
+     "quiet_raw_hz": 0.01704964826839827,
+     "busy_raw_hz": 0.034958738218366835,
+     "quiet_raw_hz_all_recordings": 0.01704964826839827,
+     "busy_raw_hz_all_recordings": 0.034958738218366835,
+     "probe_raw_hz": 0.07408196721311475,
+     "bench_probe_hz": 0.0321,
+     "bench_probe_percentile_raw": 64.03712296983758,
+     "fixed": {
+      "participants_per_moment": 30.686469710771476,
+      "participation": 0.8530601618438403,
+      "shared_moments_per_min": 0.507398422107044,
+      "coordinated_share_hz": 0.008207418277359265,
+      "coordinated_share_of_rate": 0.3586354433150091,
+      "quiet_background_hz": 0.00802014901076864,
+      "busy_background_hz": 0.01608199174777082,
+      "quiet_background_hz_all_recordings": 0.00802014901076864,
+      "busy_background_hz_all_recordings": 0.01608199174777082,
+      "probe_background_hz": 0.03793596440471579
+     },
+     "binomial": {
+      "participants_per_moment": 17.266363350757253,
+      "participation": 0.4796212041877015,
+      "shared_moments_per_min": 1.6919102338029093,
+      "coordinated_share_hz": 0.013524600395234116,
+      "coordinated_share_of_rate": 0.6982341759652364,
+      "quiet_background_hz": 0.0033736185093312557,
+      "busy_background_hz": 0.01420228817226388,
+      "quiet_background_hz_all_recordings": 0.0033736185093312557,
+      "busy_background_hz_all_recordings": 0.01420228817226388,
+      "probe_background_hz": 0.03141598773925037
+     }
+    }
+   },
+   "adopted": {
+    "window_sec": 1.0,
+    "model": "fixed"
+   },
+   "per_recording": [
+    {
+     "slice_id": "20260917_411",
+     "N": 30,
+     "rate_hz": 0.0054444444444444445,
+     "shape_usable": true,
+     "share_hz": 0.0003730015429106764
+    },
+    {
+     "slice_id": "20260924_418",
+     "N": 26,
+     "rate_hz": 0.03669871794871795,
+     "shape_usable": true,
+     "share_hz": 0.003026322165214358
+    },
+    {
+     "slice_id": "20260924_423",
+     "N": 75,
+     "rate_hz": 0.04273444753946146,
+     "shape_usable": true,
+     "share_hz": 0.030789946972162228
+    },
+    {
+     "slice_id": "20260925_427",
+     "N": 26,
+     "rate_hz": 0.029738799027313495,
+     "shape_usable": true,
+     "share_hz": 0.006353607141075513
+    },
+    {
+     "slice_id": "20260925_431",
+     "N": 37,
+     "rate_hz": 0.03877485923187772,
+     "shape_usable": true,
+     "share_hz": 0.0065800358772397
+    },
+    {
+     "slice_id": "20261020_434",
+     "N": 59,
+     "rate_hz": 0.02057909604519774,
+     "shape_usable": true,
+     "share_hz": 0.009224130064661088
+    },
+    {
+     "slice_id": "20261020_439",
+     "N": 44,
+     "rate_hz": 0.017026515151515154,
+     "shape_usable": true,
+     "share_hz": 0.00016870504510749628
+    },
+    {
+     "slice_id": "20261023_452",
+     "N": 32,
+     "rate_hz": 0.02298874706079946,
+     "shape_usable": true,
+     "share_hz": 0.005055039872433432
+    },
+    {
+     "slice_id": "20261026_455",
+     "N": 18,
+     "rate_hz": 0.01473572997469903,
+     "shape_usable": true,
+     "share_hz": 0.0022029089360923477
+    },
+    {
+     "slice_id": "20261026_458",
+     "N": 26,
+     "rate_hz": 0.015737179487179485,
+     "shape_usable": true,
+     "share_hz": 0.0037068455689752105
+    },
+    {
+     "slice_id": "20261027_465",
+     "N": 50,
+     "rate_hz": 0.025271784579361092,
+     "shape_usable": true,
+     "share_hz": 0.013189866453814352
+    },
+    {
+     "slice_id": "20261027_468",
+     "N": 35,
+     "rate_hz": 0.01711904761904762,
+     "shape_usable": true,
+     "share_hz": 0.004629226067516076
+    },
+    {
+     "slice_id": "20261117_472",
+     "N": 77,
+     "rate_hz": 0.027683982683982686,
+     "shape_usable": true,
+     "share_hz": 0.010128533077316614
+    },
+    {
+     "slice_id": "20261117_475",
+     "N": 61,
+     "rate_hz": 0.05313613982215938,
+     "shape_usable": true,
+     "share_hz": 0.041717162593320076
+    }
+   ]
+  },
+  "combined": {
+   "by_window": {
+    "1.0": {
+     "recordings": 14,
+     "window_sec": 1.0,
+     "stretches": 431,
+     "recordings_shape_usable": 14,
+     "quiet_raw_hz": 0.031875470644879896,
+     "busy_raw_hz": 0.07919400637522457,
+     "quiet_raw_hz_all_recordings": 0.031875470644879896,
+     "busy_raw_hz_all_recordings": 0.07919400637522457,
+     "probe_raw_hz": 0.17084753984753984,
+     "bench_probe_hz": 0.1529,
+     "bench_probe_percentile_raw": 95.35962877030161,
+     "fixed": {
+      "participants_per_moment": 34.735555591207856,
+      "participation": 0.9656216226127281,
+      "shared_moments_per_min": 0.5408904719782506,
+      "coordinated_share_hz": 0.01204367375522768,
+      "coordinated_share_of_rate": 0.2107237598181737,
+      "quiet_background_hz": 0.021346071658384154,
+      "busy_background_hz": 0.054273717306959415,
+      "quiet_background_hz_all_recordings": 0.021346071658384154,
+      "busy_background_hz_all_recordings": 0.054273717306959415,
+      "probe_background_hz": 0.15780758802971984
+     },
+     "binomial": {
+      "participants_per_moment": 19.85146642795356,
+      "participation": 0.55142962299871,
+      "shared_moments_per_min": 1.7672247809670363,
+      "coordinated_share_hz": 0.016241668245377178,
+      "coordinated_share_of_rate": 0.40054912088084627,
+      "quiet_background_hz": 0.015905070697951725,
+      "busy_background_hz": 0.04791178406514134,
+      "quiet_background_hz_all_recordings": 0.015905070697951725,
+      "busy_background_hz_all_recordings": 0.04791178406514134,
+      "probe_background_hz": 0.14120166394958214
+     }
+    },
+    "2.0": {
+     "recordings": 14,
+     "window_sec": 2.0,
+     "stretches": 431,
+     "recordings_shape_usable": 14,
+     "quiet_raw_hz": 0.031875470644879896,
+     "busy_raw_hz": 0.07919400637522457,
+     "quiet_raw_hz_all_recordings": 0.031875470644879896,
+     "busy_raw_hz_all_recordings": 0.07919400637522457,
+     "probe_raw_hz": 0.17084753984753984,
+     "bench_probe_hz": 0.1529,
+     "bench_probe_percentile_raw": 95.35962877030161,
+     "fixed": {
+      "participants_per_moment": 38.89628091391328,
+      "participation": 1.0812865736686317,
+      "shared_moments_per_min": 0.4912790274993443,
+      "coordinated_share_hz": 0.011144616015160865,
+      "coordinated_share_of_rate": 0.24874376321414632,
+      "quiet_background_hz": 0.01672791411345979,
+      "busy_background_hz": 0.05292910387804916,
+      "quiet_background_hz_all_recordings": 0.01672791411345979,
+      "busy_background_hz_all_recordings": 0.05292910387804916,
+      "probe_background_hz": 0.15980199558811736
+     },
+     "binomial": {
+      "participants_per_moment": 22.288089870064493,
+      "participation": 0.6191136075017915,
+      "shared_moments_per_min": 1.8214619544021433,
+      "coordinated_share_hz": 0.01879486469195291,
+      "coordinated_share_of_rate": 0.4590093998314686,
+      "quiet_background_hz": 0.013798349320203886,
+      "busy_background_hz": 0.046836490168876865,
+      "quiet_background_hz_all_recordings": 0.013798349320203886,
+      "busy_background_hz_all_recordings": 0.046836490168876865,
+      "probe_background_hz": 0.14587138880604913
+     }
+    },
+    "4.0": {
+     "recordings": 14,
+     "window_sec": 4.0,
+     "stretches": 431,
+     "recordings_shape_usable": 14,
+     "quiet_raw_hz": 0.031875470644879896,
+     "busy_raw_hz": 0.07919400637522457,
+     "quiet_raw_hz_all_recordings": 0.031875470644879896,
+     "busy_raw_hz_all_recordings": 0.07919400637522457,
+     "probe_raw_hz": 0.17084753984753984,
+     "bench_probe_hz": 0.1529,
+     "bench_probe_percentile_raw": 95.35962877030161,
+     "fixed": {
+      "participants_per_moment": 37.77446899809287,
+      "participation": 1.050101068672852,
+      "shared_moments_per_min": 0.627553097912771,
+      "coordinated_share_hz": 0.013125928729849863,
+      "coordinated_share_of_rate": 0.2745665345706012,
+      "quiet_background_hz": 0.013345932821808614,
+      "busy_background_hz": 0.052746851937094136,
+      "quiet_background_hz_all_recordings": 0.013345932821808614,
+      "busy_background_hz_all_recordings": 0.052746851937094136,
+      "probe_background_hz": 0.1612681348102838
+     },
+     "binomial": {
+      "participants_per_moment": 21.61496437602153,
+      "participation": 0.6004156771117092,
+      "shared_moments_per_min": 2.119648924132529,
+      "coordinated_share_hz": 0.021211174067035637,
+      "coordinated_share_of_rate": 0.5472075108409477,
+      "quiet_background_hz": 0.008803172964108071,
+      "busy_background_hz": 0.0431287196504045,
+      "quiet_background_hz_all_recordings": 0.008803172964108071,
+      "busy_background_hz_all_recordings": 0.0431287196504045,
+      "probe_background_hz": 0.14858891800494703
+     }
+    }
+   },
+   "adopted": {
+    "window_sec": 1.0,
+    "model": "fixed"
+   },
+   "per_recording": [
+    {
+     "slice_id": "20260917_411",
+     "N": 30,
+     "rate_hz": 0.010166666666666666,
+     "shape_usable": true,
+     "share_hz": 0.0007275099169654319
+    },
+    {
+     "slice_id": "20260924_418",
+     "N": 26,
+     "rate_hz": 0.15221153846153845,
+     "shape_usable": true,
+     "share_hz": 0.012574920536194988
+    },
+    {
+     "slice_id": "20260924_423",
+     "N": 75,
+     "rate_hz": 0.06568012999071494,
+     "shape_usable": true,
+     "share_hz": 0.04873004273593767
+    },
+    {
+     "slice_id": "20260925_427",
+     "N": 26,
+     "rate_hz": 0.07888641511128791,
+     "shape_usable": true,
+     "share_hz": 0.011512426974260371
+    },
+    {
+     "slice_id": "20260925_431",
+     "N": 37,
+     "rate_hz": 0.1325674883890335,
+     "shape_usable": true,
+     "share_hz": 0.013487464170717741
+    },
+    {
+     "slice_id": "20261020_434",
+     "N": 59,
+     "rate_hz": 0.04961864406779661,
+     "shape_usable": true,
+     "share_hz": 0.013287997922954833
+    },
+    {
+     "slice_id": "20261020_439",
+     "N": 44,
+     "rate_hz": 0.040132575757575756,
+     "shape_usable": true,
+     "share_hz": 0.0004409253752116065
+    },
+    {
+     "slice_id": "20261023_452",
+     "N": 32,
+     "rate_hz": 0.036608792408464895,
+     "shape_usable": true,
+     "share_hz": 0.008235772958578119
+    },
+    {
+     "slice_id": "20261026_455",
+     "N": 18,
+     "rate_hz": 0.030815284381053,
+     "shape_usable": true,
+     "share_hz": 0.003868519045100459
+    },
+    {
+     "slice_id": "20261026_458",
+     "N": 26,
+     "rate_hz": 0.03,
+     "shape_usable": true,
+     "share_hz": 0.005894413329942156
+    },
+    {
+     "slice_id": "20261027_465",
+     "N": 50,
+     "rate_hz": 0.03505602943636059,
+     "shape_usable": true,
+     "share_hz": 0.018566533887894553
+    },
+    {
+     "slice_id": "20261027_468",
+     "N": 35,
+     "rate_hz": 0.02907142857142857,
+     "shape_usable": true,
+     "share_hz": 0.007719568718841452
+    },
+    {
+     "slice_id": "20261117_472",
+     "N": 77,
+     "rate_hz": 0.0792965367965368,
+     "shape_usable": true,
+     "share_hz": 0.020162130514712287
+    },
+    {
+     "slice_id": "20261117_475",
+     "N": 61,
+     "rate_hz": 0.0850096194735885,
+     "shape_usable": true,
+     "share_hz": 0.063665477213272
+    }
+   ]
+  }
+ },
+ "calibration": {
+  "fast": {
+   "fixed@1.0": {
+    "window_sec": 1.0,
+    "model": "fixed",
+    "recordings": 48,
+    "share_rel_error_median": -0.15592478727214398,
+    "participants_rel_error_median": 0.15124577323090982,
+    "rate_rel_error_median": -0.2668157987160258,
+    "passed": true
+   },
+   "binomial@1.0": {
+    "window_sec": 1.0,
+    "model": "binomial",
+    "recordings": 48,
+    "share_rel_error_median": -0.022501506117516112,
+    "participants_rel_error_median": -0.11867117522036297,
+    "rate_rel_error_median": 0.10911894221420981,
+    "passed": true
+   },
+   "fixed@2.0": {
+    "window_sec": 2.0,
+    "model": "fixed",
+    "recordings": 48,
+    "share_rel_error_median": -0.16082496665999102,
+    "participants_rel_error_median": 0.19948223979581914,
+    "rate_rel_error_median": -0.3003856118095947,
+    "passed": true
+   },
+   "binomial@2.0": {
+    "window_sec": 2.0,
+    "model": "binomial",
+    "recordings": 48,
+    "share_rel_error_median": -0.03698635635121411,
+    "participants_rel_error_median": -0.06721894421779306,
+    "rate_rel_error_median": 0.0324112369984042,
+    "passed": true
+   },
+   "fixed@4.0": {
+    "window_sec": 4.0,
+    "model": "fixed",
+    "recordings": 48,
+    "share_rel_error_median": -0.1562045704659275,
+    "participants_rel_error_median": 0.23745638497451438,
+    "rate_rel_error_median": -0.31812107498928094,
+    "passed": true
+   },
+   "binomial@4.0": {
+    "window_sec": 4.0,
+    "model": "binomial",
+    "recordings": 48,
+    "share_rel_error_median": -0.03799914357412654,
+    "participants_rel_error_median": -0.026713189360517697,
+    "rate_rel_error_median": -0.011595712682260395,
+    "passed": true
+   }
+  },
+  "slow": {
+   "fixed@1.0": {
+    "window_sec": 1.0,
+    "model": "fixed",
+    "recordings": 48,
+    "share_rel_error_median": -0.19406181880375845,
+    "participants_rel_error_median": 0.15584086868885616,
+    "rate_rel_error_median": -0.3027256579787939,
+    "passed": true
+   },
+   "binomial@1.0": {
+    "window_sec": 1.0,
+    "model": "binomial",
+    "recordings": 48,
+    "share_rel_error_median": -0.1601838620162444,
+    "participants_rel_error_median": 0.06879436249888271,
+    "rate_rel_error_median": -0.21423973829705384,
+    "passed": true
+   },
+   "fixed@2.0": {
+    "window_sec": 2.0,
+    "model": "fixed",
+    "recordings": 48,
+    "share_rel_error_median": -0.18245000758063212,
+    "participants_rel_error_median": 0.2176989006145833,
+    "rate_rel_error_median": -0.32861071648603507,
+    "passed": true
+   },
+   "binomial@2.0": {
+    "window_sec": 2.0,
+    "model": "binomial",
+    "recordings": 48,
+    "share_rel_error_median": -0.15161560975105803,
+    "participants_rel_error_median": 0.13477626321965785,
+    "rate_rel_error_median": -0.25237739125609404,
+    "passed": true
+   },
+   "fixed@4.0": {
+    "window_sec": 4.0,
+    "model": "fixed",
+    "recordings": 48,
+    "share_rel_error_median": -0.19637824895624106,
+    "participants_rel_error_median": 0.24015836274094715,
+    "rate_rel_error_median": -0.3520006999205916,
+    "passed": true
+   },
+   "binomial@4.0": {
+    "window_sec": 4.0,
+    "model": "binomial",
+    "recordings": 48,
+    "share_rel_error_median": -0.16723176525902922,
+    "participants_rel_error_median": 0.1587330228211128,
+    "rate_rel_error_median": -0.2813113820529004,
+    "passed": true
+   }
+  },
+  "combined": {
+   "fixed@1.0": {
+    "window_sec": 1.0,
+    "model": "fixed",
+    "recordings": 48,
+    "share_rel_error_median": -0.20304273929944555,
+    "participants_rel_error_median": 0.17523948455895333,
+    "rate_rel_error_median": -0.32187671434504395,
+    "passed": true
+   },
+   "binomial@1.0": {
+    "window_sec": 1.0,
+    "model": "binomial",
+    "recordings": 48,
+    "share_rel_error_median": -0.12837992447356772,
+    "participants_rel_error_median": -0.005310892845854509,
+    "rate_rel_error_median": -0.12372612783487685,
+    "passed": true
+   },
+   "fixed@2.0": {
+    "window_sec": 2.0,
+    "model": "fixed",
+    "recordings": 48,
+    "share_rel_error_median": -0.18433421041241488,
+    "participants_rel_error_median": 0.2385542323637586,
+    "rate_rel_error_median": -0.3414371625609792,
+    "passed": true
+   },
+   "binomial@2.0": {
+    "window_sec": 2.0,
+    "model": "binomial",
+    "recordings": 48,
+    "share_rel_error_median": -0.11445004233135625,
+    "participants_rel_error_median": 0.06222483814593871,
+    "rate_rel_error_median": -0.16632531469107076,
+    "passed": true
+   },
+   "fixed@4.0": {
+    "window_sec": 4.0,
+    "model": "fixed",
+    "recordings": 48,
+    "share_rel_error_median": -0.19909971453644731,
+    "participants_rel_error_median": 0.2676286323755901,
+    "rate_rel_error_median": -0.368190126817638,
+    "passed": true
+   },
+   "binomial@4.0": {
+    "window_sec": 4.0,
+    "model": "binomial",
+    "recordings": 48,
+    "share_rel_error_median": -0.1331600818368135,
+    "participants_rel_error_median": 0.09323753149189162,
+    "rate_rel_error_median": -0.20708913370340531,
+    "passed": true
+   }
+  }
+ }
+}

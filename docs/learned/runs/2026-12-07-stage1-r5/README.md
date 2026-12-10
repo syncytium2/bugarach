@@ -1,4 +1,5 @@
 # Stage 1 on r5: the baseline characterized, per stream
+> **Superseded 2026-12-10 by [`2026-12-10-stage1-r5-viewerid-4x`](../2026-12-10-stage1-r5-viewerid-4x/README.md)**, the same run on the re-export that labels 20261023_452's ROIs by viewer id. This page measured the `_20261207_v2` folders, which shipped a duplicate cell in 452; it stays as the record.
 
 **Dataset:** `apv-cnqx-then-gz_4x_20261207_v2` (r5, the default from 2026-12-07). 14 recordings,
 7 DI and 7 MALE, baseline only (FOUNDATIONS §9), gaps spliced (`imaging.for_measurement`).

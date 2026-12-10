@@ -81,9 +81,9 @@ built from the per-recording records
 ([ADR 2026-11-24-1063](../adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md);
 *Owed*, item 11). So `remeasure_bench.py` and `measure_slow_bench.py` still run here, with
 `--no-write`, for the record they print, and nothing is copied into a module. On r5 the stage 1
-runs did exactly that ([4x](../learned/runs/2026-12-07-stage1-r5/README.md)). Then the coverage
+runs did exactly that ([4x](../learned/runs/2026-12-10-stage1-r5-viewerid-4x/README.md)). Then the coverage
 report places every recording on every bench feature (1063, decision 5):
-`tools/measure_coverage.py`, [record](../learned/runs/2026-12-08-coverage-r5/README.md).
+`tools/measure_coverage.py`, [record](../learned/runs/2026-12-10-coverage-r5-viewerid/README.md).
 ⚠ `MEASURED_ROLE` in the three modules still says `default` (`bench.py` line 253), so the
 re-measure tools read r5, and without `--no-write` they would overwrite the September record
 each module names with r5 values. Retiring the constant is owed, and no ruling has said how.
@@ -243,12 +243,14 @@ None of these needs a ruling unless it says so.
     and scores reported per twin and per level, for one setting over the whole range and one per
     group. Combined is a third stream in its own right. Thresholds are 3×, 4× and 5×. Adoption margin is 0.10 of F1, provisional. It changes stages 1 to 5 and both
     reviews, so it comes before items 1 and 7 are finished on the present benches. **The coverage
-    report (decision 5) ran on r5 at 4x, 3x and 5x on 2026-12-08**: `tools/measure_coverage.py`,
-    [record](../learned/runs/2026-12-08-coverage-r5/README.md). **The twins were built from it the
-    same night** for every stream, threshold and participation instrument:
-    `tools/build_twins.py`, [records](../learned/twins/README.md). The round trip (decision 3) ran the same
-    night: jitter and width are recovered everywhere; participation by clustering in 15 of 18
+    report (decision 5) ran on r5 at 4x, 3x and 5x on 2026-12-08, and again on 2026-12-10 on
+    the re-export labelling 452's ROIs by viewer id**: `tools/measure_coverage.py`,
+    [record](../learned/runs/2026-12-10-coverage-r5-viewerid/README.md). **The twins were built
+    from it** for every stream, threshold and participation instrument, the same two days:
+    `tools/build_twins.py`, [records](../learned/twins/README.md). The round trip (decision 3) ran
+    with them: jitter and width are recovered everywhere; participation by clustering in 14 of 18
     records and by peaks in 6; events per hour, slow background rate and the per-recording
-    shapes are not. Nothing is tuned on the twins until Tony rules on those, then his raster
+    shapes are not. Rebuilt on the new folders, 6 of 168 verdicts flipped, all near the 10 % edge
+    or on a shape fit, so single cells near the edge are not reproducible at 3 seeds. Nothing is tuned on the twins until Tony rules on those, then his raster
     review. Next after that: sweeps; a fifth feature, shared slow change in background rate, is being added (Tony,
     2026-12-08).

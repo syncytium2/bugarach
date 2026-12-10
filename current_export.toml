@@ -162,6 +162,9 @@ Checked on arrival, 2026-12-10: `bugarach check` 14 of 14 CONFORMING. Against
 PREFLIGHT, PROVENANCE, manifest.json, review_blanked_excluded.tsv) differ, and two
 `roi_identity_*.tsv` files are new: the producer's check that each label is bound to its store
 events, 14 of 14 PASS. `imaging.csv` is byte-identical, so no gap moved in this folder.
+`roi_map.csv` (revision 12) was added on 2026-12-10, in all six folders: 8 rows for 452 (old
+26-29 are 27-30, old 32-35 are 33-36; previous_export the matching 20261207 folder), the same
+map found here cell by cell, every other file unchanged, still 14 of 14 CONFORMING.
 Anything measured on 452 in the 20261207 folders is to be rerun.
 """
 
