@@ -29,7 +29,7 @@
 > relation between cells. The model is paid for whatever the surrogate destroys, and for nothing
 > else. This project's surrogate is the **rigid shift**: every cell's whole train of events slid by
 > its own random offset, at most *J* seconds. It was chosen to destroy coordinated events. But if
-> the recordings also hold slow, shared rise and fall in how often cells fire, and a rigid shift
+> the recordings also hold slow, shared rise and fall in how often cells have events, and a rigid shift
 > leaves that alone, then it sat unchanged on both sides of the comparison and the models were never
 > graded on it. Those models did not beat random initialization
 > ([goal page](../../goals/unsupervised-learning.md)), so what the comparison actually paid for is
@@ -126,8 +126,8 @@ is why this page also reports the per-pair correlation directly.
 
 **The excess coincidence** asks *at what lag* the shared activity sits. Count the pairs of onsets in
 two different ROIs separated by a lag *ℓ*, summed over all ROI pairs and recordings; divide by the
-count expected if each pair fired independently at its own totals over the window; subtract one.
-**The lag is unsigned** — a pair 3 s apart counts at *ℓ* = 3 s whichever ROI fired first — so the
+count expected if each pair had its onsets independently at its own totals over the window; subtract one.
+**The lag is unsigned** — a pair 3 s apart counts at *ℓ* = 3 s whichever ROI had its onset first — so the
 plot runs from 0 outward rather than being symmetric about 0. Plotted against *ℓ* this is the
 population cross-correlogram normalized by its independence level (Perkel, Gerstein & Moore 1967). 0
 means no more onset pairs than chance at the window's average rates. **A coordinated event makes a
