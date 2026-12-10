@@ -159,8 +159,8 @@ viewer 31, a duplicate of cell 18, shipped. 452 now ships 1-9, 12-25, 27-30 and 
 same cells as kernel and jsMLspike; its 2,460 rows replace 2,414. 53,619 combined events.
 Checked on arrival, 2026-12-10: `bugarach check` 14 of 14 CONFORMING. Against
 `apv-cnqx-then-gz_4x_20261207_v2` only `20261023_452.csv`, the register files (GAPS.md,
-PREFLIGHT, PROVENANCE, manifest.json, review_blanked_excluded.tsv) differ, and two
-`roi_identity_*.tsv` files are new: the producer's check that each label is bound to its store
+PREFLIGHT, PROVENANCE, manifest.json, review_blanked_excluded.tsv) differ, and
+`roi_identity.tsv` is new (one file since 2026-12-10, armory PR #61; it was two per-cohort files on arrival): the producer's check that each label is bound to its store
 events, 14 of 14 PASS. `imaging.csv` is byte-identical, so no gap moved in this folder.
 `roi_map.csv` (revision 12) was added on 2026-12-10, in all six folders: 8 rows for 452 (old
 26-29 are 27-30, old 32-35 are 33-36; previous_export the matching 20261207 folder), the same
