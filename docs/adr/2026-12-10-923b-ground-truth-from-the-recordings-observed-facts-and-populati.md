@@ -105,8 +105,8 @@ copies is wrong about that recording, and the route has no check that would say 
    first.
 
    Two richer backgrounds are on record as candidates. Neither is adopted:
-   - **slow drift:** shared change in rate over a minute or more
-     ([slow co-modulation](../learned/slow_comodulation/README.md));
+   - **shared rate change:** shared change in onset rate across ROIs over a minute or more
+     (formerly *slow co-modulation*; [its page](../learned/slow_comodulation/README.md));
    - **a pre-event rise:** on fast, background rose in the 5 to 30 s before an event. This comes
      from the precursors run (PR #922, tag `preserve/precursors-of-coordinated-events`).
 
