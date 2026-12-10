@@ -55,6 +55,10 @@ now holds. With the map, it passes, and reports the one new cell and the one gon
 - The verdict a producer reads is still conformance. The comparison is a second verdict printed
   under it (`LABELS MOVED — n change(s)` or `no label moved without a roi_map.csv row`), so a
   folder can conform and still fail arrival.
+- *2026-12-10, pointer:* a folder re-segmented from new masks is now matched by event
+  coincidence with `--tolerance`
+  ([ADR 2026-12-10-9d16](2026-12-10-9d16-a-re-segmented-export-is-checked-against-its-predecessor-by.md));
+  the next point describes the exact match, which is unchanged.
 - A recording that was re-segmented changes most of its ROIs at once. That reads as many changed,
   new and gone ROIs, and as a failure wherever two cells happen to keep identical events under
   different numbers. The contract already says a re-segmented recording is named in the folder's
