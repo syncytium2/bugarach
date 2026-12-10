@@ -4,7 +4,7 @@ Status: Proposed, 2026-12-10
 
 Drafted at Tony's request. Tony, 2026-12-10, on whether the project assumes there is no ground
 truth: *"the tools we use to characterize real data to create simulations actually provide ground
-truth info from the real data"*, and then *"draft it"*. Four points below are marked open; they
+truth info from the real data"*, and then *"draft it"*. Six points below are marked open; they
 are his.
 
 ## Context
@@ -118,6 +118,16 @@ copies is wrong about that recording, and the route has no check that would say 
    detector's totals could be required to move the way stage 1's do across them. That is a
    statement about a treatment, so it is fireflies' by default and is not part of this
    decision unless Tony says so.
+5. **What "reads zero" means in decision 2: per draw or on average.** Raised by the explainer
+   session on 2026-12-10. The explainer's estimator, run on twins with nothing planted, finds
+   coordination in about 1 draw in 5 under its own rule (excess pairs and triples both above
+   zero), and is still applied to the recordings. Read per draw, that estimator fails decision 2.
+   Read on average, it passes.
+6. **Which participation instrument the agreement check uses.** Stage 1 reports participation
+   at K = 4 from `assess_coactivity`. The explainer's share is k = 3 × triples ÷ pairs + 2. The
+   two participation instruments already disagree by about a factor of two
+   ([the whole history](../learned/2026-12-08-the-whole-history.md), class C). The check needs
+   one, named.
 
 ## Consequences
 
