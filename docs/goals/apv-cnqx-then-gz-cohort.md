@@ -32,6 +32,12 @@ own live ROIs (ADR 2026-12-01-5b0e). The streams are fast, slow and combined.
   recording. The producer documents why. No other recording changed.
   An earlier line here expected r5 to "bring back 7 fast events lost just before 902 s". That
   count had no source and is withdrawn.
+- ✅ **r5 labelled by viewer id is the default, 2026-12-10:** `apv-cnqx-then-gz_4x_20261209_v2`,
+  3x and 5x as eval. The 20261207 folders labelled ROIs by store position, and in 20261023_452
+  that put labels 26–35 one below the viewer id and shipped a duplicate of cell 18 in place of
+  viewer 32. Only 452 changed: it now ships the same cells as kernel and jsMLspike. Checked on
+  arrival, 14 of 14 CONFORMING at each threshold. Stage 1, the coverage report and the twins
+  were measured on the 20261207 folders and are to be rerun.
 - **Still pending from Tony's waterfall review, not in r5:** the bursts at the start of 475
   and 465, and 423's window at 229.8–233.7 s. interface2's clearance review holds them.
 - **Tony's review of the rebuilt rasters.** The 2026-12-07 pages were built from

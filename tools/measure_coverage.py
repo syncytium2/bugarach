@@ -2,7 +2,7 @@
 """Where every recording sits on every feature a bench plants: the coverage gate.
 
     python tools/measure_coverage.py --stage1 <stage 1 run folder> --out <folder>
-    python tools/measure_coverage.py --role apv-cnqx-then-gz_3x_20261207_v2 --stage1 <3x run> --out <folder>
+    python tools/measure_coverage.py --role apv-cnqx-then-gz_3x_20261209_v2 --stage1 <3x run> --out <folder>
 
 **Why this exists.** [ADR 2026-11-24-1063](../docs/adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
 decision 5 (accepted 2026-12-08): before a bench is built, every real recording's features are
