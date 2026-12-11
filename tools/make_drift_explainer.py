@@ -423,8 +423,8 @@ def _n_found(d):
 # The slide builder puts a figure's panels on slides in these groups: one recording per slide.
 PAGE_SLIDES = ("A", "B", "C", "D")
 TABLE_HEAD = ("", "ROIs", "background\n(events per min\nper ROI)", "share of ROIs",
-              "coordinated events\nper min", "half-width at\nhalf height (s)", "drift\n(rate CV)",
-              "rate CV\nwith no drift")
+              "coordinated events\nper min", "half-width at\nhalf height (s)", "rate change\n(rate CV)",
+              "rate CV with no\nrate change")
 TEST_HEAD = ("", "Recording 1", "Recording 2", "Recording 3", "Recording 4", "all four")
 
 
@@ -472,23 +472,24 @@ def test_table(picks, sims):
     # was given for drift only, while one control draw passed it; and a find whose triples
     # barely exceed chance reads k near 2 and many small events, so the most per min is
     # reported beside the ROIs per event of the finds).
-    for name, key in (("Drift only", "drift_only"), ("Rate control", "control"),
+    # "drift" became "shared rate change" (GLOSSARY, 2026-12-10); runs are what were draws
+    for name, key in (("Rate change only", "drift_only"), ("Rate control", "control"),
                       ("Chance only", "chance_only")):
         tot = sum(_n_found(s[key]) for s in sims)
-        rows.append((f"{name}: draws finding coordination",
+        rows.append((f"{name}: runs finding coordination",
                      *[f"{_n_found(s[key])} of {N_DRAWS}" for s in sims], f"{tot} of {n}"))
         # the highest per min with the size of that same draw (round 6, role 4: the two were
         # reported apart, so a high reading could not be told from a k-near-2 artefact)
         tops = [_top(r, s[key]) for r, s in zip(picks, sims)]
-        rows.append((f"{name}: highest coordinated events per min (that draw's ROIs per event)",
+        rows.append((f"{name}: highest coordinated events per min (that run's ROIs per event)",
                      *[_top_cell(t) for t in tops], _top_cell(max(tops))))
         ks = [_find_k(r, s[key]) for r, s in zip(picks, sims)]
         rows.append((f"{name}: ROIs per event in the finds, median (range)",
                      *[_k_cell(k) for k in ks], _k_cell(np.concatenate(ks))))
         reach = [_reach(r, s[key]) for r, s in zip(picks, sims)]
-        rows.append((f"{name}: draws reaching the recording's coordinated events per min",
+        rows.append((f"{name}: runs reaching the recording's coordinated events per min",
                      *[f"{v} of {N_DRAWS}" for v in reach], f"{sum(reach)} of {n}"))
-    rows.append(("Drift (rate CV): recording → drift only, median",
+    rows.append(("Rate change (rate CV): recording → rate change only, median",
                  *[f"{_f(r['cv'], '.2f')} → {_med(s['drift_only'], 'cv'):.2f}"
                    for r, s in zip(picks, sims)], ""))
     return rows
@@ -614,15 +615,15 @@ def _table_note(picks, sims):
     # per recording, not pooled (round 6, roles 1 and 4: one drift-only find read 24 ROIs per
     # event, and drift's highest per min came within about 4/5 of a recording's own)
     frac = max(_hi(s["drift_only"], "e") / r["e"] for r, s in zip(picks, sims) if r["e"])
-    return (f"Result: drift slower than 5 min, alone, found some coordination in "
-            f"{found('drift_only')} of {n} draws, against {found('chance_only')} of {n} for chance "
+    return (f"Result: shared rate change slower than 5 min, alone, found some coordination in "
+            f"{found('drift_only')} of {n} runs, against {found('chance_only')} of {n} for chance "
             f"alone (the difference is not tested). Its finds were mostly small, a median of "
             f"{np.median(k):.0f} ROIs per event (largest {k.max():.0f}) against {min(own):.0f} to "
             f"{max(own):.0f} in the recordings, but its highest per-min reading came to "
-            f"{100 * frac:.0f}% of its recording's own. Draws reaching their recording's own "
-            f"coordinated events per min: drift only {reach('drift_only')}, rate control "
+            f"{100 * frac:.0f}% of its recording's own. Runs reaching their recording's own "
+            f"coordinated events per min: rate change only {reach('drift_only')}, rate control "
             f"{reach('control')}, chance only {reach('chance_only')}, each of {n}; that count "
-            f"does not separate drift from chance.")
+            f"does not separate rate change from chance.")
 
 
 OVERLAY = "#e07b00"      # the simulation's rate over the recording's: the same colour as Figure 5's

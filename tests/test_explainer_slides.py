@@ -149,8 +149,8 @@ def test_the_parameters_slide_names_four_and_lands_in_a_deck_powerpoint_has_save
     from pptx import Presentation
     from pptx.util import Pt
 
-    # four measures plus drift, as Tony's title says
-    assert len(mes.PARAMS_ROWS) == 5 and mes.PARAMS_ROWS[4][0].startswith("5. Drift")
+    # four measures plus shared rate change ("drift" until 2026-12-10), as Tony's title says
+    assert len(mes.PARAMS_ROWS) == 5 and mes.PARAMS_ROWS[4][0].startswith("5. Shared rate change")
     prs = Presentation()
     blank = prs.slide_layouts[6]
     prs.slides.add_slide(blank).notes_slide.notes_text_frame.text = "a figure's notes"
@@ -166,11 +166,13 @@ def test_the_parameters_slide_names_four_and_lands_in_a_deck_powerpoint_has_save
     assert runs and all(r.font.size >= Pt(ps.MIN_PT) and r.font.name == ps.FONT for r in runs)
 
 
-def test_the_deck_runs_in_the_order_tony_chose():
-    """Tony, 2026-12-09: Figure 2, 0, 3, 4, the parameters, 5, then 6 with its table."""
+def test_the_deck_runs_in_the_order_the_bridge_reads():
+    """2026-12-11, the lab revision: Figure 0, 2, 3, 4, the parameters, 5, then 6 with its tables,
+    the order a lab reader put the 2026-12-09 draft in to follow the bridge deck (Tony's
+    2026-12-09 order put Figure 2 first)."""
     legends = mes.read_legends()
     order = [mes.figure_number(legends[s]) if s != mes.PARAMETERS else s for s in mes.FIGURES]
-    assert order == ["Figure 2", "Figure 0", "Figure 3", "Figure 4", mes.PARAMETERS,
+    assert order == ["Figure 0", "Figure 2", "Figure 3", "Figure 4", mes.PARAMETERS,
                      "Figure 5", "Figure 6"]
 
 

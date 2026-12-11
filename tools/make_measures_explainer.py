@@ -174,7 +174,7 @@ def draw(path, a):
     top = GridSpecFromSubplotSpec(3, 2, gs[1], height_ratios=[0.1, 1, 0.42], hspace=0.08,
                                   wspace=0.18)
     sh = [s[(s >= a_frame) & (s < a_frame + n_show)] - a_frame for s in a["shuffles"][0]]
-    for col, (tr, label) in enumerate(((shown, "recording"), (sh, "shuffled copy"))):
+    for col, (tr, label) in enumerate(((shown, "recording"), (sh, "shifted copy"))):
         lane = fig.add_subplot(top[0, col])
         raster = fig.add_subplot(top[1, col], sharex=lane)
         for i, v in enumerate(tr):
@@ -210,7 +210,7 @@ def draw(path, a):
     ax.set_ylim(0.5, 2000)
     ax.set_yticks([1, 10, 100, 1000], ["1", "10", "100", "1000"])
     ax.set_yticks([], minor=True)
-    ax.annotate("shuffled", xy=(4.5, hs[4]), xytext=(7, hs[4] * 6), fontsize=8.5,
+    ax.annotate("shifted", xy=(4.5, hs[4]), xytext=(7, hs[4] * 6), fontsize=8.5,
                 color="#555", ha="left", va="center",    # Tony, 2026-12-04: name the dashed line
                 arrowprops=dict(arrowstyle="->", color="#555", lw=0.9, shrinkA=2, shrinkB=1))
     ax.set_xlabel("events in all ROIs in a 1 s bin")
@@ -228,7 +228,7 @@ def draw(path, a):
     ax.stairs(cs, edges, color="#888", lw=1.4, ls="--", baseline=None)
     ax.annotate("", xy=(top_c + 1.2, cs[-1]), xytext=(top_c + 1.2, cr[-1]),
                 arrowprops=dict(arrowstyle="<->", color="k", lw=1.0, shrinkA=0, shrinkB=0))
-    ax.annotate("shuffled", xy=(14, cs[-1]), xytext=(14, cr[-1] * 0.45), fontsize=8.5,
+    ax.annotate("shifted", xy=(14, cs[-1]), xytext=(14, cr[-1] * 0.45), fontsize=8.5,
                 color="#555", ha="center", va="center",
                 arrowprops=dict(arrowstyle="->", color="#555", lw=0.9, shrinkA=2, shrinkB=1))
     ax.set(xlim=(-1, top_c + 2), ylim=(0, cr[-1] * 1.12))
@@ -250,7 +250,7 @@ def draw(path, a):
                                     shrinkA=4, shrinkB=0))
         ax.hlines(s.mean(), -0.1, 0.1, color="k", lw=0.8, ls=":")
         ax.set_xlim(-0.6, 1.6)
-        ax.set_xticks([0, 1], ["recording", "shuffled\ncopies (20)"])
+        ax.set_xticks([0, 1], ["recording", "shifted\ncopies (20)"])
         ax.set_ylim(min(0, s.min() * 1.2), a["real_pt"][idx] * 1.15)
         ax.set_ylabel(lab + "\nper bin")
         tidy(ax)
@@ -378,7 +378,8 @@ def page_figure(a=None):
     n_show = int(round(gr.SHOW_SEC / mcr.DT))
     sub = rows[1].subfigures(1, 2, wspace=0.02)
     copies = (trains, a["shuffles"][0])
-    for col, (tr, who) in enumerate(zip(copies, ("original", "shuffled"))):
+    # lab revision 2026-12-11: "shifted", not "shuffled": each ROI's train moves whole
+    for col, (tr, who) in enumerate(zip(copies, ("original", "shifted"))):
         tr = [t[(t >= a_frame) & (t < a_frame + n_show)] - a_frame for t in tr]
         lz, rz, cz = sub[col].subplots(3, 1, sharex=True, height_ratios=[0.13, 1, 0.5],
                                        gridspec_kw=dict(hspace=0.04))
@@ -430,7 +431,10 @@ def page_figure(a=None):
     e.set_ylabel("pairs per bin,\nadded up")
     ps.letter(e, "E", x=-0.3)
     ps.tag("E", e)
-    for ax, idx, lab in ((f1, 0, "excess pairs\nper bin"), (f2, 1, "excess triples\nper bin")):
+    # lab revision 2026-12-11: each point is pairs (triples) beyond random scatter; the excess
+    # is the original less the copies' mean, so the axis does not call the points "excess"
+    for ax, idx, lab in ((f1, 0, "pairs per bin,\nbeyond random"),
+                         (f2, 1, "triples per bin,\nbeyond random")):
         s = a["surr_pt"][:, idx]
         rs = np.random.RandomState(1)
         ax.plot(1 + rs.uniform(-0.15, 0.15, s.size), s, "o", color="#888", ms=3.5, ls="",
@@ -439,7 +443,7 @@ def page_figure(a=None):
         ax.hlines(s.mean(), 0.75, 1.25, color="#888", lw=1.3)
         ax.set_xlim(-0.6, 1.6)
         # murderboard 2026-12-09: the two marks are told apart by axis labels, as in J
-        ax.set_xticks([0, 1], ["original", "shuffled"], rotation=90)
+        ax.set_xticks([0, 1], ["original", "shifted"], rotation=90)
         ax.tick_params(axis="x", length=0)
         ax.set_ylim(min(0, s.min() * 1.2), a["real_pt"][idx] * 1.15)
         ax.set_ylabel(lab)
@@ -455,7 +459,8 @@ def page_figure(a=None):
     g.plot([xr, xr], [0, a["k"]], ":", color="k", lw=0.8)
     g.plot([0, xr], [a["k"], a["k"]], ":", color="k", lw=0.8)
     g.set(xlim=(0, N_ROI - 2), ylim=(0, N_ROI), yticks=[0, 20, 40], xticks=[0, 15, 30])
-    g.set_xlabel("3 × triples ÷ pairs = k − 2")
+    # lab revision 2026-12-11: the label is the quantity on the axis; the line gives k from it
+    g.set_xlabel("3 × excess triples ÷ excess pairs")
     g.set_ylabel("ROIs per event, k")
     right = g.secondary_yaxis("right", functions=(lambda k: k / N_ROI, lambda p: p * N_ROI))
     right.set_ticks([0, 0.5, 1])

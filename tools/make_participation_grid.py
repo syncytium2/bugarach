@@ -280,7 +280,8 @@ def page_grid(cells, grey, marks, nudge=None, col_labels=None, row_labels=None, 
             # the + is drawn over every circle, so no + can hide under another minute's circle
             # (round 3: F's + lay under I's); dark gray, so a + crossing a circle does not read
             # as part of its letter (round 4, role 10: "I" read as a dagger)
-            ax.plot(x, py, "+", color="#666", ms=8, mew=1.4, zorder=7, clip_on=False)
+            # lab revision 2026-12-11: the planted + was hard to see; larger and darker
+            ax.plot(x, py, "+", color="#333", ms=12, mew=2.0, zorder=7, clip_on=False)
         for p, (dx, dy) in zip(pts, offs):
             if np.hypot(dx, dy) > 2:
                 ax.annotate("", xy=(p[1], p[i]), xytext=(dx, dy), textcoords="offset points",

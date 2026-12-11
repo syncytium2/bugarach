@@ -56,14 +56,16 @@ if str(HERE) not in sys.path:
 
 import page_style as ps  # noqa: E402
 
-# Deck order (Tony, 2026-12-09, after the murderboard: "Reorder as proposed"): why the excess is
-# not enough (Figure 2), how the measures are made (0), what they do on simulations (3) and on
-# recordings (4), the parameters a twin takes, the twins (5), then drift (6) with its table.
-# Figure numbers stay as they were. PARAMETERS marks where the parameters slide goes.
+# Deck order (2026-12-11, the lab revision): how the measures are made (Figure 0), why the plain
+# excess is not enough (2), what the measures do on simulations (3) and on recordings (4), the
+# parameters a twin takes, the twins (5), then shared rate change (6) with its tables. A lab reader
+# of the 2026-12-09 draft reordered a copy this way to follow the bridge deck, and found Figure 0
+# first easier to read; the 2026-12-09 order put Figure 2 first. Figure numbers stay as they were.
+# PARAMETERS marks where the parameters slide goes.
 PARAMETERS = "parameters"
 FIGURES = (
-    "make_lag_explainer",
     "make_measures_explainer",
+    "make_lag_explainer",
     "make_participation_grid",
     "make_participation_grid_real",
     PARAMETERS,
@@ -122,28 +124,30 @@ REFERENCES = (
 # the last slide, and a reader met "Figure 2" then "Figure 0" with nothing in between).
 ABOUT_TITLE = "About these figures"
 ABOUT_DECK = (
-    "The problem: the usual measure of coordination among calcium events, an excess of "
-    "coincidences, rises and falls with how busy a recording is as well as with how coordinated "
-    "it is, so two recordings cannot be compared on it. These figures explain how this project "
-    "measures coordination in brain-slice recordings instead, one region of interest (ROI) per "
-    "cell. A coordinated event is a moment when many ROIs have an event together: in the same 1 s "
-    "bin, beyond what shuffled copies of the recording put there.",
-    "The figures build four measures meant to separate how busy a recording is from how "
-    "coordinated it is: background "
-    "(events per min per ROI outside coordinated events), the share of ROIs joining each "
-    "coordinated event, coordinated events per min, and the half-width of the correlogram's peak "
-    "(how tightly the events of a coordinated event line up). A fifth, drift, is the change in "
-    "event rate over time.",
-    "Each figure needs the one before it: Figure 2, why the plain excess is not enough; Figure 0, "
-    "how the four measures are made, and what they get wrong; Figure 3, the measures on "
-    "simulations with a known answer; Figure 4, on recordings. The measures' errors depend on "
-    "the recording, so each recording needs a simulation like itself: the parameters slide "
-    "gives what such a twin takes, and Figure 5 shows two twins fitted; testing the measures on "
-    "the twins is not done yet. Figure 6, drift, then its two tables. The figures keep the "
-    "figure numbers planned for the paper; Figure 1 is not drawn yet. References are last.",
-    "Drift matters because a rise and fall in rate shared by the ROIs can look like "
-    "coordination; Figure 0 C says which shared changes the shuffled copies remove, and only "
-    "change slower than 5 min has been tested (Table 2).",
+    "The problem. A common way to measure coordination among calcium events is to count how often "
+    "events in different regions of interest (ROIs, one per cell) happen close together in time, "
+    "and to compare that count with chance. That comparison, the excess coincidence, changes with "
+    "how busy a recording is as well as with how coordinated it is, so two recordings cannot be "
+    "compared on it (Figure 2).",
+    "What these figures do instead. They count the events of all ROIs in 1 s bins, and compare "
+    "the counts with copies of the recording in which each ROI's events are shifted in time by "
+    "their own amount (Figure 0 C). The 1 s bin is a counting unit, not the definition of an "
+    "event: the method never marks individual coordinated events. From the pairs and triples of "
+    "events that share a bin, beyond what the shifted copies have, it estimates four measures for "
+    "the recording as a whole: background (events per min per ROI outside coordinated events), "
+    "the share of ROIs that join a coordinated event, coordinated events per min, and the "
+    "half-width of the correlogram's peak (how tightly the events of a coordinated event line "
+    "up). A fifth, shared rate change, is how much the event rate of the ROIs rises and falls "
+    "together over minutes.",
+    "The order. Figure 0, how the measures are made. Figure 2, why the plain excess is not "
+    "enough. Figure 3, the measures on simulated minutes with a known answer. Figure 4, the "
+    "measures on recordings. The parameters slide, what a simulated twin takes from its "
+    "recording. Figure 5, two recordings beside their twins. Figure 6, shared rate change, with "
+    "Tables 1 and 2. The figure numbers are those planned for the paper, so they do not run in "
+    "order here, and Figure 1 is not drawn yet. References are last.",
+    "Shared rate change matters because ROIs getting busier together can look like coordination. "
+    "The shifted copies remove the slow part of it (Figure 0 C); only change slower than 5 min "
+    "has been tested (Table 2).",
     "Each figure is shown whole at the size it prints, 174 mm wide, with its title and general "
     "legend under it, then a row at a time with that row's own legend. The rest of each legend "
     "is in the speaker notes.",
@@ -292,7 +296,7 @@ def add_notes(slide, leg: dict, extra=()):
 # data. that should be first". The words are Figure 0's and Figure 5's legends'; the code is
 # make_ground_truth_twins.measure / fit and bugarach.simulate.simulate_coordination.
 # Tony's own wording from his edit of the deck (2026-12-08), with the missing space restored.
-PARAMS_TITLE = ("The parameters each simulated twin takes from its recording: four, plus drift "
+PARAMS_TITLE = ("The parameters each simulated twin takes from its recording: four, plus shared rate change "
                 "(new) for simulating coordination")
 PARAMS_HEAD = ("Measured on the recording", "How it is measured (Figure 0 panel)",
                "Simulation setting it sets")
@@ -301,7 +305,7 @@ PARAMS_ROWS = (
      "All events per min per ROI, minus coordinated events per min × share of ROIs (H)",
      "Background event rate of each ROI"),
     ("2. Share of ROIs joining each coordinated event",
-     "Excess pairs and triples of events sharing a 1 s bin, beyond 20 shuffled copies; if every "
+     "Excess pairs and triples of events sharing a 1 s bin, beyond 20 shifted copies; if every "
      "coordinated event recruits the same number k of ROIs, k = 3 × triples ÷ pairs + 2; share "
      "= k ÷ number of ROIs (F, G)",
      "Share of ROIs that join each planted event"),
@@ -313,7 +317,7 @@ PARAMS_ROWS = (
      "(chance: what each ROI's event count alone predicts), less its mean at lags of 5 to 10 s; "
      "the half-width of the peak at half its height at lag 0 (I)",
      "Jitter: standard deviation (SD) of onsets around each planted event (Gaussian)"),
-    ("5. Drift (new): coefficient of variation (CV) of the rate of all events in 2 min bins, "
+    ("5. Shared rate change (new): coefficient of variation (CV) of the rate of all events in 2 min bins, "
      "leaving out time not imaged",
      "Figure 6; not yet in Figure 0",
      "Rate over time: the recording's, smoothed over 1 min, copied. Figure 6's prototype "
@@ -322,15 +326,15 @@ PARAMS_ROWS = (
 PARAMS_AFTER = (
     "A twin is a simulated recording made to measure like one real recording, so that the "
     "measures can be checked against a known answer in a simulation like that recording. "
-    "Copied from the recording, not fitted: the number of ROIs, the duration, and how much "
+    "Copied from the recording, not tuned: the number of ROIs, the duration, and how much "
     "background rates differ between ROIs (the shape of a Gamma distribution, estimated from the "
     "per-ROI event counts less their coordinated events). Planted events are at least 2 s apart.",
-    "Fitted, not copied: the share estimate reads low (Figure 0, J) and a half-width is not a "
+    "Tuned, not copied: the share estimate reads low (Figure 0, J) and a half-width is not a "
     "jitter SD, so planting the measured values gives a simulation that measures differently "
     "from its recording (Table 1). The four settings start at the measured values (the jitter SD at "
     "half-width ÷ 1.665) and are corrected four times, each by the ratio of the recording's "
     "measurement to the twin's, limited to between × 0.5 and × 2; each correction measures the "
-    "twin on the same draw (one seed throughout). The twin is judged by the same four measures as the recording "
+    "twin on the same run (one random seed throughout). The twin is judged by the same four measures as the recording "
     "(Figure 5).",
 )
 # Why each constant is what it is, for the speaker notes (murderboard 2026-12-09, round 3: the
@@ -344,10 +348,10 @@ PARAMS_WHY = (
     "Offsets at least 2 s apart: two ROIs of one coordinated event moved by similar amounts stay "
     "together and are subtracted as chance; on the simulation bench, independent shifts lost 35% of "
     "the planted pairs, and distinct offsets recovered 98%. The cost is that offsets span 2 s × the "
-    "number of ROIs, so only shared change slower than that survives into the shuffled copies, and "
-    "partly so below it. 20 shuffled copies, lags 5 to 10 s as the correlogram's baseline, four "
+    "number of ROIs, so only shared change slower than that survives into the shifted copies, and "
+    "partly so below it. 20 shifted copies, lags 5 to 10 s as the correlogram's baseline, four "
     "corrections limited to × 0.5 to × 2, 2 min bins for the rate CV and 1 min smoothing for the "
-    "copied rate are settings chosen, not tuned; none has been swept.",
+    "copied rate are settings chosen, not optimized; none has been swept.",
     "Share and events per min are solved for each recording from its own pairs and triples, as a "
     "twin needs. The project's pooled report (measure_coordination_rates) pools the ratio of "
     "triples to pairs across recordings, so its values for the same recording differ.",
