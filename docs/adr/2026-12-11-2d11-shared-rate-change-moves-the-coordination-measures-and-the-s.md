@@ -22,7 +22,8 @@ on the 14 recordings below (18 to 77 ROIs). This is the **rigid shift** of the
 [glossary](../GLOSSARY.md).
 
 **Shared rate change** is how much the event rate of a recording's ROIs rises and falls together
-over a minute or more (the term replaces "slow co-modulation" and "drift", PR #1001). It is
+over a minute or more ([glossary](../GLOSSARY.md); the term replaced "slow co-modulation" and
+"drift" in PR #1001). It is
 measured as the coefficient of variation (CV) of the recording's rate in 2 min bins.
 
 ### The claim this test was meant to check
@@ -45,11 +46,14 @@ none of the twins of Figure 5 carries a shared rate change at all.
 
 Run by a separate session at Tony's instruction: `tools/assess_twin_rate_change.py`, draft PR #1003
 (branch `twin-rate-change`, stacked on `explainer/lab-revision`). Output, with the real values it
-uses, in `<darkroom>/bugarach/2026-12-11-twin-rate-change/` (a figure, the per-recording table and
-the run log); none of those values is copied here.
+uses, in `<darkroom>/bugarach/2026-12-11-twin-rate-change/r5_20261209_v2/` (a figure, the
+per-recording table and the run log); none of those values is copied here.
 
-- **Data**: the default dataset, `apv-cnqx-then-gz_4x_20261207_v2`, baseline windows; 14 recordings
-  × 3 streams (fast, slow, combined) = 42 recording-streams.
+- **Data**: the default dataset, `apv-cnqx-then-gz_4x_20261209_v2` (r5; the default since
+  2026-12-10), baseline windows; 14 recordings × 3 streams (fast, slow, combined) = 42
+  recording-streams. The first run read the previous default, `apv-cnqx-then-gz_4x_20261207_v2`,
+  because the explainer branch's dataset pointer predates the move; the rerun on r5 gives the same
+  counts beyond 2 SD and medians within about half a percentage point. The figures below are r5's.
 - **Twins**: each fitted once, exactly as Figure 5 fits its twins (one seed, four rounds of tuning by
   ratio). The fitted settings are then simulated 20 times under each of four conditions, the same 20
   seeds in each:
@@ -65,10 +69,10 @@ the run log); none of those values is copied here.
 
 | measure | D (5 min) against B: direction | median shift | largest | beyond 2 SD |
 |---|---|---|---|---|
-| coordinated events per min | lower in 39 of 42 | −2.3 % | −10 % | 7 of 42 |
+| coordinated events per min | lower in 39 of 42 | −2.7 % | −10 % | 7 of 42 |
 | share of ROIs | higher in 37 of 42 | +1.3 % | +6 % | 2 of 42 |
 | background | higher in 30 of 42 | +0.8 % | +8.5 % | 2 of 42 |
-| half-width | no consistent direction (10 of 42 higher) | −0.6 % | | 0 of 42 |
+| half-width | no consistent direction (11 of 42 higher) | −0.6 % | | 0 of 42 |
 
 - **The generators agree.** A against B moves no measure beyond 2 SD in any of the 42, and its median
   shift is under 1 % for every measure. The shifts in C and D come from the rate change.
@@ -76,10 +80,10 @@ the run log); none of those values is copied here.
   standard error of roughly 0.4 SD of a single seed, so a shift of 1 SD is already well outside it; events per min moves by more than 1 SD in 18 of
   42 at 5 min, share in 12. The direction is the same in almost every recording.
 - **They grow with how much shared rate change a recording has.** Across the 42, the shift at 5 min
-  correlates with the profile's CV: Spearman −0.52 for events per min, +0.52 for share (both
-  p < 0.001); not for background (+0.11) or half-width (−0.17).
+  correlates with the profile's CV: Spearman −0.52 for events per min, +0.48 for share (both
+  p ≤ 0.001); not for background (+0.13) or half-width (−0.16).
 - **Smoothing over 5 min removes only part of it.** The 1 min profile moves events per min by a median
-  −3.5 % (8 of 42 beyond 2 SD, largest −14 %); the 5 min profile by about two-thirds of that. A 5 min
+  −3.6 % (8 of 42 beyond 2 SD, largest −14 %); the 5 min profile by about two-thirds of that. A 5 min
   change is slower than the span of the shifts in every recording here, so by the explainer's claim
   it should have been removed.
 
@@ -104,12 +108,21 @@ would separate the two.
 ### A larger gap the same data show
 
 The twins of Figure 5 are tuned on one seed. Over 20 seeds, A's median misses its own recording by
-more than 10 % in 11 of 42 recording-streams for events per min (6 of 42 for share; 21 of 42 for
+more than 10 % in 11 of 42 recording-streams for events per min (6 of 42 for share; 22 of 42 for
 background). For many recordings that is larger than anything shared rate change does here. The
 explainer says the twins are checked "on the run the tuning used" only; this puts a size on it.
 
 ### Why it is major
 
+- [ADR-0006](0006-a-false-alarm-is-coincidence-the-event-rates-explain.md) decision 2 makes shared
+  change at a minute or more **background**, for scoring and tuning, as a working choice; its
+  decision 3 builds negatives from the per-ROI rigid shift because PR #768 measured that shift
+  leaving the minute-scale part in place (a 1 min reading that drops only slightly with the
+  episodes removed). Both rest on the same expectation as the explainer: that slow shared change is
+  in the shifted copies and so comes out as background. Here it does not wholly: it moves the share
+  and coordinated events per min, and background hardly at all. ADR-0006 governs detector scoring,
+  not these four measures, and this record does not change it; but it is the first evidence that a
+  measure built on the shifted copies does not treat minute-scale shared change as pure background.
 - A stated property of the method's chance control is wrong as written, in documents a lab colleague
   is reading now.
 - [ADR 2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md)
