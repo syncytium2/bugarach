@@ -4,8 +4,8 @@ Status: Proposed, 2026-12-11
 
 Drafted at Tony's request on 2026-12-11 (*"this is a major adr. write it up and murderboard it"*),
 to be in place before the next explainer draft goes back to the lab colleague whose reading of the
-first drafts prompted the test. He had not yet seen the data, so nothing below is decided: the record
-lays out the evidence, the claim it overturns, and the choices it opens, for his ruling.
+first drafts prompted the test. Tony had not yet seen the data, so nothing below is decided: the record
+lays out the evidence, the claim it overturns, and the choices it opens, for Tony to rule on.
 
 ## Context
 
@@ -69,16 +69,21 @@ per-recording table and the run log); none of those values is copied here.
 
 | measure | D (5 min) against B: direction | median shift | largest | beyond 2 SD |
 |---|---|---|---|---|
-| coordinated events per min | lower in 39 of 42 | −2.7 % | −10 % | 7 of 42 |
-| share of ROIs | higher in 37 of 42 | +1.3 % | +6 % | 2 of 42 |
+| coordinated events per min | lower in 37 of 42 (3 higher, 2 unchanged) | −2.7 % | −10 % | 7 of 42 |
+| share of ROIs | higher in 37 of 42 (3 lower, 2 unchanged) | +1.3 % | +6 % | 2 of 42 |
 | background | higher in 30 of 42 | +0.8 % | +8.5 % | 2 of 42 |
-| half-width | no consistent direction (11 of 42 higher) | −0.6 % | | 0 of 42 |
+| half-width | lower in 31 of 42, none by more than 1 SD | −0.6 % | −21 % | 0 of 42 |
+
+The two unchanged recording-streams for events per min and share are the same two, where B
+finds no coordinated events at all. Half-width is the noisiest measure from seed to seed: its
+largest shift is −21 % and still under 1 SD.
 
 - **The generators agree.** A against B moves no measure beyond 2 SD in any of the 42, and its median
   shift is under 1 % for every measure. The shifts in C and D come from the rate change.
 - **The shifts are systematic, not noise.** The difference between two medians of 20 seeds has a
   standard error of roughly 0.4 SD of a single seed, so a shift of 1 SD is already well outside it; events per min moves by more than 1 SD in 18 of
-  42 at 5 min, share in 12. The direction is the same in almost every recording.
+  42 at 5 min, share in 12, half-width in none. For events per min and share the direction is the
+same in almost every recording.
 - **They grow with how much shared rate change a recording has.** Across the 42, the shift at 5 min
   correlates with the profile's CV: Spearman −0.52 for events per min, +0.48 for share (both
   p ≤ 0.001); not for background (+0.13) or half-width (−0.16).
@@ -86,6 +91,14 @@ per-recording table and the run log); none of those values is copied here.
   −3.6 % (8 of 42 beyond 2 SD, largest −14 %); the 5 min profile by about two-thirds of that. A 5 min
   change is slower than the span of the shifts in every recording here, so by the explainer's claim
   it should have been removed.
+
+### What it covers, and what it does not
+
+All four measures here are the explainer's, estimated from pairs and triples as described above.
+The benches of [ADR 2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md)
+take participation from a different instrument, the median share of ROIs at each event's peaks
+(`assess_coactivity`), and that instrument was not run in this test. Nothing below says how shared
+rate change moves it; point 5 of the decision is where that would be checked.
 
 ### What the design cannot separate
 
@@ -141,8 +154,8 @@ explainer says the twins are checked "on the run the tuning used" only; this put
    than the span "is removed with the shifted copies", it says instead that the shifted copies remove
    most of it, that what is left lowers coordinated events per min and raises the share, more in
    recordings with more shared rate change (up to about 10 % and 6 % here at 5 min), and that this has
-   been tested on twins of the default dataset only. Background and half-width are named as barely
-   moved and not moved.
+   been tested on twins of the default dataset only. Background is named as barely moved, and
+   half-width as moving less than its seed-to-seed spread.
 
 2. **Find out which part does it before deciding what to build** (proposed). Add the condition the
    test lacks, background modulated by the recording's profile and coordinated events at a flat rate,
@@ -153,13 +166,19 @@ explainer says the twins are checked "on the run the tuning used" only; this put
      becomes whether the recordings' coordinated events do. That can be checked on the recordings
      themselves.
 
-3. **Open: shared rate change becomes a twin feature.** Under ADR 2026-11-24-1063 decision 1, a twin
-   copies its recording's shared rate change (proposed: the 5 min profile, because the 1 min profile
-   carries the recording's own coordinated events back in), and the sweep adds a shared-rate-change
-   axis. Choices:
+3. **Open: when, and in what form, shared rate change becomes a twin feature.** Whether it does was
+   ruled on 2026-12-08: Tony took the shared rise and fall of the rate to be a feature of the
+   network, not of focus or bleaching, and made it the twin's fifth parameter. That ruling is
+   recorded only in the docstring of `tools/make_drift_explainer.py` on `explainer/lab-revision`,
+   not in an ADR, and no twin carries the parameter yet. Under ADR 2026-11-24-1063 decision 1, a twin
+   would copy its recording's shared rate change (proposed: the 5 min profile, because the 1 min
+   profile carries the recording's own coordinated events back in), and the sweep would add a
+   shared-rate-change axis. Choices:
    - **(a) now**, before point 2 answers;
-   - **(b) after point 2**, in the form point 2 supports (background only, or the whole rate);
-   - **(c) not**, with the bias stated as in point 1.
+   - **(b) after point 2**, in the form point 2 supports (background only, or the whole rate).
+
+   Leaving it out, with the bias stated as in point 1, would reverse the 2026-12-08 ruling and is not
+   offered here; it would need its own record.
 
 4. **Open: twins are re-tuned with the rate change in place**, if point 3 adds it. This test did not
    re-tune (Tony's choice for the test), and re-tuning would absorb part of the shift into the four
