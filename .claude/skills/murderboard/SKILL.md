@@ -1,5 +1,5 @@
 ---
-<!-- vendored from syncytium2/murderboard @ b4841c2 — canonical source; do NOT edit here, update upstream and re-copy -->
+<!-- vendored from syncytium2/murderboard @ 8392e6f — canonical source; do NOT edit here, update upstream and re-copy -->
 # canonical: syncytium2/murderboard skills/murderboard/SKILL.md
 # When vendoring, INSERT a line just below the --- above: vendored from https://github.com/syncytium2/murderboard @ <short-sha> — do NOT edit here; update by re-copying. (murderboard_revendor.py does this, and keeps it in the right place.)
 name: murderboard
@@ -249,8 +249,14 @@ Spawn **one subagent per row returned**, no fewer. The roster is derived from th
 file, so when upstream adds role 12 every consumer picks it up without editing this skill.
 Every role's brief names the reader and the conventions the deliverable must follow (process
 step 2, *Name the reader in the brief*); if the human has not said, ask before spawning anything.
-Every role's brief names the reader and the conventions the deliverable must follow (process
-step 2, *Name the reader in the brief*); if the human has not said, ask before spawning anything.
+
+**And no brief carries prior findings** (process step 2, *A brief carries the artifact, its sources
+and its reader*). If the human hands you a list of known issues, an earlier tool's report, a
+tracker of what is already being fixed, or their own notes on what is wrong with the draft, hold it
+for step 5 and brief the roles without it. **Say that you are holding it**, because the offer is
+made as a courtesy and silently dropping it looks like losing it: you are not ignoring the list,
+you are reconciling against it once the roles have reported, where a duplicate costs a paragraph
+instead of costing a finding nobody made.
 
 ### 4a. Compile the specialists, probe the lookup, then spawn them BY NAME
 
@@ -519,6 +525,12 @@ not replace the two digests, which are what *show* nothing moved.
 
 Consolidate, dedupe, rank by severity, adjudicate each finding (fix / flag-inline `⚠` /
 no-change), and **apply** the fixes. Rebuild the artifact if it is generated.
+
+**Now bring out the list you held back in step 4.** Reconcile the roles' findings against it and
+mark each of its items *found independently*, *not found*, or *out of scope for this run*. The
+items the roles missed are worth more than the ones they duplicated: a duplicate says the previous
+review was right, while a miss says where this fan-out was weak, and that is the only reading of
+the held list that could not have been had by handing it over at the start.
 
 **First, read roles 2 and 6 for sources they could not reach.** A probe that passed says the
 route worked once, before the fan-out. It does not say it kept working for every citation. If
