@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-16
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data / stale bench (ADR 43ba, c7e4): every learned-model score is development material under FOUNDATIONS §0. Redo on r5 only if asked.
 
 # Handoff — learned detectors: where this got to, and the next four things
 

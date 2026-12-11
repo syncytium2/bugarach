@@ -1,8 +1,11 @@
 ---
-status: open
+status: done
 opened: 2026-09-24
 area: scoring design, link 1
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (done):** ADR-0008's floor landed as `src/bugarach/event_floor.py` (825a19be) and reached `run_detector`, the scorer and the search grids through ADR-0009's PRs #808 and #809; PR #793 was closed as superseded by them.
 
 # Implement ADR-0008: each window's event floor from its own null, never below 3 ROIs
 

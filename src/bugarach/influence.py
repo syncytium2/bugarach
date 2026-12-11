@@ -4,7 +4,7 @@ A group's number in this project is usually read off **pooled** counts — pairs
 factorial cumulants summed over the group's recordings and then divided — so a recording weighs
 by what it brings, and one dense recording can carry a whole group. On 2026-09-22 that was the
 answer for slow jitter (one ORX recording held the between-group difference); on 2026-09-23 the
-same recording halved slow ORX's co-modulation, and the leave-one-out that showed it was done by
+same recording halved slow ORX's shared rate change, and the leave-one-out that showed it was done by
 hand in a run record. This module is that check as code, so it goes with every rerun.
 
 Nothing here filters. The export folder is the input and every recording in it stays in every

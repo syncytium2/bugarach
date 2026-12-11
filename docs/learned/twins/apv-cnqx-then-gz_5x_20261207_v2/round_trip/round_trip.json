@@ -1,0 +1,482 @@
+{
+ "dataset": {
+  "role": "apv-cnqx-then-gz_5x_20261207_v2",
+  "name": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261207_v2",
+  "recordings": 14,
+  "use": "eval"
+ },
+ "adr": "2026-11-24-1063 decision 3",
+ "tolerance": 0.1,
+ "twins": "docs\\learned\\twins\\apv-cnqx-then-gz_5x_20261207_v2",
+ "stage1": "docs\\learned\\runs\\2026-12-08-stage1-r5-5x",
+ "coverage": "docs\\learned\\runs\\2026-12-08-coverage-r5\\5x",
+ "seeds": 3,
+ "records": {
+  "combined_clustering": {
+   "stream": "combined",
+   "instrument": "clustering",
+   "twins": 14,
+   "seeds": 3,
+   "gate": {
+    "participation_peaks": {
+     "n": 39,
+     "median_ratio": 1.3333333333333335,
+     "q25": 1.159090909090909,
+     "q75": 1.6180555555555556,
+     "pass": false
+    },
+    "participation_clustering": {
+     "n": 39,
+     "median_ratio": 1.0,
+     "q25": 0.7777777777777778,
+     "q75": 1.0544117647058822,
+     "pass": true
+    },
+    "events_per_hour": {
+     "n": 39,
+     "median_ratio": 0.6923076923076923,
+     "q25": 0.6360294117647058,
+     "q75": 0.7058823529411764,
+     "pass": false
+    },
+    "median_gap_sec": {
+     "n": 39,
+     "median_ratio": 1.3694779116465885,
+     "q25": 1.1927798785282815,
+     "q75": 1.9137500000000007,
+     "pass": false
+    },
+    "background_per_min": {
+     "n": 42,
+     "median_ratio": 1.1071034800478174,
+     "q25": 0.9491144673521579,
+     "q75": 1.2579875597555008,
+     "pass": false
+    },
+    "jitter_sec": {
+     "n": 39,
+     "median_ratio": 0.986008820870926,
+     "q25": 0.9099940526321324,
+     "q75": 1.0444459399498456,
+     "pass": true
+    },
+    "bg_rate_shape": {
+     "n": 40,
+     "median_ratio": 1.295548283840911,
+     "q25": 0.9559011851629617,
+     "q75": 1.6725924225564326,
+     "pass": false
+    },
+    "bg_burst_shape_300s": {
+     "n": 40,
+     "median_ratio": 2.325740224939447,
+     "q25": 1.7809662831519126,
+     "q75": 3.3912150104543173,
+     "pass": false
+    },
+    "bg_burst_shape_60s": {
+     "n": 0,
+     "median_ratio": null,
+     "pass": null,
+     "why": "no twin and seed where both planted and recovered are finite"
+    },
+    "width_median_sec": {
+     "n": 42,
+     "median_ratio": 1.0,
+     "q25": 1.0,
+     "q75": 1.0,
+     "pass": true
+    }
+   }
+  },
+  "combined_peaks": {
+   "stream": "combined",
+   "instrument": "peaks",
+   "twins": 14,
+   "seeds": 3,
+   "gate": {
+    "participation_peaks": {
+     "n": 39,
+     "median_ratio": 1.0357142857142856,
+     "q25": 1.0,
+     "q75": 1.1231060606060606,
+     "pass": true
+    },
+    "participation_clustering": {
+     "n": 39,
+     "median_ratio": 1.0,
+     "q25": 0.5204081632653061,
+     "q75": 1.0,
+     "pass": true
+    },
+    "events_per_hour": {
+     "n": 39,
+     "median_ratio": 0.9473684210526316,
+     "q25": 0.7333333333333333,
+     "q75": 1.0,
+     "pass": true
+    },
+    "median_gap_sec": {
+     "n": 39,
+     "median_ratio": 1.0116686114352402,
+     "q25": 0.9962812430878136,
+     "q75": 1.272476675148431,
+     "pass": true
+    },
+    "background_per_min": {
+     "n": 42,
+     "median_ratio": 1.1230556455104943,
+     "q25": 0.9653551374053162,
+     "q75": 1.2729025253242086,
+     "pass": false
+    },
+    "jitter_sec": {
+     "n": 39,
+     "median_ratio": 0.9728788035435082,
+     "q25": 0.9424851456544715,
+     "q75": 1.0141412002386285,
+     "pass": true
+    },
+    "bg_rate_shape": {
+     "n": 39,
+     "median_ratio": 1.7784913541110625,
+     "q25": 1.2331059190373916,
+     "q75": 2.86792341240693,
+     "pass": false
+    },
+    "bg_burst_shape_300s": {
+     "n": 36,
+     "median_ratio": 2.446646003587449,
+     "q25": 1.990701501734666,
+     "q75": 2.971089184566747,
+     "pass": false
+    },
+    "bg_burst_shape_60s": {
+     "n": 0,
+     "median_ratio": null,
+     "pass": null,
+     "why": "no twin and seed where both planted and recovered are finite"
+    },
+    "width_median_sec": {
+     "n": 42,
+     "median_ratio": 1.0,
+     "q25": 1.0,
+     "q75": 1.0,
+     "pass": true
+    }
+   }
+  },
+  "fast_clustering": {
+   "stream": "fast",
+   "instrument": "clustering",
+   "twins": 14,
+   "seeds": 3,
+   "gate": {
+    "participation_peaks": {
+     "n": 39,
+     "median_ratio": 1.3333333333333333,
+     "q25": 1.1833333333333333,
+     "q75": 1.4226190476190474,
+     "pass": false
+    },
+    "participation_clustering": {
+     "n": 39,
+     "median_ratio": 1.1111111111111112,
+     "q25": 1.0,
+     "q75": 1.1666666666666667,
+     "pass": false
+    },
+    "events_per_hour": {
+     "n": 39,
+     "median_ratio": 0.7142857142857143,
+     "q25": 0.6666666666666666,
+     "q75": 0.8,
+     "pass": false
+    },
+    "median_gap_sec": {
+     "n": 36,
+     "median_ratio": 1.263497822931786,
+     "q25": 0.9999999999999999,
+     "q75": 1.789456005911624,
+     "pass": false
+    },
+    "background_per_min": {
+     "n": 42,
+     "median_ratio": 0.9531909307026647,
+     "q25": 0.8448017580727675,
+     "q75": 1.0730344308068842,
+     "pass": true
+    },
+    "jitter_sec": {
+     "n": 38,
+     "median_ratio": 0.993667363667594,
+     "q25": 0.90511092524474,
+     "q75": 1.1854430940948206,
+     "pass": true
+    },
+    "bg_rate_shape": {
+     "n": 42,
+     "median_ratio": 0.9427760134528456,
+     "q25": 0.7316893922259236,
+     "q75": 1.3524204406726796,
+     "pass": true
+    },
+    "bg_burst_shape_300s": {
+     "n": 36,
+     "median_ratio": 1.4334691053877044,
+     "q25": 1.1292049111114166,
+     "q75": 1.9324506074665955,
+     "pass": false
+    },
+    "bg_burst_shape_60s": {
+     "n": 42,
+     "median_ratio": 0.8329155556483242,
+     "q25": 0.6531334509831368,
+     "q75": 1.252886508544933,
+     "pass": false
+    },
+    "width_median_sec": {
+     "n": 42,
+     "median_ratio": 1.0,
+     "q25": 1.0,
+     "q75": 1.0,
+     "pass": true
+    }
+   }
+  },
+  "fast_peaks": {
+   "stream": "fast",
+   "instrument": "peaks",
+   "twins": 14,
+   "seeds": 3,
+   "gate": {
+    "participation_peaks": {
+     "n": 39,
+     "median_ratio": 1.15625,
+     "q25": 1.0769230769230769,
+     "q75": 1.30625,
+     "pass": false
+    },
+    "participation_clustering": {
+     "n": 39,
+     "median_ratio": 1.0,
+     "q25": 1.0,
+     "q75": 1.0748663101604277,
+     "pass": true
+    },
+    "events_per_hour": {
+     "n": 39,
+     "median_ratio": 0.8,
+     "q25": 0.7142857142857143,
+     "q75": 1.0,
+     "pass": false
+    },
+    "median_gap_sec": {
+     "n": 36,
+     "median_ratio": 1.1555085604750341,
+     "q25": 1.0023298425184415,
+     "q75": 1.4771858678255523,
+     "pass": false
+    },
+    "background_per_min": {
+     "n": 42,
+     "median_ratio": 0.9566115313972114,
+     "q25": 0.8709086357906874,
+     "q75": 1.0950409861720158,
+     "pass": true
+    },
+    "jitter_sec": {
+     "n": 39,
+     "median_ratio": 0.9537764555618417,
+     "q25": 0.8920744837193499,
+     "q75": 1.0210154717439957,
+     "pass": true
+    },
+    "bg_rate_shape": {
+     "n": 42,
+     "median_ratio": 1.119028500329817,
+     "q25": 0.8045990530729141,
+     "q75": 1.6949387845303452,
+     "pass": false
+    },
+    "bg_burst_shape_300s": {
+     "n": 37,
+     "median_ratio": 1.5558699976196497,
+     "q25": 1.2031206772091996,
+     "q75": 2.321344595358216,
+     "pass": false
+    },
+    "bg_burst_shape_60s": {
+     "n": 41,
+     "median_ratio": 0.991131557289035,
+     "q25": 0.6758324333133842,
+     "q75": 1.3461411453612384,
+     "pass": true
+    },
+    "width_median_sec": {
+     "n": 42,
+     "median_ratio": 1.0,
+     "q25": 1.0,
+     "q75": 1.0,
+     "pass": true
+    }
+   }
+  },
+  "slow_clustering": {
+   "stream": "slow",
+   "instrument": "clustering",
+   "twins": 14,
+   "seeds": 3,
+   "gate": {
+    "participation_peaks": {
+     "n": 42,
+     "median_ratio": 1.1111111111111112,
+     "q25": 1.0427350427350428,
+     "q75": 1.356060606060606,
+     "pass": false
+    },
+    "participation_clustering": {
+     "n": 42,
+     "median_ratio": 1.0,
+     "q25": 1.0,
+     "q75": 1.0373529411764706,
+     "pass": true
+    },
+    "events_per_hour": {
+     "n": 42,
+     "median_ratio": 0.7559523809523809,
+     "q25": 0.7058823529411764,
+     "q75": 0.9409722222222221,
+     "pass": false
+    },
+    "median_gap_sec": {
+     "n": 41,
+     "median_ratio": 1.1106412966878079,
+     "q25": 1.0030487804878057,
+     "q75": 1.5138339920948627,
+     "pass": false
+    },
+    "background_per_min": {
+     "n": 42,
+     "median_ratio": 1.2720866584477344,
+     "q25": 0.9967952228063933,
+     "q75": 1.4631674757173143,
+     "pass": false
+    },
+    "jitter_sec": {
+     "n": 42,
+     "median_ratio": 0.9889781935678419,
+     "q25": 0.9444473307629114,
+     "q75": 1.0483218487949906,
+     "pass": true
+    },
+    "bg_rate_shape": {
+     "n": 37,
+     "median_ratio": 2.40087075562891,
+     "q25": 1.133300497931919,
+     "q75": 3.286515866972862,
+     "pass": false
+    },
+    "bg_burst_shape_300s": {
+     "n": 31,
+     "median_ratio": 2.874757859620252,
+     "q25": 1.8283348455018293,
+     "q75": 3.302091075964266,
+     "pass": false
+    },
+    "bg_burst_shape_60s": {
+     "n": 0,
+     "median_ratio": null,
+     "pass": null,
+     "why": "no twin and seed where both planted and recovered are finite"
+    },
+    "width_median_sec": {
+     "n": 42,
+     "median_ratio": 1.0,
+     "q25": 1.0,
+     "q75": 1.0000000000000002,
+     "pass": true
+    }
+   }
+  },
+  "slow_peaks": {
+   "stream": "slow",
+   "instrument": "peaks",
+   "twins": 14,
+   "seeds": 3,
+   "gate": {
+    "participation_peaks": {
+     "n": 42,
+     "median_ratio": 1.0240998838559814,
+     "q25": 1.0,
+     "q75": 1.0526315789473686,
+     "pass": true
+    },
+    "participation_clustering": {
+     "n": 42,
+     "median_ratio": 1.0,
+     "q25": 1.0,
+     "q75": 1.0,
+     "pass": true
+    },
+    "events_per_hour": {
+     "n": 42,
+     "median_ratio": 1.0,
+     "q25": 0.96875,
+     "q75": 1.0,
+     "pass": true
+    },
+    "median_gap_sec": {
+     "n": 42,
+     "median_ratio": 1.0023283171064878,
+     "q25": 0.9938643462739821,
+     "q75": 1.015325658927839,
+     "pass": true
+    },
+    "background_per_min": {
+     "n": 42,
+     "median_ratio": 1.2729573941395076,
+     "q25": 1.0013255906043015,
+     "q75": 1.470940339002222,
+     "pass": false
+    },
+    "jitter_sec": {
+     "n": 42,
+     "median_ratio": 0.9990429740584328,
+     "q25": 0.9775953213841871,
+     "q75": 1.027686344500219,
+     "pass": true
+    },
+    "bg_rate_shape": {
+     "n": 34,
+     "median_ratio": 2.5951417672089323,
+     "q25": 1.4671536306042117,
+     "q75": 3.8597248879028543,
+     "pass": false
+    },
+    "bg_burst_shape_300s": {
+     "n": 32,
+     "median_ratio": 2.619178096630651,
+     "q25": 1.7695572599169735,
+     "q75": 3.7940777859375903,
+     "pass": false
+    },
+    "bg_burst_shape_60s": {
+     "n": 0,
+     "median_ratio": null,
+     "pass": null,
+     "why": "no twin and seed where both planted and recovered are finite"
+    },
+    "width_median_sec": {
+     "n": 42,
+     "median_ratio": 1.0,
+     "q25": 1.0,
+     "q75": 1.0000000000000002,
+     "pass": true
+    }
+   }
+  }
+ },
+ "commit": "86458fa4",
+ "tool": "tools/round_trip_twins.py"
+}

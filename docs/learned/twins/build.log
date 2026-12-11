@@ -1,0 +1,24 @@
+dataset: export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261207_v2 [apv-cnqx-then-gz_4x_20261207_v2, default] — export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261207_v2: export folder — 14 recording CSVs
+fast     14 twins (0 skipped), 2 take a pooled value; one twin made in 1.54 s (median, max 3.29 s) -> docs/learned/twins/apv-cnqx-then-gz_4x_20261207_v2/fast_peaks.json
+slow     14 twins (0 skipped), 2 take a pooled value; one twin made in 1.62 s (median, max 3.36 s) -> docs/learned/twins/apv-cnqx-then-gz_4x_20261207_v2/slow_peaks.json
+combined 14 twins (0 skipped), 0 take a pooled value; one twin made in 1.66 s (median, max 3.29 s) -> docs/learned/twins/apv-cnqx-then-gz_4x_20261207_v2/combined_peaks.json
+dataset: export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261207_v2 [apv-cnqx-then-gz_4x_20261207_v2, default] — export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261207_v2: export folder — 14 recording CSVs
+fast     14 twins (0 skipped), 1 take a pooled value; one twin made in 1.45 s (median, max 3.28 s) -> docs/learned/twins/apv-cnqx-then-gz_4x_20261207_v2/fast_clustering.json
+slow     14 twins (0 skipped), 2 take a pooled value; one twin made in 1.59 s (median, max 3.19 s) -> docs/learned/twins/apv-cnqx-then-gz_4x_20261207_v2/slow_clustering.json
+combined 14 twins (0 skipped), 0 take a pooled value; one twin made in 1.65 s (median, max 3.18 s) -> docs/learned/twins/apv-cnqx-then-gz_4x_20261207_v2/combined_clustering.json
+dataset: export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261207_v2 [apv-cnqx-then-gz_3x_20261207_v2] — export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261207_v2: export folder — 14 recording CSVs
+fast     14 twins (0 skipped), 2 take a pooled value; one twin made in 1.63 s (median, max 3.31 s) -> docs/learned/twins/apv-cnqx-then-gz_3x_20261207_v2/fast_peaks.json
+slow     14 twins (0 skipped), 1 take a pooled value; one twin made in 1.77 s (median, max 3.53 s) -> docs/learned/twins/apv-cnqx-then-gz_3x_20261207_v2/slow_peaks.json
+combined 14 twins (0 skipped), 1 take a pooled value; one twin made in 1.77 s (median, max 3.43 s) -> docs/learned/twins/apv-cnqx-then-gz_3x_20261207_v2/combined_peaks.json
+dataset: export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261207_v2 [apv-cnqx-then-gz_3x_20261207_v2] — export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261207_v2: export folder — 14 recording CSVs
+fast     14 twins (0 skipped), 2 take a pooled value; one twin made in 1.78 s (median, max 3.51 s) -> docs/learned/twins/apv-cnqx-then-gz_3x_20261207_v2/fast_clustering.json
+slow     14 twins (0 skipped), 1 take a pooled value; one twin made in 1.70 s (median, max 3.57 s) -> docs/learned/twins/apv-cnqx-then-gz_3x_20261207_v2/slow_clustering.json
+combined 14 twins (0 skipped), 1 take a pooled value; one twin made in 1.73 s (median, max 3.53 s) -> docs/learned/twins/apv-cnqx-then-gz_3x_20261207_v2/combined_clustering.json
+dataset: export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261207_v2 [apv-cnqx-then-gz_5x_20261207_v2] — export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261207_v2: export folder — 14 recording CSVs
+fast     14 twins (0 skipped), 3 take a pooled value; one twin made in 1.55 s (median, max 3.58 s) -> docs/learned/twins/apv-cnqx-then-gz_5x_20261207_v2/fast_peaks.json
+slow     14 twins (0 skipped), 1 take a pooled value; one twin made in 1.68 s (median, max 3.47 s) -> docs/learned/twins/apv-cnqx-then-gz_5x_20261207_v2/slow_peaks.json
+combined 14 twins (0 skipped), 1 take a pooled value; one twin made in 1.73 s (median, max 3.55 s) -> docs/learned/twins/apv-cnqx-then-gz_5x_20261207_v2/combined_peaks.json
+dataset: export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261207_v2 [apv-cnqx-then-gz_5x_20261207_v2] — export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261207_v2: export folder — 14 recording CSVs
+fast     14 twins (0 skipped), 3 take a pooled value; one twin made in 1.67 s (median, max 3.52 s) -> docs/learned/twins/apv-cnqx-then-gz_5x_20261207_v2/fast_clustering.json
+slow     14 twins (0 skipped), 1 take a pooled value; one twin made in 1.75 s (median, max 3.47 s) -> docs/learned/twins/apv-cnqx-then-gz_5x_20261207_v2/slow_clustering.json
+combined 14 twins (0 skipped), 1 take a pooled value; one twin made in 1.70 s (median, max 3.48 s) -> docs/learned/twins/apv-cnqx-then-gz_5x_20261207_v2/combined_clustering.json

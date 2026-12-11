@@ -44,14 +44,32 @@ Tony's step numbers are given beside each stage.
 
 ### Stage 0 — the folder
 
-    bugarach check <folder>
+    bugarach check <folder> --against default
     python -m bugarach.dataset
 
-**Gate: `dataset.default()` does not refuse.** The default folder has been stopped since
-2026-10-05 ([todo](../todo/2026-10-05-the-pinning-census-undercounts-on-the-default-folder.md)).
-Nothing below stage 2 reads data, so stages 2 to 5 can be rehearsed while it is stopped; stage 1
-and stage 7 cannot run. The stop is what a week of analyses over four contaminated recordings
-earned (2026-09-10 to 2026-09-17).
+**Gate: the check exits 0, and `dataset.default()` does not refuse.** The check fails on a
+recording the producer's `roi_identity.tsv` does not PASS, and on an ROI label that moved since
+the folder it replaces with no `roi_map.csv` row saying so; at each threshold, compare with that
+threshold's previous folder (`--against <role>`). A folder segmented from different masks (L0.7
+against L0.5) moves every event a little, so it is compared with `--tolerance 0.2`, which
+matches labels by events within 0.2 s and fails only a label another cell clearly holds
+([ADR 2026-12-10-9d16](../adr/2026-12-10-9d16-a-re-segmented-export-is-checked-against-its-predecessor-by.md)).
+Both checks were added after r5's 20261023_452 shipped
+labelled by store position, ten labels one below the viewer's ids and a duplicate cell in place
+of one the ruling kept
+([ADR 2026-12-10-aa08](../adr/2026-12-10-aa08-a-new-export-is-checked-for-roi-identity-and-against-the-one.md)).
+The default is r5 labelled by viewer id,
+`apv-cnqx-then-gz_4x_20261209_v2`, with its 3x and 5x siblings read by name
+(`current_export.toml`, [FOUNDATIONS](../FOUNDATIONS.md) §0), and it does not refuse. Stage 1
+has run on it at all three thresholds, and the coverage report after it. The stop is what a
+week of analyses over four contaminated recordings earned (2026-09-10 to 2026-09-17), and it
+still triggers on any folder whose note declares a contamination.
+
+*History:* from 2026-10-05 the default, the September `senktide_ttx` folder, was stopped
+([todo](../todo/2026-10-05-the-pinning-census-undercounts-on-the-default-folder.md)), and this
+gate said stages 2 to 5 could only be rehearsed. That folder is archived and never read again
+([ADR 2026-11-13-43ba](../adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md)).
+The two exports of this study before r4 were stopped in turn, on 2026-12-02 and 2026-12-03.
 
 ### Stage 1 — characterize the baseline, per stream
 
@@ -62,11 +80,30 @@ earned (2026-09-10 to 2026-09-17).
     python tools/measure_slow_bench.py --stream slow --jitter-record <jitter> --rates-record <rates>
     python tools/measure_slow_bench.py --stream combined --jitter-record <jitter> --rates-record <rates>
 
-Then transcribe each record into its module (`bench.py`, `bench_slow.py`, `bench_combined.py`).
+~~Then transcribe each record into its module (`bench.py`, `bench_slow.py`, `bench_combined.py`).~~
 
-**Gate: `pytest tests/test_bench_is_measured_on_the_declared_folder.py tests/test_bench_slow.py
+⚠ **The transcription step is retired.** The September benches in those three modules are
+stale and are not re-measured onto any later folder
+([ADR 2026-11-13-43ba](../adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md),
+decision 2), and the settings tuned on them are stale too
+([ADR 2026-12-01-c7e4](../adr/2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md)).
+What replaces a bench module is a twin for every recording and a sweep along every feature,
+built from the per-recording records
+([ADR 2026-11-24-1063](../adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md);
+*Owed*, item 11). So `remeasure_bench.py` and `measure_slow_bench.py` still run here, with
+`--no-write`, for the record they print, and nothing is copied into a module. On r5 the stage 1
+runs did exactly that ([4x](../learned/runs/2026-12-10-stage1-r5-viewerid-4x/README.md)). Then the coverage
+report places every recording on every bench feature (1063, decision 5):
+`tools/measure_coverage.py`, [record](../learned/runs/2026-12-10-coverage-r5-viewerid/README.md).
+⚠ `MEASURED_ROLE` in the three modules still says `default` (`bench.py` line 253), so the
+re-measure tools read r5, and without `--no-write` they would overwrite the September record
+each module names with r5 values. Retiring the constant is owed, and no ruling has said how.
+
+*As written before the retirement:* **Gate: `pytest tests/test_bench_is_measured_on_the_declared_folder.py tests/test_bench_slow.py
 tests/test_combined.py`.** A constant that disagrees with its record is refused. The
-transcription is by hand, and that is the route's weakest joint (*Owed*, item 5).
+transcription is by hand, and that is the route's weakest joint (*Owed*, item 5). Since ADR
+43ba those tests compare each September record with the `senktide_ttx` table by name, so they
+guard the stale modules against an unmeasured edit and say nothing about r5.
 
 ### Stage 2 — the stream profile
 
@@ -114,9 +151,12 @@ The fast stream's three limits are constants in `bench.py`.
 
 Realistic spacing is the default (ADR-0010); `--spacing bench` reproduces older results.
 
-**Gate: adoption is Tony's.** The search proposes; a setting is installed only on his word. The
-2026-09-25 night produced nine rulings that are still open
-([report](../learned/runs/2026-09-25-final-parameters/README.md)).
+**Gate: adoption is Tony's.** The search proposes; a setting is installed only on his word, and
+under ADR 1063 decision 7 only if no twin and no sweep level inside the observed range falls more
+than 0.10 of F1 below the setting's mean. *History:* the 2026-09-25 night produced nine rulings
+that were left open ([report](../learned/runs/2026-09-25-final-parameters/README.md)). They were
+asked about settings searched on the September bench, which is stale (ADR 2026-11-13-43ba, ADR
+2026-12-01-c7e4), and scores on it are history; they are kept as the record, not as a queue.
 
 The learned models are trained on the same synthetic sets in this stage (Tony's step 4); their
 labels are rebuilt without decoys first (ADR-0019).
@@ -186,7 +226,8 @@ None of these needs a ruling unless it says so.
    ([ADR-0013](../adr/0013-the-bench-simulates-treatment-periods.md)): a rate course as a
    generator input, courses at set multiples of the baseline rate, a null twin for each, and
    scores by segment. Built now with synthetic courses; the measured ones wait on the export.
-   Five of its open points are still Tony's.
+   Four of its open points are still Tony's (1, 2, 3 and 7; see its pointer note of
+   2026-12-08).
 4. **Stage 3 for the rest of Aim 1**: the assessor and the correlogram on the same recordings, a
    fixed assembly, and two sources ([goal page](../goals/synthetic-validation.md), *The plan*).
 5. **A profile built from the measured record**, so stage 1 ends in a file and not in an edit
@@ -211,10 +252,16 @@ None of these needs a ruling unless it says so.
     Each bench set today is one median recording at two backgrounds. The record replaces it with a
     twin for every recording, sweeps of 7 levels along every feature, a coverage gate at stage 1,
     and scores reported per twin and per level, for one setting over the whole range and one per
-    group. Combined is a third stream in its own right. Thresholds are 3×, 4× and 5×; 5× waits on
-    an export. Adoption margin is 0.10 of F1, provisional. It changes stages 1 to 5 and both
+    group. Combined is a third stream in its own right. Thresholds are 3×, 4× and 5×. Adoption margin is 0.10 of F1, provisional. It changes stages 1 to 5 and both
     reviews, so it comes before items 1 and 7 are finished on the present benches. **The coverage
-    report (decision 5) ran on r5 at 4x, 3x and 5x on 2026-12-08**: `tools/measure_coverage.py`,
-    [record](../learned/runs/2026-12-08-coverage-r5/README.md). Next: twins and sweeps built from
-    it; a fifth feature, shared slow change in background rate, is being added (Tony,
+    report (decision 5) ran on r5 at 4x, 3x and 5x on 2026-12-08, and again on 2026-12-10 on
+    the re-export labelling 452's ROIs by viewer id**: `tools/measure_coverage.py`,
+    [record](../learned/runs/2026-12-10-coverage-r5-viewerid/README.md). **The twins were built
+    from it** for every stream, threshold and participation instrument, the same two days:
+    `tools/build_twins.py`, [records](../learned/twins/README.md). The round trip (decision 3) ran
+    with them: jitter and width are recovered everywhere; participation by clustering in 14 of 18
+    records and by peaks in 6; events per hour, slow background rate and the per-recording
+    shapes are not. Rebuilt on the new folders, 6 of 168 verdicts flipped, all near the 10 % edge
+    or on a shape fit, so single cells near the edge are not reproducible at 3 seeds. Nothing is tuned on the twins until Tony rules on those, then his raster
+    review. Next after that: sweeps; a fifth feature, shared slow change in background rate, is being added (Tony,
     2026-12-08).

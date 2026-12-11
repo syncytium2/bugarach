@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-09
 ---
 
+> **Still applies on r5 (2026-12-08):** the inconsistency between the coded and learned branches is in the search code.
+
 # An optimum at the edge of its grid refuses on the coded branch and only warns on the learned one
 
 > **Not murderboarded** — working material for sessions in this tree. **If any of it

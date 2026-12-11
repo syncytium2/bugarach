@@ -836,9 +836,9 @@ cannot travel (live process ids, that box's free disk, local scratch paths).
 
 ### 065/opt-sliding-vs-binned — DARKROOM claim RELEASED 2026-09-17: `bugarach/2026-09-17-sliding-vs-binned/`
 - **Status:** RELEASED 2026-09-17 — the run, its figures and its note are written, and the result
-  is reported in [`HANDOFF-coded-detectors.md`](../HANDOFF-coded-detectors.md) and on the goal page
+  is reported in [`HANDOFF-coded-detectors.md`](handoffs/2026-09-17-coded-detectors.md) and on the goal page
   (PR #619). Nothing further writes there. Was: ACTIVE, claimed before writing. Goal 1 step 2 of
-  [`HANDOFF-coded-detectors.md`](../HANDOFF-coded-detectors.md): sliding LoCo and CoactDetect
+  [`HANDOFF-coded-detectors.md`](handoffs/2026-09-17-coded-detectors.md): sliding LoCo and CoactDetect
   against their binned ports on real baseline windows, which nothing has compared yet.
 - **Writes:** one new folder only — `sliding_vs_binned.json` (per-recording call counts and how many
   calls coincide, both detectors, both modes) and its figures, from
@@ -3446,15 +3446,23 @@ session's work is not a sweep.
 - **Writes:** `4x/` and `3x/`, one page per group (DI, MALE) and stream (fast, slow, combined) as `.html` and `.pdf`, same flags as the 2026-12-02 pages, on `apv-cnqx-then-gz_4x_20261205_v2` and `apv-cnqx-then-gz_3x_20261205_v2`. New folder; nothing older is overwritten. **Not** copied to the deliverables folder until Tony has reviewed them. Darkroom only: real recordings.
 - **Released:** 2026-12-07, at write. 24 files (12 per threshold; combined needs `--streams combined`, since the tool now defaults to fast and slow), plus one PNG of the 4x fast MALE page at the folder's top. Holds nothing.
 
-### darkroom/bugarach/2026-12-07-di-apv-cnqx-then-gz-rasters-r5/ — DI raster pages on r5 (20261207_v2), the group whose recording changed (WSMIP065/register-r5)
+### darkroom/bugarach/2026-12-07-di-apv-cnqx-then-gz-rasters-r5/ — DI raster pages on r5 (20261207_v2), the group whose recording changed (WSMIP064/register-r5)
 - **Claimed:** 2026-12-07, before the write. r5 changes only 20260925_431 (DI); the MALE pages in `2026-12-07-di-male-apv-cnqx-then-gz-rasters/` are unchanged and stand.
 - **Writes:** `4x/` and `3x/`, the DI page per stream (fast, slow, combined) as `.html` and `.pdf`, same flags as the 2026-12-07 pages, on `apv-cnqx-then-gz_4x_20261207_v2` and `apv-cnqx-then-gz_3x_20261207_v2`. New folder; nothing older is overwritten. Not copied to deliverables until Tony has reviewed them. Darkroom only: real recordings.
 - **Released:** 2026-12-07, at write. 12 files (DI fast, slow, combined at 4x and 3x, .html and .pdf). Holds nothing.
 
-### darkroom/bugarach/2026-12-08-coverage-r5/ — the coverage figures on r5, 4x and 3x (WSMIP065/coverage-r5)
+### darkroom/bugarach/2026-12-08-coverage-r5/ — the coverage figures on r5, 4x and 3x (WSMIP064/coverage-r5)
 - **Claimed:** 2026-12-08, before the write.
 - **Writes:** the six coverage figures of `docs/learned/runs/2026-12-08-coverage-r5/` (one per stream at 4x and 3x, named by `tools/naming`), copied. New folder; nothing older is overwritten.
 - **Released:** 2026-12-08, at write. 6 files. Holds nothing.
-- **Claimed again:** 2026-12-08, before the write (WSMIP065/coverage-5x): adds the three 5x figures
+- **Claimed again:** 2026-12-08, before the write (WSMIP064/coverage-5x): adds the three 5x figures
   (`..._thr5x_20261208.png`, one per stream). Nothing older is overwritten.
 - **Released:** 2026-12-08, at write. 3 files. Holds nothing.
+
+### darkroom/bugarach/2026-12-08-twins-round-trip-r5/ — the twin round-trip figures, 3x, 4x and 5x (WSMIP064/twins)
+- **Claimed:** 2026-12-08, **after** the write, which is the lapse: `tools/show.py` put the three
+  figures at the top of `<darkroom>/bugarach/` that night, and they were moved into this new
+  folder the same night. Nothing older is overwritten.
+- **Writes:** Figures 1 to 3 of `docs/learned/twins/README.md`,
+  `recovery_roi_fast-slow-combined_baseline_di-male_win20min_thr{3x,4x,5x}_20261208.png`, copied.
+- **Released:** 2026-12-08, at the move. 3 files. Holds nothing.

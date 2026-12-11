@@ -383,7 +383,7 @@ MOD_PERIOD_SEC = 40.0
 MOD_DEPTH = 0.9
 """The modulation twins: each ROI of an unplanted twin keeps an onset at time *t* with probability
 ``(1 + depth * sin(2 pi t / period + phase)) / (1 + depth)``. One phase for every ROI makes the
-SHARED-modulation twin (no events, only co-modulation); a phase per ROI makes the
+SHARED-modulation twin (no events, only shared modulation); a phase per ROI makes the
 INDEPENDENT-modulation twin (each ROI's rate moves, nothing moves together)."""
 
 
@@ -425,7 +425,7 @@ def paired_checks(score, held, J_sec, label):
 
     * ``real_vs_rigid_shift`` — what the objective paid for.
     * ``real_vs_rigid_shift_small_J`` — the same at 1.6 s. **The control that separates
-      coordination from slow shared modulation**: see ``J_SMALL_SEC``.
+      coordination from shared modulation**: see ``J_SMALL_SEC``.
     * ``real_vs_shared_offset`` — both crops at the same index. ⚠ Weak by construction: the
       two rasters differ by one global translation and every model here is convolutional, so
       the crops largely share frames and many pairs tie (reported as ``tie_share``, counted
@@ -508,7 +508,7 @@ BASELINES = ("count_share", "count_excess", "slow_modulation")
 * ``count_excess`` — that share minus its own 30 s moving mean: a count judged against its local
   background, CoactDetect's idea with no statistics.
 * ``slow_modulation`` — the share of ROIs active, averaged over 10 s. A scorer that can only see
-  slow co-modulation, never a sub-second event: the probe a murderboard reviewer built
+  shared modulation, never a sub-second event: the probe a murderboard reviewer built
   (2026-09-17), kept as the check of the checks.
 
 Measured beside the trained models so "training bought something" has a comparator that fires."""

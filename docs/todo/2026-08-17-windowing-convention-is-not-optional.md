@@ -3,6 +3,8 @@ status: open
 filed: 2026-08-17
 ---
 
+> **Still applies on r5 (2026-12-08):** how windows are settled before detection is a property of the code path, not of the archived folders named here.
+
 # This project's windowing convention is applied to everybody's data, and cannot be turned off
 
 > **Settled for detection, 2026-08-23.** The default is fixed where it was doing

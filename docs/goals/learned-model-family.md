@@ -1,5 +1,16 @@
 # Goal: a learned architecture that beats the hand-written detectors, and is known to
 
+> ⚠ **STALE, 2026-12-08: every score on this page is history.** Every bake-off, tuning run and
+> comparison below was trained or scored on the September benches, which are stale, or on the
+> home spec, retired in September. Learned results from before 2026-10-22 are history, not a starting score to compare
+> against
+> ([ADR 2026-11-16-4feb](../adr/2026-11-16-4feb-the-learned-models-are-off-hold-on-the-reviewed-tracked-coho.md),
+> consequences; [ADR 2026-11-13-43ba](../adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md)).
+> The models are off hold on the reviewed tracked cohorts, now the r5 export
+> ([FOUNDATIONS](../FOUNDATIONS.md) §0), and train on the twins and sweeps of
+> [ADR 2026-11-24-1063](../adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md)
+> (decision 8), none of which is built yet. Quote no number below as current.
+
 > **The goal page for this work — start here.** The tree calls the same goal *the model track*, *the
 > learned detectors*, *the net design proposal*, *the field-size candidates* and *the bake-off*; they
 > are one goal. This page holds the goal, what is settled about it, what was tried and dropped, and
@@ -25,7 +36,7 @@
 > **the simulation becomes the bench's fitted field**, with the home spec `generator_spec.json`
 > retired for this program, and **fast stream first**. What that comparison needs from goal 1
 > (WSMIP065) is in
-> [`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md) §4. Where this page and those two
+> [`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md) §4. Where this page and those two
 > disagree, those two win until this page is brought up to date.
 
 ---
@@ -258,7 +269,7 @@ readout planned. Its summary is in `docs/learned/tuned_vs_coact/shakedown_home_s
 *Four more, before the run launched*). Before relaunching, a GPU correctness check agreed with the CPU and the
 Mac: over three seeds each model's mean F1 is within 0.004 to 0.023 of the Mac's. The simulation change
 and goal 1's every-knob grids apply to the next comparison, not to this run:
-[`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md) §4. The untuned home-spec table above
+[`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md) §4. The untuned home-spec table above
 stays as the record.
 
 ## What is settled
@@ -364,7 +375,7 @@ Each is a decision, not a task, and nothing below it can be settled by a session
 
 | decision | why it gates the goal | filed |
 |---|---|---|
-| **Which models and detectors to keep** (Tony, 2026-09-17: *"we're still troubleshooting and figuring out what models/detectors to keep"*) | Decides what the next comparison, on the bench and against every-knob coded detectors, includes. (The Gate 1 step-3 stop that stood here was ruled on 2026-09-16: a low seed draw, not a defect) | [`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md) §4; `docs/learned/tuned_vs_coact/gate1/README.md` ⚠ **not on `main`** |
+| **Which models and detectors to keep** (Tony, 2026-09-17: *"we're still troubleshooting and figuring out what models/detectors to keep"*) | Decides what the next comparison, on the bench and against every-knob coded detectors, includes. (The Gate 1 step-3 stop that stood here was ruled on 2026-09-16: a low seed draw, not a defect) | [`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md) §4; `docs/learned/tuned_vs_coact/gate1/README.md` ⚠ **not on `main`** |
 | **Whether [PR #596](https://github.com/syncytium2/bugarach/pull/596)'s run output lands.** Its registration question is ruled (see *gauge and chorus stay in the model picker*); what remains is its results folder and tools | Decides whether the field-size readout is citable from `main` or only from the branch | the PR, deliberately not set to auto-merge |
 | **Bake-off promotion**, for `line` and for anything the tuning run returns | [`MILESTONES.md`](../MILESTONES.md) reserves it; the `line` row is `held` | [`MILESTONES.md`](../MILESTONES.md) section C |
 | **Whether `trace` and `tiny` get the chorus treatment** — diagnosed as possibly-deaf, or recorded as shapes that cannot learn this task | Decides whether the no-operating-point todo is a bug report or a result | [todo](../todo/2026-08-28-two-architectures-have-no-operating-point.md) |

@@ -1,4 +1,5 @@
 # Coverage on r5: every recording placed on every bench feature, 4x, 3x and 5x
+> **Superseded 2026-12-10 by [`2026-12-10-coverage-r5-viewerid`](../2026-12-10-coverage-r5-viewerid/README.md)**, the same run on the re-export that labels 20261023_452's ROIs by viewer id. This page measured the `_20261207_v2` folders, which shipped a duplicate cell in 452; it stays as the record.
 
 **Use this page when** you need where each r5 recording sits on a feature the bench plants, the
 7 sweep levels each feature gets, or how far the shipped bench sits from the recordings.
@@ -6,7 +7,7 @@
 **Dataset.** r5: `apv-cnqx-then-gz_4x_20261207_v2` (the default) and its siblings
 `apv-cnqx-then-gz_3x_20261207_v2` and `apv-cnqx-then-gz_5x_20261207_v2` (built by the producer
 the same afternoon). 14 recordings each, 7 DI and 7 MALE, baseline analysis
-windows only (FOUNDATIONS §9), spliced at gaps. Run 2026-12-08 on WSMIP065, 12 workers.
+windows only (FOUNDATIONS §9), spliced at gaps. Run 2026-12-08 on WSMIP064, 12 workers.
 **Why:** [ADR 2026-11-24-1063](../../../adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
 decision 5, accepted that morning. Tony: *"go on the coverage report"*.
 

@@ -1,8 +1,11 @@
 ---
-status: open
+status: done
 filed: 2026-08-19
 revised: 2026-08-20
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (done):** The decision it forced was made and executed: the instrument was ported (PR #151, 2026-08-20), as its own header says; what it measured rests on archived folders.
 
 > ## The dependency is GONE — the instrument was ported (PR #151, 2026-08-20)
 >

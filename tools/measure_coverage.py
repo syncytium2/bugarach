@@ -2,7 +2,7 @@
 """Where every recording sits on every feature a bench plants: the coverage gate.
 
     python tools/measure_coverage.py --stage1 <stage 1 run folder> --out <folder>
-    python tools/measure_coverage.py --role apv-cnqx-then-gz_3x_20261207_v2 --stage1 <3x run> --out <folder>
+    python tools/measure_coverage.py --role apv-cnqx-then-gz_3x_20261209_v2 --stage1 <3x run> --out <folder>
 
 **Why this exists.** [ADR 2026-11-24-1063](../docs/adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
 decision 5 (accepted 2026-12-08): before a bench is built, every real recording's features are
@@ -99,6 +99,17 @@ disagree; both are placed until stage 3 decides between them (decision 3)."""
 READOUTS = (("excess_0_to_0p3s", "pairs over chance minus 1, dimensionless"),)
 
 
+def window_widths(st, lo: float, hi: float) -> list[float]:
+    """Every exported event width whose onset falls in ``[lo, hi)``, on the clock the window is
+    on. Shared with ``tools/build_twins.py``, so a twin's widths are the ones placed here."""
+    widths = []
+    for on, w in zip(st.t50rise or st.locs, st.width):
+        on, w = np.asarray(on, float), np.asarray(w, float)
+        keep = np.isfinite(on) & (on >= lo) & (on < hi) & np.isfinite(w)
+        widths.extend(w[keep].tolist())
+    return widths
+
+
 def _measure(args):
     """One recording and stream. Top level, so Windows can spawn it."""
     folder, index, stream = args
@@ -132,13 +143,7 @@ def _measure(args):
                 out[k] = float("nan")
                 out["at_fit_bound"].append(k)
 
-    lo, hi = rec["window"]
-    st = s.streams[stream]
-    widths = []
-    for on, w in zip(st.t50rise or st.locs, st.width):
-        on, w = np.asarray(on, float), np.asarray(w, float)
-        keep = np.isfinite(on) & (on >= lo) & (on < hi) & np.isfinite(w)
-        widths.extend(w[keep].tolist())
+    widths = window_widths(s.streams[stream], *rec["window"])
     out["width_median_sec"] = float(np.median(widths)) if widths else float("nan")
 
     real = mjc._real((folder, index, stream))

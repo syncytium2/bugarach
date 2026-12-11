@@ -47,3 +47,6 @@ eyes open and documented everything"*.
   ROI counts as `20261205_v2`, at 4x and 3x. Only 431 differs (212 rows at 4x, 248 at 3x), the
   recording whose window W003 changed. Its fast events at or before 1200 s went from 3,411 to
   3,400 at 4x and from 4,196 to 4,185 at 3x.
+- **2026-12-10, `20261209_v2` (r5 labelled by viewer id):** every row present, unchanged. The
+  files of 427, 431, 434 and 472 are byte-identical to `20261207_v2` at 3x, 4x and 5x; only
+  452 changed, which holds no ruled-real window.

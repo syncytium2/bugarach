@@ -23,7 +23,7 @@ The check is keyed on the wrong list. What a detector *takes* is its signature; 
 
 ## Where it bites
 
-- **Goal 1 landing** (`HANDOFF-coded-detectors.md` §3 step 4): any shipped value for a knob that is
+- **Goal 1 landing** (`docs/handoffs/2026-09-17-coded-detectors.md` §3 step 4): any shipped value for a knob that is
   not in today's `OPERATING_POINTS` entry. Adding it to the entry fixes the loader for that knob,
   which may be why it has not surfaced.
 - **Goal 2's chosen settings** (`chosen/<selection>/outer<h>/<detector>/detector_settings.csv`):

@@ -11,13 +11,13 @@ own measure of jitter?"* — this is one.
 
 **The statistic.** Onset pairs between distinct ROIs at each lag of one frame (0.1 s) out to
 10 s, divided by the count expected if every pair fired independently at its observed totals —
-``tools/measure_slow_comodulation.py``'s definition (Perkel, Gerstein & Moore 1967), not re-derived:
+``tools/measure_shared_rate_change.py``'s definition (Perkel, Gerstein & Moore 1967), not re-derived:
 its ``raster`` and ``_autocorr_rows`` are imported, and zero lag is counted once per pair as there.
 Numerator and denominator are pooled over recordings before dividing. If participants' onsets
 scatter with SD σ around a shared time, the pairwise lag scatters with SD σ√2, so the excess
 forms a peak at short lags whose width grows with σ.
 
-**The width.** The mean excess at 5–10 s lag — the broad shoulder of slow shared modulation —
+**The width.** The mean excess at 5–10 s lag — the broad shoulder of shared rate change —
 is subtracted, and the **half-width at half height** of what is left (:func:`hwhm`) is the
 primary width. The RMS lag over 0–3 s (:func:`width`) is also recorded, and on real data it is
 the wrong statistic: it weights the tail by lag squared, so noise there moves it.
@@ -84,7 +84,7 @@ its own bench; ``--streams combined`` runs it alone."""
 
 def pairs(trains, L: int, max_lag: int = MAX_LAG):
     """(observed, expected) cross-ROI onset pairs at each frame lag 0..max_lag, zero lag once."""
-    import measure_slow_comodulation as msc
+    import measure_shared_rate_change as msc
 
     max_lag = min(max_lag, L - 1)
     X = msc.raster(trains, L)
@@ -407,7 +407,7 @@ def main(argv=None) -> int:
                     help="streams to measure (default: fast slow)")
     ap.add_argument("--role", default="default",
                     help="the declared table to read (default: the default). Another threshold's "
-                         "eval sibling is read by naming it, e.g. apv-cnqx-then-gz_3x_20261207_v2")
+                         "eval sibling is read by naming it, e.g. apv-cnqx-then-gz_3x_20261209_v2")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 

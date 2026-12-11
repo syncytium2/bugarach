@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-12
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Overtaken: the generator, bench and scorers were built natively (`simulate.py`, `bench.py`, `bench_sets/`, `score.py`) rather than ported, and that bench is itself now stale (ADR 2026-11-13-43ba, ADR 2026-12-01-c7e4). Redo on r5 only if asked.
 
 # Port interface2's coordination benchmark + scoring suite
 

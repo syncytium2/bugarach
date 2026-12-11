@@ -5,6 +5,8 @@ priority: medium — nothing is wrong with a number; three conventions differ an
 supersedes: 2026-09-22-coactdetect-onsets-are-bin-edges.md
 ---
 
+> **Still applies on r5 (2026-12-08):** the three onset conventions are in the code that draws calls against the raster, whichever folder it draws.
+
 # What the full-cohort rasters actually show: three onset conventions, and an axis with no origin
 
 Tony, 2026-09-22, on the DI senktide raster pages in
