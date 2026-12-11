@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# vendored from syncytium2/murderboard @ f7f3de1 — do NOT edit here; update upstream and re-copy.
+# vendored from syncytium2/murderboard @ b4841c2 — do NOT edit here; update upstream and re-copy.
 # instrument: propagation
 """murderboard_revendor — re-copy vendored files and bump their stamps, surgically.
 
