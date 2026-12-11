@@ -560,3 +560,78 @@ def test_the_command_fails_on_a_moved_label_and_passes_without_one(tmp_path: Pat
     with pytest.raises(SystemExit) as e:
         main(["check", str(old), "--against", str(old)])
     assert e.value.code == 0
+
+
+# ---- --against --tolerance: the same cells segmented differently --------------------
+
+def _cells(times: dict[int, list[float]], jitter: float = 0.0) -> str:
+    rows = [f"{roi},{t + jitter:.3f}" for roi, ts in times.items() for t in ts]
+    return "roi,time_sec\n" + "\n".join(rows) + "\n"
+
+
+#: four cells, eight events each, never within a second of one another
+CELLS = {r: [10.0 * k + r for k in range(8)] for r in (1, 2, 3, 4)}
+SWAPPED = {1: CELLS[1], 2: CELLS[3], 3: CELLS[2], 4: CELLS[4]}     # labels 2 and 3
+
+
+def _resegmented(tmp_path: Path, new: str):
+    old = _write(tmp_path / "old", s1=_cells(CELLS))
+    return _write(tmp_path / "new", s1=new), old
+
+
+def test_a_resegmented_folder_fails_exactly_and_holds_with_a_tolerance(tmp_path: Path):
+    d, old = _resegmented(tmp_path, _cells(CELLS, jitter=0.1))
+    c, = check_folder(d, against=old).comparisons
+    assert c.changed == 4 and c.same == 0           # exact matching sees nothing held
+    rep = check_folder(d, against=old, tolerance=0.2)
+    c, = rep.comparisons
+    assert (c.held, c.unexplained, c.new, c.gone) == (4, [], [], [])
+    assert c.own_share == [1.0] * 4
+    msg = format_report(rep)
+    assert "within 0.2 s" in msg and "4 labels held their cell" in msg
+
+
+def test_a_swapped_label_is_caught_through_the_jitter(tmp_path: Path):
+    d, old = _resegmented(tmp_path, _cells(SWAPPED, jitter=0.1))
+    rep = check_folder(d, against=old, tolerance=0.2)
+    c, = rep.comparisons
+    assert len(c.unexplained) == 2 and c.held == 2
+    assert c.unexplained[0].startswith("ROI 2: 8 of its 8 events are within 0.2 s of "
+                                       "ROI 3's earlier events and 0 of ROI 2's")
+    assert "LABELS MOVED — 2 change(s)" in format_report(rep)
+
+
+def test_a_few_shared_events_in_a_synchronous_field_do_not_move_a_label(tmp_path: Path):
+    # ROI 2 keeps two of its own events and shares four with ROI 3: under five events
+    mixed = dict(CELLS)
+    mixed[2] = CELLS[2][:2] + CELLS[3][:4]
+    d, old = _resegmented(tmp_path, _cells(mixed, jitter=0.1))
+    c, = check_folder(d, against=old, tolerance=0.2).comparisons
+    assert c.unexplained == [] and c.held == 4
+
+
+def test_a_map_row_explains_a_move_under_a_tolerance(tmp_path: Path):
+    old = _write(tmp_path / "old", s1=_cells(CELLS))
+    d = _write(tmp_path / "new", s1=_cells(SWAPPED, jitter=0.1))
+    (d / "roi_map.csv").write_text("slice_id,roi_previous,roi,previous_export\n"
+                                   "s1,3,2,old\ns1,2,3,old\n")
+    c, = check_folder(d, against=old, tolerance=0.2).comparisons
+    assert (c.unexplained, c.held, c.renumbered) == ([], 4, 2)
+
+
+def test_a_dropped_cell_is_gone_under_a_tolerance(tmp_path: Path):
+    d, old = _resegmented(tmp_path, _cells({r: CELLS[r] for r in (1, 2, 4)}, jitter=0.1))
+    rep = check_folder(d, against=old, tolerance=0.2)
+    c, = rep.comparisons
+    assert (c.held, c.gone, c.unexplained) == (3, ["3"], [])
+    assert "look  s1  3 held · gone ROI 3" in format_report(rep)
+
+
+def test_tolerance_without_against_is_refused(tmp_path: Path):
+    from bugarach.cli import main
+    import pytest
+
+    d = _write(tmp_path / "e", s1=GOOD)
+    with pytest.raises(SystemExit) as e:
+        main(["check", str(d), "--tolerance", "0.2"])
+    assert e.value.code == 2

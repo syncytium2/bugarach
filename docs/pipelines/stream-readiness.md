@@ -50,7 +50,11 @@ Tony's step numbers are given beside each stage.
 **Gate: the check exits 0, and `dataset.default()` does not refuse.** The check fails on a
 recording the producer's `roi_identity.tsv` does not PASS, and on an ROI label that moved since
 the folder it replaces with no `roi_map.csv` row saying so; at each threshold, compare with that
-threshold's previous folder (`--against <role>`). Both were added after r5's 20261023_452 shipped
+threshold's previous folder (`--against <role>`). A folder segmented from different masks (L0.7
+against L0.5) moves every event a little, so it is compared with `--tolerance 0.2`, which
+matches labels by events within 0.2 s and fails only a label another cell clearly holds
+([ADR 2026-12-10-9d16](../adr/2026-12-10-9d16-a-re-segmented-export-is-checked-against-its-predecessor-by.md)).
+Both checks were added after r5's 20261023_452 shipped
 labelled by store position, ten labels one below the viewer's ids and a duplicate cell in place
 of one the ruling kept
 ([ADR 2026-12-10-aa08](../adr/2026-12-10-aa08-a-new-export-is-checked-for-roi-identity-and-against-the-one.md)).

@@ -145,6 +145,12 @@ class Comparison:
     same: int = 0          # same label (after roi_map) and the same events
     renumbered: int = 0    # a roi_map.csv row maps it, and the events agree
     changed: int = 0       # same label, different events: a re-export can do this
+    #: with a tolerance: same label, its events matched its own earlier ones better
+    #: than any other ROI's (a re-segmentation moves every event a little)
+    held: int = 0
+    #: with a tolerance: per held label, the share of its events within the tolerance
+    #: of its own earlier events
+    own_share: list[float] = field(default_factory=list)
     new: list[str] = field(default_factory=list)    # in this folder, not in the earlier one
     gone: list[str] = field(default_factory=list)   # in the earlier one, not in this
     #: changes nothing in either folder explains. Each one fails the comparison.
@@ -165,6 +171,8 @@ class FolderReport:
     identity: str | None = None
     #: the earlier export this folder was compared with (``--against``), if any
     against: Path | None = None
+    #: seconds; set when labels were matched by event coincidence rather than exactly
+    tolerance: float | None = None
     comparisons: list[Comparison] = field(default_factory=list)
     #: recordings or roi_map rows that exist on one side only, said once per folder
     against_notes: list[str] = field(default_factory=list)
@@ -187,7 +195,7 @@ def _header(path: Path) -> list[str]:
         return next(csv.reader(f), [])
 
 
-def check_folder(folder, against=None) -> FolderReport:
+def check_folder(folder, against=None, tolerance: float | None = None) -> FolderReport:
     """Read a folder as the contract and report what conformed.
 
     Errors are things that stop a recording being read at all. Notes are things
@@ -205,6 +213,10 @@ def check_folder(folder, against=None) -> FolderReport:
     ``FolderReport.unexplained``. That is a second verdict beside conformance:
     the folder can conform and still have arrived with its labels on the wrong
     cells.
+
+    ``tolerance`` (seconds) is for an earlier export of the same cells segmented
+    differently, where every event moves a little and none matches exactly: each
+    label is then matched by event coincidence (:func:`compare_tolerant`).
     """
     folder = Path(folder)
     rep = FolderReport(folder=folder)
@@ -350,7 +362,7 @@ def check_folder(folder, against=None) -> FolderReport:
 
     _check_identity(folder, rep)
     if against is not None:
-        _compare_folder(slices, folder, Path(against), rep)
+        _compare_folder(slices, folder, Path(against), rep, tolerance)
     return rep
 
 
@@ -496,6 +508,93 @@ def compare(new, old, renumbered: dict[str, str] | None = None) -> Comparison:
     return c
 
 
+#: A label moved, under a tolerance, when another earlier ROI holds at least this
+#: many of its events, at least this share of them, and this many times as many as
+#: its own earlier ROI does. Chosen on the first re-segmentation (L0.5 to L0.7,
+#: 2026-12-10): in a synchronous field another cell often shares an event or two
+#: with a label, and on those folders the closest any label came was a cell with
+#: 14 events beating its own by one. Every one of the three rules alone would have
+#: let such coincidences fail the check.
+MOVED_MIN_EVENTS = 5
+MOVED_MIN_SHARE = 0.5
+MOVED_OVER_OWN = 2.0
+
+
+def _hits(a: np.ndarray, b: np.ndarray, tol: float) -> int:
+    """How many times in ``a`` lie within ``tol`` of some time in ``b``."""
+    if len(a) == 0 or len(b) == 0:
+        return 0
+    j = np.searchsorted(b, a)
+    lo = b[np.clip(j - 1, 0, len(b) - 1)]
+    hi = b[np.clip(j, 0, len(b) - 1)]
+    return int(np.sum(np.minimum(np.abs(a - lo), np.abs(a - hi)) <= tol))
+
+
+def _times(s, i: int) -> dict[str, np.ndarray]:
+    return {name: np.sort(np.asarray(st.locs[i], float)) for name, st in s.streams.items()}
+
+
+def compare_tolerant(new, old, tolerance: float,
+                     renumbered: dict[str, str] | None = None) -> Comparison:
+    """Hold one recording against an earlier export of the same cells segmented
+    differently: the same labels, every event a little moved.
+
+    An event matches when it lies within ``tolerance`` seconds of an earlier event
+    of the same stream. A label is held when its events match its own earlier ROI
+    (the label ``roi_map.csv`` gives it, else its own); it moved when another
+    earlier ROI holds clearly more of them (:data:`MOVED_MIN_EVENTS`,
+    :data:`MOVED_MIN_SHARE`, :data:`MOVED_OVER_OWN`), and a moved label fails as it
+    does under :func:`compare`. How much of each held label matched is kept in
+    ``own_share`` for a person to read; a low share does not fail, because a
+    re-segmentation can split or merge events as well as move them.
+    """
+    renumbered = renumbered or {}
+    c = Comparison(slice_id=new.slice_id)
+    new_ids, old_ids = _roi_ids(new), _roi_ids(old)
+    old_times = {rid: _times(old, i) for i, rid in enumerate(old_ids)}
+    for roi, prev in sorted(renumbered.items()):
+        if roi not in new_ids:
+            c.unexplained.append(f"roi_map.csv maps {prev} to {roi}, and this folder "
+                                 f"has no ROI {roi}")
+        if prev not in old_times:
+            c.unexplained.append(f"roi_map.csv maps {prev} to {roi}, and the earlier "
+                                 f"export has no ROI {prev}")
+    moved_away = set(renumbered.values())
+    accounted = set()
+    for i, rid in enumerate(new_ids):
+        expected = renumbered.get(rid, None if rid in moved_away else rid)
+        mine = _times(new, i)
+        n = sum(len(v) for v in mine.values())
+
+        def held_by(prev):
+            return sum(_hits(v, old_times[prev].get(name, np.empty(0)), tolerance)
+                       for name, v in mine.items())
+
+        hits = {prev: held_by(prev) for prev in old_times}
+        own = hits.get(expected, 0)
+        rival = max((p for p in hits if p != expected), key=hits.get, default=None)
+        if (rival is not None and hits[rival] >= MOVED_MIN_EVENTS
+                and hits[rival] >= MOVED_MIN_SHARE * n
+                and hits[rival] >= MOVED_OVER_OWN * own):
+            accounted.add(rival)
+            c.unexplained.append(
+                f"ROI {rid}: {hits[rival]} of its {n} events are within {tolerance:g} s "
+                f"of ROI {rival}'s earlier events and {own} of "
+                + (f"ROI {expected}'s" if expected in old_times else "any of its own")
+                + f", and no roi_map.csv row maps {rival} to {rid}")
+        elif expected in old_times:
+            accounted.add(expected)
+            c.held += 1
+            if rid in renumbered:
+                c.renumbered += 1
+            if n:
+                c.own_share.append(own / n)
+        else:
+            c.new.append(rid)
+    c.gone = [rid for rid in old_ids if rid not in accounted]
+    return c
+
+
 def _read_roi_map(folder: Path, against: Path, rep: FolderReport) -> dict[str, dict[str, str]]:
     """``roi_map.csv`` rows naming ``against`` as the earlier export, by recording."""
     p = folder / "roi_map.csv"
@@ -517,8 +616,10 @@ def _read_roi_map(folder: Path, against: Path, rep: FolderReport) -> dict[str, d
     return out
 
 
-def _compare_folder(slices, folder: Path, against: Path, rep: FolderReport) -> None:
+def _compare_folder(slices, folder: Path, against: Path, rep: FolderReport,
+                    tolerance: float | None = None) -> None:
     rep.against = against
+    rep.tolerance = tolerance
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
@@ -532,7 +633,9 @@ def _compare_folder(slices, folder: Path, against: Path, rep: FolderReport) -> N
         if s.slice_id not in earlier:
             rep.against_notes.append(f"{s.slice_id} is new: {against.name} does not have it")
             continue
-        rep.comparisons.append(compare(s, earlier[s.slice_id], maps.get(s.slice_id)))
+        rep.comparisons.append(
+            compare(s, earlier[s.slice_id], maps.get(s.slice_id)) if tolerance is None
+            else compare_tolerant(s, earlier[s.slice_id], tolerance, maps.get(s.slice_id)))
     for sid in sorted(set(earlier) - here):
         rep.against_notes.append(f"{sid} is gone: {against.name} has it and this folder "
                                  f"does not")
@@ -742,10 +845,43 @@ def format_report(rep: FolderReport) -> str:
     return "\n".join(out)
 
 
+def _format_tolerant(rep: FolderReport) -> list[str]:
+    """The same verdict when every event moved a little: did each label keep its cell?"""
+    n_bad = rep.unexplained
+    shares = [x for c in rep.comparisons for x in c.own_share]
+    held = sum(c.held for c in rep.comparisons)
+    out = ["", f"against the earlier export: {rep.against.name}",
+           f"labels matched by events within {rep.tolerance:g} s, every stream "
+           f"(a re-segmentation: no event is expected to match exactly)",
+           (f"LABELS MOVED — {n_bad} change(s) no roi_map.csv row explains"
+            if n_bad else "no label moved without a roi_map.csv row")]
+    if shares:
+        out.append(f"  {held} labels held their cell; a held label's events matched its "
+                   f"own earlier ones {100 * float(np.median(shares)):.0f}% of the time "
+                   f"(median), and {sum(x < 0.5 for x in shares)} labels matched under half")
+    for c in rep.comparisons:
+        if not (c.new or c.gone or c.unexplained):
+            continue
+        parts = [f"{c.held} held"]
+        if c.new:
+            parts.append(f"new ROI {', '.join(c.new)}")
+        if c.gone:
+            parts.append(f"gone ROI {', '.join(c.gone)}")
+        out.append(f"  {'MOVED' if c.unexplained else 'look '} {c.slice_id}  "
+                   + " · ".join(parts))
+        for u in c.unexplained:
+            out.append(f"       ! {u}")
+    for n in rep.against_notes:
+        out.append(f"       · {n}")
+    return out
+
+
 def _format_comparison(rep: FolderReport) -> list[str]:
     """The second verdict: did the labels arrive on the cells they were on before?"""
     if rep.against is None:
         return []
+    if rep.tolerance is not None:
+        return _format_tolerant(rep)
     n_bad = rep.unexplained
     quiet = [c for c in rep.comparisons if c.quiet]
     out = ["", f"against the earlier export: {rep.against.name}",
