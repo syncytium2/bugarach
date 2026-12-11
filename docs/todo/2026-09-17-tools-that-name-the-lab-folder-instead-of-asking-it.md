@@ -24,7 +24,7 @@ declared treatment regions"*:
 - **The third was a guard**: the rule refusing any window that is not the producer's
   declared baseline. Under the new name it simply stopped applying. Nothing failed, and a
   baseline-only analysis would have quietly included treatment windows.
-- `tools/measure_slow_comodulation.py` had the same shape and was fixed the same day: it
+- `tools/measure_shared_rate_change.py` had the same shape and was fixed the same day: it
   now asks whether the folder declares regions, and applies the baseline guard whenever it
   does. Verified equal to the old name rule on all three roles before the change landed.
 

@@ -1,6 +1,6 @@
-"""The population cross-correlogram behind the slow co-modulation explainer, on synthetic trains.
+"""The population cross-correlogram behind the shared rate change explainer, on synthetic trains.
 
-What must hold for ``docs/learned/slow_comodulation/README.md`` to mean what it says: the pair
+What must hold for ``docs/learned/shared_rate_change/README.md`` to mean what it says: the pair
 count equals a brute-force count over unordered ROI pairs at every lag the page reads, including
 past 40 s; the circular-shift arm reads zero in every lag bin, the shortest included; a fixed
 cross-ROI lag lands in its bin; the block control keeps each ROI's count per block; rigid shift
@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-import measure_slow_comodulation as msc  # noqa: E402
+import measure_shared_rate_change as msc  # noqa: E402
 from tube_self_supervised import rigid_frames  # noqa: E402
 
 DT = 0.1

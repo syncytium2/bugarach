@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Where shared structure between ROIs lives in time: the population cross-correlogram.
 
-    python tools/measure_slow_comodulation.py                          # into the darkroom
-    python tools/measure_slow_comodulation.py --out <folder> --limit 6 --draws 2   # smoke
+    python tools/measure_shared_rate_change.py                          # into the darkroom
+    python tools/measure_shared_rate_change.py --out <folder> --limit 6 --draws 2   # smoke
 
-The page this feeds is ``docs/learned/slow_comodulation/README.md``; what it found overturned
+The page this feeds is ``docs/learned/shared_rate_change/README.md``; what it found overturned
 the hypotheses this tool was first written under, and the docstrings below say what each arm
 was measured to do, not what it was expected to do.
 

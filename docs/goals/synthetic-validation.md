@@ -589,14 +589,14 @@ one interval schedule and several participation levels; `PlantedEvent.kind` is o
 `coordinated` or `distractor`. **Membership is a fresh uniform draw per event**
 (`rng.choice(n_roi, …)`); there is no assembly mode. `tools/assembly_power.py` plants a fixed
 assembly on an events-by-ROI matrix with no times, and is the template for one.
-**Shared slow comodulation is not in the generator either**: its burst multiplier is drawn per
-ROI. The shared form exists only inside `tools/measure_slow_comodulation.py` (`_ou_multiplier`).
+**Shared rate change is not in the generator either**: its burst multiplier is drawn per
+ROI. The shared form exists only inside `tools/measure_shared_rate_change.py` (`_ou_multiplier`).
 
 **Measuring tools that run on arrays in memory**, so Aim 1 can use them directly:
 `assess.assess_coactivity` (participants, jitter, span, cluster rate, rate per ROI, at chosen K)
 and `measure_coordination_rates.measure` + `solve` (participants per shared moment, their rate and
 the coordinated share, with no K and no event definition). So do the correlogram tool's
-`pairs` and `hwhm`. The command lines of the correlogram, real-interval and slow-comodulation
+`pairs` and `hwhm`. The command lines of the correlogram, real-interval and shared rate change
 tools read `dataset.default()` only; running them on a synthetic folder needs a `--folder` flag
 or a pointer swap, and there is **no library writer** for a simulated folder (three tests write
 one inline).
@@ -684,7 +684,7 @@ byte-identical; `tests/test_real_intervals_off_by_default.py` guards that), and 
 `PlantedEvent`.
 
 **Aim 2: a capability map per detector.** Factorial grid over jitter, participation,
-background rate, shared slow comodulation (needs the generator change above), intervals, number of
+background rate, shared rate change (needs the generator change above), intervals, number of
 channels, membership and source separation. Same tuning budget in every condition. Recall scored **per
 source**, false alarms on the rate-matched negative. One column scored on a generator setting the
 detectors were not tuned on.
@@ -726,7 +726,7 @@ in for a stranger's data.
 3. The rate-matched negative tool (todo above).
 4. The generator: several sources, each with its own participation, jitter, intervals, membership
    rule (random or an assembly) and latency template; optional shared slow comodulation.
-5. A `--folder` route for the correlogram, real-interval and slow-comodulation tools, and one
+5. A `--folder` route for the correlogram, real-interval and shared rate change tools, and one
    library function that writes a simulation as a folder.
 6. `score` per source.
 

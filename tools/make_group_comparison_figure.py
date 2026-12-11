@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The group question in three figures: co-modulation, rate and participation, each group's number
+"""The group question in three figures: shared rate change, rate and participation, each group's number
 drawn with what one recording can do to it.
 
     python tools/make_group_comparison_figure.py --run <folder> [--also docs/learned/runs/<name>]
 
-``<folder>`` holds ``comodulation/summary.json`` from ``tools/measure_slow_comodulation.py`` and
+``<folder>`` holds ``comodulation/summary.json`` from ``tools/measure_shared_rate_change.py`` and
 ``rates/coordination_rates.json`` from ``tools/measure_coordination_rates.py --by-group``. Figures
 go to ``--out`` (default: ``<folder>`` itself, which is a darkroom folder) and ``--also`` copies
 them into the repo.

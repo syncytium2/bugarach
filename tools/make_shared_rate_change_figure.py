@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Draw the slow co-modulation explainer's figures from ``measure_slow_comodulation.py``'s output.
+"""Draw the shared rate change explainer's figures from ``measure_shared_rate_change.py``'s output.
 
-    python tools/make_slow_comodulation_figure.py --run <folder>
-    python tools/make_slow_comodulation_figure.py --run <folder> --also docs/learned/slow_comodulation
+    python tools/make_shared_rate_change_figure.py --run <folder>
+    python tools/make_shared_rate_change_figure.py --run <folder> --also docs/learned/shared_rate_change
 
 Writes into ``<darkroom>/bugarach/archive/2026-09/2026-09-17-slow-comodulation/`` unless ``--out`` names a folder:
 
@@ -77,7 +77,7 @@ WORLD = {  # colour, style, label
 from bugarach import dataset as _dataset  # noqa: E402
 
 LAB = _dataset.default_role()
-"""The lab role ``measure_slow_comodulation.py`` reads — the declared default; its result keys
+"""The lab role ``measure_shared_rate_change.py`` reads — the declared default; its result keys
 are ``<role>/<stream>``. ``main`` refuses a run measured on any other folder rather than
 drawing it without its lab panels."""
 LAB_STREAMS = ("fast", "slow", "combined")
@@ -648,7 +648,7 @@ def main(argv=None):
     if measured and LAB not in measured:
         raise SystemExit(
             f"{a.run} was measured on {', '.join(measured)}; the default dataset is now {LAB}. "
-            f"Re-run measure_slow_comodulation.py on the default, or draw this run from the "
+            f"Re-run measure_shared_rate_change.py on the default, or draw this run from the "
             f"commit that made it.")
     for old in list(a.out.glob("fig*.png")) + [a.out / n for n in DARKROOM_ONLY]:
         if old.exists():
