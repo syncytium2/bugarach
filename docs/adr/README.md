@@ -82,7 +82,7 @@ two never disagree, and cross-reference them.
 | [2026-12-08-0efc](2026-12-08-0efc-the-current-goal-is-the-apv-cnqx-then-gz-cohort.md) | The current goal is the APV+CNQX-then-GZ cohort; supersedes ADR-0020 decision 3 (backfilled; ruled 2026-12-06) | Accepted |
 | [2026-12-10-aa08](2026-12-10-aa08-a-new-export-is-checked-for-roi-identity-and-against-the-one.md) | A new export is checked for ROI identity and against the one it replaces (export contract revision 14) | Accepted |
 | [2026-12-10-9d16](2026-12-10-9d16-a-re-segmented-export-is-checked-against-its-predecessor-by.md) | A re-segmented export is checked against its predecessor by event coincidence | Accepted |
-| [2026-12-11-2d11](2026-12-11-2d11-shared-rate-change-moves-the-coordination-measures-and-the-s.md) | Shared rate change moves the coordination measures, and the shifted copies do not remove it | Proposed, 2026-12-11 |
+| [2026-12-11-2d11](2026-12-11-2d11-shared-rate-change-moves-the-coordination-measures-and-their.md) | Shared rate change moves the coordination measures and their null floor | Proposed, 2026-12-11 |
 
 **Numbers are closed.** The rule below governed 0001 to 0023 and is kept as history; a new
 record takes a date-and-hash ID (Convention, above) and needs no such check.

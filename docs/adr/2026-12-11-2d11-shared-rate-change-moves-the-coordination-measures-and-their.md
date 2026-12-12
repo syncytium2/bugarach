@@ -1,4 +1,4 @@
-# ADR 2026-12-11-2d11: Shared rate change moves the coordination measures, and the shifted copies remove only part of it
+# ADR 2026-12-11-2d11: Shared rate change moves the coordination measures and their null floor
 
 Status: Proposed, 2026-12-11
 
