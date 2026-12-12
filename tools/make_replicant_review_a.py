@@ -212,6 +212,7 @@ LABEL = {"real": "Real recording", "estimator-flat": "Estimator · flat",
          "planted-estimator": "Planted · at the estimator's values"}
 CELL_PX = 330          # displayed width of one raster cell
 DPI = 200              # PNGs are drawn at twice the displayed size, for the enlarged view
+LANE_IN = 0.30         # the planted-event lane's height: 30 px on the page
 RED, INK = "#D55E00", "#000000"
 
 
@@ -245,20 +246,28 @@ def raster_png(trains_s, dur, planted, floor, *, lane=True, span=None):
     n = len(trains_s)
     order = np.argsort([-len(t) for t in trains_s], kind="stable")
     h_r = max(1.0, 0.022 * n)
-    fig = plt.figure(figsize=(CELL_PX / 100, 0.30 + h_r + 0.42), dpi=DPI)
-    gs = fig.add_gridspec(2, 1, height_ratios=[0.30, h_r], hspace=0.04,
-                          left=0.13, right=0.94, top=0.99, bottom=0.42 / (0.72 + h_r))
-    ax_l = fig.add_subplot(gs[0])
-    ax = fig.add_subplot(gs[1], sharex=ax_l)
+    lane_png = None
+    if lane:
+        # The lane is its own image, the same width and margins as the raster, so the page can
+        # hide it in place (visibility, not display) and the raster below does not move.
+        fl = plt.figure(figsize=(CELL_PX / 100, LANE_IN), dpi=DPI)
+        ax_l = fl.add_axes([0.13, 0.0, 0.81, 1.0])
+        for p in planted:
+            below = floor is not None and len(p["rois"]) < floor
+            ax_l.plot([p["t_s"]], [0.5], marker="v", ms=3.2, color=RED if below else INK, lw=0)
+        ax_l.set_xlim(0, span)
+        ax_l.set_ylim(0, 1)
+        ax_l.axis("off")
+        buf = io.BytesIO()
+        fl.savefig(buf, format="png", dpi=DPI)
+        plt.close(fl)
+        lane_png = base64.b64encode(buf.getvalue()).decode()
+    fig = plt.figure(figsize=(CELL_PX / 100, h_r + 0.48), dpi=DPI)
+    ax = fig.add_axes([0.13, 0.42 / (h_r + 0.48), 0.81, h_r / (h_r + 0.48)])
     for row, i in enumerate(order):
         t = np.asarray(trains_s[i], float)
         if t.size:
             ax.vlines(t, n - row - 0.9, n - row - 0.1, color=INK, lw=0.5)
-    for p in planted if lane else []:
-        below = floor is not None and len(p["rois"]) < floor
-        ax_l.plot([p["t_s"]], [0.5], marker="v", ms=3.2, color=RED if below else INK, lw=0)
-    ax_l.set_ylim(0, 1)
-    ax_l.axis("off")
     ax.set_ylim(0, n)
     ax.set_xlim(0, span)
     ticks = np.arange(0, span + 1, 300)
@@ -272,7 +281,7 @@ def raster_png(trains_s, dur, planted, floor, *, lane=True, span=None):
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=DPI)
     plt.close(fig)
-    return base64.b64encode(buf.getvalue()).decode()
+    return lane_png, base64.b64encode(buf.getvalue()).decode()
 
 
 def load_tables(root):
@@ -400,7 +409,12 @@ h1{font-size:20px;margin:0 0 10px}
 h2{font-size:16px;margin:26px 0 6px}
 .legend{font-weight:normal;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(5,%dpx);gap:14px 12px}
-.cell img{width:%dpx;cursor:zoom-in;display:block}
+.cell img.ras{width:%dpx;cursor:zoom-in;display:block}
+.lane{height:30px}.lane img{width:100%%;height:30px;display:block}
+body.lanes-off .lane img,body.lanes-off #ovl{visibility:hidden}
+.controls{position:sticky;bottom:0;background:#fff;border-top:2px solid #111;padding:10px 0;
+margin-top:24px;font-size:14px;z-index:5}
+.controls label{font-weight:bold;cursor:pointer}
 .cell .t{font-weight:bold;margin:0 0 2px}
 table.m{border-collapse:collapse;font-size:13px;width:100%%;margin-top:4px}
 table.m td,table.m th{border-top:1px solid #ddd;padding:2px 3px;text-align:left;vertical-align:top}
@@ -412,13 +426,26 @@ table.s td,table.s th{border:1px solid #ccc;padding:3px 6px;text-align:left}
 .text{max-width:900px;line-height:1.45;margin-top:30px;font-size:14px}
 #ov{display:none;position:fixed;inset:0;background:rgba(255,255,255,.97);overflow:auto;z-index:9;
 cursor:zoom-out;text-align:center}
-#ov img{width:%dpx;margin:20px auto}
+#ov img{width:%dpx;margin:0 auto;display:block}
+#ovl{height:60px}
 """ % (CELL_PX, CELL_PX, CELL_PX * 2)
-JS = """<div id=ov onclick="this.style.display='none'"><img id=ovi></div>
-<script>document.querySelectorAll('.cell img').forEach(function(i){i.onclick=function(){
-document.getElementById('ovi').src=i.src;document.getElementById('ov').style.display='block'}})
+CONTROLS = """<div class=controls><label><input type=checkbox id=lanes> Show the planted-event
+lanes</label> <span class=r>· all lanes on every Review A page at once; they start hidden so that
+the first look is the look test (whether a Replicant looks like the recording, judged without being
+told where its coordination is), and the setting is kept as you move between pages.</span></div>"""
+JS = """<div id=ov onclick="this.style.display='none'"><img id=ovl alt=''><img id=ovi alt=''></div>
+<script>(function(){var k='reviewA-lanes',b=document.body,c=document.getElementById('lanes');
+function set(on){b.classList.toggle('lanes-off',!on);c.checked=on;
+try{localStorage.setItem(k,on?'1':'0')}catch(e){}}
+var on=false;try{on=localStorage.getItem(k)==='1'}catch(e){}set(on);
+c.onchange=function(){set(c.checked)};
+document.querySelectorAll('.cell img.ras').forEach(function(i){i.onclick=function(){
+var l=i.parentNode.querySelector('.lane img'),ol=document.getElementById('ovl');
+if(l){ol.src=l.src;ol.style.display='block'}else{ol.removeAttribute('src');ol.style.display='block'}
+document.getElementById('ovi').src=i.src;document.getElementById('ov').style.display='block'}})})();
 </script>"""
-LEGEND = ("<span class=legend>Lane above each Replicant: ▼ a planted event at or above that "
+LEGEND = ("<span class=legend>Lane above each Replicant (hidden until switched on below): ▼ a "
+          "planted event at or above that "
           "Replicant's ADR-0008 floor; <span class=red>▼</span> a planted event below it (don't "
           "care). Seed 1 is drawn; tables are over seeds 1–10, median (2.5–97.5 percentile range).</span>")
 
@@ -444,9 +471,10 @@ def recording_page(sid, real, root, by, psum, stamps):
         rec = real[st][sid]
         rt, _ = real_table(obs)
         span = max(rec["dur"], 1200.0)
-        real_png = raster_png(rec["trains_s"], rec["dur"], [], None, lane=False, span=span)
-        real_cell = (f"<div class=cell><div class=t>{LABEL['real']}</div>"
-                     f"<img src='data:image/png;base64,{real_png}' alt='{sid} {st} real raster'>"
+        _, real_png = raster_png(rec["trains_s"], rec["dur"], [], None, lane=False, span=span)
+        real_cell = (f"<div class=cell><div class=t>{LABEL['real']}</div><div class=lane></div>"
+                     f"<img class=ras src='data:image/png;base64,{real_png}' "
+                     f"alt='{sid} {st} real raster'>"
                      f"{table_html(rt, real_col=False)}</div>")
         n = obs["observed_facts"]["n_rois"]
         for title, forms in blocks(root, by):
@@ -459,19 +487,22 @@ def recording_page(sid, real, root, by, psum, stamps):
                 tbl, b = rep_table(key, rows, psum, obs, floor)
                 summary.append((st, c, floor, b, below_floor(rows, floor)[1],
                                 [int(x) for r in rows for x in r["planted_sizes"].split(";") if x]))
-                png = raster_png(d["onsets_s"], d["duration_s"], d["planted"], floor, span=span)
+                lane_png, png = raster_png(d["onsets_s"], d["duration_s"], d["planted"], floor,
+                                           span=span)
                 if i == 4:              # the two nulls start a second row, under the flat form
                     cells.append("<div></div>")
                 cells.append(f"<div class=cell><div class=t>{LABEL[c]}</div>"
-                             f"<img src='data:image/png;base64,{png}' alt='{sid} {st} {c} seed 1'>"
+                             f"<div class=lane><img class=lanei src='data:image/png;base64,{lane_png}' "
+                             f"alt='planted events, {c}, seed 1'></div>"
+                             f"<img class=ras src='data:image/png;base64,{png}' alt='{sid} {st} {c} seed 1'>"
                              f"{table_html(tbl)}</div>")
             k += 1
             parts.append(f"<h2>Figure {k}. {st.capitalize()} stream, {n} ROIs · {title}: the real "
                          f"recording and {len(forms)} Replicants. {LEGEND}</h2>"
                          f"<div class=grid>{''.join(cells)}</div>")
     body = (f"<h1>Review A · {sid}: {WHY[sid]} · each stream beside its Replicants</h1>"
-            + "".join(parts) + TEXT.format(**stamps) + JS)
-    return f"<!DOCTYPE html><html><head><meta charset=utf-8><title>Review A · {sid}</title>"            f"<style>{CSS}</style></head><body>{body}</body></html>", summary
+            + "".join(parts) + CONTROLS + TEXT.format(**stamps) + JS)
+    return f"<!DOCTYPE html><html><head><meta charset=utf-8><title>Review A · {sid}</title>"            f"<style>{CSS}</style></head><body class=lanes-off>{body}</body></html>", summary
 
 
 TEXT = """<div class=text><h2>What this page shows</h2>
@@ -505,11 +536,12 @@ floor is the share of draws with nothing planted in which the estimator still re
 <p><b>The ADR-0008 floor beside the planted event size.</b> A planted event with fewer ROIs than its
 Replicant's floor cannot be called by the peaks instrument and is "don't care" to the detectors.
 Such events are red in the lane, and each table counts them over all ten seeds.</p>
-<p><b>One design choice to check.</b> The earlier Review A pages
-(<code>make_review_a_pages.py</code>) deliberately drew no planted markers, so that the eye judges
-whether the simulations look like data without being told where the coordination is. This page
-draws them, because the coordinator asked for them and the floor question needs them. Cover the
-lanes when judging the look.</p>
+<p><b>The lanes start hidden.</b> The earlier Review A pages
+(<code>make_review_a_pages.py</code>) drew no planted markers, so that the eye judges whether the
+simulations look like data without being told where the coordination is. Reading that as the reason,
+these pages open with the lanes hidden, so the first look is that look test; the control after the
+figures shows them, for the floor question (Tony, 2026-12-12: "can we build a toggle on the html
+review"). Hiding a lane blanks it in place, so no raster moves.</p>
 <p>Sources: <code>real/</code> (065 ground truth), <code>estimator/</code> (065 explainer, tool
 {est_tool}), <code>planted/</code> (064, main {planted_commit}); measures and page by
 <code>tools/make_replicant_review_a.py</code> @ {tool}.</p></div>"""
@@ -559,8 +591,8 @@ def summary_page(allsum, stamps, names, blks):
             f"{''.join(rows)}</table>")
     links = " · ".join(f"<a href='{names[s]}'>{s}</a> ({WHY[s]})" for s in SLICES)
     body = (f"<h1>Review A · Replicants run, 2026-12-12 · summary</h1>" + "".join(tables)
-            + f"<p>Recording pages: {links}</p>" + TEXT.format(**stamps))
-    return f"<!DOCTYPE html><html><head><meta charset=utf-8><title>Review A · summary</title>"            f"<style>{CSS}</style></head><body>{body}</body></html>"
+            + f"<p>Recording pages: {links}</p>" + CONTROLS + TEXT.format(**stamps) + JS)
+    return f"<!DOCTYPE html><html><head><meta charset=utf-8><title>Review A · summary</title>"            f"<style>{CSS}</style></head><body class=lanes-off>{body}</body></html>"
 
 
 def cmd_pages(a):
