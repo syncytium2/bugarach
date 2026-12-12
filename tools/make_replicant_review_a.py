@@ -64,8 +64,16 @@ WHY = {"20261027_468": "most shared rate change", "20261117_475": "largest shift
 STREAMS = ("fast", "slow", "combined")
 EST = ("estimator-flat", "estimator-background", "estimator-events", "estimator-whole",
        "estimator-null", "estimator-null-rate")
+PEA = ("peaks-flat", "peaks-background", "peaks-events", "peaks-whole", "peaks-null",
+       "peaks-null-rate")
 PLA = ("planted-peaks", "planted-clustering", "planted-estimator")
-CONSTRUCTIONS = EST + PLA
+#: the two pipelines (Tony, 2026-12-12: "Repeat this first step with the peaks approach ... Then
+#: do 1 and 2 on both pipelines"), each in its own subfolder; then 064's three earlier twin forms
+PIPELINES = (("estimator", "Estimator pipeline (pairs and triples)", EST),
+             ("peaks", "Peaks pipeline", PEA))
+SUB = {**{c: "estimator" for c in EST}, **{c: "peaks" for c in PEA},
+       **{c: "planted" for c in PLA}}
+CONSTRUCTIONS = EST + PEA + PLA
 SEEDS = range(1, 11)
 DT = 0.1
 WINDOW_SEC = 2.0
@@ -131,24 +139,35 @@ def cmd_measure(a):
     root = run_dir()
     out = root / "pages" / "reviewA"
     out.mkdir(parents=True, exist_ok=True)
+    # Rows already measured are kept: a measure depends only on the file and its seeded key, so
+    # adding a pipeline measures that pipeline only.
+    path = out / "reviewA_measures.csv"
+    old = list(csv.DictReader(open(path, encoding="utf-8"))) if path.exists() else []
+    have = {(r["slice"], r["stream"], r["construction"], int(r["seed"])) for r in old}
+    subs = [x for x in ("estimator", "peaks", "planted") if (root / x / "DONE.txt").exists()]
     tasks = []
     for sid in SLICES:
         for st in STREAMS:
             for c in CONSTRUCTIONS:
-                sub = "estimator" if c in EST else "planted"
+                sub = SUB[c]
+                if sub not in subs:
+                    continue
                 for s in SEEDS:
+                    if (sid, st, c, s) in have:
+                        continue
                     p = root / sub / f"{sid}_{st}_{c}_seed{s:02d}.json"
                     if not p.exists():
                         raise SystemExit(f"missing {p.name}")
                     key = (f"replicants-{sub}-2026-12-12", sid, st, c, s)
-                    tasks.append((str(p), sub == "estimator", key))
-    rng = np.random.RandomState(20261212)
-    pl = [i for i, t in enumerate(tasks) if not t[1]]
-    for i in rng.choice(pl, CHECK_PLANTED, replace=False):
-        tasks[i] = (tasks[i][0], True, tasks[i][2])
+                    tasks.append((str(p), sub != "planted", key))
+    if not old:
+        rng = np.random.RandomState(20261212)
+        pl = [i for i, t in enumerate(tasks) if not t[1]]
+        for i in rng.choice(pl, CHECK_PLANTED, replace=False):
+            tasks[i] = (tasks[i][0], True, tasks[i][2])
     print(f"{len(tasks)} Replicants; peaks block on {sum(t[1] for t in tasks)}", file=sys.stderr)
     t0 = time.time()
-    rows = []
+    rows = old
     with ProcessPoolExecutor(a.jobs) as ex:
         for k, r in enumerate(ex.map(measure_one, tasks, chunksize=4), 1):
             rows.append(r)
@@ -185,6 +204,10 @@ LABEL = {"real": "Real recording", "estimator-flat": "Estimator · flat",
          "estimator-events": "Estimator · rate change on coordinated events",
          "estimator-whole": "Estimator · rate change on both",
          "estimator-null": "Estimator null · flat", "estimator-null-rate": "Estimator null · rate change",
+         "peaks-flat": "Peaks · flat", "peaks-background": "Peaks · rate change on background",
+         "peaks-events": "Peaks · rate change on coordinated events",
+         "peaks-whole": "Peaks · rate change on both", "peaks-null": "Peaks null · flat",
+         "peaks-null-rate": "Peaks null · rate change",
          "planted-peaks": "Planted · peaks", "planted-clustering": "Planted · clustering",
          "planted-estimator": "Planted · at the estimator's values"}
 CELL_PX = 330          # displayed width of one raster cell
@@ -209,8 +232,11 @@ def _band(v, nd=2):
     return f"{_f(md, nd)} <span class=r>({_f(lo, nd)}–{_f(hi, nd)})</span>"
 
 
-def raster_png(trains_s, dur, planted, floor, *, lane=True):
-    """One raster, black on white, with its planted-event lane above (empty for a real one)."""
+def raster_png(trains_s, dur, planted, floor, *, lane=True, span=None):
+    """One raster, black on white, with its planted-event lane above (empty for a real one).
+    ``span``: the time axis's length in s, the same for every panel of a figure so their scales
+    match (a Replicant lasts the recording's imaged seconds, a little under its span)."""
+    span = span or dur
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -234,8 +260,8 @@ def raster_png(trains_s, dur, planted, floor, *, lane=True):
     ax_l.set_ylim(0, 1)
     ax_l.axis("off")
     ax.set_ylim(0, n)
-    ax.set_xlim(0, dur)
-    ticks = np.arange(0, dur + 1, 300)
+    ax.set_xlim(0, span)
+    ticks = np.arange(0, span + 1, 300)
     ax.set_xticks(ticks)
     ax.set_xticklabels([f"{int(t // 60)}m" for t in ticks])
     ax.set_yticks([])
@@ -355,7 +381,7 @@ def table_html(rows, real_col=True):
 
 
 def seed1(root, sid, st, c):
-    sub = "estimator" if c in EST else "planted"
+    sub = SUB[c]
     return json.load(open(root / sub / f"{sid}_{st}_{c}_seed01.json", encoding="utf-8"))
 
 
@@ -394,34 +420,49 @@ def page_name(topic):
                                topic=topic, date="20261212")
 
 
+def blocks(root, by):
+    """(heading, constructions) for each block a page draws: the pipelines whose package is done,
+    then 064's three earlier twin forms."""
+    out = [(title, forms) for sub, title, forms in PIPELINES
+           if (root / sub / "DONE.txt").exists() and all((SLICES[0], "fast", c) in by for c in forms)]
+    return out + [("064's earlier twin constructions", PLA)]
+
+
 def recording_page(sid, real, root, by, psum, stamps):
-    parts, summary = [], []
-    for k, st in enumerate(STREAMS, 1):
+    parts, summary, k = [], [], 0
+    for st in STREAMS:
         obs = json.load(open(root / "real" / f"{sid}_{st}_observed.json", encoding="utf-8"))
         rec = real[st][sid]
-        rt, rfloor = real_table(obs)
-        cells = [f"<div class=cell><div class=t>{LABEL['real']}</div>"
-                 f"<img src='data:image/png;base64,{raster_png(rec['trains_s'], rec['dur'], [], None, lane=False)}' "
-                 f"alt='{sid} {st} real raster'>{table_html(rt, real_col=False)}</div>"]
-        for c in CONSTRUCTIONS:
-            key = (sid, st, c)
-            rows = by[key]
-            floor = floor_of(key, rows, psum)
-            d = seed1(root, sid, st, c)
-            tbl, b = rep_table(key, rows, psum, obs, floor)
-            summary.append((st, c, floor, b, below_floor(rows, floor)[1],
-                            [int(x) for r in rows for x in r["planted_sizes"].split(";") if x]))
-            png = raster_png(d["onsets_s"], d["duration_s"], d["planted"], floor)
-            cells.append(f"<div class=cell><div class=t>{LABEL[c]}</div>"
-                         f"<img src='data:image/png;base64,{png}' alt='{sid} {st} {c} seed 1'>"
-                         f"{table_html(tbl)}</div>")
+        rt, _ = real_table(obs)
+        span = max(rec["dur"], 1200.0)
+        real_png = raster_png(rec["trains_s"], rec["dur"], [], None, lane=False, span=span)
+        real_cell = (f"<div class=cell><div class=t>{LABEL['real']}</div>"
+                     f"<img src='data:image/png;base64,{real_png}' alt='{sid} {st} real raster'>"
+                     f"{table_html(rt, real_col=False)}</div>")
         n = obs["observed_facts"]["n_rois"]
-        parts.append(f"<h2>Figure {k}. {st.capitalize()} stream, {n} ROIs: the real recording and "
-                     f"its nine Replicants. {LEGEND}</h2><div class=grid>{''.join(cells)}</div>")
+        for title, forms in blocks(root, by):
+            cells = [real_cell]
+            for i, c in enumerate(forms):
+                key = (sid, st, c)
+                rows = by[key]
+                floor = floor_of(key, rows, psum)
+                d = seed1(root, sid, st, c)
+                tbl, b = rep_table(key, rows, psum, obs, floor)
+                summary.append((st, c, floor, b, below_floor(rows, floor)[1],
+                                [int(x) for r in rows for x in r["planted_sizes"].split(";") if x]))
+                png = raster_png(d["onsets_s"], d["duration_s"], d["planted"], floor, span=span)
+                if i == 4:              # the two nulls start a second row, under the flat form
+                    cells.append("<div></div>")
+                cells.append(f"<div class=cell><div class=t>{LABEL[c]}</div>"
+                             f"<img src='data:image/png;base64,{png}' alt='{sid} {st} {c} seed 1'>"
+                             f"{table_html(tbl)}</div>")
+            k += 1
+            parts.append(f"<h2>Figure {k}. {st.capitalize()} stream, {n} ROIs · {title}: the real "
+                         f"recording and {len(forms)} Replicants. {LEGEND}</h2>"
+                         f"<div class=grid>{''.join(cells)}</div>")
     body = (f"<h1>Review A · {sid}: {WHY[sid]} · each stream beside its Replicants</h1>"
             + "".join(parts) + TEXT.format(**stamps) + JS)
-    return f"<!DOCTYPE html><html><head><meta charset=utf-8><title>Review A · {sid}</title>" \
-           f"<style>{CSS}</style></head><body>{body}</body></html>", summary
+    return f"<!DOCTYPE html><html><head><meta charset=utf-8><title>Review A · {sid}</title>"            f"<style>{CSS}</style></head><body>{body}</body></html>", summary
 
 
 TEXT = """<div class=text><h2>What this page shows</h2>
@@ -432,13 +473,16 @@ searched on them. Dataset {dataset}, baseline analysis window only.</p>
 <p><b>Rasters.</b> One row per ROI, busiest at the top, one mark per event onset, black on white,
 over the recording's 20 minutes; nothing is drawn on them. The real recording's lane is empty: its
 coordination is not known, only estimated. Click a raster to enlarge it.</p>
-<p><b>The nine Replicants.</b> The four estimator forms are a twin fitted to the real recording's
-pairs-and-triples estimates (as Figure 5 of the explainer fits it), with the recording's own rate
-change, smoothed over 5 min, put on nothing, on the background, on the coordinated events, or on
-both. The two estimator nulls plant nothing: background at the recording's own rate and per-ROI
-spread, flat or following the 5 min profile. The three planted forms are 064's: the twin records
-built for this export with the peaks and the clustering participation instruments, and a twin planted
-at the estimator's measured values without fitting.</p>
+<p><b>The Replicants.</b> Each pipeline has six forms. The estimator pipeline's twin is fitted to
+the real recording's pairs-and-triples estimates (as Figure 5 of the explainer fits it); the peaks
+pipeline's is built from the recording's peaks events (Tony, 2026-12-12: repeat the first step with
+the peaks approach). In both, the recording's own rate change, smoothed over 5 min, is put on
+nothing, on the background, on the coordinated events, or on both, and the two nulls plant nothing:
+background at the recording's own rate and per-ROI spread, flat or following the 5 min profile.
+Pipelines appear on this page once their package is finished. The three earlier forms are 064's:
+the twin records built for this export with the peaks and the clustering participation instruments,
+and a twin planted at the estimator's measured values without fitting. Every panel of a figure shares
+one time axis, the real recording's 20 minutes; a Replicant lasts the imaged seconds.</p>
 <p><b>Measures.</b> Each table gives the Replicant's measure over seeds 1–10 (median and 2.5–97.5
 percentile range) beside the real recording's. The pairs-and-triples estimates are
 <code>make_ground_truth_twins.measure</code>; share and coordinated events per min are over the seeds
@@ -473,37 +517,37 @@ def real_recordings():
     return out
 
 
-def summary_page(allsum, stamps, names):
-    head = "".join(f"<th>{html.escape(LABEL[c])}</th>" for c in CONSTRUCTIONS if c not in
-                   ("estimator-null", "estimator-null-rate"))
-    rows = []
-    for sid in SLICES:
-        for st in STREAMS:
-            tds = []
-            for c in CONSTRUCTIONS:
-                if c in ("estimator-null", "estimator-null-rate"):
-                    continue
-                _, _, floor, b, tot, sizes = allsum[(sid, st, c)]
-                if not sizes:
-                    tds.append("<td>nothing planted</td>")
-                    continue
-                size = f"{min(sizes)}–{max(sizes)}" if min(sizes) != max(sizes) else f"{sizes[0]}"
-                cls = " class=red" if b else ""
-                tds.append(f"<td{cls}>{size} ROIs vs floor {_f(floor, 0)}: "
-                           f"{b if b is not None else '–'} of {tot} below</td>")
-            link = f"<a href='{names[sid]}'>{sid}</a>"
-            rows.append(f"<tr><td>{link}</td><td>{st}</td>{''.join(tds)}</tr>")
+def summary_page(allsum, stamps, names, blks):
+    tables = []
+    for t, (title, forms) in enumerate(blks, 1):
+        forms = [c for c in forms if not c.endswith(("-null", "-null-rate"))]
+        head = "".join(f"<th>{html.escape(LABEL[c])}</th>" for c in forms)
+        rows = []
+        for sid in SLICES:
+            for st in STREAMS:
+                tds = []
+                for c in forms:
+                    _, _, floor, b, tot, sizes = allsum[(sid, st, c)]
+                    if not sizes:
+                        tds.append("<td>nothing planted</td>")
+                        continue
+                    size = f"{min(sizes)}–{max(sizes)}" if min(sizes) != max(sizes) else f"{sizes[0]}"
+                    cls = " class=red" if b else ""
+                    tds.append(f"<td{cls}>{size} ROIs vs floor {_f(floor, 0)}: "
+                               f"{b if b is not None else '–'} of {tot} below</td>")
+                rows.append(f"<tr><td><a href='{names[sid]}'>{sid}</a></td><td>{st}</td>"
+                            f"{''.join(tds)}</tr>")
+        tables.append(
+            f"<h2>Table {t}. {title}: planted event size against each Replicant's ADR-0008 floor, "
+            f"per recording and stream. <span class=legend>Size range in ROIs over seeds 1–10; floor "
+            f"in ROIs, median over seeds; <span class=red>red</span>: some planted events are below "
+            f"the floor (don't care to the detectors). The nulls plant nothing and are left out."
+            f"</span></h2><table class=s><tr><th>recording</th><th>stream</th>{head}</tr>"
+            f"{''.join(rows)}</table>")
     links = " · ".join(f"<a href='{names[s]}'>{s}</a> ({WHY[s]})" for s in SLICES)
-    body = (f"<h1>Review A · Replicants run, 2026-12-12 · summary</h1>"
-            f"<h2>Table 1. Planted event size against each Replicant's ADR-0008 floor, per recording "
-            f"and stream. <span class=legend>Size range in ROIs over seeds 1–10; floor in ROIs, median "
-            f"over seeds; <span class=red>red</span>: some planted events are below the floor "
-            f"(don't care to the detectors).</span></h2>"
-            f"<table class=s><tr><th>recording</th><th>stream</th>{head}</tr>{''.join(rows)}</table>"
-            f"<p>Recording pages: {links}</p>"
-            + TEXT.format(**stamps))
-    return f"<!DOCTYPE html><html><head><meta charset=utf-8><title>Review A · summary</title>" \
-           f"<style>{CSS}</style></head><body>{body}</body></html>"
+    body = (f"<h1>Review A · Replicants run, 2026-12-12 · summary</h1>" + "".join(tables)
+            + f"<p>Recording pages: {links}</p>" + TEXT.format(**stamps))
+    return f"<!DOCTYPE html><html><head><meta charset=utf-8><title>Review A · summary</title>"            f"<style>{CSS}</style></head><body>{body}</body></html>"
 
 
 def cmd_pages(a):
@@ -527,7 +571,8 @@ def cmd_pages(a):
         print("wrote", names[sid], file=sys.stderr)
     if not a.only:
         sname = page_name("replicants-review-a-summary")
-        (out / sname).write_text(summary_page(allsum, stamps, names), encoding="utf-8")
+        (out / sname).write_text(summary_page(allsum, stamps, names, blocks(root, by)),
+                                 encoding="utf-8")
         print("wrote", sname, file=sys.stderr)
     return 0
 
