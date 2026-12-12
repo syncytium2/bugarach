@@ -124,12 +124,17 @@ the 1 min profile is built from all the recording's events, so it carries some o
 own coordination back into the null. The 5 min profile
 is slower than the span of the shifts in every recording here, so by the explainer's claim it
 should have left the floor alone. This is the false positive the paper predicts, and the note of
-2026-09-22 describes. **It does not say why.** Test 1 reads a truncated quantity: a find is
-reported or not, and events per min is zero without one. A shared profile makes both the
-recording's counts and the copies' counts more variable, so a floor can rise from extra noise in an
-excess that is right on average, as well as from a residue the copies fail to remove. Test 2 fits
-the first reading (background alone moves nothing at 5 min). The mean excess pairs and triples
-under this null, untruncated, flat against 5 min, would separate the two; they were not reported.
+2026-09-22 describes.
+
+Test 1 reads a truncated quantity (a find is reported or not), so a floor could rise from extra
+noise in an excess that is right on average as well as from a residue the copies leave. A
+follow-up (`tools/assess_null_excess.py`, same generator, seeds and copies, 500 draws per profile)
+reports the untruncated means. **Both happen.** Under the 5 min profile the shifted copies remove
+about 91 % of the profile's rise in raw pairs and about 77 % in raw triples; the excess pairs'
+mean is up a median 3.8 standard errors (above flat by more than 2 in 24 of 42, below in none),
+while the excess triples' mean is up only 0.7 (11 above, 4 below) and its spread grows 1.5-fold.
+Under the 1 min profile both carry residue (pairs above in all 42, triples in 33). So the copies
+remove most of a 5 min shared change, not all, and the floor's rise is that residue plus noise.
 
 **2. On twins that carry coordination, the bias comes from background and coordinated events
 moving together.** Test 2, coordinated events per min at 5 min:
@@ -151,7 +156,7 @@ the profile scales background and coordinated events alike, **and the shifted co
 profile whole**, the size read is the true size plus 3μ·CV², where μ is the mean count per window
 and CV is the profile's at window resolution (not the CV in 2 min bins). With separate profiles,
 the cross term is zero when only background moves and small when only coordinated events move,
-the pattern of the table. Whether the copies keep a 5 min profile whole is not settled (finding 1).
+the pattern of the table. The copies do not keep a 5 min profile quite whole (finding 1).
 So this is a derivation under a stated simplification, consistent with the table, not a
 measurement and not the whole account.
 
@@ -252,9 +257,8 @@ background). For many recordings that is larger than anything shared rate change
 1. **Correct the claim, before the next draft goes to the lab.** Wherever the explainer, the bridge
    deck, the parameters slide or the response to the lab colleague says slow shared change "is
    removed with the shifted copies", it says instead:
-   - the shifted copies are expected to remove fully only change much slower than their span,
-     which is about 2 s × the number of ROIs (reasoned; at 1 min, background alone moves events
-     per min +1.2 %, higher in 35 of 42);
+   - the shifted copies remove most, not all, of a shared change slower than their span (about
+     2 s × the number of ROIs): at 5 min about 90 % of its effect on pairs, less at 1 min;
    - slower shared change in background still raises the null floor: how often, and how much, the
      method reports coordination where none was planted. At 5 min it does not shift the estimates on
      twins that carry coordination, so it is expected to matter most where a recording's value is close to
