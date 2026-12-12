@@ -217,6 +217,14 @@ def main(argv=None) -> int:
                               "(ADR 2026-12-01-c7e4: stale, not a result)",
                   detectors={})
     path = out_dir / f"search_{a.stream}.json"
+    if path.exists():
+        # A run over some detectors adds to the record rather than replacing it, so detectors
+        # searched in separate runs (or rerun after a crash) end up in one record and one CSV.
+        prev = json.loads(path.read_text())
+        record["detectors"] = {k: v for k, v in prev.get("detectors", {}).items()
+                               if k not in a.detectors}
+        record["earlier_runs"] = prev.get("earlier_runs", []) + [
+            {k: prev.get(k) for k in ("started", "n_files", "constructions")}]
     with ProcessPoolExecutor(a.jobs) as pool:
         ev = Evaluator(files, a.stream, pool, print)
         for det in a.detectors:
@@ -232,7 +240,17 @@ def main(argv=None) -> int:
             def admissible(p, det=det):
                 return ok(ev.run(det, p, select))
 
-            ch = sas.choose_settings(det, score=score, admissible=admissible,
+            # Validity sees the settings the detector will actually run with: the operating point
+            # under the searched values. window_mode is not an axis, so the slow and combined
+            # operating points' "sliding" never reached settings_are_valid, which then let
+            # detection_mode="peak" through and the detector refused it (found by WSMIP064 on
+            # the slow search, 2026-12-12). This keeps coact and loco in their shipped window form.
+            op = bench.OPERATING_POINTS[det].params
+
+            def is_valid(d, p, op=op):
+                return bench.settings_are_valid(d, {**op, **p})
+
+            ch = sas.choose_settings(det, score=score, admissible=admissible, is_valid=is_valid,
                                      max_rounds=2 if a.smoke else a.max_rounds,
                                      log=lambda m: print(f"  {det}: {m}", file=sys.stderr))
             start = {k: sas.shipped_value(det, k) for k in ch.grids}
