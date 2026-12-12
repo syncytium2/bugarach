@@ -76,7 +76,8 @@ Two cautions. Their model is of spike trains, and its assumptions (single trains
 population count compound Poisson given one shared carrier rate) are argued here only as far as the tests below go, not
 inherited for calcium events. And their analysis has no shifted copies. The copies keep the part
 of the shared rate that is still aligned across ROIs after each is moved by up to the span, so
-they remove a change only when it is much slower than the span, not merely slower.
+they should remove a change fully only when it is much slower than the span, not merely slower.
+That is reasoning; the tests below bear on it only partly.
 
 This repository already recorded the effect once. `CAL_NO_PROBE` in
 `tools/measure_coordination_rates.py` (2026-09-22) explains why the calibration plants no
@@ -122,8 +123,13 @@ with it (31 of 42 at 5 min, all upward; 42 of 42 at 1 min). The 5 min result is 
 the 1 min profile is built from all the recording's events, so it carries some of the recording's
 own coordination back into the null. The 5 min profile
 is slower than the span of the shifts in every recording here, so by the explainer's claim it
-should have been removed. This is the false positive the paper predicts, and the note of
-2026-09-22 describes.
+should have left the floor alone. This is the false positive the paper predicts, and the note of
+2026-09-22 describes. **It does not say why.** Test 1 reads a truncated quantity: a find is
+reported or not, and events per min is zero without one. A shared profile makes both the
+recording's counts and the copies' counts more variable, so a floor can rise from extra noise in an
+excess that is right on average, as well as from a residue the copies fail to remove. Test 2 fits
+the first reading (background alone moves nothing at 5 min). The mean excess pairs and triples
+under this null, untruncated, flat against 5 min, would separate the two; they were not reported.
 
 **2. On twins that carry coordination, the bias comes from background and coordinated events
 moving together.** Test 2, coordinated events per min at 5 min:
@@ -145,9 +151,9 @@ the profile scales background and coordinated events alike, **and the shifted co
 profile whole**, the size read is the true size plus 3μ·CV², where μ is the mean count per window
 and CV is the profile's at window resolution (not the CV in 2 min bins). With separate profiles,
 the cross term is zero when only background moves and small when only coordinated events move,
-the pattern of the table. Finding 1 shows the premise holds only in part: the copies do not keep
-a 5 min profile whole. So this is a derivation under a stated simplification, consistent with the
-table, not a measurement and not the whole account.
+the pattern of the table. Whether the copies keep a 5 min profile whole is not settled (finding 1).
+So this is a derivation under a stated simplification, consistent with the table, not a
+measurement and not the whole account.
 
 At 1 min, background alone is not quite neutral: events per min +1.2 %, higher in 35 of 42, 1
 beyond 2 SD. A 1 min change is faster than the slowest offsets, so the copies keep only part of it.
@@ -169,8 +175,8 @@ events at all. The 1 min profile moves events per min by a median −3.6 % (8 of
 5 min profile by about two-thirds of that. The generators agree: A against B moves no measure beyond
 2 SD in any of the 42.
 
-**4. The shift in events per min grows with the amount of shared rate change; for the share that
-does not replicate.** Across the 42, the 5 min shift correlates with the 5 min profile's CV (Spearman
+**4. The shift in events per min grows with the amount of shared rate change; for the share the
+two runs are inconsistent.** Across the 42, the 5 min shift correlates with the 5 min profile's CV (Spearman
 −0.52 for events per min, +0.48 for share), but the 42 are not independent, so the unit is the
 recording. Averaging each recording's three streams (n = 14 recordings from 8 mice):
 
@@ -182,11 +188,13 @@ recording. Averaging each recording's three streams (n = 14 recordings from 8 mi
 Background and half-width are near zero. Test 2's whole-rate condition is a second simulation of
 the same condition, with its own fit and seeds. Averaged the same way, it gives events per min
 ρ = −0.85 (percent, p < 0.001) and share ρ = +0.72 (percent, p = 0.004). Events per min agrees
-across the two runs in direction and roughly in size; the share's correlation does not replicate.
+across the two runs in direction and roughly in size. The share's is not significant in the twin
+test (p = 0.15) and is in test 2 (p = 0.004), so it is inconsistent across the two runs.
 
-**5. Re-tuning absorbs most of the bias into the settings.** When each twin is re-tuned with the
-whole-rate 5 min profile in place (test 3), the fitted settings move the opposite way from finding
-2, so that the twin measures like its recording:
+**5. Re-tuning moves the settings against the bias, by about as much.** When each twin is
+re-tuned with the whole-rate 5 min profile in place (test 3), the fitted settings move the opposite
+way from finding 2 and by about the same amount (events per min +3.2 % against −3.1 %). Whether the
+re-tuned twin then measures like its recording was not checked:
 
 | fitted setting | median shift against the flat fit | beyond 2 SD |
 |---|---|---|
@@ -244,14 +252,16 @@ background). For many recordings that is larger than anything shared rate change
 1. **Correct the claim, before the next draft goes to the lab.** Wherever the explainer, the bridge
    deck, the parameters slide or the response to the lab colleague says slow shared change "is
    removed with the shifted copies", it says instead:
-   - the shifted copies remove only change much slower than their span, which is about 2 s × the
-     number of ROIs;
+   - the shifted copies are expected to remove fully only change much slower than their span,
+     which is about 2 s × the number of ROIs (reasoned; at 1 min, background alone moves events
+     per min +1.2 %, higher in 35 of 42);
    - slower shared change in background still raises the null floor: how often, and how much, the
-     method reports coordination where none was planted. It does not shift the estimates on twins
-     that carry coordination, so it is expected to matter most where a recording's value is close to
+     method reports coordination where none was planted. At 5 min it does not shift the estimates on
+     twins that carry coordination, so it is expected to matter most where a recording's value is close to
      its floor (reasoned, not measured);
    - where coordinated events rise and fall with the rate, the method reports fewer, larger events:
-     a median of about 3 % fewer per min at 5 min, up to about 11 % in one recording-stream;
+     a median of about 3 % fewer per min at 5 min, up to about 10 to 11 % in one
+     recording-stream (the twin test and test 2);
    - this has been tested on simulations built from the default dataset's recordings, and the effect
      is published for the method's family (Staude, Grün & Rotter 2010).
 
@@ -281,15 +291,18 @@ background). For many recordings that is larger than anything shared rate change
 
 4. **Open: the null's background.** If draft ADR 923b is accepted, finding 1 already meets its floor
    criterion on the find rate for the 5 min profile applied to background, so nothing-planted twins
-   would carry that profile in background, and every floored measure (share, events per min) would
-   report its floor with it. Accepting 923b adopts nothing by itself; the share's mean floor and a
+   would carry that profile in background once the demonstration is completed, and every floored
+   measure (share, events per min) would report its floor with it. Accepting 923b adopts nothing
+   by itself; the share's mean floor and a
    run on 923b's own background would complete its demonstration.
 
 5. **Open: twins are re-tuned with the rate change in place**, if point 3 adds it. Test 3 shows what
    that does: re-tuning moves the fitted events per min up by a median 3 % and the share down by 1 %,
-   absorbing most of finding 2's bias into the settings. Re-tuning makes a twin measure like its
-   recording; not re-tuning keeps the twin's settings equal to the recording's measures. Either way
-   the record states which.
+   offsetting finding 2's bias in the settings by about as much. Re-tuning makes a twin measure
+   like its recording; not re-tuning keeps the twin's settings equal to the recording's measures.
+   Either way the record states which. The other side of it: under calibration, a shared rate
+   change the twin lacks is hidden in its fitted settings (events per min beyond 2 SD in 12 of 42),
+   which is how calibrated twins can agree with the estimator by construction.
 
 6. **Open: the instrument check of ADR 2026-11-24-1063 decision 3 includes shared rate change**, at
    the dataset's range of profile CV as well as at a flat rate.
