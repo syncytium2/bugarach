@@ -462,12 +462,14 @@ with any residual `⚠` flags. Then `bash tools/murderboard_roster.sh check <rep
 so a dropped role cannot pass as a clean one (it derives the roster from the process
 doc, so a new role propagates for free — 11 roles as of f43a07b).
 
-**Deliberate deviation:** murderboard's `fetch_paper.py` is **not** vendored here.
-It hardcodes a personal/institutional library path, which SAP004 blocks and which
-must not sit in a public repo — see
-[`docs/todo/2026-08-12-vendored-lit-tool-carries-personal-paths.md`](docs/todo/2026-08-12-vendored-lit-tool-carries-personal-paths.md).
-If a review needs a paper, fetch it by hand. Do not re-vendor that file without
-reading it first.
+**The lit tool is vendored: `tools/fetch_paper.py`.** It reads Tony's `01-lit` library
+(found by folder shape, or set `MURDERBOARD_LIT`), searches it with `--have` before any
+fetch, and puts what it cannot reach on `01-lit/_NEEDED.md` — the channel by which a
+review that cannot reach a paper asks for it. It was left out from 2026-08-12 to
+2026-12-11 because its autodetect named an institution and a person; upstream replaced
+both with a glob
+([todo](docs/todo/2026-08-12-vendored-lit-tool-carries-personal-paths.md)). The lesson
+outlives the file: **read any newly vendored file in full before it lands.**
 
 **Why this repo in particular:** FOUNDATIONS §8 makes bugarach a portfolio artifact,
 and the open [methodology narrative](docs/todo/2026-08-11-methodology-narrative-doc.md)

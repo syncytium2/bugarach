@@ -167,9 +167,10 @@ Two things, in order of value:
 
 ## Traps
 
-- **`fetch_paper.py` is deliberately not vendored here** — it carries a personal
-  library path that SAP004 blocks and this repo is public. See
-  `docs/todo/2026-08-12-vendored-lit-tool-carries-personal-paths.md`. Fetch by hand.
+- **`fetch_paper.py` is vendored again (2026-12-11)** as `tools/fetch_paper.py`. Run
+  `--have` before any fetch; a paper it cannot reach goes on `01-lit/_NEEDED.md` by itself.
+  It was absent from 2026-08-12 because of a personal library path, since fixed upstream —
+  `docs/todo/2026-08-12-vendored-lit-tool-carries-personal-paths.md`.
 - **PMC and Springer are behind a bot check** in this environment; that is what
   stopped the shallow pass. Publisher pages, bioRxiv PDFs and HAL/institutional
   mirrors did work. Try those first rather than re-discovering the wall.

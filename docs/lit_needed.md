@@ -11,10 +11,12 @@ for each, and stays as the record of them. Lines still open here are still wante
 gets one ticks it here.
 
 > **Why this file did not exist until 2026-09-10.** The murderboard's paper-fetch tool writes that
-> list automatically when a fetch fails, and it is **deliberately not vendored here** — it hardcodes
-> a personal library path, which sapper SAP004 blocks from a public repo
-> ([the todo](todo/2026-08-12-vendored-lit-tool-carries-personal-paths.md)). Dropping the tool was
-> right. Dropping the *channel* with it was not, and it cost something real: a proposal was drafted
+> list automatically when a fetch fails, and from 2026-08-12 to 2026-12-11 it was not vendored
+> here — it hardcoded a personal library path, which sapper SAP004 blocks from a public repo
+> ([the todo](todo/2026-08-12-vendored-lit-tool-carries-personal-paths.md)). Upstream replaced the
+> path with a glob and it is vendored again as `tools/fetch_paper.py`, which now writes
+> `01-lit/_NEEDED.md` itself. Dropping the tool was right at the time. Dropping the *channel* with
+> it was not, and it cost something real: a proposal was drafted
 > on 2026-09-10 whose central mechanism had been characterised as unsound in a literature this
 > project holds none of, and nobody asked for the papers because there was nowhere to ask.
 > Tony, 2026-09-10: *"you're supposed to ask me for pdfs you can't get."*
