@@ -112,3 +112,9 @@ it while it did not exist, because it was written and green on
 `parity-was-the-inheritance` when PR #298 was closed without merging and nobody knew
 whether that was deliberate. Tony answered it on 2026-08-30 by asking for the branch to
 be merged. The nine citations resolve; the question that held the number is closed.
+- [Shared rate change is background; the target is near-simultaneous coordination a person can see](2026-12-12-aa06-shared-rate-change-is-background-the-target-is-near-simultan.md) — Accepted, 2026-12-12
+- [Human-marked events are not collected](2026-12-12-1551-human-marked-events-are-not-collected.md) — Accepted, 2026-12-12
+- [bugarach exports the within-slice paired difference between baseline and treatment](2026-12-12-dcef-bugarach-exports-the-within-slice-paired-difference-between.md) — Accepted, 2026-12-12
+- [Coordination is co-activity in excess of a whole-train dither null of width W](2026-12-12-e5d2-coordination-is-co-activity-in-excess-of-a-whole-train-dithe.md) — Proposed, 2026-12-12
+- [The primary result is a per-slice excess with an interval; detectors locate events](2026-12-12-f31e-the-primary-result-is-a-per-slice-excess-with-an-interval-de.md) — Proposed, 2026-12-12
+- [Detector settings meet real backgrounds before adoption at Review B](2026-12-12-3e42-detector-settings-meet-real-backgrounds-before-adoption-at-r.md) — Proposed, 2026-12-12
