@@ -33,7 +33,8 @@ as triples ÷ pairs + 2, and the rate of events from that size.
 
 A shifted copy slides each ROI's whole train by its own offset, **wrapping around** from the end
 of the recording to its start. The offsets are a random arrangement of multiples of 2 s, so they
-span about 2 s × the number of ROIs: 36 s to 154 s here (18 to 77 ROIs). That is the
+span about 2 s × the number of ROIs: from under a minute to over two minutes on these recordings.
+That is the
 [glossary](../GLOSSARY.md)'s **circular shift**. It is not the **rigid shift** of
 [ADR-0006](0006-a-false-alarm-is-coincidence-the-event-rates-explain.md), which does not wrap and
 draws its offsets within ±*J*; the first draft of this record named the wrong one.
@@ -85,9 +86,8 @@ was written without it.
 
 ### The tests (2026-12-11)
 
-Both were run by a separate session at Tony's instruction, on the dataset above, and both rest on
-one fit per recording (one seed, four rounds of tuning by ratio, as Figure 5 fits its twins).
-Neither tool has been reviewed. Their outputs, with the real values they use, are in
+Both were run by a separate session at Tony's instruction, on the dataset above. Neither tool's
+code has been reviewed. Their outputs, with the real values they use, are in
 `<darkroom>/bugarach/2026-12-11-twin-rate-change/` and `<darkroom>/bugarach/2026-12-11-rate-change-tests/`;
 none of those values is copied here.
 
@@ -99,18 +99,26 @@ none of those values is copied here.
 - **The cause and null tests**, `tools/assess_rate_change_tests.py` (same branch). Test 1 is
   the null: nothing planted, background only, following each recording's own profile, against
   the same at a flat rate. Test 2 repeats the twin test with the profile applied to the whole
-  rate, to background only, or to coordinated events only.
+  rate, to background only, or to coordinated events only. Test 3 re-tunes each twin with the
+  5 min profile in place (whole rate, or background only) and compares the fitted settings with a
+  flat-rate fit; each fit uses 5 seeds per step and is repeated 5 times.
 
-Each reading is a condition's median over 20 seeds less the flat condition's, in percent and in
-pooled standard deviations (SD) of single seeds.
+The twin test and test 2 rest on one fit per recording (one seed, four rounds of tuning by ratio,
+as Figure 5 fits its twins); test 3 does not. All three simulate with the prototype generator of
+Figure 6 (`make_drift_explainer.simulate`): each ROI's rate is drawn from a Gamma distribution and
+is otherwise constant, with no per-ROI burst shape, and every coordinated event has the same number
+of ROIs. Each reading is a condition's median over 20 seeds less the flat condition's, in percent
+and in pooled standard deviations (SD) of single seeds.
 
 ### What they found
 
-**1. A slow shared change in background alone raises the chance level.** With nothing planted
-(test 1), the share of runs in which the method finds coordination rises in 34 of 42
-recording-streams under the 5 min profile, beyond the flat condition's 95 % interval, and in all
-42 under the 1 min profile. The median rise is 1.5-fold at 5 min and 2.4-fold at 1 min. Chance
-coordinated events per min rise with it (31 of 42 at 5 min, 42 of 42 at 1 min). The 5 min profile
+**1. A slow shared change in background alone raises the null floor.** The **null floor** is the
+term of draft ADR 2026-12-10-923b: how often the method reports coordination where none was
+planted, and how much it reports there. With nothing planted (test 1), the share of runs that
+report coordination leaves the flat condition's 95 % interval in 34 of 42 recording-streams under
+the 5 min profile (33 up, 1 down), and rises in all 42 under the 1 min profile; the median is
+1.5-fold at 5 min and 2.4-fold at 1 min. Coordinated events per min reported under the null rise
+with it (31 of 42 at 5 min, all upward; 42 of 42 at 1 min). The 5 min profile
 is slower than the span of the shifts in every recording here, so by the explainer's claim it
 should have been removed. This is the false positive the paper predicts, and the note of
 2026-09-22 describes.
@@ -126,22 +134,24 @@ moving together.** Test 2, coordinated events per min at 5 min:
 
 The share of ROIs moves the other way under the whole rate (+1.7 %, 2 of 42 beyond 2 SD; +2.8 %
 and 5 of 42 at 1 min), and half-width does not move (0 of 42). Fewer, larger events is what an
-overestimate of triples ÷ pairs gives, which is the direction of Eq. 20's cross term. The whole-rate
+overestimate of triples ÷ pairs gives, which is the direction of Eq. 20's cross term; "larger"
+rests on direction (the share is higher in 40 of 42) more than on size. The whole-rate
 shift is larger than the other two added together, so it is an interaction, not a sum.
 
-Two reviewers derived the same expression independently. If the profile scales background and
-coordinated events alike, and the shifted copies keep it, the size read is the true size plus
-3μ·CV², where μ is the mean count per window and CV is the profile's at window resolution (not the
-CV in 2 min bins). With separate profiles, the cross term is zero when only background moves and
-small when only coordinated events move, the pattern of the table. This is a derivation for the
-fixed-size model of the estimator, not a measurement.
+Two reviewers derived the same expression independently, for the estimator's fixed-size model. If
+the profile scales background and coordinated events alike, **and the shifted copies keep the
+profile whole**, the size read is the true size plus 3μ·CV², where μ is the mean count per window
+and CV is the profile's at window resolution (not the CV in 2 min bins). With separate profiles,
+the cross term is zero when only background moves and small when only coordinated events move,
+the pattern of the table. Finding 1 shows the premise holds only in part: the copies do not keep
+a 5 min profile whole. So this is a derivation under a stated simplification, consistent with the
+table, not a measurement and not the whole account.
 
 At 1 min, background alone is not quite neutral: events per min +1.2 %, higher in 35 of 42, 1
 beyond 2 SD. A 1 min change is faster than the slowest offsets, so the copies keep only part of it.
 
-Background's raised floor (finding 1) is real in these twins too, but small next to the twin's own
-coordination. It matters most where coordination is near the floor: recordings with low
-participation.
+Background alone does not shift the estimates on these twins (+0.4 % at 5 min). Test 2 ran no null
+on them, so whether their floor rose is not measured here.
 
 **3. The twin test agrees.** Under the 5 min profile, against the flat twin:
 
@@ -171,6 +181,19 @@ Background and half-width are near zero. A reviewer who averaged the percent shi
 found the share's correlation significant (p ≤ 0.025), so the share's result depends on a choice
 this record has not made.
 
+**5. Re-tuning absorbs most of the bias into the settings.** When each twin is re-tuned with the
+whole-rate 5 min profile in place (test 3), the fitted settings move the opposite way from finding
+2, so that the twin measures like its recording:
+
+| fitted setting | median shift against the flat fit | beyond 2 SD |
+|---|---|---|
+| coordinated events per min | +3.2 % | 12 of 42 |
+| share of ROIs | −1.2 % | 3 of 42 |
+| background | −0.8 % | 6 of 42 |
+| half-width | +0.2 % | 0 of 42 |
+
+With the profile on background only, no setting moves beyond 2 SD in any of the 42.
+
 ### What the tests do not cover
 
 - **Whether the recordings' own coordinated events rise and fall with their rate.** Finding 2 says
@@ -181,12 +204,15 @@ this record has not made.
   [ADR 2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md)
   take participation from a different instrument, the median share of ROIs at each event's peaks
   (`assess_coactivity`), which was not run here.
+- **The background 923b specifies.** Its nothing-planted twins keep each ROI's own rate shape and
+  burst shape (`bg_rate_shape`, `bg_burst_shape`); the prototype generator has neither, so test 1
+  is a demonstration on a simpler background.
 - **The agreement half of draft ADR 2026-12-10-923b's demonstration** (its decision 3) was not
-  runnable; only the null-floor half was (finding 1).
+  runnable, and the share's mean under the null was not reported.
 
 ### A larger gap the same data show
 
-The twins of Figure 5 are tuned on one seed. Over 20 seeds, A's median misses its own recording by
+The twins of Figure 5 are tuned on one seed (test 3's multi-seed fits are not theirs). Over 20 seeds, A's median misses its own recording by
 more than 10 % in 11 of 42 recording-streams for events per min (6 of 42 for share; 22 of 42 for
 background). For many recordings that is larger than anything shared rate change does here.
 
@@ -200,8 +226,10 @@ background). For many recordings that is larger than anything shared rate change
   is the first evidence that a measure built on per-ROI shifts does not treat minute-scale shared
   change as pure background.
 - Draft ADR 2026-12-10-923b (Proposed, branch `adr-observed-vs-estimated`) keeps the null's
-  background simple unless a candidate moves the null floor by more than its own interval. Finding 1
-  meets that half of its test for shared rate change.
+  background simple unless a candidate moves the null floor of the coordinated share by more than
+  its own interval, or changes its agreement verdict. Finding 1 meets the floor half on the find
+  rate, which the share and events per min have in common; the share's mean under the null was not
+  reported, and the background was simpler than 923b's (above).
 - [ADR 2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md)
   builds every twin from its recording's own features, and shared rate change is not among them.
   The nearest, `bg_burst_shape`, is drawn **independently per ROI** (`bugarach.simulate`) and leaves
@@ -213,11 +241,13 @@ background). For many recordings that is larger than anything shared rate change
 1. **Correct the claim, before the next draft goes to the lab.** Wherever the explainer, the bridge
    deck, the parameters slide or the response to the lab colleague says slow shared change "is
    removed with the shifted copies", it says instead:
-   - the shifted copies remove only change much slower than their span, which is 36 s to 154 s here;
-   - slower shared change in background still raises the chance level, so the method finds
-     coordination more often where there is none, most in recordings with little coordination;
-   - where coordinated events rise and fall with the rate, the method reports fewer, larger events
-     (here up to about 10 % fewer per min at 5 min);
+   - the shifted copies remove only change much slower than their span, which is about 2 s × the
+     number of ROIs;
+   - slower shared change in background still raises the null floor: how often, and how much, the
+     method reports coordination where none was planted. It does not shift the estimates on twins
+     that carry coordination, so it matters most where a recording's value is close to its floor;
+   - where coordinated events rise and fall with the rate, the method reports fewer, larger events:
+     a median of about 3 % fewer per min at 5 min, up to about 10 % in one recording-stream;
    - this has been tested on simulations built from the default dataset's recordings, and the effect
      is published for the method's family (Staude, Grün & Rotter 2010).
 
@@ -234,8 +264,9 @@ background). For many recordings that is larger than anything shared rate change
    docstring of `tools/make_drift_explainer.py` on `explainer/lab-revision`. On 2026-12-11, before
    the tests ran, he said he had no current position until they were run, and after them that they
    seemed light to decide on. Choices:
-   - **(a) now**, in the form finding 2 supports: the profile applied to background and coordinated
-     events both, as test 2's whole-rate condition;
+   - **(a) now**, in the form under which the bias appears: the profile applied to background and
+     coordinated events both, as test 2's whole-rate condition. Nothing yet shows the recordings'
+     events follow their rate;
    - **(b) after the pages of point 2**, in whichever form they support;
    - **(c) left out of the twins**, with the bias stated as in point 1, which would reverse the
      2026-12-08 ruling and needs saying so.
@@ -244,13 +275,17 @@ background). For many recordings that is larger than anything shared rate change
    5 min profile, because the 1 min profile carries the recording's own coordinated events back in),
    and the sweep adds a shared-rate-change axis.
 
-4. **Open: the null's background.** Under draft ADR 923b's test, finding 1 makes shared rate change
-   a candidate that moved the floor. If 923b is accepted, nothing-planted twins carry the recording's
-   profile in background, and every floored measure (share, events per min) reports its floor with it.
+4. **Open: the null's background.** If draft ADR 923b is accepted, finding 1 already meets its floor
+   criterion on the find rate for the 5 min profile applied to background, so nothing-planted twins
+   would carry that profile in background, and every floored measure (share, events per min) would
+   report its floor with it. Accepting 923b adopts nothing by itself; the share's mean floor and a
+   run on 923b's own background would complete its demonstration.
 
-5. **Open: twins are re-tuned with the rate change in place**, if point 3 adds it. These tests did not
-   re-tune (Tony's choice for the test); re-tuning would absorb part of the shift into the four
-   settings.
+5. **Open: twins are re-tuned with the rate change in place**, if point 3 adds it. Test 3 shows what
+   that does: re-tuning moves the fitted events per min up by a median 3 % and the share down by 1 %,
+   absorbing most of finding 2's bias into the settings. Re-tuning makes a twin measure like its
+   recording; not re-tuning keeps the twin's settings equal to the recording's measures. Either way
+   the record states which.
 
 6. **Open: the instrument check of ADR 2026-11-24-1063 decision 3 includes shared rate change**, at
    the dataset's range of profile CV as well as at a flat rate.
