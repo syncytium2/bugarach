@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# vendored from syncytium2/murderboard @ fdbad18 — do NOT edit here; update upstream and re-copy.
+# vendored from syncytium2/murderboard @ 26298f4 — do NOT edit here; update upstream and re-copy.
 """Fetch an open-access paper, cache it, and print its text — the murderboard's lit tool.
 
 WHY THIS EXISTS
