@@ -280,6 +280,10 @@ def load_tables(root):
                                     encoding="utf-8")))
     psum = {(r["slice"], r["stream"], r["construction"]): r
             for r in csv.DictReader(open(root / "planted" / "planted_summary.csv", encoding="utf-8"))}
+    pk = root / "peaks" / "peaks_summary.csv"
+    if pk.exists():
+        for r in csv.DictReader(open(pk, encoding="utf-8")):
+            psum[(r["slice"], r["stream"], r.get("construction") or r["form"])] = r
     by = {}
     for r in meas:
         by.setdefault((r["slice"], r["stream"], r["construction"]), []).append(r)
@@ -287,9 +291,14 @@ def load_tables(root):
 
 
 def floor_of(key, rows, psum):
-    """The construction's ADR-0008 floor in ROIs: median over its seeds."""
+    """The construction's ADR-0008 floor in ROIs: median over its seeds. Where the package's own
+    summary gives one it is used, so a Replicant has one floor everywhere: the floor's null is
+    seeded by a key, and a different key moves a seed's floor by a ROI now and then."""
     if key[2] in PLA:
         v = psum[key]["floor_median"]
+        return float(v) if v != "" else None
+    if key[2] in PEA:
+        v = psum[key]["replicant_floor_median"]
         return float(v) if v != "" else None
     v = [float(r["pk_floor"]) for r in rows if r.get("pk_floor") not in (None, "")]
     return float(np.median(v)) if v else None
@@ -474,9 +483,13 @@ searched on them. Dataset {dataset}, baseline analysis window only.</p>
 over the recording's 20 minutes; nothing is drawn on them. The real recording's lane is empty: its
 coordination is not known, only estimated. Click a raster to enlarge it.</p>
 <p><b>The Replicants.</b> Each pipeline has six forms. The estimator pipeline's twin is fitted to
-the real recording's pairs-and-triples estimates (as Figure 5 of the explainer fits it); the peaks
-pipeline's is built from the recording's peaks events (Tony, 2026-12-12: repeat the first step with
-the peaks approach). In both, the recording's own rate change, smoothed over 5 min, is put on
+the real recording's pairs-and-triples estimates (as Figure 5 of the explainer fits it). The peaks
+pipeline's is planted at the recording's own peaks values, not fitted (Tony, 2026-12-12: repeat the
+first step with the peaks approach): coordinated events at the recording's peaks events per minute,
+split equally among three sizes at the 25th, 50th and 75th percentiles of their ROI counts, with the
+recording's correlogram jitter; the background is the recording's rate less what is planted. Both
+pipelines use the same generator, so they differ only in the instrument that sets the planted
+events. In both, the recording's own rate change, smoothed over 5 min, is put on
 nothing, on the background, on the coordinated events, or on both, and the two nulls plant nothing:
 background at the recording's own rate and per-ROI spread, flat or following the 5 min profile.
 Pipelines appear on this page once their package is finished. The three earlier forms are 064's:
