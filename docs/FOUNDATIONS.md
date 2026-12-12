@@ -480,3 +480,7 @@ Confirmed exceptions:
   each treatment window paired with its own baseline, per stream and per group. The
   per-cell event rate goes beside them as the denominator and is not reported as a
   treatment effect.
+  Applied to the per-slice excess of
+  [ADR 2026-12-12-f31e](adr/2026-12-12-f31e-the-primary-result-is-a-per-slice-excess-with-an-interval-de.md),
+  with the within-slice paired difference exported by bugarach and no group interpretation
+  ([ADR 2026-12-12-dcef](adr/2026-12-12-dcef-bugarach-exports-the-within-slice-paired-difference-between.md)).
