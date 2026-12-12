@@ -80,6 +80,34 @@ def _progress(label: str):
     return cb
 
 
+def _earlier_export(spec: str) -> Path:
+    """Where ``check --against`` reads the earlier export from.
+
+    A role is looked up by its folder name and not through ``dataset.current``,
+    because the earlier export is usually archived by the time anyone asks, and
+    comparing ROI labels with it is reading it by name on purpose: nothing is
+    analysed. The comparison reads ROI ids and event times and nothing else.
+    """
+    from bugarach import dataset
+
+    p = Path(spec).expanduser()
+    if p.is_dir():
+        return p
+    try:
+        roles = dataset.declared_exports()
+    except dataset.DataError:
+        roles = {}
+    try:
+        if spec == "default" and roles:
+            return dataset.resolve(dataset.current_name())
+        if spec in roles:
+            return dataset.resolve(dataset.current_name(spec))
+        return dataset.resolve(spec)
+    except dataset.DataError as exc:
+        print(f"bugarach check --against: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
+
+
 def _is_export_folder(p: Path) -> bool:
     """A folder written to ``docs/export_folder_spec.md``, rather than a pile
     of files that happen to be CSVs. Decided by the reserved names, because
@@ -152,6 +180,19 @@ def main(argv: list[str] | None = None) -> None:
     chk = sub.add_parser(
         "check", help="does an export folder conform to the import contract?")
     chk.add_argument("folder", help="the export folder to check")
+    chk.add_argument(
+        "--against", default=None, metavar="FOLDER",
+        help="an earlier export of the same recordings: a path, a folder name, a role "
+             "in current_export.toml, or 'default'. Every ROI is matched to the "
+             "earlier one by its events, and a label that moved with no roi_map.csv "
+             "row saying so fails the check. Run it on every new folder before it "
+             "becomes the default, against the default it replaces")
+    chk.add_argument(
+        "--tolerance", type=float, default=None, metavar="SECONDS",
+        help="with --against, for an earlier export of the same cells segmented "
+             "differently (L0.5 against L0.7): match each label by events within "
+             "SECONDS of its earlier ones rather than exactly. A label fails only when "
+             "another earlier ROI clearly holds its events")
 
     asr = sub.add_parser(
         "assess", help="how coordinated are these recordings? (no detector)")
@@ -463,9 +504,15 @@ def main(argv: list[str] | None = None) -> None:
         # should not need the viewer's dependencies installed
         from bugarach.conform import check_folder, format_report
 
-        rep = check_folder(args.folder)
+        against = None
+        if args.tolerance is not None and args.against is None:
+            print("bugarach check: --tolerance needs --against", file=sys.stderr)
+            raise SystemExit(2)
+        if args.against is not None:
+            against = _earlier_export(args.against)
+        rep = check_folder(args.folder, against=against, tolerance=args.tolerance)
         print(format_report(rep))
-        raise SystemExit(0 if rep.ok else 1)
+        raise SystemExit(0 if rep.ok and not rep.unexplained else 1)
 
     import panel as pn
 

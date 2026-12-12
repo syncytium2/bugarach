@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-10
 ---
 
+> **Still applies on r5 (2026-12-08):** the contract now says a folder ships clean, field steps included (interface2 decisions/0036); whether the loader refuses a flag column it would otherwise drop is still open.
+
 # The export contract does not mention field steps, and the loader drops both columns silently
 
 > Costs nothing on the current folder. Costs a great deal on the next one.

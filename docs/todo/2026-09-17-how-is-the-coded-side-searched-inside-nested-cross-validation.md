@@ -48,7 +48,7 @@ is scored on the held-out fold. With CoactDetect and LoCo on three axes each, th
 full product: 99 and 72 configurations, cheap.
 
 **Every knob makes the product impossible.** CoactDetect's ten searched parameters, LoCo's ten and
-SPIKE-synch's thirteen (`HANDOFF-coded-detectors.md` §3 step 3) multiply out far past anything
+SPIKE-synch's thirteen (`docs/handoffs/2026-09-17-coded-detectors.md` §3 step 3) multiply out far past anything
 runnable. `tools/tune_learned_vs_coact.py` refuses a product over 5,000 configurations rather than
 guess, and says so.
 

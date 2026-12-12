@@ -30,7 +30,7 @@ here, not copied, and it is run per recording on the export folder so the two ca
   draws, come to at most :data:`FA_PER_HOUR` per hour of analysed baseline.
 
 Every arm is evaluated on the window trimmed by *J* at both ends, so no onset the shift pushed out
-of the window enters, as ``measure_slow_comodulation`` does. The floor is also given with frames in
+of the window enters, as ``measure_shared_rate_change`` does. The floor is also given with frames in
 place of runs (window positions at or above *K* per hour), which is the budget the closed forms use.
 
 **Stability** is part of the record: the floor from the first and second half of the draws, and
@@ -298,7 +298,7 @@ def main(argv=None) -> int:
             raise SystemExit(unresolved_message("--out"))
     a.out.mkdir(parents=True, exist_ok=True)
 
-    import measure_slow_comodulation as msc  # its loader: baseline only, combined built the same way
+    import measure_shared_rate_change as msc  # its loader: baseline only, combined built the same way
     from bugarach import dataset
 
     t0 = time.time()

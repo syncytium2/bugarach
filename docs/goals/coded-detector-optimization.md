@@ -1,5 +1,15 @@
 # Goal: every hand-written detector runs at a setting this bench chose
 
+> ⚠ **STALE, 2026-12-08: every score, setting and search on this page is history.** They were
+> measured on the September bench, which is stale and is not re-measured
+> ([ADR 2026-11-13-43ba](../adr/2026-11-13-43ba-the-september-bench-is-stale-and-is-not-re-measured.md)),
+> and the settings tuned on it are stale too; detection at them is refused
+> ([ADR 2026-12-01-c7e4](../adr/2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md)).
+> "This bench" in the title now means the twins and sweeps of
+> [ADR 2026-11-24-1063](../adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
+> built from the r5 export ([FOUNDATIONS](../FOUNDATIONS.md) §0), and none is built yet. Quote
+> nothing below as current. What still holds is the reasoning and the record of what was tried.
+
 > **The goal page for this work — start here.** The tree calls the same goal *the re-fit*, *the
 > retune*, *best parameters*, *calibration* and *the optimization of the program detectors*; they are
 > one goal. This page holds the goal, what is settled about it, what was tried and dropped, and what
@@ -16,7 +26,7 @@
 > knob*. Five decisions bind it (one data folder, `steps_excluded`; train on the baseline and run on
 > the full slice; the bench's fitted field as the simulation; fast stream first; every parameter
 > except the data's own). They are in [`README.md`](README.md), *The current program*. The working
-> plan, owned by WSMIP065, is [`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md). Where
+> plan, owned by WSMIP065, is [`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md). Where
 > this page and those two disagree, those two win until this page is brought up to date.
 
 ---
@@ -134,7 +144,7 @@ detector was searched; every other parameter is as it was**.
 `<darkroom>/bugarach/archive/2026-09/2026-09-16-full-search/`. It was a **measurement, not an adoption**. Its handoff, now
 [`docs/handoffs/2026-09-17-evaluate-sliding-detectors.md`](../handoffs/2026-09-17-evaluate-sliding-detectors.md)
 (`full-search` has landed; the file left the root on 2026-09-21), is **superseded** by
-[`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md), which also corrects four of its
+[`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md), which also corrects four of its
 readings. Two of them are in the table below.
 
 **Sliding LoCo and CoactDetect are built and not landed.** Branch `sliding-loco-coact`, also
@@ -168,8 +178,8 @@ is a ruling, *argued* is reasoning nobody has measured.
 | **The empty-recording false-alarm budget moved where a calibration can see it** — `MAX_FALSE_POSITIVES_PER_HOUR` and `false_positives_per_hour`, landed with the retune | built | [`bench.py`](../../src/bugarach/bench.py) |
 | **With LoCo retuned, CoactDetect's lead is 0.003 F1**, and the background-curve tests say so with a tie margin rather than asserting an order the spread does not support | measured | `tests/test_background_curve.py` |
 | **Two corrections landed immediately before the retune and moved every curve it reads**: locust holds each cell for the event's own width instead of a fixed second, and binned SCE's calls are scored over the bins they were made on | measured | [PR #594](https://github.com/syncytium2/bugarach/pull/594), [PR #593](https://github.com/syncytium2/bugarach/pull/593) |
-| **A long context wins held-out and loses on crowded recordings.** The 240 s contexts that lead the overnight search's held-out column cost LoCo 0.044 and CoactDetect 0.022 mean F1 on the crowded check — the bench plants events at least 120 s apart, and a window-shaped setting can learn that spacing. ⚠ Corrected 2026-09-17: the LoCo winner also carries an 8 s merge gap, the top of its grid, which fuses crowded events planted 6 s apart. Part of the loss may be that, not the context | measured, one run | [`docs/handoffs/2026-09-17-evaluate-sliding-detectors.md`](../handoffs/2026-09-17-evaluate-sliding-detectors.md), now on `main`; correction in [`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md) §2 |
-| **locust's minimum distance climbed to 12.8 s (128 frames), +0.119 held-out mean F1 and +0.149 crowded, and was still climbing.** ⚠ Corrected 2026-09-17: 128 frames is where the search's extension cap (`MAX_EXTENSIONS = 3`) stopped it, silently, so it is an unbracketed edge and not an optimum. A score that rises as repeat calls are suppressed points at the anchor question below | measured, one run; unbracketed | same; correction in [`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md) §2 |
+| **A long context wins held-out and loses on crowded recordings.** The 240 s contexts that lead the overnight search's held-out column cost LoCo 0.044 and CoactDetect 0.022 mean F1 on the crowded check — the bench plants events at least 120 s apart, and a window-shaped setting can learn that spacing. ⚠ Corrected 2026-09-17: the LoCo winner also carries an 8 s merge gap, the top of its grid, which fuses crowded events planted 6 s apart. Part of the loss may be that, not the context | measured, one run | [`docs/handoffs/2026-09-17-evaluate-sliding-detectors.md`](../handoffs/2026-09-17-evaluate-sliding-detectors.md), now on `main`; correction in [`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md) §2 |
+| **locust's minimum distance climbed to 12.8 s (128 frames), +0.119 held-out mean F1 and +0.149 crowded, and was still climbing.** ⚠ Corrected 2026-09-17: 128 frames is where the search's extension cap (`MAX_EXTENSIONS = 3`) stopped it, silently, so it is an unbracketed edge and not an optimum. A score that rises as repeat calls are suppressed points at the anchor question below | measured, one run; unbracketed | same; correction in [`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md) §2 |
 
 ## Tried and dropped — do not re-propose without new evidence
 
@@ -205,7 +215,7 @@ Each is a decision, not a task, and nothing below it can be settled by a session
 
 - **Land sliding LoCo and CoactDetect**, taking admissible values from the search — held-out and
   under all three budgets — and setting them in `OPERATING_POINTS` before merging. The learned-model
-  tuning (WSMIP064) already runs this sliding code. Its next comparison needs the **values**: [`HANDOFF-coded-detectors.md`](../../HANDOFF-coded-detectors.md) §4.
+  tuning (WSMIP064) already runs this sliding code. Its next comparison needs the **values**: [`HANDOFF-coded-detectors.md`](../handoffs/2026-09-17-coded-detectors.md) §4.
   Branch `sliding-loco-coact`.
 - **The browser still runs both of them binned** — `loco.js` and `coact.js`. Owed the moment the
   sliding versions land, or the two surfaces disagree about what a call is.
@@ -240,8 +250,8 @@ Each is a decision, not a task, and nothing below it can be settled by a session
 | The stored settings, and why each one is what it is | [`bench.py`](../../src/bugarach/bench.py) — `OPERATING_POINTS`, `RETUNE`, and each detector's `source` string. It is the one place that changes when a calibration does |
 | The rule that picks a setting | `bench.sweep`, `bench.pick_operating_point`, `bench.MAX_PROBE_PER_MIN`, `bench.MAX_FALSE_POSITIVES_PER_HOUR` in the same file |
 | The retune that used it | [`tools/retune_operating_points.py`](../../tools/retune_operating_points.py) — its module docstring is the statement of what *best* means here, written to be argued with |
-| The search over every declared setting | `tools/search_all_settings.py` on branch `full-search` ⚠ **not on `main`** |
-| Sliding LoCo and CoactDetect | `src/bugarach/detectors/sliding.py` and the `window_mode` branches on branch `sliding-loco-coact` ⚠ **not on `main`**; the binned versions stay as the MATLAB ports and their parity tests are untouched |
+| The search over every declared setting | [`tools/search_all_settings.py`](../../tools/search_all_settings.py), on `main` (landed from branch `full-search`; this row said it was not, until 2026-12-08) |
+| Sliding LoCo and CoactDetect | [`src/bugarach/detectors/sliding.py`](../../src/bugarach/detectors/sliding.py) and the `window_mode` branches (`coact.py`), on `main` (landed from branch `sliding-loco-coact`; this row said they were not, until 2026-12-08); the binned versions stay as the MATLAB ports and their parity tests are untouched |
 | Where the argument for the whole thread is written down | `HANDOFF-detector-optimization.md` on branch `detector-review-doc` ⚠ **not on `main`** — what is solid, where each detector stands, what has never been optimized, and what finishing costs |
 | Run outputs | `<darkroom>/bugarach/archive/2026-09/2026-09-16-best-parameters/` and `<darkroom>/bugarach/archive/2026-09/2026-09-16-full-search/` — resolve with `bugarach.paths.darkroom()` |
 | The ordering argument this thread sits inside | [`RESET.md`](../RESET.md) §7 — mechanism, then benchmark, then calibration ⚠ its step 5 is stale, above |

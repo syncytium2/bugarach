@@ -1,8 +1,11 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-19
 kind: measurement done, interpretation open — needs a person
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data: the measurement it interprets is on the archived 84-recording folder. Redo on r5 only if asked.
 
 # SPIKE-order is measured; what it means is not settled
 

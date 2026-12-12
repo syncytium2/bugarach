@@ -32,7 +32,14 @@
     "synth_raster_plot_fast_di-ovx_two-sources-close_20261023.html",
     "synth_raster_dataset_two-sources-close_20261023",
     "synth_raster_dataset_fast_ttx_di_win20min_20261023.csv",
-    "synth_raster_plot_di-ovx_20261023_v2.png"
+    "synth_raster_plot_di-ovx_20261023_v2.png",
+    "pilot-20260917_before-after_roi_fast-slow_apv+cnqx-then-gz_di_win5min_thr3x_20261201.pdf",
+    "raster_roi_combined_senktide-ttx_di_win20min_thr4x_20261201.html",
+    "raster_roi_combined_senktide-ttx_di_win20min_20261130.html",
+    "heatmap_roi_combined_senktide-ttx_di_win20min_20261201.png",
+    "kernel_roi_fast_senktide_di_win20min_20261201.png",
+    "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261207",
+    "raster_roi_combined_senktide-ttx_di_win20min_thr5x_20261207.html"
   ],
   "invalid": [
     {
@@ -274,6 +281,14 @@
     {
       "name": "raster_plot_roi_fast_ttx_di_win20min_20261023.png",
       "why": "only a synthetic name has a form field"
+    },
+    {
+      "name": "raster_roi_combined_senktide-ttx_di_win20min_20261201.html",
+      "why": "dated on the thr cutover with no thr: a missing threshold no longer means 4x"
+    },
+    {
+      "name": "pilots-20260811-20260917_before-after_roi_fast-slow-combined_win20min_20261201.pdf",
+      "why": "a several-pilot name dated on the cutover still needs its thr"
     }
   ],
   "build": [
@@ -498,6 +513,60 @@
         "date": "20261023"
       },
       "expect": "synth_raster_dataset_fast_ttx_di_win20min_20261023"
+    },
+    {
+      "args": {
+        "type": "before-after",
+        "source": "pilot-20260917",
+        "signal": "roi",
+        "stream": "fast-slow",
+        "treatment": "APV+CNQX-then-GZ",
+        "groups": "di",
+        "win": "win5min",
+        "thr": "3x",
+        "date": "20261201",
+        "ext": "pdf"
+      },
+      "expect": "pilot-20260917_before-after_roi_fast-slow_apv+cnqx-then-gz_di_win5min_thr3x_20261201.pdf"
+    },
+    {
+      "args": {
+        "type": "raster",
+        "signal": "roi",
+        "stream": "combined",
+        "treatment": "senktide-ttx",
+        "groups": "di",
+        "win": "win20min",
+        "date": "20261130",
+        "ext": "html"
+      },
+      "expect": "raster_roi_combined_senktide-ttx_di_win20min_20261130.html"
+    },
+    {
+      "args": {
+        "type": "heatmap",
+        "signal": "roi",
+        "stream": "combined",
+        "treatment": "senktide-ttx",
+        "groups": "di",
+        "win": "win20min",
+        "date": "20261201",
+        "ext": "png"
+      },
+      "expect": "heatmap_roi_combined_senktide-ttx_di_win20min_20261201.png"
+    },
+    {
+      "args": {
+        "type": "export",
+        "signal": "roi",
+        "treatment": "APV+CNQX-then-GZ-then-high K+",
+        "groups": "di+male",
+        "thr": "5x",
+        "moco": "rigid",
+        "review": "blanked",
+        "date": "20261207"
+      },
+      "expect": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261207"
     }
   ],
   "build_refused": [
@@ -644,7 +713,7 @@
         "signal": "roi",
         "treatment": "apv+cnqx+gz",
         "groups": "male",
-        "thr": "5x",
+        "thr": "2x",
         "moco": "rigid",
         "review": "blanked",
         "date": "20261012"
@@ -766,6 +835,33 @@
         "date": "20261023"
       },
       "why": "form is synthetic-only"
+    },
+    {
+      "args": {
+        "type": "raster",
+        "signal": "roi",
+        "stream": "combined",
+        "treatment": "senktide-ttx",
+        "groups": "di",
+        "win": "win20min",
+        "date": "20261201",
+        "ext": "html"
+      },
+      "why": "no thr on or after the cutover: build has no 4x default"
+    },
+    {
+      "args": {
+        "type": "raster",
+        "signal": "roi",
+        "stream": "combined",
+        "treatment": "senktide-ttx",
+        "groups": "di",
+        "win": "win20min",
+        "thr": "2x",
+        "date": "20261207",
+        "ext": "html"
+      },
+      "why": "2x is not registered: Tony ruled the benches run 3x, 4x and 5x"
     }
   ],
   "export_files": {
@@ -830,6 +926,46 @@
       [
         "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
         "metrics_custard_win5min-strict.csv"
+      ],
+      [
+        "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "figure.json"
+      ],
+      [
+        "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "rois.csv"
+      ],
+      [
+        "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "treatments.csv"
+      ],
+      [
+        "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "traces.csv"
+      ],
+      [
+        "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "aps.csv"
+      ],
+      [
+        "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "events.csv"
+      ],
+      [
+        "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "runs.csv"
+      ],
+      [
+        "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "imaging.csv"
+      ],
+      [
+        "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "thresholds.csv"
+      ],
+      [
+        "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "roi_map.csv"
       ]
     ],
     "invalid": [
@@ -887,6 +1023,21 @@
         "folder": "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
         "file": "metrics_fast_win20min_20261012.csv",
         "why": "the date is the folder's"
+      },
+      {
+        "folder": "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "file": "events_fast.csv",
+        "why": "fritz's events.csv is a fixed name; it holds every detector run, so it takes no stream"
+      },
+      {
+        "folder": "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "file": "imaging_stretches.csv",
+        "why": "bugarach's imaging.csv is a fixed name, not a table"
+      },
+      {
+        "folder": "pilot-20260917_export_roi_apv+cnqx-then-gz-then-hik_di_thr4x_rigid_blanked_20261012",
+        "file": "figure.csv",
+        "why": "the fritz contract's figure file is figure.json"
       }
     ]
   }

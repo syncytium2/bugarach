@@ -1,9 +1,12 @@
 ---
-status: open
+status: superseded
 opened: 2026-09-25
 area: bench tests; ADR-0009 follow-up
 waits_on: Tony (the decoy finding); nobody (the re-measurement)
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench (ADR 43ba, c7e4): the pinned measurements and the bench they would be re-measured on are both history. Redo on r5 only if asked.
 
 # Pinned bench measurements that predate ADR-0009 still run on the old bench
 

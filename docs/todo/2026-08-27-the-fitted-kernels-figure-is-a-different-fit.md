@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-27
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench (ADR 43ba, c7e4): the learned-detector page's fits are development material. Redo on r5 only if asked.
 
 # `architecture_fitted.json` was fitted at twice the background of every number it sits beside
 

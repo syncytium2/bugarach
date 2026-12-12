@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-17
 ---
 
+> **Still applies on r5 (2026-12-08):** the fold-dealing defect is in harness code that any future cross-validated search could reuse, whatever bench it runs on.
+
 # Two bake-off folds train the same model
 
 > **Found** by the fourth blind murderboard of the rigid-shift report (role 1, Prove It), 2026-09-17,

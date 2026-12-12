@@ -3,6 +3,8 @@ status: waiting-on-tony
 filed: 2026-10-14
 ---
 
+> **Still applies on r5 (2026-12-08):** the 66-recording export it reviews is archived; whether a defect review carries over to the split senktide/TTX re-export (`2026-12-01-split-the-senktide-ttx-study`) is Tony's call.
+
 # A defect review of the 66-recording export, with Tony's marks recorded as he makes them, is interface2's to build
 
 waiting: Tony answers the five questions below; interface2 has the request (TASK_senktide_ttx_defect_review.md, 6c4b5558).

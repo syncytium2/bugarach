@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-12
 ---
 
+> **Still applies on r5 (2026-12-08):** Tony's ruling that an empty baseline is a group feature is about method; it holds for any surrogate built on r5.
+
 # An empty baseline is a group feature, and ~39% of every surrogate is bit-identical to the data
 
 > **Tony's ruling, 2026-09-12**, on reading that the surrogate screen's per-ROI machinery drops

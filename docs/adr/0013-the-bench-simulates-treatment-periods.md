@@ -186,3 +186,16 @@ not a property of coordination.
   realistic bench).
 - ADR-0012 (declined 2026-11-11): the bench's inputs extracted by the detector. It was
   independent of this ADR.
+
+## Amendments
+
+- **2026-12-08, pointer note; no decision changes.** The status above lists open points 1, 2, 3,
+  5 and 7. Point 5 (high K⁺) was answered on 2026-11-16 by
+  [ADR 2026-11-16-e860](2026-11-16-e860-treat1-is-apv-plus-cnqx-treat2-is-gz-and-high-k-is-a-positiv.md),
+  as its own inline note says, and point 4 was answered at acceptance. **Four remain, all
+  Tony's:** 1 (is the surge coordination?, which e860 says still applies to APV+CNQX and GZ),
+  2 (removing coordination from the measured treatment rates), 3 (where the surge ends) and 7
+  (the recovery bench for the analysis). The ranges of point 6 and the FOUNDATIONS §9 sentence
+  are still open as the status says. The treatments this record was written for are senktide
+  and TTX; on the current cohort they are APV+CNQX and GZ (e860), and the senktide/TTX
+  recordings wait for their retracked export.

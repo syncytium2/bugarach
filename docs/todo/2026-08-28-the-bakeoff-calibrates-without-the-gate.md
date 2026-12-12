@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-28
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench: its own header says not to act on the fix (Tony, 2026-08-28, the bake-offs are stale), and ADR 43ba and c7e4 retired the bench. Redo on r5 only if asked.
 
 # The bake-off picks each fold's knob by raw argmax, and rate's pick is over its own ceiling on every fold
 

@@ -17,7 +17,7 @@ than ``count_sliding`` on rigid shifts of the same recording.
 * **The benches** (fast, slow, combined; both backgrounds): planted events scored by the bench's
   own scorer and pooled by ``bench.pool_scores``, the no-coordination recording, and the
   elevated-rate recording.
-* **Swells** — the synthetic worlds of ``tools/measure_slow_comodulation.py``, which hold no
+* **Swells** — the synthetic worlds of ``tools/measure_shared_rate_change.py``, which hold no
   planted event: a flat background, and every ROI's rate multiplied by one shared multiplier
   wandering on a 20 s, 1-minute or 5-minute timescale. Every call there is a call on shared rate
   change. The hypothesis: at the same rigid-shift false-alarm rate, ``stack`` makes fewer.
@@ -172,7 +172,7 @@ def bench_task(args):
 
 def swell_task(args):
     world, i = args
-    import measure_slow_comodulation as msc
+    import measure_shared_rate_change as msc
 
     from bugarach import bench, event_floor as ef
     from bugarach.detectors import sliding as sl

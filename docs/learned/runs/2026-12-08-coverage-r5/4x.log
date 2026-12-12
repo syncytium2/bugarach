@@ -1,0 +1,38 @@
+dataset: export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261207_v2 [apv-cnqx-then-gz_4x_20261207_v2, default] — export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261207_v2: export folder — 14 recording CSVs
+wrote docs\learned\runs\2026-12-08-coverage-r5\4x\swarm_roi_fast_baseline_di-male_win20min_thr4x_20261208.png
+wrote docs\learned\runs\2026-12-08-coverage-r5\4x\swarm_roi_slow_baseline_di-male_win20min_thr4x_20261208.png
+wrote docs\learned\runs\2026-12-08-coverage-r5\4x\swarm_roi_combined_baseline_di-male_win20min_thr4x_20261208.png
+wrote docs\learned\runs\2026-12-08-coverage-r5\4x\coverage.csv (42 rows, 0 skipped), coverage.json
+fast      rois                       18 to 77 (linear); pooled for 0
+fast      background_per_min         0.1496 to 4.41 (log); pooled for 0
+fast      bg_rate_shape              0.3934 to 8.899 (log); pooled for 0; shipped bench outside: 0.291
+fast      bg_burst_shape_300s        0.5423 to 79.68 (log); pooled for 0
+fast      bg_burst_shape_60s         0.214 to 4.204 (log); pooled for 0
+fast      events_per_hour            0 to 99.09 (linear); pooled for 0
+fast      median_gap_sec             19.8 to 588.4 (log); pooled for 1
+fast      participation_clustering   0.09091 to 0.3462 (linear); pooled for 0
+fast      participation_peaks        0.1724 to 0.5769 (linear); pooled for 1; shipped bench outside: 0.1
+fast      jitter_sec                 0.08642 to 0.1971 (linear); pooled for 1
+fast      width_median_sec           0.7 to 1.5 (linear); pooled for 0
+slow      rois                       18 to 77 (linear); pooled for 0
+slow      background_per_min         0.2526 to 1.556 (linear); pooled for 0; shipped bench outside: 0.144
+slow      bg_rate_shape              0.8507 to 152.8 (log); pooled for 0; flat for 1; shipped bench outside: 0.469
+slow      bg_burst_shape_300s        0.5965 to 23.81 (log); pooled for 0
+slow      bg_burst_shape_60s         0.6878 to 32.53 (log); pooled for 0; flat for 5
+slow      events_per_hour            6 to 189.2 (log); pooled for 0
+slow      median_gap_sec             13.6 to 118.3 (linear); pooled for 0
+slow      participation_clustering   0.1364 to 0.7213 (linear); pooled for 0
+slow      participation_peaks        0.2069 to 0.8689 (linear); pooled for 0
+slow      jitter_sec                 0.1063 to 0.4302 (linear); pooled for 0
+slow      width_median_sec           1.7 to 2.4 (linear); pooled for 0
+combined  rois                       18 to 77 (linear); pooled for 0
+combined  background_per_min         0.3976 to 6.211 (log); pooled for 0
+combined  bg_rate_shape              0.7898 to 34.29 (log); pooled for 0; shipped bench outside: 0.3579
+combined  bg_burst_shape_300s        0.5141 to 12.77 (log); pooled for 0
+combined  bg_burst_shape_60s         0.4472 to 7.807 (log); pooled for 0
+combined  events_per_hour            15 to 216.2 (log); pooled for 0
+combined  median_gap_sec             12.7 to 86.15 (linear); pooled for 0
+combined  participation_clustering   0.1186 to 0.6111 (linear); pooled for 0
+combined  participation_peaks        0.2069 to 0.9016 (linear); pooled for 0; shipped bench outside: 0.13
+combined  jitter_sec                 0.1173 to 0.3734 (linear); pooled for 0
+combined  width_median_sec           1 to 2.2 (linear); pooled for 0

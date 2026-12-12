@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-12
 ---
 
+> **Still applies on r5 (2026-12-08):** the defect is in the voiding rule (one seed read where twenty exist), not in the archived folder it was found on.
+
 # 126 fast candidates were voided on one seed of twenty
 
 **The voiding rule read a single seed of the negative control while twenty seeds sat in the same run

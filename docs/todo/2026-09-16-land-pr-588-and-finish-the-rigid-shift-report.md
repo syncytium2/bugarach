@@ -1,7 +1,10 @@
 ---
-status: open
+status: done
 filed: 2026-09-16
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (done):** PR #588 and PR #603 both merged, and the report was delivered (unconverged) on 2026-09-17; its four open decisions rest on September runs (ADR c7e4) and are redone on r5 only if asked.
 
 # Land PR #588, and finish what the rigid-shift report still owes
 

@@ -28,6 +28,22 @@ Everything is CSV, UTF-8, newline-only endings, one header row. Times are
 this project's MATLAB exporter, another lab's Python, a spreadsheet exported by
 hand.
 
+> **Revision 14** (2026-12-10). **A folder can carry the producer's check that each ROI label
+> is bound to its own events, and `bugarach check` holds the folder to it.**
+>
+> No folder that conformed stops conforming: the record is optional, and a folder without it is
+> read as before. A folder with it fails on any recording the record does not PASS. A second,
+> separate verdict compares a new folder with the one it replaces (`bugarach check <folder>
+> --against <earlier>`): a label that now holds another label's events needs a `roi_map.csv`
+> row (revision 12). Both came after a recording shipped with its labels on the wrong cells,
+> a fault that passed every shape check here
+> ([ADR 2026-12-10-aa08](adr/2026-12-10-aa08-a-new-export-is-checked-for-roi-identity-and-against-the-one.md)).
+> See `roi_identity.tsv` below. It is tab-separated, the one file here that is not CSV, and
+> its name is the one registered in the lab's naming scheme.
+
+<!-- Keep this comment: it stops Python-Markdown merging this blockquote into revision 13's
+     (see the comment below revision 8). -->
+
 > **Revision 13** (2026-12-06). **Blanked time is a gap, and the folder declares it in
 > `imaging.csv`.**
 >
@@ -375,6 +391,7 @@ my_export/
   imaging.csv         one row per imaged stretch, only for recordings with gaps
   thresholds.csv      one row per ROI and stream: its detection threshold (revision 12)
   roi_map.csv         one row per renumbered ROI (revision 12)
+  roi_identity.tsv    one row per recording: are its labels bound to its events? (revision 14)
 ```
 
 **Every `.csv` is a recording except six reserved names**: `slices.csv`,
@@ -872,7 +889,28 @@ others, so many cells can be the same under different numbers. Matching ROI *n* 
 across a re-segmentation is the error this rule prevents. `roi_previous` is never empty. Within one folder, an ROI id means the same cell
 in every stream, and an id that appears in two threshold siblings is the same cell in both.
 An id in only one sibling was screened out of the other. bugarach reserves the name and does not
-read the table yet.
+read the table yet, except in `bugarach check --against` (revision 14), which applies the rows
+whose `previous_export` is the folder it compares with.
+
+### `roi_identity.tsv` — optional (revision 14)
+
+The producer's own check that every ROI label in a recording file is bound to that cell's
+events: one row per recording, **tab-separated**. A `.tsv` is never a recording, so the name
+needs no reservation.
+
+| column | type | meaning |
+|---|---|---|
+| `slice_id` | text | which recording |
+| `verdict` | text | `PASS`, or the producer's word for why not |
+| `n_shipped` | integer | ROIs in the recording file. Optional; when present it must match |
+| `missing`, `extra`, `unbound` | text | what failed, when the verdict is not `PASS`. Optional |
+| `consumer` | text | whose folder the row describes. Optional; rows naming another consumer are skipped |
+
+Other columns (`cohort`, `file`, `n_expected`) are the producer's and are carried, not read.
+**When the file is present, `bugarach check` fails** a recording with no row, a verdict other
+than `PASS`, or an `n_shipped` that is not its ROI count, and fails the folder on a row for a
+recording it does not hold. How the producer decides the verdict is the producer's; bugarach
+checks that the record and the folder agree.
 
 ### `metric_dictionary.csv` — optional
 

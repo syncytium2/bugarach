@@ -1,0 +1,189 @@
+{
+ "dataset": {
+  "role": "apv-cnqx-then-gz_4x_20261209_v2",
+  "name": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261209_v2",
+  "recordings": 14,
+  "use": "input"
+ },
+ "groups": [
+  "DI",
+  "MALE"
+ ],
+ "rules": {
+  "grid": "each recording's frame interval",
+  "window_sec": 2.0,
+  "coactivity": "event_floor.coactive_counts: ROIs with an onset in a 2 s window",
+  "floor": "event_floor.window_floor, the baseline window's own, counted in the same 2 s window, 1000 draws",
+  "event": "a maximal run of count >= floor, at its peak",
+  "merge": "events less than 2 s apart merged, keeping the higher",
+  "windows": "baseline windows only (FOUNDATIONS section 9)",
+  "caveat": "gaps within one recording are not independent; the tests treat them as if they were, so their p values are optimistic"
+ },
+ "summary": {
+  "fast": {
+   "all": {
+    "n_gaps": 150,
+    "n_events": 171,
+    "hours": 4.646472222222222,
+    "events_per_hour": 36.80211390959689,
+    "p5": 4.845000000000047,
+    "p25": 15.624999999999972,
+    "p50": 31.699999999999932,
+    "p75": 81.625,
+    "p95": 235.79999999999978,
+    "share_under_10_sec": 0.14666666666666667,
+    "share_under_120_sec": 0.8266666666666667
+   },
+   "groups": {
+    "DI": {
+     "n_gaps": 109,
+     "n_events": 120,
+     "hours": 2.3170277777777777,
+     "events_per_hour": 51.790488293191714,
+     "p5": 4.080000000000002,
+     "p25": 15.299999999999955,
+     "p50": 25.600000000000023,
+     "p75": 56.59999999999991,
+     "p95": 195.97999999999976,
+     "share_under_10_sec": 0.1743119266055046,
+     "share_under_120_sec": 0.8715596330275229,
+     "recordings": 7,
+     "vs_rest": {
+      "mann_whitney_p": 0.0016323418621281862,
+      "ks_p": 0.007889272063226288,
+      "median_rest_sec": 53.0
+     }
+    },
+    "MALE": {
+     "n_gaps": 41,
+     "n_events": 51,
+     "hours": 2.3294444444444444,
+     "events_per_hour": 21.89363224421655,
+     "p5": 6.7000000000000455,
+     "p25": 28.699999999999932,
+     "p50": 53.0,
+     "p75": 124.29999999999995,
+     "p95": 280.7000000000001,
+     "share_under_10_sec": 0.07317073170731707,
+     "share_under_120_sec": 0.7073170731707317,
+     "recordings": 7,
+     "vs_rest": {
+      "mann_whitney_p": 0.0016323418621281862,
+      "ks_p": 0.007889272063226288,
+      "median_rest_sec": 25.600000000000023
+     }
+    }
+   }
+  },
+  "slow": {
+   "all": {
+    "n_gaps": 306,
+    "n_events": 327,
+    "hours": 4.646472222222222,
+    "events_per_hour": 70.37597221308879,
+    "p5": 6.724999999999966,
+    "p25": 12.825000000000045,
+    "p50": 20.950000000000045,
+    "p75": 39.849999999999994,
+    "p95": 120.69999999999999,
+    "share_under_10_sec": 0.16013071895424835,
+    "share_under_120_sec": 0.9477124183006536
+   },
+   "groups": {
+    "DI": {
+     "n_gaps": 199,
+     "n_events": 209,
+     "hours": 2.3170277777777777,
+     "events_per_hour": 90.20176711064222,
+     "p5": 6.59000000000002,
+     "p25": 11.449999999999989,
+     "p50": 17.5,
+     "p75": 32.400000000000006,
+     "p95": 93.55999999999995,
+     "share_under_10_sec": 0.20100502512562815,
+     "share_under_120_sec": 0.9597989949748744,
+     "recordings": 7,
+     "vs_rest": {
+      "mann_whitney_p": 7.521464775301163e-07,
+      "ks_p": 9.721528740117302e-08,
+      "median_rest_sec": 28.600000000000023
+     }
+    },
+    "MALE": {
+     "n_gaps": 107,
+     "n_events": 118,
+     "hours": 2.3294444444444444,
+     "events_per_hour": 50.65585499642261,
+     "p5": 7.329999999999967,
+     "p25": 18.849999999999994,
+     "p50": 28.600000000000023,
+     "p75": 58.499999999999886,
+     "p95": 148.26999999999973,
+     "share_under_10_sec": 0.08411214953271028,
+     "share_under_120_sec": 0.9252336448598131,
+     "recordings": 7,
+     "vs_rest": {
+      "mann_whitney_p": 7.521464775301163e-07,
+      "ks_p": 9.721528740117302e-08,
+      "median_rest_sec": 17.5
+     }
+    }
+   }
+  },
+  "combined": {
+   "all": {
+    "n_gaps": 332,
+    "n_events": 354,
+    "hours": 4.646472222222222,
+    "events_per_hour": 76.18683230407777,
+    "p5": 5.2549999999999955,
+    "p25": 11.900000000000034,
+    "p50": 19.849999999999937,
+    "p75": 41.47500000000004,
+    "p95": 141.43499999999992,
+    "share_under_10_sec": 0.20180722891566266,
+    "share_under_120_sec": 0.9307228915662651
+   },
+   "groups": {
+    "DI": {
+     "n_gaps": 223,
+     "n_events": 234,
+     "hours": 2.3170277777777777,
+     "events_per_hour": 100.99145217172384,
+     "p5": 4.30999999999996,
+     "p25": 9.800000000000022,
+     "p50": 16.799999999999955,
+     "p75": 34.349999999999994,
+     "p95": 138.60000000000002,
+     "share_under_10_sec": 0.2556053811659193,
+     "share_under_120_sec": 0.9327354260089686,
+     "recordings": 7,
+     "vs_rest": {
+      "mann_whitney_p": 6.944642885166241e-06,
+      "ks_p": 4.814078615668775e-06,
+      "median_rest_sec": 26.59999999999991
+     }
+    },
+    "MALE": {
+     "n_gaps": 109,
+     "n_events": 120,
+     "hours": 2.3294444444444444,
+     "events_per_hour": 51.5144288099213,
+     "p5": 6.800000000000046,
+     "p25": 16.80000000000001,
+     "p50": 26.59999999999991,
+     "p75": 58.5,
+     "p95": 139.0599999999999,
+     "share_under_10_sec": 0.09174311926605505,
+     "share_under_120_sec": 0.926605504587156,
+     "recordings": 7,
+     "vs_rest": {
+      "mann_whitney_p": 6.944642885166241e-06,
+      "ks_p": 4.814078615668775e-06,
+      "median_rest_sec": 16.799999999999955
+     }
+    }
+   }
+  }
+ }
+}

@@ -338,7 +338,22 @@ def naming_facts(folder: Path, given: dict) -> dict:
                 f"cannot name the pages: {folder.name} does not say its {key}, and {where}.\n"
                 f"Pass --{key} (see --help), or declare `{key}` in the folder's table.")
         facts[key] = None if val == "none" else val
+    facts["thr"] = given.get("thr") or thr_of(folder.name)
     return facts
+
+
+def thr_of(folder_name: str) -> str | None:
+    """The detection threshold an export's own name states (``..._thr4x_...``), or None.
+
+    An export name has always carried its threshold, and from 2026-12-01 a page name must too
+    (armory ``codes.json`` ``thr_rule``): a missing threshold is refused rather than read as
+    4x. So the page takes it from the folder, the same way it takes nothing else on trust.
+    With no ``thr`` in the folder's name and no ``--thr``, the builder refuses the page name.
+    """
+    import re
+
+    m = re.search(r"(?:^|_)(thr\d+x)(?:_|$)", folder_name)
+    return m.group(1) if m else None
 
 
 def page_filename(facts: dict, group: str, treatment: str, stream: str, members,
@@ -364,7 +379,7 @@ def page_filename(facts: dict, group: str, treatment: str, stream: str, members,
     return artifact_name.build(
         artifact_name.load_codes(), type="raster", ext=ext, date=date,
         source=facts["source"], signal=facts["signal"], stream=stream,
-        treatment=treatment, groups="-".join(groups), win=facts["win"])
+        treatment=treatment, groups="-".join(groups), win=facts["win"], thr=facts.get("thr"))
 
 
 def measure(folder: Path, treatments: tuple[str, ...], *, unscanned: bool = False,
@@ -1123,6 +1138,9 @@ def main(argv=None) -> int:
     ap.add_argument("--source", default=None,
                     help="pilot-YYYYMMDD for a pilot cohort, or none for the main series "
                          "(default: the folder's `source` in current_export.toml)")
+    ap.add_argument("--thr", default=None,
+                    help="the detection threshold for the page names, e.g. thr4x (default: the "
+                         "one the export folder's own name states)")
     ap.add_argument("--name-treatment", default=None, metavar="TREATMENT",
                     help="the treatment as the page NAMES say it, in the filename scheme's own "
                          "terms, e.g. apv+cnqx-then-gz for a cohort given a sequence (default: "
@@ -1152,7 +1170,7 @@ def main(argv=None) -> int:
     folder = resolve_folder(a.folder, unscanned=no_manifest,
                             steps_excluded=a.steps_excluded)
     removed = read_removed(folder) if a.steps_excluded else None
-    facts = naming_facts(folder, {k: getattr(a, k) for k in NAME_FACTS})
+    facts = naming_facts(folder, {k: getattr(a, k) for k in (*NAME_FACTS, "thr")})
     if a.out:
         dest = Path(a.out).expanduser()
     else:

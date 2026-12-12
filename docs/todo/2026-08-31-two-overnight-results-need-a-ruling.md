@@ -1,7 +1,10 @@
 ---
-status: parked
+status: superseded
 filed: 2026-08-31
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench: both bake-off runs predate the data revisions Tony held them for, and ADR 43ba and c7e4 make them history. Redo on r5 only if asked.
 
 # Promote the 24-seed bake-off, or leave it beside the 8-seed run?
 

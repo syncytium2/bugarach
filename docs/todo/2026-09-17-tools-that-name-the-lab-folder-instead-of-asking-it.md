@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-17
 ---
 
+> **Still applies on r5 (2026-12-08):** a tooling defect (recognising a folder by its role name), independent of which folder is the default.
+
 # Tools that recognise the lab folder by its role NAME, and go quiet when the name changes
 
 > Found the day the role name changed. Two of the three instances crashed; the third
@@ -22,7 +24,7 @@ declared treatment regions"*:
 - **The third was a guard**: the rule refusing any window that is not the producer's
   declared baseline. Under the new name it simply stopped applying. Nothing failed, and a
   baseline-only analysis would have quietly included treatment windows.
-- `tools/measure_slow_comodulation.py` had the same shape and was fixed the same day: it
+- `tools/measure_shared_rate_change.py` had the same shape and was fixed the same day: it
   now asks whether the folder declares regions, and applies the baseline guard whenever it
   does. Verified equal to the old name rule on all three roles before the change landed.
 

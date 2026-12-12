@@ -3,6 +3,8 @@ status: open
 filed: 2026-08-24
 ---
 
+> **Still applies on r5 (2026-12-08):** the answers are about SPIKE-synch as a method and hold on any data.
+
 # Kreuz answered three of our SPIKE-synch questions in April, and we have not used any of it
 
 Thomas Kreuz — the author of the synchronization measure `sync_detect` is built

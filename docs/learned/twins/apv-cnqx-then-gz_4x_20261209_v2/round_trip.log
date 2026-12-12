@@ -1,0 +1,8 @@
+dataset: export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261209_v2; 6 records, 252 twin-seeds
+combined_clustering    outside 10 %: participation_peaks 1.45, events_per_hour 0.67, median_gap_sec 1.46, bg_burst_shape_300s 2.23
+combined_peaks         outside 10 %: participation_clustering 0.71, events_per_hour 0.88, bg_rate_shape 1.57, bg_burst_shape_300s 2.52
+fast_clustering        outside 10 %: participation_peaks 1.40, events_per_hour 0.67, median_gap_sec 1.39, bg_burst_shape_300s 1.39, bg_burst_shape_60s 0.89
+fast_peaks             outside 10 %: participation_peaks 1.20, events_per_hour 0.75, bg_rate_shape 1.19, bg_burst_shape_300s 1.48
+slow_clustering        outside 10 %: participation_peaks 1.12, events_per_hour 0.77, median_gap_sec 1.15, background_per_min 1.27, bg_rate_shape 1.95, bg_burst_shape_300s 2.38
+slow_peaks             outside 10 %: background_per_min 1.21, bg_rate_shape 2.23, bg_burst_shape_300s 2.26
+-> docs\learned\twins\apv-cnqx-then-gz_4x_20261209_v2\round_trip

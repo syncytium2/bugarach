@@ -1,9 +1,12 @@
 ---
-status: open
+status: superseded
 opened: 2026-09-23
 area: data contract
 waiting: the producer's re-export (syncytium2/interface2#2)
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data: the senktide/TTX folder it asked to re-export is archived and the default is r5; the study is being split (2026-12-01 todo). interface2#2 is still open there and is the producer's to close. Redo on r5 only if asked.
 
 # `20260707_346` leaves the default folder by re-export, not by a filter here
 

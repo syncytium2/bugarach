@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-09-21
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench (ADR 43ba, c7e4): the bake-off F1 it questions is development material. Redo on r5 only if asked.
 
 # SPIKE-synch's bake-off F1 was measured at a bound, not at an operating point
 

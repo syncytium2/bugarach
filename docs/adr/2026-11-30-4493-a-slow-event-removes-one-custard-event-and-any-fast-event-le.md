@@ -44,3 +44,13 @@ sat beside the one removed. Whether that pair is one calcium event was Tony's to
   twin is the fast twin plus the slow twin, and a fast onset planted beside a slow one is scored as
   its own event, not merged into it.
 - **Export contract revision 12** states the rule as the producer's, citing the interface2 code.
+
+## Amendments
+
+- **2026-12-08, pointer note; no decision changes.** The consequence *"Combined twins plant both
+  events of a pair … a combined twin is the fast twin plus the slow twin"* was declined by
+  [ADR 2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
+  decision 9 (Tony, 2026-12-08): combined is treated as a third stream, measured from the
+  exported combined stream and simulated from those measurements, and nothing in the generator,
+  the search or the scoring reads which stream an onset came from. Decisions 1 to 3 here stand:
+  a fast event beside a slow one is still two events, and 1063 cites this record for it.

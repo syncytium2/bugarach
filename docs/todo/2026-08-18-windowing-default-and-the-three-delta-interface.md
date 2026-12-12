@@ -3,6 +3,8 @@ status: open
 filed: 2026-08-18
 ---
 
+> **Still applies on r5 (2026-12-08):** the three-delta interface and the baseline designation are still not built, and they concern any export, r5 included.
+
 # The windowing default, decided — and the interface that replaces the guessing
 
 **Read this before editing `docs/export_folder_spec.md`.** Two sessions were working on

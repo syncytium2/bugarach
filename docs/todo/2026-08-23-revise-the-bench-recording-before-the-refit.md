@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-23
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Overtaken: the bench was revised several times after this and then ruled stale (ADR 43ba, c7e4); the replacement is the twin design of ADR 2026-11-24-1063. Redo on r5 only if asked.
 
 # Revise the bench, and the thing most worth revising is not the background
 

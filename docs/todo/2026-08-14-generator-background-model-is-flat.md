@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-14
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Overtaken: the bench background was fitted rather than flat from 2026-09-06 (`docs/handoffs/2026-08-28-the-bench-background-is-no-longer-flat.md`), and that bench is now stale (ADR 43ba, c7e4). Redo on r5 only if asked.
 
 # The generator's background is flat; real fields are not
 

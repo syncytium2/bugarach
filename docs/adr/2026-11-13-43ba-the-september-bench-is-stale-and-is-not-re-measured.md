@@ -76,3 +76,18 @@ above.
   by the retracked export, are the producer's and Tony's to state when it arrives.
 - **Until the retracked export arrives**, this session's reading is that no new analysis
   starts on the old folders. Tony's words set no date, and he has not ruled on the interim.
+
+## Amendments
+
+- **2026-12-08, pointer note; no decision changes.** The open question under *Consequences*
+  (whether stages 1 and 2 of the route are rewritten around bench sets or the re-measure tools
+  are kept to measure a new bench, and what becomes of `MEASURED_ROLE`) is answered in substance
+  by [ADR 2026-11-24-1063](2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md),
+  accepted 2026-12-08: a bench becomes a twin for every recording and a sweep along every
+  feature, built from the per-recording stage 1 records, with a coverage report at stage 1. The
+  route page now marks the transcription into the three modules retired. **`MEASURED_ROLE` is not
+  answered:** it still says `default` in `bench.py`, `bench_slow.py` and `bench_combined.py`, so
+  the re-measure tools read whatever the default is (r5 since 2026-12-07), and nobody has ruled
+  how the constant is retired. On "the old data": the retracked senktide/TTX export has not
+  arrived, and the default is r5 of the APV+CNQX-then-GZ cohort
+  ([FOUNDATIONS](../FOUNDATIONS.md) §0).
