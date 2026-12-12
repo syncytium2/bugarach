@@ -72,8 +72,8 @@ rate adds a term to the second cumulant (Eq. 19) and a cross term with the event
 third (Eq. 20). Their simulations show the stationary method reporting correlation where there is
 only shared rate change: "false positive inference".
 
-Two cautions. Their model is of spike trains, and its assumptions (counts that are Poisson given
-the rate, one rate scaling every unit) are argued here only as far as the tests below go, not
+Two cautions. Their model is of spike trains, and its assumptions (single trains Poisson, the
+population count compound Poisson given one shared carrier rate) are argued here only as far as the tests below go, not
 inherited for calcium events. And their analysis has no shifted copies. The copies keep the part
 of the shared rate that is still aligned across ROIs after each is moved by up to the span, so
 they remove a change only when it is much slower than the span, not merely slower.
@@ -118,7 +118,9 @@ planted, and how much it reports there. With nothing planted (test 1), the share
 report coordination leaves the flat condition's 95 % interval in 34 of 42 recording-streams under
 the 5 min profile (33 up, 1 down), and rises in all 42 under the 1 min profile; the median is
 1.5-fold at 5 min and 2.4-fold at 1 min. Coordinated events per min reported under the null rise
-with it (31 of 42 at 5 min, all upward; 42 of 42 at 1 min). The 5 min profile
+with it (31 of 42 at 5 min, all upward; 42 of 42 at 1 min). The 5 min result is the clean one:
+the 1 min profile is built from all the recording's events, so it carries some of the recording's
+own coordination back into the null. The 5 min profile
 is slower than the span of the shifts in every recording here, so by the explainer's claim it
 should have been removed. This is the false positive the paper predicts, and the note of
 2026-09-22 describes.
@@ -168,7 +170,7 @@ events at all. The 1 min profile moves events per min by a median −3.6 % (8 of
 2 SD in any of the 42.
 
 **4. The shift in events per min grows with the amount of shared rate change; for the share that
-is not settled.** Across the 42, the 5 min shift correlates with the 5 min profile's CV (Spearman
+does not replicate.** Across the 42, the 5 min shift correlates with the 5 min profile's CV (Spearman
 −0.52 for events per min, +0.48 for share), but the 42 are not independent, so the unit is the
 recording. Averaging each recording's three streams (n = 14 recordings from 8 mice):
 
@@ -177,9 +179,10 @@ recording. Averaging each recording's three streams (n = 14 recordings from 8 mi
 | coordinated events per min | ρ = −0.75, p = 0.002 | ρ = −0.57, p = 0.03 |
 | share of ROIs | ρ = +0.40, p = 0.15 | ρ = +0.46, p = 0.10 |
 
-Background and half-width are near zero. A reviewer who averaged the percent shifts differently
-found the share's correlation significant (p ≤ 0.025), so the share's result depends on a choice
-this record has not made.
+Background and half-width are near zero. Test 2's whole-rate condition is a second simulation of
+the same condition, with its own fit and seeds. Averaged the same way, it gives events per min
+ρ = −0.85 (percent, p < 0.001) and share ρ = +0.72 (percent, p = 0.004). Events per min agrees
+across the two runs in direction and roughly in size; the share's correlation does not replicate.
 
 **5. Re-tuning absorbs most of the bias into the settings.** When each twin is re-tuned with the
 whole-rate 5 min profile in place (test 3), the fitted settings move the opposite way from finding
@@ -245,9 +248,10 @@ background). For many recordings that is larger than anything shared rate change
      number of ROIs;
    - slower shared change in background still raises the null floor: how often, and how much, the
      method reports coordination where none was planted. It does not shift the estimates on twins
-     that carry coordination, so it matters most where a recording's value is close to its floor;
+     that carry coordination, so it is expected to matter most where a recording's value is close to
+     its floor (reasoned, not measured);
    - where coordinated events rise and fall with the rate, the method reports fewer, larger events:
-     a median of about 3 % fewer per min at 5 min, up to about 10 % in one recording-stream;
+     a median of about 3 % fewer per min at 5 min, up to about 11 % in one recording-stream;
    - this has been tested on simulations built from the default dataset's recordings, and the effect
      is published for the method's family (Staude, Grün & Rotter 2010).
 
