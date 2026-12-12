@@ -333,4 +333,4 @@ background). For many recordings that is larger than anything shared rate change
 - **Not changed by this record.** The detectors, the export, the event definition and ADR-0006.
   Nothing here compares groups or treatments: the recording-streams are read one at a time and never
   sorted by group.
-- **Unreviewed so far.** Both test tools (PR #1003) are unreviewed, and this record rests on them.
+- **Unreviewed so far.** The three test tools on branch `twin-rate-change` (draft PR #1003: the twin test, the cause and null tests, and the null-excess follow-up) are unreviewed, and this record rests on them.
