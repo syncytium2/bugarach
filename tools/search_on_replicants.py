@@ -2,7 +2,7 @@
 """Search the coded detectors' settings on Replicants, scored against what was planted in them.
 
     python tools/search_on_replicants.py --root <darkroom>/bugarach/2026-12-12-replicants \\
-        --stream fast [--detectors rate coact ...] [--jobs 24] [--smoke]
+        --stream fast --pipeline estimator [--detectors rate coact ...] [--jobs 24] [--smoke]
 
 **Why.** Tony, 2026-12-12: *"There are no current detector settings. We are starting from scratch.
 Characterize the real data. Create simulated data. Optimize and train the detectors. Run on real
@@ -23,8 +23,17 @@ selection seeds (1–5), then averaged over the planted constructions, so each w
 Replicant counts once whatever its event count. The per-construction F1 is kept, because whether
 the constructions agree on the best settings is part of what the run is for.
 
-**Admissible**: on ``estimator-null`` (nothing planted, flat) the calls per hour are within the
-stream's ``MAX_FALSE_POSITIVES_PER_HOUR``, and on ``estimator-null-rate`` (nothing planted, the
+**Two pipelines, searched separately** (``--pipeline``): ``estimator`` (Replicants fitted with
+the pairs-and-triples estimator) and ``peaks`` (Replicants built with peaks as the participation
+definition). Each is one subfolder of ``--root``; nothing pools them.
+
+**Coact and LoCo are searched in both window forms**, sliding and binned, and reported side by
+side as ``coact[sliding]`` and ``coact[binned]`` (bench.py's ``NOT_SEARCHED`` calls the form "a
+decision, not a score"; Tony asked for it searched on 2026-12-12). The CSV takes the better held-out
+objective; the form stays Review B's call.
+
+**Admissible**: on ``<pipeline>-null`` (nothing planted, flat) the calls per hour are within the
+stream's ``MAX_FALSE_POSITIVES_PER_HOUR``, and on ``<pipeline>-null-rate`` (nothing planted, the
 recording's 5 min rate profile in background) the calls per min are within ``MAX_PROBE_PER_MIN``.
 ⚠ Those budgets were measured on the stale bench. They are kept as a first gate, named in the
 record, and are Review B's to confirm or replace.
@@ -35,7 +44,7 @@ nothing was chosen on, per construction.
 **Widths**: a Replicant file may carry ``widths_s``; without it, widths are drawn from the stream's
 measured width table and the record says so.
 
-Writes ``<root>/detected/search_<stream>.json`` and ``detector_settings_<stream>.csv`` (the
+Writes ``<root>/detected/<pipeline>/search_<stream>.json`` and ``detector_settings_<stream>.csv`` (the
 ``detector,stream,parameter,value`` form ``bugarach detect --settings`` reads). Nothing is adopted:
 adoption is Tony's, after Review B. Embargoed: real-derived values stay in the darkroom.
 """
@@ -56,9 +65,25 @@ import numpy as np
 STREAMS = {"fast": "bugarach.bench", "slow": "bugarach.bench_slow",
            "combined": "bugarach.bench_combined"}
 DETECTORS = ("rate", "coact", "loco", "sce", "cicada", "sync")
-NULL, NULL_RATE = "estimator-null", "estimator-null-rate"
 SELECT, HELD_OUT = (1, 2, 3, 4, 5), (6, 7, 8, 9, 10)
-SUBFOLDERS = ("estimator", "planted")
+#: Two pipelines, searched separately (Tony, 2026-12-12: "Repeat this first step with the peaks
+#: approach ... Then do 1 and 2 on both pipelines"): each is one subfolder of Replicants, whose
+#: constructions are named ``<pipeline>-<form>`` and whose nulls are ``<pipeline>-null`` (flat)
+#: and ``<pipeline>-null-rate`` (background on the 5 min profile).
+PIPELINES = ("estimator", "peaks")
+#: Searched in both window forms (Tony, the same day, "2": sliding against binned). bench.py lists
+#: window_mode as NOT_SEARCHED, "a decision, not a score": sliding keeps calls from moving with the
+#: grid, which F1 cannot see. So both forms are searched and reported side by side; the CSV takes
+#: the better held-out objective, and the choice of form stays Review B's.
+WINDOW_FORMS = {"coact": ("sliding", "binned"), "loco": ("sliding", "binned")}
+
+
+def null_kind(construction: str) -> str | None:
+    if construction.endswith("-null-rate"):
+        return "null-rate"
+    if construction.endswith("-null"):
+        return "null"
+    return None
 
 
 def _module(stream):
@@ -111,11 +136,8 @@ def load_replicant(path: Path, stream: str):
     return s, gt, info
 
 
-def find_files(root: Path, stream: str):
-    out = []
-    for sub in SUBFOLDERS:
-        out += sorted((root / sub).glob(f"*_{stream}_*_seed*.json"))
-    return out
+def find_files(root: Path, stream: str, pipeline: str):
+    return sorted((root / pipeline).glob(f"*_{stream}_{pipeline}-*_seed*.json"))
 
 
 # ---- worker side: each process loads its recordings once -------------------------------
@@ -135,7 +157,7 @@ def _run(job):
     bench = _module(stream)
     s, gt, info = _get(path, stream)
     res = bench.run_detector(det, s, **dict(items))
-    if info["construction"] in (NULL, NULL_RATE):
+    if null_kind(info["construction"]):
         n_calls = len(getattr(res, "onset_sec", getattr(res, "locs", [])))
         return info, None, n_calls
     return info, score_stream(gt, res), None
@@ -155,20 +177,20 @@ class Evaluator:
                 if int(f.stem.rsplit("seed", 1)[1]) in seeds]
         bench = _module(self.stream)
         by_con: dict = {}
-        null_calls = {NULL: [0, 0.0], NULL_RATE: [0, 0.0]}
+        null_calls = {"null": [0, 0.0], "null-rate": [0, 0.0]}
         for info, sc, n in self.pool.map(_run, jobs, chunksize=4):
             c = info["construction"]
             if sc is None:
-                null_calls[c][0] += n
-                null_calls[c][1] += info["duration_s"]
+                null_calls[null_kind(c)][0] += n
+                null_calls[null_kind(c)][1] += info["duration_s"]
             else:
                 by_con.setdefault(c, []).append(sc)
         f1 = {c: bench.pool_scores(v, detector=det, regime=c).f1 for c, v in by_con.items()}
         out = dict(f1=f1, objective=float(np.nanmean(list(f1.values()))) if f1 else float("nan"),
-                   null_per_hour=(null_calls[NULL][0] / (null_calls[NULL][1] / 3600)
-                                  if null_calls[NULL][1] else float("nan")),
-                   null_rate_per_min=(null_calls[NULL_RATE][0] / (null_calls[NULL_RATE][1] / 60)
-                                      if null_calls[NULL_RATE][1] else float("nan")))
+                   null_per_hour=(null_calls["null"][0] / (null_calls["null"][1] / 3600)
+                                  if null_calls["null"][1] else float("nan")),
+                   null_rate_per_min=(null_calls["null-rate"][0] / (null_calls["null-rate"][1] / 60)
+                                      if null_calls["null-rate"][1] else float("nan")))
         self.cache[key] = out
         return out
 
@@ -190,6 +212,7 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", type=Path)
     ap.add_argument("--stream", required=True, choices=sorted(STREAMS))
+    ap.add_argument("--pipeline", required=True, choices=PIPELINES)
     ap.add_argument("--detectors", nargs="+", default=list(DETECTORS))
     ap.add_argument("--jobs", type=int, default=24)
     ap.add_argument("--max-rounds", type=int, default=4)
@@ -203,15 +226,20 @@ def main(argv=None) -> int:
     sas.use_bench(a.stream)
     bench = _module(a.stream)
     select, held = ((1,), (6,)) if a.smoke else (SELECT, HELD_OUT)
-    files = find_files(a.root, a.stream)
+    files = find_files(a.root, a.stream, a.pipeline)
     cons = sorted({f.stem.split(f"_{a.stream}_", 1)[1].rsplit("_seed", 1)[0] for f in files})
+    missing = [k for k in ("null", "null-rate") if f"{a.pipeline}-{k}" not in cons]
+    if missing:
+        print(f"refusing: no {', '.join(missing)} Replicants in {a.pipeline}/, so the false-call "
+              f"gate cannot be applied", file=sys.stderr)
+        return 1
     print(f"{len(files)} Replicant files, constructions: {', '.join(cons)}", file=sys.stderr)
     if not files:
         print("nothing to search", file=sys.stderr)
         return 1
-    out_dir = a.root / "detected"
+    out_dir = a.root / "detected" / a.pipeline
     out_dir.mkdir(parents=True, exist_ok=True)
-    record = dict(stream=a.stream, root=a.root.name, constructions=cons, n_files=len(files),
+    record = dict(stream=a.stream, pipeline=a.pipeline, root=a.root.name, constructions=cons, n_files=len(files),
                   select_seeds=select, held_out_seeds=held, started=time.strftime("%Y-%m-%d %H:%M"),
                   start_point="the stream's shipped operating point, as a search start only "
                               "(ADR 2026-12-01-c7e4: stale, not a result)",
@@ -222,23 +250,26 @@ def main(argv=None) -> int:
         # searched in separate runs (or rerun after a crash) end up in one record and one CSV.
         prev = json.loads(path.read_text())
         record["detectors"] = {k: v for k, v in prev.get("detectors", {}).items()
-                               if k not in a.detectors}
+                               if k.split("[")[0] not in a.detectors}
         record["earlier_runs"] = prev.get("earlier_runs", []) + [
             {k: prev.get(k) for k in ("started", "n_files", "constructions")}]
     with ProcessPoolExecutor(a.jobs) as pool:
         ev = Evaluator(files, a.stream, pool, print)
-        for det in a.detectors:
+        units = [(d, w) for d in a.detectors for w in WINDOW_FORMS.get(d, (None,))]
+        for det, form in units:
             t0 = time.time()
+            label = det if form is None else f"{det}[{form}]"
+            force = {} if form is None else {"window_mode": form}
             ok, budgets = admissible_for(det, a.stream)
             last = {}
 
-            def score(p, det=det):
-                r = ev.run(det, p, select)
+            def score(p, det=det, force=force):
+                r = ev.run(det, {**p, **force}, select)
                 last[tuple(sorted(p.items()))] = r
                 return r["objective"]
 
-            def admissible(p, det=det):
-                return ok(ev.run(det, p, select))
+            def admissible(p, det=det, force=force):
+                return ok(ev.run(det, {**p, **force}, select))
 
             # Validity sees the settings the detector will actually run with: the operating point
             # under the searched values. window_mode is not an axis, so the slow and combined
@@ -247,33 +278,42 @@ def main(argv=None) -> int:
             # the slow search, 2026-12-12). This keeps coact and loco in their shipped window form.
             op = bench.OPERATING_POINTS[det].params
 
-            def is_valid(d, p, op=op):
-                return bench.settings_are_valid(d, {**op, **p})
+            def is_valid(d, p, op=op, force=force):
+                return bench.settings_are_valid(d, {**op, **p, **force})
 
             ch = sas.choose_settings(det, score=score, admissible=admissible, is_valid=is_valid,
                                      max_rounds=2 if a.smoke else a.max_rounds,
-                                     log=lambda m: print(f"  {det}: {m}", file=sys.stderr))
+                                     log=lambda m, label=label: print(f"  {label}: {m}",
+                                                                      file=sys.stderr))
             start = {k: sas.shipped_value(det, k) for k in ch.grids}
             start = {**start, **{k: v for k, v in ch.params.items() if k not in start}}
-            rec = dict(chosen=ch.params, select=ev.run(det, ch.params, select),
-                       held_out=ev.run(det, ch.params, held),
+            chosen = {**ch.params, **force}
+            start = {**start, **force}
+            rec = dict(detector=det, window_mode=form, chosen=chosen,
+                       select=ev.run(det, chosen, select), held_out=ev.run(det, chosen, held),
                        start=dict(params=start, select=ev.run(det, start, select),
                                   held_out=ev.run(det, start, held)),
                        moves=ch.moves, edges=ch.edges, n_scored=ch.n_scored,
                        n_refused=ch.n_refused, budgets=budgets,
                        budgets_note="measured on the stale bench; a first gate, Review B's call",
                        minutes=round((time.time() - t0) / 60, 1))
-            record["detectors"][det] = rec
+            record["detectors"][label] = rec
             path.write_text(json.dumps(record, indent=1, default=float))
             h = rec["held_out"]
-            print(f"{det}: held-out objective {h['objective']:.3f} (start "
+            print(f"{label}: held-out objective {h['objective']:.3f} (start "
                   f"{rec['start']['held_out']['objective']:.3f}); null {h['null_per_hour']:.2f}/h, "
                   f"null-rate {h['null_rate_per_min']:.2f}/min; {rec['minutes']} min",
                   file=sys.stderr)
     with open(out_dir / f"detector_settings_{a.stream}.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["detector", "stream", "parameter", "value"])
-        for det, rec in record["detectors"].items():
+        best: dict = {}
+        for label, rec in record["detectors"].items():
+            det = rec.get("detector", label.split("[")[0])
+            h = rec["held_out"]["objective"]
+            if det not in best or (h == h and not h <= best[det]["held_out"]["objective"]):
+                best[det] = rec
+        for det, rec in best.items():
             for k, v in rec["chosen"].items():
                 w.writerow([det, a.stream, k, v])
     print("wrote", path, file=sys.stderr)
