@@ -19,6 +19,10 @@ Constructions (the run's README names them):
 - ``estimator-whole``: the 5 min profile on both.
 - ``estimator-null``: nothing planted; every event is background at the recording's own rate and
   per-ROI spread, at a flat rate (test 1's null).
+- ``estimator-null-rate``: the same, with the background following the 5 min profile (test 1's
+  5 min condition). The detector search's rate-change probe.
+
+No event widths are drawn, so the files carry no ``widths_s``; the coordinator draws them.
 
 The simulation is ``assess_rate_change_tests.simulate`` copied draw for draw (``planted_simulate``
 below; a test in ``main`` checks that the trains are identical), extended to return what was
@@ -135,14 +139,15 @@ def work(args):
     null_shape = tw.rate_shape(rec["trains"])
     jobs["estimator-null"] = dict(bg=rec["rate"], shape=null_shape, q=0.1, e=0.0, w=0.2,
                                   profiles=("flat", "flat"), base=art.SEED0, step=104729)
+    jobs["estimator-null-rate"] = dict(jobs["estimator-null"], profiles=("p5", "p5"))
     for name, j in jobs.items():
         settings = dict(bg_per_min=j["bg"], rate_shape=j["shape"], share=j["q"],
                         events_per_min=j["e"], hwhm_s=j["w"],
-                        sigma_s=j["w"] / 1.665 if name != "estimator-null" else None,
+                        sigma_s=j["w"] / 1.665 if not name.startswith("estimator-null") else None,
                         background_profile=j["profiles"][0].replace("p5", "5 min"),
                         event_profile=j["profiles"][1].replace("p5", "5 min"),
                         fitted_to=dict(bg=want["bg"], q=want["q"], e=want["e"], w=want["w"],
-                                       found=bool(want["found"])) if name != "estimator-null"
+                                       found=bool(want["found"])) if not name.startswith("estimator-null")
                         else None,
                         seed_rule=f"SEED0 {art.SEED0} + {j['step']} * (seed - 1)")
         ms, coinc, lost, plant_n = [], 0, 0, []
