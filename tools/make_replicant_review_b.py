@@ -137,6 +137,13 @@ def fmt_val(v):
     return str(v)
 
 
+def same_val(a, b) -> bool:
+    """Equal, with NaN equal to NaN: a setting a detector does not use is NaN on both sides."""
+    if isinstance(a, float) and isinstance(b, float) and a != a and b != b:
+        return True
+    return a == b
+
+
 def settings_table(data):
     out = ['<table class="set"><thead><tr><th>detector</th><th>stream</th><th>setting</th>'
            f'<th>{NAMES["estimator"]}</th><th>{NAMES["peaks"]}</th></tr></thead><tbody>']
@@ -150,7 +157,7 @@ def settings_table(data):
             for k in keys:
                 va, vb = a["chosen"].get(k), b["chosen"].get(k)
                 ea, eb = a.get("edges", {}).get(k), b.get("edges", {}).get(k)
-                differ = va != vb
+                differ = not same_val(va, vb)
                 cls = ' class="diff"' if differ else ""
                 cell = lambda v, e: esc(fmt_val(v)) + (f' <span class="edge">at {e} edge</span>' if e else "")
                 out.append(f'<tr{cls} data-diff="{int(differ)}"><td>{esc(form)}</td><td>{s}</td><td>{esc(k)}</td>'
@@ -166,7 +173,7 @@ def counts(data):
             a = data.get(("estimator", s), {}).get("detectors", {}).get(form)
             b = data.get(("peaks", s), {}).get("detectors", {}).get(form)
             if a and b:
-                same = all(a["chosen"].get(k) == b["chosen"].get(k) for k in a["chosen"])
+                same = all(same_val(a["chosen"].get(k), b["chosen"].get(k)) for k in a["chosen"])
                 n_all += 1
                 n_diff += not same
             for r in (a, b):
