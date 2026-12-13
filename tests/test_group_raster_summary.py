@@ -542,3 +542,30 @@ def test_pairs5_strip_carries_the_window_name_for_hover():
     names = [v for el in lane if isinstance(el, hv.Rectangles) and el.vdims
              for v in el.dimension_values("window")]
     assert names == ["base_last5", "t1_first5", "t1_last5", "t2_first5"]
+
+
+def test_each_floor_of_a_detector_gets_its_own_lane(tmp_path):
+    """detect_with_floors.py lists a treatment window's calls at its own floor and at the baseline
+    floor. Drawn in one lane, the two could not be told apart (pipeline dry run, 2026-12-13)."""
+    from bugarach.emit import DetectedEvent, write_detections
+
+    ev = lambda t, v: DetectedEvent(slice_id="rec_a", stream="fast", detector="count_sliding",
+                                    mode="threshold", onset_sec=t, width_sec=0.5, strength=None,
+                                    strength_unit=None, identity={"variant": v})
+    path = write_detections([ev(10.0, "own_floor"), ev(20.0, "own_floor"),
+                             ev(20.0, "baseline_floor"), ev(30.0, "unfloored")],
+                            tmp_path / "detections.csv")
+    lanes = mod.detector_lanes(path)[("rec_a", "fast")]
+    assert set(lanes) == {"count_sliding · own_floor", "count_sliding · baseline_floor",
+                          "count_sliding"}
+    assert list(lanes["count_sliding · own_floor"][0]) == [10.0, 20.0]
+    assert list(lanes["count_sliding · baseline_floor"][0]) == [20.0]
+    assert list(lanes["count_sliding"][0]) == [30.0]              # ran once: its own lane
+
+
+def test_the_baseline_floor_lane_is_drawn_lighter_than_the_own_floor_lane():
+    own = mod.lane_color("coact · own_floor")
+    base = mod.lane_color("coact · baseline_floor")
+    assert own == mod.LANE_COLORS["coact"]
+    assert sum(int(base[i:i + 2], 16) for i in (1, 3, 5)) > sum(
+        int(own[i:i + 2], 16) for i in (1, 3, 5))
