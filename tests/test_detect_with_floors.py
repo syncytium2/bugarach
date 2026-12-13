@@ -315,3 +315,31 @@ def test_detections_from_a_finished_run_writes_where_it_is_told(tmp_path):
     chosen = _run_folder(tmp_path)
     d.write_detections(tmp_path, chosen=chosen)
     assert (tmp_path / "detections.csv").read_bytes() == (out / "detections.csv").read_bytes()
+
+
+def test_every_window_row_carries_its_denominators(monkeypatch):
+    """The export is the list of coordinated events plus, per window, what a reader divides by
+    (Tony, 2026-12-13): every event in the window, the ROIs with one, and the minutes imaged."""
+    b = _one_recording(monkeypatch, [(0.0, 900.0, "baseline")])
+    settings = {"slow": {"coact": dict(b.OPERATING_POINTS["coact"].params)}}
+    out = d.recording_task((0, "unused", settings, {}, 20))
+    assert out["ok"], out.get("error")
+    from bugarach.detectors.rate import stream_trains
+    from bugarach.io import load_folder
+
+    s = load_folder("unused")[0]
+    tr = stream_trains(s.streams["slow"], (0.0, 900.0))
+    for row in out["rows"]:
+        assert row["n_events"] == sum(len(t) for t in tr) > 0
+        assert row["n_active_roi"] == sum(len(t) > 0 for t in tr) <= row["n_roi"]
+        assert row["minutes_imaged"] == 15.0
+
+
+def test_minutes_imaged_leave_out_a_blanked_gap():
+    from types import SimpleNamespace
+
+    s = SimpleNamespace(imaging=[(0.0, 100.0), (130.0, 900.0)])
+    tr = [np.array([1.0, 2.0]), np.array([]), np.array([500.0])]
+    den = d.denominators(s, tr, 0.0, 900.0)
+    assert den == dict(n_events=3, n_active_roi=2, minutes_imaged=(900.0 - 30.0) / 60.0)
+    assert d.denominators(s, tr, 200.0, 800.0)["minutes_imaged"] == 10.0

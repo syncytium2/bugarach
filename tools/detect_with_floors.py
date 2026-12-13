@@ -140,6 +140,20 @@ def reaches(p: int, fl: dict, variants) -> dict:
     return {f"reaches_{v}": (None if fl.get(v) is None else bool(p >= fl[v])) for v in variants}
 
 
+def denominators(s, trains, lo: float, hi: float) -> dict:
+    """What a reader of the calls divides by (Tony, 2026-12-13: the export is the list of
+    coordinated events plus, per window, the numbers that turn its counts into rates and shares):
+    every event in the window, coordinated or not; the ROIs with at least one; and the minutes
+    actually imaged, which is the window less any blanked gap (``imaging.gaps``). ``hours`` stays
+    the window's span on the recording clock, as before."""
+    from bugarach.imaging import gaps
+
+    blank = sum(max(0.0, min(b, hi) - max(a, lo)) for a, b in gaps(s))
+    return dict(n_events=int(sum(len(t) for t in trains)),
+                n_active_roi=int(sum(len(t) > 0 for t in trains)),
+                minutes_imaged=(hi - lo - blank) / 60.0)
+
+
 def counted_rows(common: dict, det_name: str, parts, fl: dict, variants, hours) -> list[dict]:
     """The window rows of a detector with no participation setting: every call under
     ``unfloored``, then, per floor, how many of those calls reach it. The counts are labelled
@@ -247,7 +261,7 @@ def recording_task(args):
                 common = dict(**head, region_idx=idx, label=label,
                               window_kind="baseline" if is_baseline(label) else "treatment",
                               stream=sname, win_start=lo, win_end=hi, hours=hours,
-                              n_roi=len(tr), **fl,
+                              n_roi=len(tr), **denominators(s, tr, lo, hi), **fl,
                               own_chance_floor=own.chance_floor if own else None,
                               own_floor_stable=own.stable if own else None)
                 def run(det_name, params, k):
@@ -468,7 +482,8 @@ def main(argv=None) -> int:
     fields = ["slice_id", "group", "mouse", "region_idx", "label", "window_kind", "stream",
               "detector", "variant", "count_rule", "min_participants", "n_calls",
               "calls_per_hour", "hours",
-              "n_roi", "own_floor", "baseline_floor", *((plus,) if plus else ()),
+              "n_roi", "n_active_roi", "n_events", "minutes_imaged",
+              "own_floor", "baseline_floor", *((plus,) if plus else ()),
               "own_chance_floor", "own_floor_stable", "win_start", "win_end"]
     with (a.out / "windows.csv").open("w", newline="", encoding="utf-8") as fh:
         wr = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
