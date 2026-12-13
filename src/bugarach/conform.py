@@ -195,6 +195,49 @@ def _header(path: Path) -> list[str]:
         return next(csv.reader(f), [])
 
 
+#: The dead-ROI rule this project analyses under (Tony, 2026-12-13; ADR 2026-12-13-5d0a): an ROI
+#: with no event anywhere in the recording, fast or slow, is dead, and one event anywhere keeps it.
+#: The producer calls it the rule's full-trace mode. Its windowed mode also rejects an ROI that is
+#: silent in the judged windows but has events elsewhere, which leaves quiet live cells out of the
+#: population and every per-ROI rate and floor high: the provisional SENK/TTX folder of 2026-12-13
+#: was built that way, and lost up to 64 live ROIs.
+DEAD_ROI_FULL_TRACE = ("full_trace", "full-trace", "full trace")
+DEAD_ROI_WINDOWED = ("windowed",)
+
+
+def dead_roi_rule_error(folder) -> str | None:
+    """Why the folder fails the dead-ROI rule check, or ``None`` when it passes.
+
+    Read from the producer's ``manifest.json`` (``screens.dead_roi``): ``mode`` when the producer
+    writes it, otherwise the words of ``rule``. A folder with no ``manifest.json`` is another
+    producer's and is not judged here. A folder with one must say its dead-ROI step ran in full-trace
+    mode: windowed fails, and so does a manifest that does not say."""
+    import json
+
+    m = Path(folder) / "manifest.json"
+    if not m.is_file():
+        return None
+    try:
+        man = json.loads(m.read_text(encoding="utf-8"))
+    except (ValueError, OSError) as exc:
+        return f"manifest.json cannot be read, so the dead-ROI rule cannot be checked: {exc}"
+    dr = ((man.get("screens") or {}).get("dead_roi")) if isinstance(man, dict) else None
+    if not isinstance(dr, dict):
+        return ("manifest.json does not record the dead-ROI step (screens.dead_roi), so the "
+                "dead-ROI rule cannot be checked")
+    mode = str(dr.get("mode") or "").strip().lower().replace("-", "_").replace(" ", "_")
+    rule = str(dr.get("rule") or "").lower()
+    if mode == "full_trace" or (not mode and any(w in rule for w in DEAD_ROI_FULL_TRACE)
+                                and not any(w in rule for w in DEAD_ROI_WINDOWED)):
+        return None
+    said = f"mode {dr.get('mode')!r}" if mode else f"rule {dr.get('rule')!r}"
+    return (f"dead-ROI rule: the folder's dead-ROI step is not full-trace ({said}). This project "
+            f"keeps any ROI with one event anywhere in the recording, fast or slow, and rejects "
+            f"only an ROI with none (ADR 2026-12-13-5d0a). A windowed verdict drops quiet live "
+            f"ROIs, and every per-ROI rate and floor comes out high. Ask the producer for the "
+            f"folder rebuilt with the full-trace rule")
+
+
 def check_folder(folder, against=None, tolerance: float | None = None) -> FolderReport:
     """Read a folder as the contract and report what conformed.
 
@@ -260,6 +303,11 @@ def check_folder(folder, against=None, tolerance: float | None = None) -> Folder
                    if c not in _header(p)]
         if missing:
             rep.errors.append(f"imaging.csv: missing column(s) {', '.join(missing)}")
+
+    # The dead-ROI rule (ADR 2026-12-13-5d0a): a hard failure, so the final run stops at stage 0.
+    dead = dead_roi_rule_error(folder)
+    if dead:
+        rep.errors.append(dead)
 
     if rep.errors:
         return rep
