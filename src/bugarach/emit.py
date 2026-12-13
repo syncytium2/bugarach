@@ -119,6 +119,18 @@ DETECTOR_FIELDS: dict[str, DetectionField] = {
         onset="onset_sec", width="width_sec", strength="magnitude",
         strength_unit="synchronous_cell_count", n_roi="mag_total",
         nested=True),
+    # The simple rule (``detectors/count.py``): its strength *is* the episode's largest
+    # distinct-ROI count, so strength and n_roi read the same field. ``detect_folder`` has
+    # offered both by name since they were added (AVAILABLE), and until 2026-12-13 this table
+    # refused them, so ``bugarach detect --detectors count_sliding`` wrote nothing. The
+    # pipeline dry run found it. The units differ only in the window form, because two
+    # detectors may not share a unit string (test_emit).
+    "count": DetectionField(
+        onset="onset_sec", width="width_sec", strength="strength",
+        strength_unit="distinct_roi_count_per_bin", n_roi="nrois"),
+    "count_sliding": DetectionField(
+        onset="onset_sec", width="width_sec", strength="strength",
+        strength_unit="distinct_roi_count_per_sliding_window", n_roi="nrois"),
 }
 
 #: Column order of ``detections.csv``, before the carried identity columns.
