@@ -480,3 +480,10 @@ Confirmed exceptions:
   each treatment window paired with its own baseline, per stream and per group. The
   per-cell event rate goes beside them as the denominator and is not reported as a
   treatment effect.
+- **Treatment-1 windows, to check the instrument** (Tony, 2026-12-13;
+  [ADR 2026-12-13-93c3](adr/2026-12-13-93c3-treatment-1-windows-may-be-read-to-check-the-instrument.md)):
+  the first treatment window after baseline, for APV-CNQX, senktide and TTX. They are read to
+  test whether the detectors, the event floor and the coordination measures separate a change
+  in event rate from a change in coordination, and for the pipeline's dry run on a provisional
+  export. The results are instrument checks, with no group labels, and are not reported as
+  treatment effects.
