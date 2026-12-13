@@ -284,7 +284,7 @@ def test_detections_csv_carries_every_call_in_the_output_contract(tmp_path):
     assert path == tmp_path / "detections.csv"
     header = path.read_text(encoding="utf-8").splitlines()[0].split(",")
     assert tuple(header[:len(COLUMNS)]) == COLUMNS
-    assert header[len(COLUMNS):] == ["group_id", "window_kind", "variant", "own_floor",
+    assert header[len(COLUMNS):] == ["group_id", "mouse_id", "window_kind", "variant", "own_floor",
                                      "baseline_floor", "own_plus_1", "reaches_own_floor",
                                      "reaches_baseline_floor", "reaches_own_plus_1"]
     coact, chorus = read_detections(path)

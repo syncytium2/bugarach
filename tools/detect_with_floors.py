@@ -401,7 +401,7 @@ def write_detections(run: Path, out: Path | None = None, chosen: dict | None = N
         extra = [c for c in (reader.fieldnames or [])
                  if c.startswith("own_plus_") or c.startswith("reaches_")]
         for r in reader:
-            carried = {"group_id": r.get("group"),
+            carried = {"group_id": r.get("group"), "mouse_id": r.get("mouse"),
                        **{k: r.get(k) for k in CARRIED[1:]},
                        **{k: r.get(k) for k in extra}}
             idx, parts = _na(r.get("region_idx")), _na(r.get("participants"))
@@ -489,7 +489,8 @@ def main(argv=None) -> int:
         wr = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
         wr.writeheader()
         wr.writerows(rows)
-    cfields = ["slice_id", "group", "region_idx", "label", "window_kind", "stream", "detector",
+    cfields = ["slice_id", "group", "mouse", "region_idx", "label", "window_kind", "stream",
+               "detector",
                "variant", "onset_sec", "width_sec", "participants", "own_floor",
                "baseline_floor", *((plus,) if plus else ()),
                *(f"reaches_{v}" for v in (*VARIANTS, *((plus,) if plus else ())))]
