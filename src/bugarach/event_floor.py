@@ -24,6 +24,11 @@ and that tool now calls this module rather than holding its own copy:
 
 **Every setting here is ADR-0008's**, and changing one takes a new ADR that supersedes it.
 
+**The null is ADR-0008's rigid ±20 s by default.** ADR 2026-12-13-c4e1 adds two beside it,
+rigid ±5 s and interval jitter in 5 s blocks (:data:`NULLS`). A floor can be computed under any of
+the three, and the pipeline shows all three until Tony's directed review of the release data
+settles one.
+
 **Treatment windows** are scored under two floors (ADR-0008, decision 4): the window's own, and the
 same recording's baseline floor carried over. :func:`treatment_floors` pairs them; on a baseline
 window they are the same number.
@@ -45,6 +50,22 @@ FA_PER_HOUR = 1.0
 """Null calls per hour of window at or below which a count is past chance."""
 MIN_DRAWS = 1000
 """Rigid-shift draws per window; the floor is stable to 1 ROI at this many on the 66 (#790)."""
+NULLS = {"rigid20": ("rigid", 20.0), "rigid5": ("rigid", 5.0), "jitter5": ("jitter", 5.0)}
+"""The nulls a floor can be computed under, by name: ``(kind, seconds)``. ``rigid20`` is ADR-0008's
+and the default. ADR 2026-12-13-c4e1 computes and shows all three until Tony's directed review of the
+real data settles one: ``rigid`` slides each ROI's train by its own offset in ±seconds, and
+``jitter`` moves each onset to a uniform frame within its own block of that many seconds, which
+keeps each ROI's rate at that scale and its slower timing. Same seeds for every null."""
+DEFAULT_NULL = "rigid20"
+
+
+def jitter_frames(trains, n_frames: int, block_frames: int, rng):
+    """Interval jitter: each onset frame ``k`` moves to a frame drawn uniformly from its own block
+    ``[(k // D) * D, (k // D) * D + D)``, clipped to the last frame. Every onset stays in the
+    window, so the jitter null needs no trim. The arithmetic of 064's T2 swap (t2_floor_null)."""
+    D = max(1, int(block_frames))
+    return [np.minimum((np.asarray(t, np.int64) // D) * D
+                       + rng.randint(0, D, np.asarray(t).size), n_frames - 1) for t in trains]
 
 
 def rigid_frames(trains, L, J_frames, rng, shared=False):
@@ -120,6 +141,7 @@ class Floor:
     window_sec: float
     j_sec: float
     fa_per_hour: float
+    null: str = DEFAULT_NULL
 
     @property
     def stable(self) -> bool:
@@ -131,13 +153,15 @@ class Floor:
 
 
 def null_curve(trains, n_frames: int, dt: float, *, key, draws: int = MIN_DRAWS,
-               window_sec: float = WINDOW_SEC, j_sec: float = J_SEC):
+               window_sec: float = WINDOW_SEC, j_sec: float = J_SEC, kind: str = "rigid"):
     """The rigid-shift null's calls and frames per hour at every *K*, summed over each half of the
     draws: ``(runs[2, N+2], frames[2, N+2], hours, trimmed_trains, L, wf)``. Draw ``d`` goes to half
     ``d % 2``. ``key`` seeds every draw (``bugarach.surrogate_stats.rng_of((*key, "rigid", d))``)."""
     from bugarach import surrogate_stats as ss
 
-    trim = int(math.ceil(j_sec / dt))
+    if kind not in ("rigid", "jitter"):
+        raise ValueError(f"unknown null kind {kind!r}")
+    trim = int(math.ceil(j_sec / dt)) if kind == "rigid" else 0
     L = n_frames - 2 * trim
     wf = max(1, int(round(window_sec / dt)))
     if L < wf:
@@ -154,7 +178,10 @@ def null_curve(trains, n_frames: int, dt: float, *, key, draws: int = MIN_DRAWS,
     frames = np.zeros((2, N + 2))
     for d in range(draws):
         rng = ss.rng_of((*key, "rigid", d))
-        shifted = trimmed(rigid_frames(full, n_frames, j_sec / dt, rng, shared=False))
+        if kind == "rigid":
+            shifted = trimmed(rigid_frames(full, n_frames, j_sec / dt, rng, shared=False))
+        else:
+            shifted = jitter_frames(full, n_frames, int(round(j_sec / dt)), rng)
         r_, f_ = exceedances(coactive_counts(shifted, L, wf), N)
         runs[d % 2] += r_
         frames[d % 2] += f_
@@ -162,8 +189,9 @@ def null_curve(trains, n_frames: int, dt: float, *, key, draws: int = MIN_DRAWS,
 
 
 def window_floor(trains, n_frames: int, dt: float, *, key, draws: int = MIN_DRAWS,
-                 window_sec: float = WINDOW_SEC, j_sec: float = J_SEC,
-                 fa_per_hour: float = FA_PER_HOUR, minimum: int = MINIMUM_ROIS) -> Floor:
+                 window_sec: float = WINDOW_SEC, j_sec: float | None = None,
+                 fa_per_hour: float = FA_PER_HOUR, minimum: int = MINIMUM_ROIS,
+                 null: str = DEFAULT_NULL) -> Floor:
     """ADR-0008's floor for one window.
 
     ``trains``: each ROI's onset frames, relative to the window's first frame; ``n_frames``: the
@@ -173,15 +201,20 @@ def window_floor(trains, n_frames: int, dt: float, *, key, draws: int = MIN_DRAW
     """
     if dt is None or not dt > 0:
         raise ValueError("dt is required and must be positive")
+    if null not in NULLS:
+        raise ValueError(f"unknown null {null!r}; one of {', '.join(NULLS)}")
+    kind, null_sec = NULLS[null]
+    if j_sec is None:
+        j_sec = null_sec
     runs, _, hours, _, _, _ = null_curve(trains, n_frames, dt, key=key, draws=draws,
-                                         window_sec=window_sec, j_sec=j_sec)
+                                         window_sec=window_sec, j_sec=j_sec, kind=kind)
     n = len(trains)
     chance = floor_of(runs.sum(axis=0) / (draws * hours), fa_per_hour)
     halves = [floor_of(runs[h] / (((draws + 1 - h) // 2) * hours), fa_per_hour) for h in (0, 1)]
     return Floor(floor=max(minimum, chance), chance_floor=chance, minimum=minimum, n_roi=n,
                  draws=draws, first_half=halves[0], second_half=halves[1],
                  analysed_hours=hours, window_sec=window_sec, j_sec=j_sec,
-                 fa_per_hour=fa_per_hour)
+                 fa_per_hour=fa_per_hour, null=null)
 
 
 def treatment_floors(own: Floor, baseline: Floor) -> dict:
