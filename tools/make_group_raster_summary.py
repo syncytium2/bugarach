@@ -523,7 +523,23 @@ def lane_color(lane: str, fallback: str = "#555555") -> str:
         return LANE_COLORS[lane]
     base, _, variant = lane.partition(LANE_VARIANT_SEP)
     c = LANE_COLORS.get(base) or COLORS.get(base, fallback)
-    return _lighter(c) if variant and "+" in variant else c
+    return _lighter(c) if variant and ("+" in variant or variant in LIGHTER_VARIANTS) else c
+
+
+#: Variants drawn lighter than their detector's own-floor lane: the treatment window's calls at
+#: the baseline floor (ADR-0008 decision 4), beside the same detector at the window's own floor.
+LIGHTER_VARIANTS = ("baseline_floor",)
+
+
+def lane_key(detector: str, variant) -> str:
+    """The lane a call is drawn in. A detector run at more than one floor
+    (``tools/detect_with_floors.py``: ``own_floor`` and ``baseline_floor``) gets one lane per floor,
+    so the two runs are never drawn as one. Until 2026-12-13 they were: the pipeline dry run's
+    review page put a treatment window's own-floor and baseline-floor calls in one lane, and the two
+    could not be told apart. A call with no variant, or one that ran once (``unfloored``), keeps the
+    detector's own lane."""
+    v = (variant or "").strip()
+    return detector if v in ("", "unfloored", "NA") else f"{detector}{LANE_VARIANT_SEP}{v}"
 
 
 def read_floors(results: Path) -> dict:
@@ -556,9 +572,10 @@ def detector_lanes(*detections: Path):
     for path in detections:
         for r in read_detections(path):
             key = (r["slice_id"], str(r["stream"]).strip().lower())
-            if r["detector"] not in seen_order:
-                seen_order.append(r["detector"])
-            on, wd = acc[key][r["detector"]]
+            lane = lane_key(r["detector"], r.get("variant"))
+            if lane not in seen_order:
+                seen_order.append(lane)
+            on, wd = acc[key][lane]
             on.append(float(r["onset_sec"]))
             wd.append(float(r.get("width_sec") or 0.0))
     DETECTORS = list(DETECTORS) + [d for d in seen_order if d not in DETECTORS]
