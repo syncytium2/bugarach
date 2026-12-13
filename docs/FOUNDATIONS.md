@@ -486,4 +486,5 @@ Confirmed exceptions:
   test whether the detectors, the event floor and the coordination measures separate a change
   in event rate from a change in coordination, and for the pipeline's dry run on a provisional
   export. The results are instrument checks, with no group labels, and are not reported as
-  treatment effects.
+  treatment effects. Review pages for the check may carry group and treatment labels
+  ([ADR 2026-12-13-9b26](adr/2026-12-13-9b26-instrument-check-review-pages-carry-group-and-treatment-labels.md)).
