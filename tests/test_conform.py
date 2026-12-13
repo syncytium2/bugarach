@@ -660,8 +660,16 @@ def test_a_windowed_dead_roi_verdict_fails_the_check(tmp_path: Path):
 
 def test_a_full_trace_dead_roi_verdict_passes(tmp_path: Path):
     for dr in ({"mode": "full_trace", "rule": "if2_pilot_dead_verdict"},
-               {"rule": "if2_pilot_dead_verdict, full-trace"}):
+               {"mode": "full-trace", "rule": "if2_pilot_dead_verdict"}):
         assert check_folder(_with_manifest(tmp_path, dr)).ok, dr
+
+
+def test_rule_text_alone_is_not_evidence(tmp_path: Path):
+    """Before interface2 PR #69 every manifest's rule text said full-trace whatever ran."""
+    d = _with_manifest(tmp_path, {"rule": "if2_pilot_dead_verdict, full-trace mode: one event in "
+                                          "fast or slow anywhere in the trace keeps an ROI"})
+    rep = check_folder(d)
+    assert not rep.ok and any("screens.dead_roi.mode" in e for e in rep.errors)
 
 
 def test_the_mode_field_wins_over_the_rule_words(tmp_path: Path):

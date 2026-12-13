@@ -29,9 +29,12 @@ this: `bugarach check` reported "0 with no events" either way.
 2. **`bugarach check` refuses a folder whose dead-ROI step was not full-trace.** It reads the
    producer's `manifest.json`, `screens.dead_roi`, and reports a failure, not a note. So the
    final run stops at stage 0.
-   - The check uses the field `mode` (`full_trace`) when the producer writes it, and otherwise the
-     words of `rule`.
-   - Windowed fails. A manifest that does not say which mode was used also fails.
+   - Only the field `mode` = `full_trace` passes. Windowed fails, and so does a manifest with no
+     `mode`.
+   - The words of `rule` are not evidence. interface2 reported the same day that its export had
+     written "full-trace" into every manifest's rule text whatever actually ran (fixed in its PR #69,
+     which added `mode`). So every folder built before that, the APV-CNQX ones included, fails until
+     rebuilt.
 3. **A folder with no `manifest.json` is not judged on this rule.** Outside producers' folders carry
    none, and the rule is this lab's.
 4. bugarach still does not filter ROIs. A failure is a conversation with the producer, and the fix is
@@ -42,6 +45,6 @@ this: `bugarach check` reported "0 with no events" either way.
 - The provisional SENK/TTX folder now fails `bugarach check`. Tony asked for work to continue on it
   as a dry run, so analyses that do not run the check still read it. The final run's stage 0 is the
   gate.
-- interface2 is asked to write `screens.dead_roi.mode` explicitly, so the check does not depend on
-  wording.
+- interface2 now writes `screens.dead_roi.mode` in every manifest (its PR #69, 2026-12-13), taken
+  from what each cohort actually ran.
 - The function is `conform.dead_roi_rule_error`. Tests are in `tests/test_conform.py`.

@@ -201,17 +201,20 @@ def _header(path: Path) -> list[str]:
 #: silent in the judged windows but has events elsewhere, which leaves quiet live cells out of the
 #: population and every per-ROI rate and floor high: the provisional SENK/TTX folder of 2026-12-13
 #: was built that way, and lost up to 64 live ROIs.
-DEAD_ROI_FULL_TRACE = ("full_trace", "full-trace", "full trace")
-DEAD_ROI_WINDOWED = ("windowed",)
+#:
+#: Only the producer's explicit ``mode`` field counts. Until interface2 PR #69 (2026-12-13) its
+#: export wrote "full-trace" into every manifest's rule text whatever actually ran, so the words of
+#: ``rule`` cannot tell the two modes apart.
+DEAD_ROI_FULL_TRACE = "full_trace"
 
 
 def dead_roi_rule_error(folder) -> str | None:
     """Why the folder fails the dead-ROI rule check, or ``None`` when it passes.
 
-    Read from the producer's ``manifest.json`` (``screens.dead_roi``): ``mode`` when the producer
-    writes it, otherwise the words of ``rule``. A folder with no ``manifest.json`` is another
-    producer's and is not judged here. A folder with one must say its dead-ROI step ran in full-trace
-    mode: windowed fails, and so does a manifest that does not say."""
+    Read from the producer's ``manifest.json``: ``screens.dead_roi.mode`` must be ``full_trace``.
+    Windowed fails, and so does a manifest with no ``mode``, whatever its ``rule`` text says (see
+    :data:`DEAD_ROI_FULL_TRACE`). A folder with no ``manifest.json`` is another producer's and is
+    not judged here."""
     import json
 
     m = Path(folder) / "manifest.json"
@@ -226,11 +229,15 @@ def dead_roi_rule_error(folder) -> str | None:
         return ("manifest.json does not record the dead-ROI step (screens.dead_roi), so the "
                 "dead-ROI rule cannot be checked")
     mode = str(dr.get("mode") or "").strip().lower().replace("-", "_").replace(" ", "_")
-    rule = str(dr.get("rule") or "").lower()
-    if mode == "full_trace" or (not mode and any(w in rule for w in DEAD_ROI_FULL_TRACE)
-                                and not any(w in rule for w in DEAD_ROI_WINDOWED)):
+    if mode == DEAD_ROI_FULL_TRACE:
         return None
-    said = f"mode {dr.get('mode')!r}" if mode else f"rule {dr.get('rule')!r}"
+    if not mode:
+        return ("dead-ROI rule: manifest.json does not record the dead-ROI step's mode "
+                "(screens.dead_roi.mode), so whether it was full-trace cannot be checked. Its rule "
+                "text is not evidence: exports before interface2 PR #69 wrote 'full-trace' there "
+                "whatever ran. Ask the producer for the folder rebuilt with the mode recorded "
+                "(ADR 2026-12-13-5d0a)")
+    said = f"mode {dr.get('mode')!r}"
     return (f"dead-ROI rule: the folder's dead-ROI step is not full-trace ({said}). This project "
             f"keeps any ROI with one event anywhere in the recording, fast or slow, and rejects "
             f"only an ROI with none (ADR 2026-12-13-5d0a). A windowed verdict drops quiet live "
