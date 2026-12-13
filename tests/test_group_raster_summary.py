@@ -569,3 +569,48 @@ def test_the_baseline_floor_lane_is_drawn_lighter_than_the_own_floor_lane():
     assert own == mod.LANE_COLORS["coact"]
     assert sum(int(base[i:i + 2], 16) for i in (1, 3, 5)) > sum(
         int(own[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def test_with_more_than_one_null_each_floor_under_each_null_gets_its_own_lane(tmp_path):
+    """ADR 2026-12-13-c4e1: rigid20, rigid5 and jitter5 are shown side by side for directed review.
+    An unfloored call is written once per null and drawn once."""
+    from bugarach.emit import DetectedEvent, write_detections
+
+    def ev(t, v, n):
+        return DetectedEvent(slice_id="rec_a", stream="fast", detector="count_sliding",
+                             mode="threshold", onset_sec=t, width_sec=0.5, strength=None,
+                             strength_unit=None, identity={"variant": v, "floor_null": n})
+    evs = [ev(10.0, "own_floor", "rigid20"), ev(12.0, "own_floor", "jitter5"),
+           ev(20.0, "baseline_floor", "jitter5"),
+           ev(30.0, "unfloored", "rigid20"), ev(30.0, "unfloored", "jitter5")]
+    lanes = mod.detector_lanes(write_detections(evs, tmp_path / "detections.csv"))[
+        ("rec_a", "fast")]
+    assert set(lanes) == {"count_sliding · own_floor · rigid20",
+                          "count_sliding · own_floor · jitter5",
+                          "count_sliding · baseline_floor · jitter5", "count_sliding"}
+    assert list(lanes["count_sliding"][0]) == [30.0]
+    assert mod.lane_color("count_sliding · baseline_floor · jitter5") == mod.lane_color(
+        "count_sliding · baseline_floor")
+    assert mod.lane_color("count_sliding · own_floor · jitter5") == mod.lane_color(
+        "count_sliding · own_floor")
+
+
+def test_one_null_keeps_the_lane_names_they_had(tmp_path):
+    from bugarach.emit import DetectedEvent, write_detections
+
+    ev = DetectedEvent(slice_id="rec_a", stream="fast", detector="count_sliding", mode="threshold",
+                       onset_sec=1.0, width_sec=0.5, strength=None, strength_unit=None,
+                       identity={"variant": "own_floor", "floor_null": "rigid20"})
+    lanes = mod.detector_lanes(write_detections([ev], tmp_path / "detections.csv"))
+    assert set(lanes[("rec_a", "fast")]) == {"count_sliding · own_floor"}
+
+
+def test_the_floor_header_lists_each_null_when_there_are_several(tmp_path):
+    import json as _json
+
+    rec = {"nulls": ["rigid20", "jitter5"],
+           "floors": {"rigid20": {"r1": {"1|fast": {"floor": 6}}},
+                      "jitter5": {"r1": {"1|fast": {"floor": 9}}}}}
+    p = tmp_path / "results.json"
+    p.write_text(_json.dumps(rec))
+    assert mod.read_floors(p) == {("r1", "1", "fast"): "rigid20 6 / jitter5 9"}

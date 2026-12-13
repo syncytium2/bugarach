@@ -521,9 +521,10 @@ def lane_color(lane: str, fallback: str = "#555555") -> str:
 
     if lane in LANE_COLORS:
         return LANE_COLORS[lane]
-    base, _, variant = lane.partition(LANE_VARIANT_SEP)
+    base, *parts = lane.split(LANE_VARIANT_SEP)
     c = LANE_COLORS.get(base) or COLORS.get(base, fallback)
-    return _lighter(c) if variant and ("+" in variant or variant in LIGHTER_VARIANTS) else c
+    light = any("+" in v or v in LIGHTER_VARIANTS for v in parts)
+    return _lighter(c) if light else c
 
 
 #: Variants drawn lighter than their detector's own-floor lane: the treatment window's calls at
@@ -531,23 +532,43 @@ def lane_color(lane: str, fallback: str = "#555555") -> str:
 LIGHTER_VARIANTS = ("baseline_floor",)
 
 
-def lane_key(detector: str, variant) -> str:
+def lane_key(detector: str, variant, null=None) -> str:
     """The lane a call is drawn in. A detector run at more than one floor
     (``tools/detect_with_floors.py``: ``own_floor`` and ``baseline_floor``) gets one lane per floor,
     so the two runs are never drawn as one. Until 2026-12-13 they were: the pipeline dry run's
     review page put a treatment window's own-floor and baseline-floor calls in one lane, and the two
     could not be told apart. A call with no variant, or one that ran once (``unfloored``), keeps the
-    detector's own lane."""
+    detector's own lane.
+
+    ``null`` names the null the floor was computed under (``floor_null``), given only when the
+    detections hold more than one (ADR 2026-12-13-c4e1: rigid20, rigid5 and jitter5 shown side by
+    side), so each floor under each null gets its own lane: ``count_sliding · own_floor · jitter5``.
+    An unfloored call is the same under every null and keeps one lane."""
     v = (variant or "").strip()
-    return detector if v in ("", "unfloored", "NA") else f"{detector}{LANE_VARIANT_SEP}{v}"
+    if v in ("", "unfloored", "NA"):
+        return detector
+    n = (null or "").strip()
+    return f"{detector}{LANE_VARIANT_SEP}{v}" + (f"{LANE_VARIANT_SEP}{n}" if n and n != "NA" else "")
 
 
 def read_floors(results: Path) -> dict:
     """``(slice_id, region_idx, stream) -> own floor`` from ``tools/detect_with_floors.py``'s
     ``results.json``, for the page header. ``None`` where a window had no floor."""
     rec = json.loads(Path(results).read_text(encoding="utf-8"))
+    floors = rec.get("floors") or {}
+    nulls = rec.get("nulls") or []
+    if len(nulls) > 1:
+        # One floor per null, written "rigid20 6 / rigid5 7 / jitter5 8" (ADR 2026-12-13-c4e1).
+        acc: dict = defaultdict(list)
+        for nl in nulls:
+            for sid, per in (floors.get(nl) or {}).items():
+                for key, f in per.items():
+                    idx, _, stream = key.partition("|")
+                    v = (f or {}).get("floor")
+                    acc[(sid, idx, stream)].append(f"{nl} {'—' if v is None else v}")
+        return {k: " / ".join(v) for k, v in acc.items()}
     out = {}
-    for sid, per in (rec.get("floors") or {}).items():
+    for sid, per in floors.items():
         for key, f in per.items():
             idx, _, stream = key.partition("|")
             out[(sid, idx, stream)] = (f or {}).get("floor")
@@ -569,15 +590,25 @@ def detector_lanes(*detections: Path):
     # never reorders itself because a run produced a different set.
     acc: dict = defaultdict(lambda: defaultdict(lambda: ([], [])))
     seen_order: list[str] = []
-    for path in detections:
-        for r in read_detections(path):
-            key = (r["slice_id"], str(r["stream"]).strip().lower())
-            lane = lane_key(r["detector"], r.get("variant"))
-            if lane not in seen_order:
-                seen_order.append(lane)
-            on, wd = acc[key][lane]
-            on.append(float(r["onset_sec"]))
-            wd.append(float(r.get("width_sec") or 0.0))
+    rows = [r for path in detections for r in read_detections(path)]
+    # The null joins the lane's name only when the calls were floored under more than one.
+    many_nulls = len({(r.get("floor_null") or "").strip() for r in rows} - {"", "NA"}) > 1
+    seen_unfloored: set = set()
+    for r in rows:
+        key = (r["slice_id"], str(r["stream"]).strip().lower())
+        lane = lane_key(r["detector"], r.get("variant"),
+                        r.get("floor_null") if many_nulls else None)
+        if many_nulls and lane == r["detector"]:
+            # An unfloored call is written once per null; draw it once.
+            ident = (key, lane, r["onset_sec"], r.get("width_sec"))
+            if ident in seen_unfloored:
+                continue
+            seen_unfloored.add(ident)
+        if lane not in seen_order:
+            seen_order.append(lane)
+        on, wd = acc[key][lane]
+        on.append(float(r["onset_sec"]))
+        wd.append(float(r.get("width_sec") or 0.0))
     DETECTORS = list(DETECTORS) + [d for d in seen_order if d not in DETECTORS]
     # EVERY DETECTOR GETS A ROW ON EVERY RECORDING, including the ones that
     # called nothing there. Dropping a silent detector's row silently changes

@@ -284,7 +284,8 @@ def test_detections_csv_carries_every_call_in_the_output_contract(tmp_path):
     assert path == tmp_path / "detections.csv"
     header = path.read_text(encoding="utf-8").splitlines()[0].split(",")
     assert tuple(header[:len(COLUMNS)]) == COLUMNS
-    assert header[len(COLUMNS):] == ["group_id", "mouse_id", "window_kind", "variant", "own_floor",
+    assert header[len(COLUMNS):] == ["group_id", "mouse_id", "window_kind", "variant", "floor_null",
+                                     "own_floor",
                                      "baseline_floor", "own_plus_1", "reaches_own_floor",
                                      "reaches_baseline_floor", "reaches_own_plus_1"]
     coact, chorus = read_detections(path)
@@ -343,3 +344,36 @@ def test_minutes_imaged_leave_out_a_blanked_gap():
     den = d.denominators(s, tr, 0.0, 900.0)
     assert den == dict(n_events=3, n_active_roi=2, minutes_imaged=(900.0 - 30.0) / 60.0)
     assert d.denominators(s, tr, 200.0, 800.0)["minutes_imaged"] == 10.0
+
+
+def test_every_row_and_call_names_the_null_its_floor_came_from(monkeypatch):
+    """ADR 2026-12-13-c4e1: floors under rigid20, rigid5 and jitter5, told apart by floor_null."""
+    b = _one_recording(monkeypatch, [(0.0, 900.0, "baseline")])
+    settings = {"slow": {"coact": dict(b.OPERATING_POINTS["coact"].params)}}
+    default = d.recording_task((0, "unused", settings, {}, 20))
+    rigid20 = d.recording_task((0, "unused", settings, {}, 20, 0, "rigid20"))
+    jitter = d.recording_task((0, "unused", settings, {}, 20, 0, "jitter5"))
+    assert default["ok"] and rigid20["ok"] and jitter["ok"], jitter.get("error")
+    assert {r["floor_null"] for r in default["rows"]} == {"rigid20"}
+    assert default["rows"] == rigid20["rows"]                   # the default is unchanged
+    assert {r["floor_null"] for r in jitter["rows"]} == {"jitter5"}
+    assert all(c["floor_null"] == "jitter5" for c in jitter["calls"])
+    assert all(f["null"] == "jitter5" for f in jitter["floors"].values() if f)
+
+
+def test_detections_csv_carries_the_null(tmp_path):
+    import csv as _csv
+    import json as _json
+
+    row = dict(slice_id="r1", group="DI", mouse="m1", region_idx=1, label="baseline",
+               window_kind="baseline", stream="slow", detector="coact", variant="own_floor",
+               floor_null="rigid5", onset_sec=10.0, width_sec=1.0, participants=5,
+               own_floor=4, baseline_floor=4)
+    with (tmp_path / "calls.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = _csv.DictWriter(fh, fieldnames=list(row))
+        w.writeheader()
+        w.writerow(row)
+    (tmp_path / "results.json").write_text(_json.dumps({"chosen": {}}))
+    out = d.write_detections(tmp_path)
+    got = list(_csv.DictReader(out.open(encoding="utf-8")))
+    assert got[0]["floor_null"] == "rigid5"

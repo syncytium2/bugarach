@@ -178,6 +178,8 @@ def plus_variant(offset: int) -> str | None:
 def recording_task(args):
     i, folder, settings, model_paths, draws, *rest = args
     offset = int(rest[0]) if rest else 0
+    from bugarach.event_floor import DEFAULT_NULL
+    null = rest[1] if len(rest) > 1 else DEFAULT_NULL
     plus = plus_variant(offset)
     variants = VARIANTS + ((plus,) if plus else ())
     from bugarach import event_floor as ef
@@ -195,7 +197,7 @@ def recording_task(args):
     meta = getattr(s, "meta", {}) or {}
     head = dict(slice_id=s.slice_id, group=(str(meta.get("group_id")).strip() or None)
                 if meta.get("group_id") else None,
-                mouse=str(meta.get("subject_id") or s.slice_id))
+                mouse=str(meta.get("subject_id") or s.slice_id), floor_null=null)
     try:
         s, windows = folder_analysis_windows(s)
         dt = s.require_dt()
@@ -224,7 +226,8 @@ def recording_task(args):
                 n_frames = int(round((hi - lo) / dt))
                 try:
                     f = ef.window_floor(frames_in(tr, lo, dt), n_frames, dt,
-                                        key=(TAG, s.slice_id, sname, idx), draws=draws)
+                                        key=(TAG, s.slice_id, sname, idx), draws=draws,
+                                        null=null)
                     floors[(idx, sname)] = f
                 except ValueError:
                     floors[(idx, sname)] = None
@@ -338,9 +341,12 @@ def recording_task(args):
 
 def summarise(rows, groups):
     """Median calls per hour and median floors, per group × window kind × stream × detector ×
-    variant, over recordings, with the number of recordings each median is taken over."""
+    variant, over recordings, with the number of recordings each median is taken over. With more
+    than one null in the run, the null is the key's last part."""
     out = {}
     keyf = ("window_kind", "stream", "detector", "variant")
+    if len({r.get("floor_null") for r in rows}) > 1:
+        keyf += ("floor_null",)
     for g in [*groups, "all"]:
         rs = [r for r in rows if g == "all" or r["group"] == g]
         cells = {}
@@ -362,7 +368,7 @@ def summarise(rows, groups):
 #: order: what a call is beyond when it happened. ``group`` is renamed ``group_id``, the
 #: ``slices.csv`` column it was read from, because carried identity keeps the producer's name.
 #: ``own_plus_<N>`` and ``reaches_*`` follow, as many as the run wrote.
-CARRIED = ("group_id", "window_kind", "variant", "own_floor", "baseline_floor")
+CARRIED = ("group_id", "window_kind", "variant", "floor_null", "own_floor", "baseline_floor")
 
 
 def _na(v):
@@ -428,6 +434,11 @@ def main(argv=None) -> int:
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--draws", type=int, default=1000)
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--nulls", nargs="+", default=None, metavar="NULL",
+                    help="the nulls every floor is computed under, each run in full and told "
+                         "apart by the floor_null column (event_floor.NULLS: rigid20, rigid5, "
+                         "jitter5; default rigid20, ADR-0008's). ADR 2026-12-13-c4e1 shows all "
+                         "three until directed review settles one")
     ap.add_argument("--floor-offset", type=int, default=0,
                     help="also score every window at its own floor raised by this many co-active "
                          "ROIs, as the variant own_plus_<N> (default 0: no extra variant). "
@@ -466,6 +477,11 @@ def main(argv=None) -> int:
                 root = Path(info.get("models_root") or a.models)   # the scorer records it
                 model_paths[f"{m}@{sname}"] = str(root / f"models-{sname}" / info["picked"])
                 chosen[sname]["chorus"][m] = info["picked"]
+    from bugarach.event_floor import DEFAULT_NULL, NULLS
+    nulls = list(dict.fromkeys(a.nulls or [DEFAULT_NULL]))
+    bad = [x for x in nulls if x not in NULLS]
+    if bad:
+        ap.error(f"unknown null(s) {', '.join(bad)}; one of {', '.join(NULLS)}")
     folder = dataset.default()
     n = len(load_folder(folder))
     if a.limit:
@@ -473,14 +489,15 @@ def main(argv=None) -> int:
     t0 = time.time()
     with mp.Pool(a.workers) as pool:
         recs = pool.map(recording_task,
-                        [(i, str(folder), settings, model_paths, a.draws, a.floor_offset)
-                         for i in range(n)])
+                        [(i, str(folder), settings, model_paths, a.draws, a.floor_offset, nl)
+                         for nl in nulls for i in range(n)])
     rows = [r for rec in recs for r in rec["rows"]]
     calls = [c for rec in recs for c in rec["calls"]]
-    failed = [dict(slice_id=r["slice_id"], error=r["error"]) for r in recs if not r["ok"]]
+    failed = [dict(slice_id=r["slice_id"], floor_null=r["floor_null"], error=r["error"])
+              for r in recs if not r["ok"]]
     groups = in_group_order(r["group"] for r in recs if r.get("group"))
     fields = ["slice_id", "group", "mouse", "region_idx", "label", "window_kind", "stream",
-              "detector", "variant", "count_rule", "min_participants", "n_calls",
+              "detector", "variant", "floor_null", "count_rule", "min_participants", "n_calls",
               "calls_per_hour", "hours",
               "n_roi", "n_active_roi", "n_events", "minutes_imaged",
               "own_floor", "baseline_floor", *((plus,) if plus else ()),
@@ -491,7 +508,7 @@ def main(argv=None) -> int:
         wr.writerows(rows)
     cfields = ["slice_id", "group", "mouse", "region_idx", "label", "window_kind", "stream",
                "detector",
-               "variant", "onset_sec", "width_sec", "participants", "own_floor",
+               "variant", "floor_null", "onset_sec", "width_sec", "participants", "own_floor",
                "baseline_floor", *((plus,) if plus else ()),
                *(f"reaches_{v}" for v in (*VARIANTS, *((plus,) if plus else ())))]
     with (a.out / "calls.csv").open("w", newline="", encoding="utf-8") as fh:
@@ -508,14 +525,16 @@ def main(argv=None) -> int:
                participants_rule=PARTICIPANTS_RULE, participant_pad_sec=PARTICIPANT_PAD_SEC,
                count_rules=dict(ran=COUNT_RULE_RAN, unfloored=COUNT_RULE_ALL,
                                 counted=COUNT_RULE_COUNTED),
-               floor_offset=a.floor_offset, offset_variant=plus,
+               floor_offset=a.floor_offset, offset_variant=plus, nulls=nulls,
                summary=summarise(rows, groups),
-               floors={rec["slice_id"]: rec["floors"] for rec in recs})
+               floors=({rec["slice_id"]: rec["floors"] for rec in recs} if nulls == [DEFAULT_NULL]
+                       else {nl: {rec["slice_id"]: rec["floors"] for rec in recs
+                                  if rec["floor_null"] == nl} for nl in nulls}))
     # Before results.json, which is the finish marker archive_run waits for; from the calls.csv
     # just written, so it is what --detections-from gives on this folder later, byte for byte.
     write_detections(a.out, chosen=chosen)
     (a.out / "results.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
-    print(f"{n} recordings, {len(failed)} failed, {len(calls)} calls, "
+    print(f"{n} recordings x {len(nulls)} null(s) ({', '.join(nulls)}), {len(failed)} failed, {len(calls)} calls, "
           f"{time.time() - t0:.0f} s; wrote {a.out}")
     return 0
 
