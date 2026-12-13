@@ -71,7 +71,17 @@ def test_every_detector_declares_a_strength_unit():
 
 
 def test_the_six_are_all_here():
-    assert set(DETECTOR_FIELDS) == {"rate", "coact", "sync", "loco", "sce", "cicada"}
+    assert set(DETECTOR_FIELDS) == {"rate", "coact", "sync", "loco", "sce", "cicada",
+                                    "count", "count_sliding"}
+
+
+def test_every_detector_detect_offers_by_name_can_be_written():
+    """``bugarach detect --detectors`` offers ``detect_folder.AVAILABLE``. A name it offers and
+    this table lacks runs and then writes nothing, which is how count_sliding failed in the
+    2026-12-13 pipeline dry run."""
+    from bugarach import detect_folder as df
+
+    assert set(df.AVAILABLE) <= set(DETECTOR_FIELDS)
 
 
 def test_no_two_detectors_share_a_strength_unit():
