@@ -635,3 +635,56 @@ def test_tolerance_without_against_is_refused(tmp_path: Path):
     with pytest.raises(SystemExit) as e:
         main(["check", str(d), "--tolerance", "0.2"])
     assert e.value.code == 2
+
+
+# --- the dead-ROI rule (ADR 2026-12-13-5d0a) ---------------------------------------------------
+
+def _with_manifest(tmp_path: Path, dead_roi) -> Path:
+    import json
+
+    d = _write(tmp_path / "e", s1=GOOD, slices="slice_id,frame_interval_sec\ns1,0.05\n")
+    man = {"name": "e", "screens": {} if dead_roi is None else {"dead_roi": dead_roi}}
+    (d / "manifest.json").write_text(json.dumps(man), encoding="utf-8")
+    return d
+
+
+def test_a_windowed_dead_roi_verdict_fails_the_check(tmp_path: Path):
+    """The provisional SENK/TTX folder (2026-12-13): windowed, up to 64 live ROIs dropped."""
+    d = _with_manifest(tmp_path, {"state": "excluded", "n_roi_removed": 87, "rule":
+                                  "if2_pilot_dead_verdict, windowed (ADR 0002), eligible senktide, TTX"})
+    rep = check_folder(d)
+    assert not rep.ok
+    assert any("dead-ROI rule" in e and "full-trace" in e for e in rep.errors)
+    assert "NOT CONFORMING" in format_report(rep)
+
+
+def test_a_full_trace_dead_roi_verdict_passes(tmp_path: Path):
+    for dr in ({"mode": "full_trace", "rule": "if2_pilot_dead_verdict"},
+               {"mode": "full-trace", "rule": "if2_pilot_dead_verdict"}):
+        assert check_folder(_with_manifest(tmp_path, dr)).ok, dr
+
+
+def test_rule_text_alone_is_not_evidence(tmp_path: Path):
+    """Before interface2 PR #69 every manifest's rule text said full-trace whatever ran."""
+    d = _with_manifest(tmp_path, {"rule": "if2_pilot_dead_verdict, full-trace mode: one event in "
+                                          "fast or slow anywhere in the trace keeps an ROI"})
+    rep = check_folder(d)
+    assert not rep.ok and any("screens.dead_roi.mode" in e for e in rep.errors)
+
+
+def test_the_mode_field_wins_over_the_rule_words(tmp_path: Path):
+    d = _with_manifest(tmp_path, {"mode": "windowed", "rule": "full-trace once, now windowed"})
+    assert not check_folder(d).ok
+
+
+def test_a_manifest_that_does_not_say_fails(tmp_path: Path):
+    rep = check_folder(_with_manifest(tmp_path, None))
+    assert not rep.ok and any("screens.dead_roi" in e for e in rep.errors)
+    rep = check_folder(_with_manifest(tmp_path, {"rule": "if2_pilot_dead_verdict"}))
+    assert not rep.ok
+
+
+def test_a_folder_with_no_manifest_is_not_judged_on_the_dead_roi_rule(tmp_path: Path):
+    """Another producer's folder carries no manifest.json; the rule is this lab's."""
+    d = _write(tmp_path / "e", s1=GOOD, slices="slice_id,frame_interval_sec\ns1,0.05\n")
+    assert check_folder(d).ok
