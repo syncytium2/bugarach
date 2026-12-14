@@ -47,9 +47,10 @@ def rate(train, lo, hi, sigma):
     k = np.clip(1 - np.abs(x) / h, 0, None)
     k /= k.sum() * DT
     counts, _ = np.histogram(train, bins=np.append(t - DT / 2, t[-1] + DT / 2))
-    full = np.convolve(counts, k)            # "same" returns the kernel's length when it is longer
-    m = (k.size - 1) // 2
-    return full[m:m + counts.size]
+    m = (k.size - 1) // 2                    # np.convolve "same" returns the kernel's length when
+    full = np.convolve(counts, k)[m:m + counts.size]          # it is longer than the window
+    mass = np.convolve(np.ones(counts.size), k)[m:m + counts.size] * DT
+    return full / mass                       # edge-corrected: the kernel's mass inside the window
 
 
 def search(train, lo, hi):
