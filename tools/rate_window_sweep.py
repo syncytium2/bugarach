@@ -362,6 +362,32 @@ def score_task(args):
     return rows
 
 
+def _resume_rows(path: Path):
+    """Keep a stopped run's finished tasks: ``(task keys, rows kept)``.
+
+    Each task's rows are written together and flushed, so only the last task in the file can be
+    partial. The file is rewritten without a torn last line and without the last task's rows; that
+    task runs again with the rest.
+    """
+    raw = path.read_bytes()
+    if not raw.endswith(b"\n"):
+        raw = raw[: raw.rfind(b"\n") + 1]
+    lines = raw.decode("utf-8").splitlines(keepends=True)
+    header, body = lines[0], lines[1:]
+    rd = csv.DictReader([header] + body)
+    rows = list(rd)
+    if rows:
+        k = lambda r: (r["recording"], r["stream"], r["level"], r["cond"], r["seed"])  # noqa: E731
+        last = k(rows[-1])
+        keep = [i for i, r in enumerate(rows) if k(r) != last]
+        body = [body[i] for i in keep]
+        kept = {k(rows[i]) for i in keep}
+    else:
+        kept = set()
+    path.write_text(header + "".join(body), encoding="utf-8", newline="")
+    return kept, len(body)
+
+
 def score(a, entries, mode):
     cal = json.loads(Path(a.calibration).read_text(encoding="utf-8"))
     if mode == "score":
@@ -386,9 +412,18 @@ def score(a, entries, mode):
     a.out.mkdir(parents=True, exist_ok=True)
     name = "scores" if mode == "score" else "dither"
     errors, n = [], 0
-    with (a.out / f"{name}_{'+'.join(entries)}.csv").open("w", newline="", encoding="utf-8") as fh:
+    path = a.out / f"{name}_{'+'.join(entries)}.csv"
+    resumed = 0
+    if getattr(a, "resume", False) and path.exists():
+        kept, n = _resume_rows(path)
+        tasks = [t for t in tasks
+                 if (t[0]["recording"], t[1], t[2], t[3], str(t[4])) not in kept]
+        resumed = len(kept)
+        print(f"resuming: {resumed} tasks kept ({n} rows), {len(tasks)} to run", flush=True)
+    with path.open("a" if resumed else "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS)
-        w.writeheader()
+        if not resumed:
+            w.writeheader()
         with mp.Pool(a.workers) as pool:
             for part in pool.imap_unordered(score_task, tasks, chunksize=1):
                 for r in part:
@@ -401,7 +436,8 @@ def score(a, entries, mode):
     res = dict(tool=f"tools/rate_window_sweep.py {mode}", calibration=str(a.calibration),
                levels=levels, conds=conds, dithers=dithers, seeds=a.seeds,
                configs=[c for c, _, _ in configs()], guard_sec=GUARD_SEC, step_at_sec=STEP_AT,
-               steps={k: list(v) for k, v in STEPS.items()}, bins=BINS, recordings=len(tasks),
+               steps={k: list(v) for k, v in STEPS.items()}, bins=BINS,
+               recordings=len(tasks) + resumed, resumed_tasks=resumed,
                rows=n, errors=errors, elapsed_sec=time.time() - t0)
     (a.out / f"results_{name}_{'+'.join(entries)}.json").write_text(json.dumps(res, indent=1),
                                                                     encoding="utf-8")
@@ -421,6 +457,8 @@ def main(argv=None) -> int:
     ap.add_argument("--calibration", type=Path, help="calibration_*.json (score and dither)")
     ap.add_argument("--limit", type=int, default=None, help="twins per stream (smoke runs)")
     ap.add_argument("--levels", nargs="+", default=None)
+    ap.add_argument("--resume", action="store_true",
+                    help="score/dither: keep a stopped run's finished tasks and run the rest")
     a = ap.parse_args(argv)
     if a.seeds is None:
         a.seeds = 20 if a.phase == "calibrate" else 3
