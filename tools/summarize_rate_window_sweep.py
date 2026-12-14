@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Tables and heat-table figures from a rate-window sweep (``tools/rate_window_sweep.py``).
+
+    python tools/summarize_rate_window_sweep.py --run <sweep folder> [--out <folder>]
+
+One figure per question, each a heat table with one row per configuration (rate window × guard)
+and one column per time bin since the rate change, one panel per stream:
+
+1. calibration: the level each configuration needed for 1 chance call per hour, and whether it got
+   there at all;
+2. false calls per hour after a shared up-step (nothing planted), at 1.5×, 2.5× and 4×;
+3. the same after a down-step;
+4. false calls per hour in the first minute after a 2.5× up-step, by rise time;
+5. recall of planted events (coordination at the twin's own values) after a 2.5× up-step and
+   through the bench's high and burst rate courses;
+6. participation: measured over planted (peak less chance) on recalled events, and the 1.5×
+   participation change recovered (``part15`` over ``base``, against the planted ratio);
+7. the share of time the threshold sat at its minimum of 3 ROIs;
+8. dither: the share of calls left after every ROI's train is shifted by up to ±d s, on null
+   twins and on twins with coordination planted.
+
+Every number is a pooled rate over recordings and seeds: summed calls over summed hours, never a
+mean of per-recording rates. Writes ``summary_*.csv`` beside the figures.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[1]
+for _p in (REPO / "src", REPO / "tools"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+STREAMS = ("fast", "slow", "combined")
+BIN_ORDER = ["baseline", "pre", "0-10", "10-20", "20-30", "30-60", "60-120", "120-300", "300-600",
+             "600-end"]
+
+
+def name_for(topic):
+    from naming import artifact_name
+    return artifact_name.build(artifact_name.load_codes(), type="heatmap", ext="png",
+                               source="synth", form="plot", topic="rate-window-" + topic)
+
+
+def config_order(cfgs):
+    def key(c):
+        w, g = c.split("_", 1)
+        wv = 1e9 if w == "whole" else float(w[1:])
+        return (wv, ("none", "g2", "twopass").index(g))
+    return sorted(cfgs, key=key)
+
+
+def heat(panels, title, fname, out, fmt, vmax, cmap, flags=None):
+    """``panels``: list of (label, DataFrame rows=config, cols=bins)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    panels = [(lab, df) for lab, df in panels if df is not None and df.size]
+    if not panels:
+        return None
+    h = sum(0.28 * df.shape[0] + 1.0 for _, df in panels)
+    fig, axes = plt.subplots(len(panels), 1, figsize=(1.0 + 0.85 * max(df.shape[1] for _, df in
+                                                                        panels) + 1.5, h + 0.6),
+                             squeeze=False)
+    for ax, (lab, df) in zip(axes[:, 0], panels):
+        M = df.to_numpy(float)
+        ax.imshow(np.minimum(np.nan_to_num(M, nan=0.0), vmax), aspect="auto", cmap=cmap, vmin=0,
+                  vmax=vmax)
+        for i in range(M.shape[0]):
+            for j in range(M.shape[1]):
+                if np.isfinite(M[i, j]):
+                    ax.text(j, i, fmt(M[i, j]), ha="center", va="center", fontsize=6.5,
+                            color="white" if M[i, j] > 0.6 * vmax else "black")
+        rows = [r + (" ⚠" if flags and r in flags.get(lab.split(" ·")[0], []) else "")
+                for r in df.index]
+        ax.set_yticks(range(len(rows)), rows, fontsize=7)
+        ax.set_xticks(range(df.shape[1]), [str(c) for c in df.columns], fontsize=7)
+        ax.set_ylabel(lab, fontsize=8)
+    fig.suptitle(title, fontsize=9, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    p = out / name_for(fname)
+    fig.savefig(p, dpi=140)
+    plt.close(fig)
+    return p
+
+
+def table(d, value, index="config", columns="bin"):
+    g = d.groupby([index, columns]).sum(numeric_only=True)
+    if value == "false_per_hour":
+        v = g["false_calls"] / g["hours"]
+    elif value == "recall":
+        v = g["recalled"] / g["planted"].replace(0, np.nan)
+    elif value == "k3":
+        v = g["k3_sec"] / g["finite_sec"].replace(0, np.nan)
+    elif value == "part_excess":
+        v = ((g["k_peak_recalled"] - g["k_expected_recalled"]) / g["recalled"].replace(0, np.nan)) \
+            / (g["k_planted_all"] / g["planted"].replace(0, np.nan))
+    elif value == "part_pad":
+        v = (g["k_measured_recalled"] / g["recalled"].replace(0, np.nan)) \
+            / (g["k_planted_all"] / g["planted"].replace(0, np.nan))
+    else:
+        raise ValueError(value)
+    t = v.unstack(columns)
+    cols = [c for c in BIN_ORDER if c in t.columns] + [c for c in t.columns if c not in BIN_ORDER]
+    return t.reindex(index=config_order(t.index), columns=cols)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--run", type=Path, required=True)
+    ap.add_argument("--out", type=Path, default=None)
+    a = ap.parse_args(argv)
+    import pandas as pd
+
+    out = a.out or (a.run / "summary")
+    out.mkdir(parents=True, exist_ok=True)
+    cal = {}
+    for f in sorted(a.run.glob("calibration_*.json")):
+        c = json.loads(f.read_text(encoding="utf-8"))
+        for st in c["chosen"]:
+            cal[st] = c
+    flags = {st: c.get("over_budget", {}).get(st, []) for st, c in cal.items()}
+
+    def load(kind):
+        fr = [pd.read_csv(f, keep_default_na=False) for f in sorted(a.run.glob(f"{kind}_*.csv"))]
+        return pd.concat(fr, ignore_index=True) if fr else None
+
+    sc = load("scores")
+    di = load("dither")
+    streams = [s for s in STREAMS if sc is not None and s in set(sc.stream)]
+    made = []
+
+    # 1. calibration
+    if cal:
+        rows = []
+        for st, c in cal.items():
+            for cfg, p in c["chosen"][st].items():
+                rows.append(dict(stream=st, config=cfg, level=p,
+                                 chance_per_hour_at_level=c["chance_calls_per_hour"][st][cfg].get(str(p)),
+                                 over_budget=cfg in flags.get(st, []),
+                                 null_hours=c["chance_calls_per_hour"][st][cfg]["null_hours"]))
+        cdf = pd.DataFrame(rows)
+        cdf.to_csv(out / "summary_calibration.csv", index=False)
+        piv = cdf.pivot(index="config", columns="stream", values="chance_per_hour_at_level")
+        piv = piv.reindex(index=config_order(piv.index), columns=[s for s in STREAMS if s in piv])
+        made.append(heat([("chance calls per hour at the chosen level", piv)],
+                         "Figure 1. Calibration on null twins of the calibration half: chance calls "
+                         "per hour at the level chosen (budget 1). ⚠ in Figure 2 on: no level reached "
+                         "it; scored at the strictest", "calibration", out,
+                         lambda v: f"{v:.2f}", 2.0, "Reds"))
+
+    if sc is None:
+        print("no scores")
+        return 0
+    sc = sc[sc.dither_sec.astype(float) == 0]
+    sc.to_csv(out / "summary_scores_rows.csv", index=False) if len(sc) < 2e5 else None
+
+    def per_stream(sel, value, label_fn):
+        panels = []
+        for st in streams:
+            d = sel(sc[sc.stream == st])
+            if len(d):
+                panels.append((label_fn(st), table(d, value)))
+        return panels
+
+    # 2. and 3. false calls after steps
+    for n, d_, rs in ((2, "up", ("1.5x", "2.5x", "4x")), (3, "down", ("1.5x", "2.5x", "4x"))):
+        panels = []
+        for st in streams:
+            for r in rs:
+                lv = f"step_{d_}{r}_rise10"
+                d = sc[(sc.stream == st) & (sc.level == lv) & (sc.cond == "none")]
+                if len(d):
+                    panels.append((f"{st} · {r} {d_}, rise 10 s", table(d, "false_per_hour")))
+        made.append(heat(panels, f"Figure {n}. False calls per hour after a shared {d_}-step, "
+                                 "nothing planted, by seconds since the step starts (budget 1; "
+                                 "'pre' is the 2 min before it)", f"false-calls-{d_}-step", out,
+                         lambda v: f"{v:.1f}" if v < 100 else f"{v:.0f}", 10.0, "Reds", flags))
+
+    # 4. rise-time sensitivity, first minute
+    panels = []
+    for st in streams:
+        d = sc[(sc.stream == st) & sc.level.str.startswith("step_up2.5x") & (sc.cond == "none")
+               & sc.bin.isin(["0-10", "10-20", "20-30", "30-60"])]
+        if len(d):
+            d = d.assign(rise=d.level.str.extract(r"rise(\d+)")[0].astype(int).map(
+                lambda x: f"rise {x} s"))
+            t = table(d, "false_per_hour", columns="rise")
+            t = t[[c for c in ("rise 5 s", "rise 10 s", "rise 20 s", "rise 40 s") if c in t]]
+            panels.append((f"{st} · 2.5× up, first minute", t))
+    made.append(heat(panels, "Figure 4. False calls per hour in the first minute after a 2.5× "
+                             "up-step, by how fast the rate rises", "false-calls-by-rise", out,
+                     lambda v: f"{v:.1f}", 10.0, "Reds", flags))
+
+    # 5. recall
+    panels = []
+    for st in streams:
+        for lv, lab in (("step_up2.5x_rise10", "2.5× up-step"), ("high", "high course (15×)"),
+                        ("burst", "burst course (40×)")):
+            d = sc[(sc.stream == st) & (sc.level == lv) & (sc.cond == "base")]
+            if len(d):
+                panels.append((f"{st} · {lab}", table(d, "recall")))
+    made.append(heat(panels, "Figure 5. Share of planted events recalled (coordination at the "
+                             "twin's own values), by seconds since the change",
+                     "recall", out, lambda v: f"{v:.2f}", 1.0, "Greens", flags))
+
+    # 6. participation
+    panels = []
+    for st in streams:
+        for lv, lab in (("step_up2.5x_rise10", "2.5× up-step"), ("burst", "burst course (40×)")):
+            d = sc[(sc.stream == st) & (sc.level == lv) & (sc.cond == "base")]
+            if len(d):
+                panels.append((f"{st} · {lab}", table(d, "part_excess")))
+    made.append(heat(panels, "Figure 6. Participation, peak less the chance count from each "
+                             "configuration's own rate estimate, over planted, on recalled events "
+                             "(1.00 is unbiased)", "participation", out, lambda v: f"{v:.2f}", 2.0,
+                     "RdBu_r", flags))
+
+    # 7. pinned at the minimum
+    panels = []
+    for st in streams:
+        d = sc[(sc.stream == st) & (sc.level == "step_up2.5x_rise10") & (sc.cond == "none")]
+        if len(d):
+            panels.append((f"{st} · 2.5× up-step", table(d, "k3")))
+    made.append(heat(panels, "Figure 7. Share of time the threshold sat at its minimum of 3 ROIs "
+                             "(of the time it was set), nothing planted", "at-minimum", out,
+                     lambda v: f"{v:.2f}", 1.0, "Purples", flags))
+
+    # 8. dither survival
+    if di is not None:
+        di = di[di.bin != "baseline"]
+        g = di.groupby(["stream", "cond", "config", "dither_sec"])["calls"].sum().unstack(
+            "dither_sec")
+        if 0.0 in g.columns or "0.0" in g.columns:
+            g.columns = [float(c) for c in g.columns]
+            surv = g.div(g[0.0].replace(0, np.nan), axis=0).drop(columns=[0.0])
+            surv.columns = [f"±{c:g} s" for c in surv.columns]
+            surv.to_csv(out / "summary_dither.csv")
+            panels = []
+            for st in streams:
+                for cd, lab in (("none", "nothing planted"), ("base", "coordination planted")):
+                    if (st, cd) in surv.index.droplevel(2).unique():
+                        t = surv.loc[(st, cd)]
+                        panels.append((f"{st} · {lab}", t.reindex(config_order(t.index))))
+            made.append(heat(panels, "Figure 8. Calls left after every ROI's train is shifted by "
+                                     "its own offset, up to ±d, as a share of calls without it "
+                                     "(treatment window; flat, high, 2.5× steps)", "dither", out,
+                             lambda v: f"{v:.2f}", 1.0, "Blues", flags))
+    print("\n".join(str(p) for p in made if p))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
