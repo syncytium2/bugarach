@@ -84,6 +84,7 @@ two never disagree, and cross-reference them.
 | [2026-12-13-93c3](2026-12-13-93c3-treatment-1-windows-may-be-read-to-check-the-instrument.md) | Treatment-1 windows may be read to check the instrument (FOUNDATIONS §11) | Accepted |
 | [2026-12-13-9b26](2026-12-13-9b26-instrument-check-review-pages-carry-group-and-treatment-labels.md) | Instrument-check review pages carry group and treatment labels (amends 2026-12-13-93c3) | Accepted |
 | [2026-12-13-b75a](2026-12-13-b75a-the-export-is-the-list-of-coordinated-events-and-each-window.md) | The export is the list of coordinated events and each window's denominators | Accepted |
+| [2026-12-13-904f](2026-12-13-904f-participation-under-treatment-is-a-finding-bugarach-measures.md) | Participation under treatment is a finding, and bugarach measures it (FOUNDATIONS §11; amends 2026-12-13-93c3 decision 4) | Accepted |
 | [2026-12-13-5d0a](2026-12-13-5d0a-the-dead-roi-rule-is-full-trace-and-bugarach-check-refuses-anything-else.md) | The dead-ROI rule is full-trace, and `bugarach check` refuses anything else | Accepted |
 | [2026-12-13-c4e1](2026-12-13-c4e1-floors-are-shown-under-three-nulls-until-directed-review.md) | Floors are shown under three nulls until directed review settles one (amends ADR-0008 decision 2) | Accepted |
 | [2026-12-10-9d16](2026-12-10-9d16-a-re-segmented-export-is-checked-against-its-predecessor-by.md) | A re-segmented export is checked against its predecessor by event coincidence | Accepted |

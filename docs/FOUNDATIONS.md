@@ -488,3 +488,9 @@ Confirmed exceptions:
   export. The results are instrument checks, with no group labels, and are not reported as
   treatment effects. Review pages for the check may carry group and treatment labels
   ([ADR 2026-12-13-9b26](adr/2026-12-13-9b26-instrument-check-review-pages-carry-group-and-treatment-labels.md)).
+- **Participation per coordinated event under treatment** (Tony, 2026-12-13;
+  [ADR 2026-12-13-904f](adr/2026-12-13-904f-participation-under-treatment-is-a-finding-bugarach-measures.md)):
+  how many ROIs take part in each coordinated event, per treatment window and its own baseline.
+  A change that survives is a finding about the network, reported by bugarach, once the treatment
+  bench has shown the measure recovers participation without a bias that grows with the event
+  rate. fireflies plots and runs statistics on these outputs; it does not run the analysis.
