@@ -260,8 +260,103 @@ def main(argv=None) -> int:
                              lambda v: f"{v:.2f}", 1.0, "Blues", flags))
     if a.real_dither is not None:
         made += real_figures(a.real_dither, out)
+    made.append(consequences(sc, di, a.real_dither, out, flags, streams))
     print("\n".join(str(p) for p in made if p))
     return 0
+
+
+def consequences(sc, di, real_path, out, flags, streams):
+    """Figure 11: one row per configuration, one column per consequence, pooled over streams.
+
+    Every column is a pooled rate or ratio (summed over recordings, seeds and streams). Each
+    column is shaded on its own scale, in the direction stated in its heading.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import pandas as pd
+
+    first = ["0-10", "10-20", "20-30", "30-60"]
+    none = sc[sc.cond == "none"]
+    up, dn = none[none.level.str.startswith("step_up")], none[none.level.str.startswith("step_down")]
+
+    def fph(d):
+        g = d.groupby("config")[["false_calls", "hours"]].sum()
+        return g.false_calls / g.hours
+
+    cols = {}
+    cols["baseline\nfalse calls/h"] = fph(none[none.bin == "baseline"])
+    cols["up-step, first min\nfalse calls/h"] = fph(up[up.bin.isin(first)])
+    cols["up-step, 1–5 min\nfalse calls/h"] = fph(up[up.bin.isin(["60-120", "120-300"])])
+    cols["down-step, first min\nfalse calls/h"] = fph(dn[dn.bin.isin(first)])
+    cols["rate courses, treatment\nfalse calls/h"] = fph(
+        none[~none.level.str.startswith("step") & (none.bin != "baseline")])
+    b = sc[(sc.cond == "base") & (sc.level == "burst") & (sc.bin != "baseline")]
+    g = b.groupby("config").sum(numeric_only=True)
+    cols["participation, burst\nmeasured ÷ planted"] = (
+        ((g.k_peak_recalled - g.k_expected_recalled) / g.recalled.replace(0, np.nan)) /
+        (g.k_planted_all / g.planted.replace(0, np.nan)))
+    g = sc.groupby("config")[["k3_sec", "finite_sec"]].sum()
+    cols["time at the\n3-ROI minimum"] = g.k3_sec / g.finite_sec.replace(0, np.nan)
+    if di is not None and len(di):
+        d = di[di.cond == "base"].groupby(["config", "dither_sec"]).calls.sum().unstack()
+        d.columns = [float(c) for c in d.columns]
+        cols["bench: left after ±5 s\n(coordination planted)"] = d[5.0] / d[0.0]
+    if real_path is not None:
+        r = pd.read_csv(real_path)
+        r = r[r.bin == "all"]
+        k = ["config", "dither_sec"]
+        s = r[(r.window == "treat1") & (r.label == "senktide")]
+        m = (s.groupby(k).calls.sum() / s.groupby(k).seed.nunique()).unstack()
+        cols["real senktide: left\nafter ±5 s"] = m[5.0] / m[0.0]
+        cols["real senktide: left\nafter ±10 s"] = m[10.0] / m[0.0]
+        for lab in ("senktide", "TTX"):
+            t = r[(r.window == "treat1") & (r.label == lab) & (r.dither_sec == 0)]
+            bb = r[(r.window == "baseline") & r.recording.isin(t.recording.unique()) &
+                   (r.dither_sec == 0)]
+            cols[f"real {lab} ÷\nbaseline, calls/h"] = (
+                (t.groupby("config").calls.sum() / t.groupby("config").hours.sum()) /
+                (bb.groupby("config").calls.sum() / bb.groupby("config").hours.sum()))
+    T = pd.DataFrame(cols)
+    T = T.reindex(config_order(T.index))
+    T.to_csv(out / "summary_consequences.csv")
+    # shading per column: (vmax, colormap); false calls against the 1/h budget
+    shade = {c: ((5.0, "Reds") if "false" in c else (1.0, "Purples") if "minimum" in c else
+                 (2.0, "RdBu_r") if "participation" in c else (5.0, "Oranges") if "÷" in c
+                 else (1.0, "Blues")) for c in T.columns}
+    M = T.to_numpy(float)
+    fig, ax = plt.subplots(figsize=(1.05 * M.shape[1] + 1.6, 0.3 * M.shape[0] + 1.9))
+    rgba = np.zeros(M.shape + (4,))
+    for j, c in enumerate(T.columns):
+        vmax, cm = shade[c]
+        rgba[:, j] = plt.get_cmap(cm)(np.clip(np.nan_to_num(M[:, j]) / vmax, 0, 1) * 0.85)
+    ax.imshow(rgba, aspect="auto")
+    for i in range(M.shape[0]):
+        for j in range(M.shape[1]):
+            if np.isfinite(M[i, j]):
+                dark = np.clip(M[i, j] / shade[T.columns[j]][0], 0, 1) > 0.6
+                ax.text(j, i, f"{M[i, j]:.2f}" if M[i, j] < 10 else f"{M[i, j]:.0f}",
+                        ha="center", va="center", fontsize=6.5,
+                        color="white" if dark else "black")
+    allflag = set().union(*flags.values()) if flags else set()
+    rows = [r + (" ⚠" if r in allflag else "") for r in T.index]
+    ax.set_yticks(range(len(rows)), rows, fontsize=7)
+    ax.set_xticks(range(M.shape[1]), list(T.columns), fontsize=6.5)
+    ax.xaxis.tick_top()
+    import textwrap
+    title = ("Figure 11. What each rate window and guard does, pooled over the "
+             f"{', '.join(streams)} streams. Bench columns: held-out replicants at each "
+             "configuration's calibrated level (budget 1 false call per hour). Real columns: the "
+             "provisional senktide/TTX export, first treatment window. ⚠ reached the budget at no "
+             "level on some stream.")
+    wrapped = textwrap.fill(title, int(fig.get_size_inches()[0] * 15))
+    fig.suptitle(wrapped, fontsize=8.5, x=0.01, ha="left")
+    top_in = 0.18 * (wrapped.count("\n") + 1) + 0.1
+    fig.tight_layout(rect=(0, 0, 1, 1 - top_in / fig.get_size_inches()[1]))
+    p = out / name_for("consequences")
+    fig.savefig(p, dpi=150)
+    plt.close(fig)
+    return p
 
 
 def real_figures(path: Path, out: Path):
