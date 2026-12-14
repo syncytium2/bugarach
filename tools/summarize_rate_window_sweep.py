@@ -55,7 +55,7 @@ def config_order(cfgs):
     return sorted(cfgs, key=key)
 
 
-def heat(panels, title, fname, out, fmt, vmax, cmap, flags=None):
+def heat(panels, title, fname, out, fmt, vmax, cmap, flags=None, path=None):
     """``panels``: list of (label, DataFrame rows=config, cols=bins)."""
     import matplotlib
     matplotlib.use("Agg")
@@ -82,9 +82,13 @@ def heat(panels, title, fname, out, fmt, vmax, cmap, flags=None):
         ax.set_yticks(range(len(rows)), rows, fontsize=7)
         ax.set_xticks(range(df.shape[1]), [str(c) for c in df.columns], fontsize=7)
         ax.set_ylabel(lab, fontsize=8)
-    fig.suptitle(title, fontsize=9, x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    p = out / name_for(fname)
+    import textwrap
+    width_in = fig.get_size_inches()[0]
+    wrapped = textwrap.fill(title, max(40, int(width_in * 15)))
+    fig.suptitle(wrapped, fontsize=9, x=0.01, ha="left")
+    top_in = 0.2 * (wrapped.count("\n") + 1) + 0.1
+    fig.tight_layout(rect=(0, 0, 1, 1 - top_in / fig.get_size_inches()[1]))
+    p = path or out / name_for(fname)
     fig.savefig(p, dpi=140)
     plt.close(fig)
     return p
@@ -115,6 +119,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--run", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--real-dither", type=Path, default=None,
+                    help="dither.csv from tools/real_rate_dither.py (Figures 9 and 10)")
     a = ap.parse_args(argv)
     import pandas as pd
 
@@ -252,9 +258,70 @@ def main(argv=None) -> int:
                                      "its own offset, up to ±d, as a share of calls without it "
                                      "(treatment window; flat, high, 2.5× steps)", "dither", out,
                              lambda v: f"{v:.2f}", 1.0, "Blues", flags))
+    if a.real_dither is not None:
+        made += real_figures(a.real_dither, out)
     print("\n".join(str(p) for p in made if p))
     return 0
 
+
+def real_figures(path: Path, out: Path):
+    """Figures 9 and 10 from ``tools/real_rate_dither.py``, one file per stream: real values, so a
+    darkroom ``--out``. Calls per draw (each dither has several draws, the undithered run one),
+    pooled over recordings, in the whole window. A real-data heatmap name has no topic field, so
+    each figure has its own folder.
+    """
+    import pandas as pd
+    from naming import artifact_name
+
+    r = pd.read_csv(path)
+    r = r[r.bin == "all"]
+    made = []
+
+    def per_draw(d):
+        k = ["config", "dither_sec"]
+        return (d.groupby(k).calls.sum() / d.groupby(k).seed.nunique()).unstack("dither_sec")
+
+    def name(folder, st):
+        (out / folder).mkdir(parents=True, exist_ok=True)
+        return out / folder / artifact_name.build(
+            artifact_name.load_codes(), type="heatmap", ext="png", signal="roi", stream=st,
+            treatment="senktide+ttx", groups="di-ovx-male-orx", win="win20min", thr="thr4x")
+
+    for st in STREAMS:
+        rs = r[r.stream == st]
+        if not len(rs):
+            continue
+        panels, ratio = [], {}
+        sets = [("baseline", rs[rs.window == "baseline"])]
+        for lab in ("senktide", "TTX"):
+            t = rs[(rs.window == "treat1") & (rs.label == lab)]
+            if not len(t):
+                continue
+            sets.append((f"{lab}, first treatment window", t))
+            b = rs[(rs.window == "baseline") & rs.recording.isin(t.recording.unique()) &
+                   (rs.dither_sec == 0)]
+            u = t[t.dither_sec == 0]
+            ratio[f"{lab} ({t.recording.nunique()} recordings)"] = (
+                (u.groupby("config").calls.sum() / u.groupby("config").hours.sum()) /
+                (b.groupby("config").calls.sum() / b.groupby("config").hours.sum()))
+        for lab, d in sets:
+            m = per_draw(d)
+            sv = m.div(m[0.0].replace(0, np.nan), axis=0).drop(columns=[0.0])
+            sv.columns = [f"±{c:g} s" for c in sv.columns]
+            panels.append((f"{st} · {lab}", sv.reindex(config_order(sv.index))))
+        made.append(heat(panels, f"Figure 9 ({st}). Real recordings, provisional export: calls "
+                                 "left after every ROI's train is shifted by its own offset, up "
+                                 "to ±d, as a share of calls without it (compare Figure 8)",
+                         "", out, lambda v: f"{v:.2f}", 1.0, "Blues", None,
+                         path=name("figure09-real-dither", st)))
+        if ratio:
+            t = pd.DataFrame(ratio)
+            made.append(heat([(f"{st} · treatment ÷ baseline", t.reindex(config_order(t.index)))],
+                             f"Figure 10 ({st}). Real recordings, provisional export: calls per "
+                             "hour in the first treatment window over the same recordings' "
+                             "baseline, undithered", "", out, lambda v: f"{v:.2f}", 5.0,
+                             "Oranges", None, path=name("figure10-real-ratio", st)))
+    return made
 
 if __name__ == "__main__":
     sys.exit(main())
