@@ -60,6 +60,7 @@ import argparse
 import csv
 import json
 import multiprocessing as mp
+import os
 import sys
 import time
 import zlib
@@ -91,12 +92,35 @@ def wname(W):
     return "whole" if not np.isfinite(W) else f"w{int(W)}"
 
 
+FLOOR = "floor_rigid20"
+
+
 def configs():
+    """Every configuration, or those named in ``RWS_CONFIGS`` (comma-separated; set by
+    ``--configs``, read from the environment so spawned workers see it too). ``floor_rigid20`` is
+    ADR-0008's event floor (``bugarach.event_floor.window_floor``, rigid ±20 s null), set per window
+    from its own events as ``tools/detect_with_floors.py`` sets count_sliding's ``min_rois``; it
+    needs no calibration and runs only when named."""
+    sel = os.environ.get("RWS_CONFIGS")
+    sel = set(sel.split(",")) if sel else None
     for W in WINDOWS:
         for g in GUARDS:
             if not np.isfinite(W) and g == "g2":
                 continue
-            yield f"{wname(W)}_{g}", W, g
+            c = f"{wname(W)}_{g}"
+            if sel is None or c in sel:
+                yield c, W, g
+    if sel is not None and FLOOR in sel:
+        yield FLOOR, np.inf, "floor"
+
+
+def floor_threshold(ev, starts, lo, hi, key):
+    """The event floor as a threshold for every piece: inf when no floor can be set or it asks
+    for more ROIs than the recording has."""
+    draws = int(os.environ.get("RWS_FLOOR_DRAWS", "1000"))
+    k = tb.floor_of(ev, lo, hi, key, draws)
+    k = np.inf if k is None or k > len(ev) else float(k)
+    return np.full(len(starts), k)
 
 
 def half_of(recording: str) -> str:
@@ -296,13 +320,15 @@ def cal_task(args):
         trains, _, _, _ = build(entry, "flat", "none", seed, stream)
     except Exception as ex:  # noqa: BLE001 - recorded, not hidden
         return dict(recording=entry["recording"], stream=stream, seed=seed, error=repr(ex))
-    calls = {c: {str(p): 0 for p in PCT} for c, _, _ in configs()}
+    calls = {c: {str(p): 0 for p in PCT} for c, _, g in configs() if g != "floor"}
     hours = 0.0
     for lo, hi in WINDOWS_ANALYSED.values():
         ev = clip_sorted(trains, lo, hi)
         starts, ends, S = sl.pieces(ev, tb.WIN_SEC, lo, hi)
         hours += (hi - lo) / 3600.0
         for c, W, g in configs():
+            if g == "floor":
+                continue
             K, _ = thresholds(ev, starts, ends, S, lo, hi, W, g, PCT)
             for p in PCT:
                 sig = np.flatnonzero(S >= K[p])
@@ -322,7 +348,9 @@ def calibrate(a, entries):
     for st in entries:
         R = [r for r in rows if r["stream"] == st]
         h = sum(r["hours"] for r in R)
-        for c, _, _ in configs():
+        for c, _, g in configs():
+            if g == "floor":
+                continue
             rates = {p: sum(r["calls"][c][p] for r in R) / h for p in map(str, PCT)} if h else {}
             res.setdefault(st, {})[c] = dict(rates, null_hours=h)
             ok = [float(p) for p, v in rates.items() if v <= BUDGET]
@@ -377,13 +405,21 @@ def score_task(args):
             ev = base if d == 0 else rigid_dither(base, d, rng, lo, hi)
             starts, ends, S = sl.pieces(ev, tb.WIN_SEC, lo, hi)
             for c, W, g in configs():
-                p = chosen.get(c)
-                if p is None:
-                    continue
-                K, rate_ev = thresholds(ev, starts, ends, S, lo, hi, W, g, (p,))
+                if g == "floor":
+                    p = "rigid20"
+                    key = ("rate-window-sweep", entry["recording"], stream, level, cond, seed,
+                           wkey, d)
+                    K, rate_ev = {p: floor_threshold(ev, starts, lo, hi, key)}, {p: ev}
+                    g_rate = "none"
+                else:
+                    p = chosen.get(c)
+                    if p is None:
+                        continue
+                    K, rate_ev = thresholds(ev, starts, ends, S, lo, hi, W, g, (p,))
+                    g_rate = g
                 on, wd = calls_from(starts, ends, S, K[p], ev)
                 index = sl.EventIndex(rate_ev[p])
-                sc = score_bins(on, wd, ev_t, size, bins, ev, index, W, g, lo, hi)
+                sc = score_bins(on, wd, ev_t, size, bins, ev, index, W, g_rate, lo, hi)
                 tt = threshold_time(starts, ends, K[p], n_roi, bins)
                 for b, _, _ in bins:
                     rows.append(dict(recording=entry["recording"], stream=stream, level=level,
@@ -429,6 +465,8 @@ def score(a, entries, mode):
         conds, dithers = ("none", "base"), DITHERS
     if a.levels:
         levels = a.levels
+    if getattr(a, "conds", None):
+        conds = tuple(a.conds)
     tasks = []
     for st, es in entries.items():
         chosen = cal["chosen"][st]
@@ -490,7 +528,15 @@ def main(argv=None) -> int:
     ap.add_argument("--levels", nargs="+", default=None)
     ap.add_argument("--resume", action="store_true",
                     help="score/dither: keep a stopped run's finished tasks and run the rest")
+    ap.add_argument("--conds", nargs="+", default=None, help="score/dither: these conditions only")
+    ap.add_argument("--configs", nargs="+", default=None,
+                    help=f"these configurations only; {FLOOR} adds ADR-0008's event floor")
+    ap.add_argument("--floor-draws", type=int, default=1000,
+                    help=f"null draws for {FLOOR} (ADR-0008 uses 1000)")
     a = ap.parse_args(argv)
+    if a.configs:
+        os.environ["RWS_CONFIGS"] = ",".join(a.configs)
+    os.environ["RWS_FLOOR_DRAWS"] = str(a.floor_draws)
     if a.seeds is None:
         a.seeds = 20 if a.phase == "calibrate" else 3
     entries = {}

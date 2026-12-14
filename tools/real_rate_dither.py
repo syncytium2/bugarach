@@ -59,7 +59,7 @@ def bins_of(lo, hi):
 
 
 def recording_task(args):
-    i, folder, chosen, seeds = args
+    i, folder, chosen, seeds, dithers = args
     from bugarach.detect_folder import _region_index, folder_analysis_windows
     from bugarach.detectors import sliding as sl
     from bugarach.detectors.rate import stream_trains
@@ -87,16 +87,22 @@ def recording_task(args):
                 base = [t[(t >= lo) & (t < hi)] for t in base]
                 n_roi = len(base)
                 rng = np.random.default_rng(zlib.crc32(f"{s.slice_id}|{idx}|{sname}".encode()))
-                for d in (0.0,) + tuple(DITHERS):
+                for d in (0.0,) + tuple(dithers):
                     for seed in ((0,) if d == 0 else range(seeds)):
                         ev = base if d == 0 else rws.rigid_dither(base, d, rng, lo, hi)
                         starts, ends, S = sl.pieces(ev, tb.WIN_SEC, lo, hi)
                         for c, W, g in rws.configs():
-                            p = chosen[sname].get(c)
-                            if p is None:
-                                continue
-                            K, _ = rws.thresholds(ev, starts, ends, S, lo, hi, W, g, (p,))
-                            Kp = np.asarray(K[p], float)
+                            if g == "floor":
+                                p = "rigid20"
+                                Kp = rws.floor_threshold(
+                                    ev, starts, lo, hi,
+                                    ("real-rate-dither", s.slice_id, idx, sname, d, seed))
+                            else:
+                                p = chosen[sname].get(c)
+                                if p is None:
+                                    continue
+                                K, _ = rws.thresholds(ev, starts, ends, S, lo, hi, W, g, (p,))
+                                Kp = np.asarray(K[p], float)
                             on, _wd = rws.calls_from(starts, ends, S, Kp, ev)
                             dur = np.diff(np.append(starts, hi)) if len(starts) else np.empty(0)
                             for bname, A, B in bins_of(lo, hi):
@@ -124,7 +130,17 @@ def main(argv=None) -> int:
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--limit", type=int, default=None, help="first N recordings (smoke test)")
+    ap.add_argument("--dithers", type=float, nargs="*", default=list(DITHERS),
+                    help="dither half-widths in s; none given runs undithered only")
+    ap.add_argument("--configs", nargs="+", default=None,
+                    help="these configurations only (rate_window_sweep names; floor_rigid20 adds "
+                         "ADR-0008's event floor)")
+    ap.add_argument("--floor-draws", type=int, default=1000)
     a = ap.parse_args(argv)
+    import os
+    if a.configs:
+        os.environ["RWS_CONFIGS"] = ",".join(a.configs)
+    os.environ["RWS_FLOOR_DRAWS"] = str(a.floor_draws)
 
     from bugarach import dataset
     from bugarach.io import load_folder
@@ -140,7 +156,7 @@ def main(argv=None) -> int:
         n = min(n, a.limit)
     a.out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    tasks = [(i, str(folder), chosen, a.seeds) for i in range(n)]
+    tasks = [(i, str(folder), chosen, a.seeds, tuple(a.dithers)) for i in range(n)]
     rows, failed = [], []
     with mp.Pool(min(a.workers, 6)) as pool:
         for r in pool.imap_unordered(recording_task, tasks):
@@ -153,7 +169,8 @@ def main(argv=None) -> int:
         wr.writeheader()
         wr.writerows(rows)
     res = dict(tool="real_rate_dither", dataset=dataset.stamp(), recordings=n, failed=failed,
-               chosen=chosen, dithers=list(DITHERS), seeds=a.seeds,
+               chosen=chosen, dithers=list(a.dithers), seeds=a.seeds,
+               configs=[c for c, _, _ in rws.configs()],
                elapsed_sec=round(time.time() - t0, 1))
     (a.out / "results.json").write_text(json.dumps(res, indent=1, default=str))
     print(json.dumps(dict(rows=len(rows), failed=len(failed)), indent=1))
