@@ -144,6 +144,35 @@ def with_step(trains, level, rng):
     return out
 
 
+def profile_at(t, prof):
+    """The recording's own background multiplier m(t) (mean 1 over its length), repeated end to
+    end where the bench runs longer than the profile."""
+    m = np.asarray(prof["m"], float)
+    b = float(prof["bin_sec"])
+    i = (np.floor(np.mod(np.asarray(t, float), b * m.size) / b)).astype(int)
+    return m[np.clip(i, 0, m.size - 1)]
+
+
+def with_profile(trains, prof, rng):
+    """Each ROI's background through the recording's own shared profile (``bg_profile`` in an
+    own-profile replicant): kept with probability min(m, 1), and topped up by a Poisson process
+    at the ROI's own rate times max(m - 1, 0), as ``treatment_bench.with_course`` does for a
+    course. The bench's courses and steps then multiply on top of it."""
+    mmax = float(np.max(prof["m"]))
+    out = []
+    for t in trains:
+        t = np.asarray(t, float)
+        r = t.size / tb.DUR
+        t = t[rng.random(t.size) < np.minimum(profile_at(t, prof), 1.0)]
+        if mmax > 1 and r > 0:
+            n = rng.poisson(r * (mmax - 1) * tb.DUR)
+            c = rng.uniform(0.0, tb.DUR, n)
+            c = c[rng.random(n) < np.maximum(profile_at(c, prof) - 1.0, 0.0) / (mmax - 1)]
+            t = np.concatenate([t, c])
+        out.append(np.unique(tb.q(t[(t >= 0) & (t < tb.DUR)])))
+    return out
+
+
 def build(entry, level, cond, seed, stream):
     from bugarach.detectors.rate import stream_trains
     from bugarach.twins import make_twin
@@ -157,6 +186,8 @@ def build(entry, level, cond, seed, stream):
     s, _ = make_twin(e, seed=seed)
     name = next(iter(s.streams))
     bg = [np.asarray(t, float) for t in stream_trains(s.streams[name], (0.0, tb.DUR))]
+    if "bg_profile" in entry:
+        bg = with_profile(bg, entry["bg_profile"], rng)
     trains = with_step(bg, level, rng) if level in STEPS else tb.with_course(bg, level, rng)
     trains, ev, size = tb.plant(trains, entry, cond, rng)
     return trains, ev, size, rng
