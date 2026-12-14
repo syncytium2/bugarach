@@ -116,7 +116,10 @@ def recording_task(args):
                                     hours=(B - A) / 3600.0, calls=int(m.sum()),
                                     k3_sec=float(dur[pm & (Kp <= 3)].sum()) if len(dur) else 0.0,
                                     unmeasurable_sec=float(dur[pm & ~np.isfinite(Kp)].sum())
-                                    if len(dur) else 0.0))
+                                    if len(dur) else 0.0,
+                                    k_median=rws.weighted_median(
+                                        Kp[pm & np.isfinite(Kp)], dur[pm & np.isfinite(Kp)])
+                                    if len(dur) else float("nan")))
     except Exception as ex:  # noqa: BLE001
         return [dict(**head, error=repr(ex))]
     return rows

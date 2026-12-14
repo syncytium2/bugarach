@@ -297,6 +297,15 @@ def score_bins(on, wd, ev_t, size, bins, trains, index, W, guard, lo, hi):
     return out
 
 
+def weighted_median(x, w):
+    """The threshold in force for half the time: median of ``x`` weighted by duration."""
+    if not len(x) or not np.sum(w) > 0:
+        return float("nan")
+    o = np.argsort(x)
+    c = np.cumsum(np.asarray(w, float)[o])
+    return float(np.asarray(x, float)[o][np.searchsorted(c, c[-1] / 2.0)])
+
+
 def threshold_time(starts, ends, K, n_roi, bins):
     dur = ends - starts
     fin = np.isfinite(K)
@@ -305,7 +314,8 @@ def threshold_time(starts, ends, K, n_roi, bins):
         m = (starts >= A) & (starts < B)
         out[name] = dict(k3_sec=float(dur[m & fin & (K <= 3)].sum()),
                          finite_sec=float(dur[m & fin].sum()),
-                         unmeasurable_sec=float(dur[m & fin & (K > n_roi)].sum()))
+                         unmeasurable_sec=float(dur[m & fin & (K > n_roi)].sum()),
+                         k_median=weighted_median(K[m & fin], dur[m & fin]))
     return out
 
 
@@ -375,7 +385,7 @@ def calibrate(a, entries):
 FIELDS = ["recording", "stream", "level", "cond", "seed", "n_roi", "config", "window_sec", "guard",
           "pctile", "dither_sec", "bin", "hours", "planted", "recalled", "calls", "false_calls",
           "k_planted_all", "k_planted_recalled", "k_measured_recalled", "k_peak_recalled",
-          "k_expected_recalled", "k3_sec", "finite_sec", "unmeasurable_sec"]
+          "k_expected_recalled", "k3_sec", "finite_sec", "unmeasurable_sec", "k_median"]
 
 
 def rigid_dither(trains, d, rng, lo, hi):
