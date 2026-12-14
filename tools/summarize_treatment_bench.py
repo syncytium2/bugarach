@@ -115,8 +115,19 @@ def heat(g, value, cond, title, fname, out, fmt, vmax, cmap):
                 ax.axvline(j - 0.5, color="black", lw=0.8)
     fig.suptitle(title, fontsize=9, x=0.01, ha="left")
     fig.tight_layout()
-    fig.savefig(out / f"{fname}.png", dpi=150)
+    fig.savefig(out / figure_name(fname), dpi=150)
     plt.close(fig)
+
+
+def figure_name(topic: str) -> str:
+    """The estate name for a bench figure (vendored ``tools/naming``): simulated data, so the
+    synthetic source, a heatmap plot, and a topic saying which figure it is."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from naming import artifact_name
+
+    return artifact_name.build(artifact_name.load_codes(), type="heatmap", ext="png",
+                               source="synth", form="plot",
+                               topic="treatment-bench-" + topic.replace("_", "-"))
 
 
 def main(argv=None) -> int:
@@ -132,21 +143,21 @@ def main(argv=None) -> int:
     g.to_csv(a.out / "summary.csv", index=False)
     heat(g, "false_per_hour", "none",
          "Figure 1. False calls per hour on twins with nothing planted (budget: 1 per hour)",
-         "fig1_false_calls", a.out, lambda v: f"{v:.1f}" if v < 100 else f"{v:.0f}", 10.0,
+         "false_calls", a.out, lambda v: f"{v:.1f}" if v < 100 else f"{v:.0f}", 10.0,
          "Reds")
     heat(g, "recall", "base",
          "Figure 2. Share of planted events recalled, coordination at the twin's own values",
-         "fig2_recall", a.out, lambda v: f"{v:.2f}", 1.0, "Greens")
+         "recall", a.out, lambda v: f"{v:.2f}", 1.0, "Greens")
     heat(g, "unmeasurable", "base",
          "Figure 3. Share of time no call was possible (threshold above the ROI count)",
-         "fig3_unmeasurable", a.out, lambda v: f"{v:.2f}", 1.0, "Greys")
+         "unmeasurable", a.out, lambda v: f"{v:.2f}", 1.0, "Greys")
     for m, name in (("pad", "the export's rule, onsets within 1 s of the call"),
                     ("peak", "most ROIs in any 1 s window inside the call"),
                     ("excess", "peak less the count chance gives there")):
         heat(g, f"part_{m}", "base",
              f"Figure 4{'abc'[('pad', 'peak', 'excess').index(m)]}. Measured over planted "
              f"participation on recalled events ({name}); 1.00 is unbiased",
-             f"fig4_participation_{m}", a.out, lambda v: f"{v:.2f}", 2.0, "RdBu_r")
+             f"participation_{m}", a.out, lambda v: f"{v:.2f}", 2.0, "RdBu_r")
     print(f"{len(runs)} run(s), {len(g)} cells; wrote {a.out}")
     return 0
 
