@@ -169,7 +169,8 @@ decision 1, kept for the local-rate variant)."""
 
 
 def local_thresholds(ev, starts, S, w: float, t_range, context_sec: float, pctiles,
-                     minimum: int = LOCAL_MINIMUM) -> dict:
+                     minimum: int = LOCAL_MINIMUM, guard_sec: float = 0.0,
+                     rate_events=None) -> dict:
     """``{pctile: K}``, one threshold per sliding piece, from each ROI's own local event rate.
 
     For each piece whose count reaches ``minimum`` (the others cannot be called at any level, so
@@ -180,19 +181,64 @@ def local_thresholds(ev, starts, S, w: float, t_range, context_sec: float, pctil
     ``K = max(minimum, q + 1)``, ``q`` the ``pctile`` quantile: the smallest count whose chance
     probability of being reached is at most ``1 - pctile / 100``. Several levels in one pass, for
     calibration.
+
+    ``guard_sec`` > 0 leaves ``[c - guard_sec, c + guard_sec]`` out of the context, so the moment
+    under test does not raise its own reference (CFAR's guard cells; Finn & Johnson 1968, Rohling
+    1983). ``rate_events`` (default ``ev``) are the onsets the rates are estimated from; the
+    two-pass rule passes the onsets with the first pass's called moments removed. A context
+    covering the whole range (``context_sec`` = inf) gives every moment the same threshold.
     """
     from bugarach.detectors import sliding as sl
 
     t0, t1 = t_range
-    idx = sl.EventIndex(ev)
+    idx = sl.EventIndex(ev if rate_events is None else rate_events)
     out = {p: np.full(S.size, np.inf) for p in pctiles}
-    for i in np.flatnonzero(S >= minimum):
-        c = starts[i] - w / 2
-        p = idx.catch_probabilities(max(t0, c - context_sec), min(t1, c + context_sec), w)
+    todo = np.flatnonzero(S >= minimum)
+    if todo.size == 0:
+        return out
+
+    def levels(p):
         cdf = np.cumsum(sl.poisson_binomial(p)) if p.size else np.ones(1)
+        return {pc: max(minimum, float(np.searchsorted(cdf, pc / 100.0 - 1e-12, side="left")) + 1)
+                for pc in pctiles}
+
+    if context_sec >= (t1 - t0) and guard_sec <= 0:
+        k = levels(idx.catch_probabilities(t0, t1, w))
         for pc in pctiles:
-            q = float(np.searchsorted(cdf, pc / 100.0 - 1e-12, side="left"))
-            out[pc][i] = max(minimum, q + 1)
+            out[pc][todo] = k[pc]
+        return out
+    for i in todo:
+        c = starts[i] - w / 2
+        g = (c - guard_sec, c + guard_sec) if guard_sec > 0 else None
+        k = levels(idx.catch_probabilities(max(t0, c - context_sec), min(t1, c + context_sec), w,
+                                           guard=g))
+        for pc in pctiles:
+            out[pc][i] = k[pc]
+    return out
+
+
+def called_onsets_removed(ev, starts, ends, S, K, w: float):
+    """``ev`` with every onset that falls in a called moment's window removed: the first pass of
+    the two-pass rule, so the rate a threshold is set from is the rate outside the calls."""
+    sig = np.flatnonzero(S >= K)
+    if sig.size == 0:
+        return ev
+    lo = starts[sig] - w
+    hi = ends[sig]
+    order = np.argsort(lo)
+    lo, hi = lo[order], hi[order]
+    out = []
+    for t in ev:
+        t = np.asarray(t, float)
+        if t.size == 0:
+            out.append(t)
+            continue
+        j = np.searchsorted(lo, t, side="right") - 1
+        # any covering interval: the latest-starting interval may not cover t while an earlier,
+        # longer one does, so compare against the running maximum of the ends
+        hmax = np.maximum.accumulate(hi)
+        inside = (j >= 0) & (t <= hmax[np.clip(j, 0, None)])
+        out.append(t[~inside])
     return out
 
 
@@ -208,6 +254,8 @@ def count_sliding_detect(
     local_rate_sec: float | None = None,
     local_pctile: float = 99.99,
     local_keep_floor: bool = False,
+    local_guard_sec: float = 0.0,
+    local_two_pass: bool = False,
 ) -> CountDetection:
     """v2, the sliding form (Tony, 2026-09-26: *"Simple rule v2 should be sliding"*).
 
@@ -231,6 +279,11 @@ def count_sliding_detect(
     call's record says so. With ``local_keep_floor`` the floor is kept as well: the threshold at
     each moment is the larger of the local one and ``min_rois`` (the window's or the baseline's
     ADR-0008 floor), so a quiet moment asks exactly what the floor asks and a busy one asks more.
+    ``local_guard_sec`` leaves the ``±local_guard_sec`` around each moment out of its rate
+    estimate (CFAR's guard cells), and ``local_two_pass`` sets the threshold a second time from
+    the onsets outside the first pass's calls (:func:`called_onsets_removed`), so a long
+    coordinated event does not raise its own reference either. Both are off by default; the
+    rate-window sweep (``tools/rate_window_sweep.py``) scores them.
     ``local_pctile`` is calibrated on baseline windows under rigid-shift
     shuffles to about one chance call per hour (``<darkroom>/bugarach/2026-09-28-senktide-rasters/
     local-rate-floor/``). It exists because the senktide surge raises every ROI's rate together
@@ -268,6 +321,8 @@ def count_sliding_detect(
         raise ValueError("split_dip must be None or strictly between 0 and 1")
     if local_rate_sec is not None and not local_rate_sec > 0:
         raise ValueError("local_rate_sec must be None or positive")
+    if local_guard_sec < 0:
+        raise ValueError("local_guard_sec must be >= 0")
     if not 0.0 < local_pctile < 100.0:
         raise ValueError("local_pctile must be strictly between 0 and 100")
     t0, t1 = t_range
@@ -279,7 +334,13 @@ def count_sliding_detect(
         Kt = np.full(S.size, float(K))
     else:
         Kt = local_thresholds(ev, starts, S, w, t_range, float(local_rate_sec),
-                              (local_pctile,))[local_pctile] + int(k_offset)
+                              (local_pctile,), guard_sec=float(local_guard_sec))[local_pctile]
+        if local_two_pass:
+            rest = called_onsets_removed(ev, starts, ends, S, Kt, w)
+            Kt = local_thresholds(ev, starts, S, w, t_range, float(local_rate_sec),
+                                  (local_pctile,), guard_sec=float(local_guard_sec),
+                                  rate_events=rest)[local_pctile]
+        Kt = Kt + int(k_offset)
         K = LOCAL_MINIMUM + int(k_offset)          # the least any moment asks for
         if local_keep_floor:
             Kt = np.maximum(Kt, float(int(min_rois) + int(k_offset)))
@@ -304,6 +365,8 @@ def count_sliding_detect(
                 local_rate_sec=local_rate_sec,
                 local_pctile=local_pctile if local_rate_sec is not None else None,
                 local_keep_floor=bool(local_keep_floor) if local_rate_sec is not None else None,
+                local_guard_sec=float(local_guard_sec) if local_rate_sec is not None else None,
+                local_two_pass=bool(local_two_pass) if local_rate_sec is not None else None,
                 threshold_rule=("min_rois + k_offset" if local_rate_sec is None else
                                 "local rate: max(3, chance quantile + 1, min_rois) + k_offset"
                                 if local_keep_floor else

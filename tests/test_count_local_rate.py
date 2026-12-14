@@ -90,3 +90,83 @@ def test_keep_floor_takes_the_larger_of_the_floor_and_the_local_threshold():
     assert kept.opts["threshold_rule"].startswith("local rate: max(3, chance quantile + 1, min_rois)")
     high = count_sliding_detect(tr, rng, local_rate_sec=30.0, min_rois=15, local_keep_floor=True)
     assert not any(abs(o - 300.0) < 2.0 for o in high.onset_sec), "8 planted ROIs cannot reach a floor of 15"
+
+
+# --- the guard, the two-pass rule and the whole-range context (rate-window sweep, 2026-12-14) ---
+
+def _brute_catch(ev, lo, hi, w, guard):
+    """Reference: each ROI's events outside the guard, the two sides joined into one circle."""
+    glo, ghi = guard
+    gap = ghi - glo
+    L = (hi - lo) - gap
+    out = []
+    for t in ev:
+        t = np.asarray(t, float)
+        x = np.concatenate([t[(t >= lo) & (t < glo)] - lo, t[(t >= ghi) & (t < hi)] - lo - gap])
+        if x.size == 0:
+            continue
+        x = np.sort(x)
+        nxt = np.append(x[1:], x[0] + L)
+        out.append(np.minimum(nxt - x, w).sum() / L)
+    return np.asarray(out)
+
+
+def test_guarded_catch_probabilities_match_a_direct_count():
+    from bugarach.detectors import sliding as sl
+    rng = np.random.default_rng(7)
+    ev = [np.sort(rng.uniform(0, 100, rng.integers(0, 12))) for _ in range(9)]
+    idx = sl.EventIndex(ev)
+    for lo, hi, g in ((10.0, 70.0, (38.0, 42.0)), (0.0, 100.0, (0.0, 3.0)), (5.0, 50.0, (20.0, 20.5))):
+        got = idx.catch_probabilities(lo, hi, 1.0, guard=g)
+        np.testing.assert_allclose(got, _brute_catch(ev, lo, hi, 1.0, g))
+
+
+def test_an_empty_guard_changes_nothing():
+    from bugarach.detectors import sliding as sl
+    rng = np.random.default_rng(3)
+    ev = [np.sort(rng.uniform(0, 60, 8)) for _ in range(5)]
+    idx = sl.EventIndex(ev)
+    np.testing.assert_allclose(idx.catch_probabilities(0, 60, 1.0, guard=(30.0, 30.0)),
+                               idx.catch_probabilities(0, 60, 1.0))
+
+
+def test_the_guard_keeps_a_burst_from_raising_its_own_threshold():
+    from bugarach.detectors import sliding as sl
+    from bugarach.detectors.count import local_thresholds
+    rng = np.random.default_rng(11)
+    ev = [np.sort(np.append(rng.uniform(0, 120, 3), 60.0 + 0.01 * i)) for i in range(20)]
+    ev = [np.unique(t) for t in ev]
+    starts, ends, S = sl.pieces(ev, 1.0, 0.0, 120.0)
+    i = int(np.argmax(S))
+    k0 = local_thresholds(ev, starts, S, 1.0, (0.0, 120.0), 10.0, (99.99,))[99.99][i]
+    kg = local_thresholds(ev, starts, S, 1.0, (0.0, 120.0), 10.0, (99.99,), guard_sec=2.0)[99.99][i]
+    assert kg < k0
+
+
+def test_a_whole_range_context_gives_one_threshold():
+    from bugarach.detectors import sliding as sl
+    from bugarach.detectors.count import local_thresholds
+    rng = np.random.default_rng(5)
+    ev = [np.sort(rng.uniform(0, 300, 30)) for _ in range(12)]
+    starts, ends, S = sl.pieces(ev, 1.0, 0.0, 300.0)
+    K = local_thresholds(ev, starts, S, 1.0, (0.0, 300.0), np.inf, (99.99,))[99.99]
+    fin = K[np.isfinite(K)]
+    assert fin.size and np.unique(fin).size == 1
+
+
+def test_two_pass_removes_the_called_onsets_from_the_rate():
+    from bugarach.detectors import sliding as sl
+    from bugarach.detectors.count import called_onsets_removed
+    ev = [np.array([5.0, 50.2, 90.0]), np.array([50.4]), np.array([50.6, 70.0])]
+    starts, ends, S = sl.pieces(ev, 1.0, 0.0, 100.0)
+    rest = called_onsets_removed(ev, starts, ends, S, np.full(S.size, 3.0), 1.0)
+    assert [t.tolist() for t in rest] == [[5.0, 90.0], [], [70.0]]
+
+
+def test_the_detector_records_the_guard_and_two_pass():
+    from bugarach.detectors.count import count_sliding_detect
+    rng = np.random.default_rng(2)
+    tr = [np.sort(rng.uniform(0, 200, 15)) for _ in range(10)]
+    d = count_sliding_detect(tr, (0.0, 200.0), win_sec=1.0, merge_gap_sec=1.0, local_rate_sec=20.0,
+                             local_pctile=99.99, local_guard_sec=2.0, local_two_pass=True)
+    assert d.opts["local_guard_sec"] == 2.0 and d.opts["local_two_pass"] is True

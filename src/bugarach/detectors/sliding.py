@@ -113,7 +113,15 @@ class EventIndex:
     def _offset(self, t: float) -> float:
         return float(np.clip(t - self.base, -self.margin, self.margin * 2))
 
-    def catch_probabilities(self, lo: float, hi: float, w: float) -> np.ndarray:
+    def catch_probabilities(self, lo: float, hi: float, w: float,
+                            guard: tuple[float, float] | None = None) -> np.ndarray:
+        """``guard = (glo, ghi)`` leaves that stretch out of the context, the way a CFAR detector
+        leaves out the cell under test and its guard cells: the events in it are dropped and the
+        two sides are joined into one circle of length ``hi - lo - (ghi - glo)``."""
+        if guard is not None:
+            glo, ghi = max(lo, float(guard[0])), min(hi, float(guard[1]))
+            if ghi > glo:
+                return self._catch_guarded(lo, hi, glo, ghi, w)
         L = hi - lo
         if L <= 0 or self.t.size == 0:
             return np.empty(0)
@@ -133,6 +141,38 @@ class EventIndex:
         nxt[:-1] = x[1:]
         last = offs + cnt - 1
         nxt[last] = x[offs] + L                   # each ROI wraps to its own first event
+        return np.add.reduceat(np.minimum(nxt - x, w), offs) / L
+
+    def _catch_guarded(self, lo: float, hi: float, glo: float, ghi: float, w: float) -> np.ndarray:
+        gap = ghi - glo
+        L = (hi - lo) - gap
+        if L <= 0 or self.t.size == 0:
+            return np.empty(0)
+        bounds = [np.searchsorted(self.key, self.rows + self._offset(x), side="left")
+                  for x in (lo, glo, ghi, hi)]
+        parts_x, parts_r = [], []
+        for (a, b), shift in (((bounds[0], bounds[1]), 0.0), ((bounds[2], bounds[3]), gap)):
+            cnt = b - a
+            if cnt.sum() == 0:
+                continue
+            offs = np.cumsum(cnt) - cnt
+            idx = np.repeat(a - offs, cnt) + np.arange(cnt.sum())
+            parts_x.append(self.t[idx] - lo - shift)
+            parts_r.append(np.repeat(np.arange(self.n), cnt))
+        if not parts_x:
+            return np.empty(0)
+        x = np.concatenate(parts_x)
+        r = np.concatenate(parts_r)
+        order = np.lexsort((x, r))
+        x, r = x[order], r[order]
+        if w >= L:
+            return np.ones(np.unique(r).size)
+        cnt = np.bincount(r, minlength=self.n)
+        cnt = cnt[cnt > 0]
+        offs = np.cumsum(cnt) - cnt
+        nxt = np.empty_like(x)
+        nxt[:-1] = x[1:]
+        nxt[offs + cnt - 1] = x[offs] + L
         return np.add.reduceat(np.minimum(nxt - x, w), offs) / L
 
 

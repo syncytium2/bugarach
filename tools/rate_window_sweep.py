@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""The rate-window sweep: the local-rate threshold at every window width and guard, calibrated on
+half the recordings and scored on the other half, on rate courses and on shared rate steps.
+
+    python tools/rate_window_sweep.py calibrate --twins <folder> --out <run> --streams fast
+    python tools/rate_window_sweep.py score     --twins <folder> --out <run> --streams fast
+    python tools/rate_window_sweep.py dither    --twins <folder> --out <run> --streams fast
+
+**Why.** The local-rate threshold (count (sliding) with ``local_rate_sec``) estimates each ROI's
+rate from its own onsets within ±W of the moment tested. W was 30 s because it came first. Tony,
+2026-12-14: *"The standard is to show the consequences of the decision. If they are not known then
+run a range of options for the human to decide."* This runs the range. The plan was agreed by four
+sessions after reading Grün, Diesmann & Aertsen 2002 (moving-window unitary events) and Nawrot,
+Aertsen & Rotter 1999 (single-trial kernel rates); the review README in the darkroom
+(``065/threshold-review/README.md``, "Agreed plan for the rate window") has it.
+
+**Configurations.** W = ±5, 10, 15, 20, 30, 60 s and the whole window (``whole``: one threshold per
+window, near ADR-0008's own-window floor), each with a guard factor:
+
+* ``none``: the moment under test is in its own context (what local30 did);
+* ``g2``: ±2 s around it left out (the count window plus the merge gap, CFAR's guard cells);
+* ``twopass``: the threshold set again from the onsets outside the first pass's calls.
+
+``whole`` with ``g2`` is not run: a ±2 s hole in a 20-minute context changes nothing.
+
+**Calibration** (``calibrate``): twins of the calibration half of the recordings (split by recording,
+never by twin, so no recording's structure is in both halves), flat rate, nothing planted, both
+windows; every call is a chance call. For each configuration and stream, chance calls per hour at
+every level of the grid, and the smallest level at or under 1 per hour.
+
+**Scoring** (``score``): twins of the other half, at the calibrated level (a configuration that
+reaches the budget at no level of the grid is scored at the strictest and listed in
+``over_budget``), on
+
+* the treatment bench's rate courses (``tools/treatment_bench.py``: flat, down, mid, high, burst),
+  whose change starts at the treatment window's first second, as before; and
+* **shared rate steps**: every ROI's rate multiplied by r (1.5, 2.5, 4 up; 1/1.5, 1/2.5, 1/4 down),
+  reached by a linear rise of 5, 10, 20 or 40 s that starts **2 minutes into** the treatment window,
+  so a ±W context straddles it (Grün 2002 App. B: averaging a stepped rate under-predicts chance
+  just after an up-step and over-predicts it just before);
+
+with nothing planted (``none``), coordination at the twin's own values (``base``) and at 1.5×
+participation (``part15``). Every number is per time bin since the change: ``baseline`` (the
+baseline window), ``pre`` (treatment window before a step), then 0–10, 10–20, 20–30, 30–60, 60–120,
+120–300, 300–600 and 600+ s. Per bin: planted events, recalled, calls, false calls, participation
+(the export's ±1 s rule, the call's peak, and the chance count expected there from the
+configuration's own rate estimate), seconds the threshold sat at its minimum of 3 ROIs, seconds it
+was finite, seconds it asked for more ROIs than the recording has.
+
+**Dither** (``dither``): on a subset (flat, high, and 2.5× up-steps rising in 10 or 40 s; ``none``
+and ``base``), every ROI's whole train shifted by its own offset, uniform in ±d s, d = 1, 2, 5, 10,
+and the calls counted again by bin. Calls that survive a dither of d come from structure slower
+than d. Run on the bench, where the truth is known, before any real recording is dithered.
+
+Writes ``calibration.json``, ``scores.csv`` / ``dither.csv`` and ``results.json``.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import multiprocessing as mp
+import sys
+import time
+import zlib
+from pathlib import Path
+
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[1]
+for _p in (REPO / "src", REPO / "tools"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import treatment_bench as tb  # noqa: E402
+
+WINDOWS = (5.0, 10.0, 15.0, 20.0, 30.0, 60.0, np.inf)
+GUARDS = ("none", "g2", "twopass")
+GUARD_SEC = tb.WIN_SEC + tb.MERGE_SEC
+PCT = (99.9, 99.95, 99.99, 99.995, 99.999, 99.9995, 99.9999, 99.99995, 99.99999)
+BUDGET = 1.0
+STEP_AT = tb.WASH_END + 120.0
+STEP_R = (1.5, 2.5, 4.0, 1 / 1.5, 1 / 2.5, 1 / 4.0)
+RISES = (5.0, 10.0, 20.0, 40.0)
+BINS = ((0, 10), (10, 20), (20, 30), (30, 60), (60, 120), (120, 300), (300, 600), (600, 1e9))
+DITHERS = (1.0, 2.0, 5.0, 10.0)
+WINDOWS_ANALYSED = {"baseline": tb.BASE, "treatment": tb.TREAT}
+
+
+def wname(W):
+    return "whole" if not np.isfinite(W) else f"w{int(W)}"
+
+
+def configs():
+    for W in WINDOWS:
+        for g in GUARDS:
+            if not np.isfinite(W) and g == "g2":
+                continue
+            yield f"{wname(W)}_{g}", W, g
+
+
+def half_of(recording: str) -> str:
+    return "cal" if zlib.crc32(recording.encode()) % 2 == 0 else "test"
+
+
+def step_levels():
+    out = {}
+    for r in STEP_R:
+        for rise in RISES:
+            d = "up" if r > 1 else "down"
+            out[f"step_{d}{(r if r > 1 else 1 / r):g}x_rise{int(rise)}"] = (r, rise)
+    return out
+
+
+STEPS = step_levels()
+
+
+def onset_of(level):
+    return STEP_AT if level in STEPS else tb.WASH_END
+
+
+def step_course(t, level):
+    r, rise = STEPS[level]
+    t = np.asarray(t, float)
+    return 1 + (r - 1) * np.clip((t - STEP_AT) / rise, 0, 1)
+
+
+def with_step(trains, level, rng):
+    """Each ROI's background multiplied by the step: thinned after a down-step, topped up by an
+    inhomogeneous Poisson process at the ROI's own rate after an up-step."""
+    r, _ = STEPS[level]
+    out = []
+    for t in trains:
+        t = np.asarray(t, float)
+        rate = t.size / tb.DUR
+        if r < 1:
+            t = t[rng.random(t.size) < step_course(t, level)]
+        elif rate > 0:
+            n = rng.poisson(rate * (r - 1) * (tb.DUR - STEP_AT))
+            c = rng.uniform(STEP_AT, tb.DUR, n)
+            c = c[rng.random(n) < (step_course(c, level) - 1) / (r - 1)]
+            t = np.concatenate([t, c])
+        out.append(np.unique(tb.q(t[(t >= 0) & (t < tb.DUR)])))
+    return out
+
+
+def build(entry, level, cond, seed, stream):
+    from bugarach.detectors.rate import stream_trains
+    from bugarach.twins import make_twin
+
+    e = json.loads(json.dumps(entry))
+    p = e["params"]
+    p["duration_sec"] = tb.DUR
+    p["n_per_level"] = [0] * len(p["participation"])
+    rng = np.random.default_rng([seed, zlib.crc32(
+        "|".join(("rate-window-sweep", entry["recording"], stream, level, cond)).encode())])
+    s, _ = make_twin(e, seed=seed)
+    name = next(iter(s.streams))
+    bg = [np.asarray(t, float) for t in stream_trains(s.streams[name], (0.0, tb.DUR))]
+    trains = with_step(bg, level, rng) if level in STEPS else tb.with_course(bg, level, rng)
+    trains, ev, size = tb.plant(trains, entry, cond, rng)
+    return trains, ev, size, rng
+
+
+def thresholds(ev, starts, ends, S, lo, hi, W, guard, pctiles):
+    """``({pctile: K per piece}, {pctile: rate events})`` for one configuration."""
+    from bugarach.detectors.count import called_onsets_removed, local_thresholds
+
+    g = GUARD_SEC if guard == "g2" else 0.0
+    K = local_thresholds(ev, starts, S, tb.WIN_SEC, (lo, hi), W, pctiles, guard_sec=g)
+    rate_ev = {p: ev for p in pctiles}
+    if guard == "twopass":
+        for p in pctiles:
+            rest = called_onsets_removed(ev, starts, ends, S, K[p], tb.WIN_SEC)
+            K[p] = local_thresholds(ev, starts, S, tb.WIN_SEC, (lo, hi), W, (p,),
+                                    rate_events=rest)[p]
+            rate_ev[p] = rest
+    return K, rate_ev
+
+
+def calls_from(starts, ends, S, K, ev):
+    from bugarach.detectors import sliding as sl
+
+    sig = np.flatnonzero(S >= K)
+    runs = sl.merge_runs(starts[sig], ends[sig], tb.MERGE_SEC)
+    on, wd = [], []
+    for a, b in runs:
+        idx = sig[a:b + 1]
+        tf, tl, _ = sl.span_of(ev, starts[idx[0]] - tb.WIN_SEC, ends[idx[-1]])
+        on.append(tf)
+        wd.append(tl - tf)
+    return np.asarray(on, float), np.asarray(wd, float)
+
+
+def bins_for(wkey, level):
+    lo, hi = WINDOWS_ANALYSED[wkey]
+    if wkey == "baseline":
+        return [("baseline", lo, hi)]
+    t_on = onset_of(level)
+    out = [("pre", lo, t_on)] if t_on > lo else []
+    for a, b in BINS:
+        A, B = t_on + a, min(hi, t_on + b)
+        if A < hi:
+            out.append((f"{a}-{b if b < 1e9 else 'end'}", A, B))
+    return out
+
+
+def expected_at(index, W, guard, lo, hi, c):
+    g = (c - GUARD_SEC, c + GUARD_SEC) if guard == "g2" else None
+    return float(np.sum(index.catch_probabilities(max(lo, c - W), min(hi, c + W), tb.WIN_SEC,
+                                                  guard=g)))
+
+
+def score_bins(on, wd, ev_t, size, bins, trains, index, W, guard, lo, hi):
+    """Per bin: the treatment bench's counts, with the chance count from this configuration's own
+    rate estimate."""
+    hit = np.zeros(ev_t.size, bool)
+    measured, peak, expected = (np.zeros(ev_t.size) for _ in range(3))
+    for a, w in zip(on, wd):
+        m = (ev_t >= a - tb.MATCH_PAD) & (ev_t <= a + w + tb.MATCH_PAD) & ~hit
+        if m.any():
+            measured[m] = tb.participants(trains, a, w)
+            pk, _ = tb.peak_and_expected(trains, a, w, index, lo, hi)
+            peak[m] = pk
+            expected[m] = expected_at(index, W, guard, lo, hi, a + max(0.0, w) / 2)
+        hit |= m
+    out = {}
+    for name, A, B in bins:
+        inside = (ev_t >= A) & (ev_t < B)
+        rec = hit & inside
+        sel = (on >= A) & (on < B)
+        false = 0
+        for a, w in zip(on[sel], wd[sel]):
+            false += int(not ((ev_t >= a - tb.MATCH_PAD) & (ev_t <= a + w + tb.MATCH_PAD)).any())
+        out[name] = dict(hours=(B - A) / 3600.0, planted=int(inside.sum()), recalled=int(rec.sum()),
+                         calls=int(sel.sum()), false_calls=false,
+                         k_planted_all=int(size[inside].sum()),
+                         k_planted_recalled=int(size[rec].sum()),
+                         k_measured_recalled=int(measured[rec].sum()),
+                         k_peak_recalled=int(peak[rec].sum()),
+                         k_expected_recalled=float(expected[rec].sum()))
+    return out
+
+
+def threshold_time(starts, ends, K, n_roi, bins):
+    dur = ends - starts
+    fin = np.isfinite(K)
+    out = {}
+    for name, A, B in bins:
+        m = (starts >= A) & (starts < B)
+        out[name] = dict(k3_sec=float(dur[m & fin & (K <= 3)].sum()),
+                         finite_sec=float(dur[m & fin].sum()),
+                         unmeasurable_sec=float(dur[m & fin & (K > n_roi)].sum()))
+    return out
+
+
+# ------------------------------------------------------------------------------------- calibrate
+
+def cal_task(args):
+    entry, stream, seed = args
+    from bugarach.detectors import sliding as sl
+    from bugarach.detectors.count import clip_sorted
+
+    try:
+        trains, _, _, _ = build(entry, "flat", "none", seed, stream)
+    except Exception as ex:  # noqa: BLE001 - recorded, not hidden
+        return dict(recording=entry["recording"], stream=stream, seed=seed, error=repr(ex))
+    calls = {c: {str(p): 0 for p in PCT} for c, _, _ in configs()}
+    hours = 0.0
+    for lo, hi in WINDOWS_ANALYSED.values():
+        ev = clip_sorted(trains, lo, hi)
+        starts, ends, S = sl.pieces(ev, tb.WIN_SEC, lo, hi)
+        hours += (hi - lo) / 3600.0
+        for c, W, g in configs():
+            K, _ = thresholds(ev, starts, ends, S, lo, hi, W, g, PCT)
+            for p in PCT:
+                sig = np.flatnonzero(S >= K[p])
+                calls[c][str(p)] += len(sl.merge_runs(starts[sig], ends[sig], tb.MERGE_SEC))
+    return dict(recording=entry["recording"], stream=stream, seed=seed, hours=hours, calls=calls)
+
+
+def calibrate(a, entries):
+    tasks = [(e, st, seed) for st, es in entries.items() for e in es
+             if half_of(e["recording"]) == "cal" for seed in range(1, a.seeds + 1)]
+    t0 = time.time()
+    with mp.Pool(a.workers) as pool:
+        rows = list(pool.imap_unordered(cal_task, tasks, chunksize=1))
+    errors = [r for r in rows if "error" in r]
+    rows = [r for r in rows if "error" not in r]
+    res, chosen, over_budget = {}, {}, {}
+    for st in entries:
+        R = [r for r in rows if r["stream"] == st]
+        h = sum(r["hours"] for r in R)
+        for c, _, _ in configs():
+            rates = {p: sum(r["calls"][c][p] for r in R) / h for p in map(str, PCT)} if h else {}
+            res.setdefault(st, {})[c] = dict(rates, null_hours=h)
+            ok = [float(p) for p, v in rates.items() if v <= BUDGET]
+            # A configuration that never reaches the budget is still scored, at the strictest level,
+            # and flagged: its consequence is part of what Tony decides from.
+            chosen.setdefault(st, {})[c] = min(ok) if ok else max(PCT)
+            if not ok:
+                over_budget.setdefault(st, []).append(c)
+    rec = dict(tool="tools/rate_window_sweep.py calibrate", budget_per_hour=BUDGET, pctiles=PCT,
+               seeds=a.seeds, recordings={st: sorted({r["recording"] for r in rows
+                                                      if r["stream"] == st}) for st in entries},
+               chance_calls_per_hour=res, chosen=chosen, over_budget=over_budget, errors=errors,
+               elapsed_sec=time.time() - t0)
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / f"calibration_{'+'.join(entries)}.json").write_text(json.dumps(rec, indent=1),
+                                                                encoding="utf-8")
+    print(json.dumps(dict(chosen=chosen, over_budget=over_budget, errors=len(errors)), indent=1))
+
+
+# ----------------------------------------------------------------------------------------- score
+
+FIELDS = ["recording", "stream", "level", "cond", "seed", "n_roi", "config", "window_sec", "guard",
+          "pctile", "dither_sec", "bin", "hours", "planted", "recalled", "calls", "false_calls",
+          "k_planted_all", "k_planted_recalled", "k_measured_recalled", "k_peak_recalled",
+          "k_expected_recalled", "k3_sec", "finite_sec", "unmeasurable_sec"]
+
+
+def rigid_dither(trains, d, rng, lo, hi):
+    out = []
+    for t in trains:
+        u = t + rng.uniform(-d, d)
+        out.append(np.sort(u[(u >= lo) & (u < hi)]))
+    return out
+
+
+def score_task(args):
+    entry, stream, level, cond, seed, chosen, dithers = args
+    from bugarach.detectors import sliding as sl
+    from bugarach.detectors.count import clip_sorted
+
+    try:
+        trains, ev_t, size, rng = build(entry, level, cond, seed, stream)
+    except Exception as ex:  # noqa: BLE001
+        return [dict(recording=entry["recording"], stream=stream, level=level, cond=cond,
+                     seed=seed, error=repr(ex))]
+    n_roi = len(trains)
+    rows = []
+    for wkey, (lo, hi) in WINDOWS_ANALYSED.items():
+        bins = bins_for(wkey, level)
+        base = clip_sorted(trains, lo, hi)
+        for d in (0.0,) + tuple(dithers):
+            ev = base if d == 0 else rigid_dither(base, d, rng, lo, hi)
+            starts, ends, S = sl.pieces(ev, tb.WIN_SEC, lo, hi)
+            for c, W, g in configs():
+                p = chosen.get(c)
+                if p is None:
+                    continue
+                K, rate_ev = thresholds(ev, starts, ends, S, lo, hi, W, g, (p,))
+                on, wd = calls_from(starts, ends, S, K[p], ev)
+                index = sl.EventIndex(rate_ev[p])
+                sc = score_bins(on, wd, ev_t, size, bins, ev, index, W, g, lo, hi)
+                tt = threshold_time(starts, ends, K[p], n_roi, bins)
+                for b, _, _ in bins:
+                    rows.append(dict(recording=entry["recording"], stream=stream, level=level,
+                                     cond=cond, seed=seed, n_roi=n_roi, config=c,
+                                     window_sec=W if np.isfinite(W) else "whole", guard=g,
+                                     pctile=p, dither_sec=d, bin=b, **sc[b], **tt[b]))
+    return rows
+
+
+def score(a, entries, mode):
+    cal = json.loads(Path(a.calibration).read_text(encoding="utf-8"))
+    if mode == "score":
+        levels = list(tb.LEVELS) + list(STEPS)
+        conds, dithers = ("none", "base", "part15"), ()
+    else:
+        levels = ["flat", "high", "step_up2.5x_rise10", "step_up2.5x_rise40"]
+        conds, dithers = ("none", "base"), DITHERS
+    if a.levels:
+        levels = a.levels
+    tasks = []
+    for st, es in entries.items():
+        chosen = cal["chosen"][st]
+        for e in es:
+            if half_of(e["recording"]) != "test":
+                continue
+            for lv in levels:
+                for cd in conds:
+                    for seed in range(1, a.seeds + 1):
+                        tasks.append((e, st, lv, cd, seed, chosen, dithers))
+    t0 = time.time()
+    a.out.mkdir(parents=True, exist_ok=True)
+    name = "scores" if mode == "score" else "dither"
+    errors, n = [], 0
+    with (a.out / f"{name}_{'+'.join(entries)}.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=FIELDS)
+        w.writeheader()
+        with mp.Pool(a.workers) as pool:
+            for part in pool.imap_unordered(score_task, tasks, chunksize=1):
+                for r in part:
+                    if "error" in r:
+                        errors.append(r)
+                    else:
+                        w.writerow(r)
+                        n += 1
+                fh.flush()
+    res = dict(tool=f"tools/rate_window_sweep.py {mode}", calibration=str(a.calibration),
+               levels=levels, conds=conds, dithers=dithers, seeds=a.seeds,
+               configs=[c for c, _, _ in configs()], guard_sec=GUARD_SEC, step_at_sec=STEP_AT,
+               steps={k: list(v) for k, v in STEPS.items()}, bins=BINS, recordings=len(tasks),
+               rows=n, errors=errors, elapsed_sec=time.time() - t0)
+    (a.out / f"results_{name}_{'+'.join(entries)}.json").write_text(json.dumps(res, indent=1),
+                                                                    encoding="utf-8")
+    print(f"{len(tasks)} recordings, {len(errors)} failed, {n} rows, "
+          f"{time.time() - t0:.0f} s; wrote {a.out}")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("phase", choices=("calibrate", "score", "dither"))
+    ap.add_argument("--twins", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--streams", nargs="+", default=["fast"])
+    ap.add_argument("--seeds", type=int, default=None,
+                    help="seeds per twin (default 20 to calibrate, 3 to score or dither)")
+    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--calibration", type=Path, help="calibration_*.json (score and dither)")
+    ap.add_argument("--limit", type=int, default=None, help="twins per stream (smoke runs)")
+    ap.add_argument("--levels", nargs="+", default=None)
+    a = ap.parse_args(argv)
+    if a.seeds is None:
+        a.seeds = 20 if a.phase == "calibrate" else 3
+    entries = {}
+    for st in a.streams:
+        f = sorted(a.twins.glob(f"{st}_*.json"))
+        if not f:
+            ap.error(f"no {st}_*.json in {a.twins}")
+        tw = json.loads(f[0].read_text(encoding="utf-8"))["twins"]
+        if a.limit:
+            keep = []
+            for h in ("cal", "test"):
+                keep += [e for e in tw if half_of(e["recording"]) == h][: a.limit]
+            tw = keep
+        entries[st] = tw
+    if a.phase == "calibrate":
+        calibrate(a, entries)
+    else:
+        if a.calibration is None:
+            ap.error("score and dither need --calibration")
+        score(a, entries, a.phase)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
