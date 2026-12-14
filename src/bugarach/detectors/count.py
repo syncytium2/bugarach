@@ -207,6 +207,7 @@ def count_sliding_detect(
     split_dip: float | None = None,
     local_rate_sec: float | None = None,
     local_pctile: float = 99.99,
+    local_keep_floor: bool = False,
 ) -> CountDetection:
     """v2, the sliding form (Tony, 2026-09-26: *"Simple rule v2 should be sliding"*).
 
@@ -227,7 +228,10 @@ def count_sliding_detect(
     :data:`LOCAL_MINIMUM` (3), plus ``k_offset`` (:func:`local_thresholds`). **In this mode
     ``min_rois`` is not used**: the recording's ADR-0008 floor, which a bench or
     ``detect_with_floors`` passes as ``min_rois``, is replaced rather than combined, and the
-    call's record says so. ``local_pctile`` is calibrated on baseline windows under rigid-shift
+    call's record says so. With ``local_keep_floor`` the floor is kept as well: the threshold at
+    each moment is the larger of the local one and ``min_rois`` (the window's or the baseline's
+    ADR-0008 floor), so a quiet moment asks exactly what the floor asks and a busy one asks more.
+    ``local_pctile`` is calibrated on baseline windows under rigid-shift
     shuffles to about one chance call per hour (``<darkroom>/bugarach/2026-09-28-senktide-rasters/
     local-rate-floor/``). It exists because the senktide surge raises every ROI's rate together
     for minutes, which ADR-0008's rigid shift cannot break, so the per-window floor rises until
@@ -277,6 +281,9 @@ def count_sliding_detect(
         Kt = local_thresholds(ev, starts, S, w, t_range, float(local_rate_sec),
                               (local_pctile,))[local_pctile] + int(k_offset)
         K = LOCAL_MINIMUM + int(k_offset)          # the least any moment asks for
+        if local_keep_floor:
+            Kt = np.maximum(Kt, float(int(min_rois) + int(k_offset)))
+            K = max(K, int(min_rois) + int(k_offset))
     sig = np.flatnonzero(S >= Kt)
     runs = sl.merge_runs(starts[sig], ends[sig], merge_gap_sec)
     calls = []                          # arrays of piece indices at or above K, one per call
@@ -296,9 +303,12 @@ def count_sliding_detect(
                 merge_gap_sec=merge_gap_sec, split_dip=split_dip, window_mode="sliding",
                 local_rate_sec=local_rate_sec,
                 local_pctile=local_pctile if local_rate_sec is not None else None,
-                threshold_rule=("local rate: max(3, chance quantile + 1) + k_offset; min_rois "
-                                "(the floor) not used" if local_rate_sec is not None
-                                else "min_rois + k_offset"))
+                local_keep_floor=bool(local_keep_floor) if local_rate_sec is not None else None,
+                threshold_rule=("min_rois + k_offset" if local_rate_sec is None else
+                                "local rate: max(3, chance quantile + 1, min_rois) + k_offset"
+                                if local_keep_floor else
+                                "local rate: max(3, chance quantile + 1) + k_offset; min_rois "
+                                "(the floor) not used"))
     return CountDetection(
         onset_sec=onset, width_sec=width, strength=nrois.copy(), nrois=nrois,
         width_kind="tightness", ctr=starts, obs=S, threshold=K,

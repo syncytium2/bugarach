@@ -79,3 +79,14 @@ def test_bad_settings_are_refused():
         count_sliding_detect(tr, rng, local_rate_sec=0.0)
     with pytest.raises(ValueError):
         count_sliding_detect(tr, rng, local_rate_sec=30.0, local_pctile=100.0)
+
+
+def test_keep_floor_takes_the_larger_of_the_floor_and_the_local_threshold():
+    tr, rng = quiet_with_one_event()
+    local = count_sliding_detect(tr, rng, local_rate_sec=30.0)
+    kept = count_sliding_detect(tr, rng, local_rate_sec=30.0, min_rois=6, local_keep_floor=True)
+    assert np.all(kept.signal.ref[np.isfinite(kept.signal.ref)] >= 6)
+    assert np.all(kept.signal.ref >= local.signal.ref)
+    assert kept.opts["threshold_rule"].startswith("local rate: max(3, chance quantile + 1, min_rois)")
+    high = count_sliding_detect(tr, rng, local_rate_sec=30.0, min_rois=15, local_keep_floor=True)
+    assert not any(abs(o - 300.0) < 2.0 for o in high.onset_sec), "8 planted ROIs cannot reach a floor of 15"
