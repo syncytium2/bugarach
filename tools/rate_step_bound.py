@@ -96,8 +96,7 @@ def main(argv=None) -> int:
                 ax.set_xlabel("time since the step starts", fontsize=8)
     axes[0, 0].legend(fontsize=7, title="rate window", title_fontsize=7, loc="upper left")
     fig.suptitle(f"Figure 1. How far a shared rate step throws the chance estimate off, by window "
-                 f"width (solid: no guard; dashed: ±{GUARD:g} s guard; rise {a.rise:g} s).
-"
+                 f"width (solid: no guard; dashed: ±{GUARD:g} s guard; rise {a.rise:g} s).\n"
                  "Above 1: chance under-predicted, false calls rise. Below 1: over-predicted, recall "
                  "falls. Valid only while every ROI's catch probability is small.",
                  fontsize=9, x=0.01, ha="left")
