@@ -75,7 +75,14 @@ TAG = "detect-with-floors-2026-09-24"
 STREAMS = ("fast", "slow", "combined")
 VARIANTS = ("own_floor", "baseline_floor")
 from bugarach.bench import FLOOR_LABEL  # noqa: E402  (after the sys.path line above)
-from bugarach.bench import FLOORED_SETTING as FLOORED  # noqa: E402
+from bugarach.bench import FLOORED_SETTING as _BENCH_FLOORED  # noqa: E402
+
+#: count (sliding) with the local-rate threshold (PR #856), under two names so both readings are
+#: shown (ADR-0008 decision 4 for the second): ``count_local`` is the local threshold alone and runs
+#: once, like any detector without a participation setting; ``count_local_floor`` never goes below
+#: the floor, so it runs at the window's own floor and at the baseline floor.
+LOCAL_DETECTORS = {"count_local": False, "count_local_floor": True}
+FLOORED = {**_BENCH_FLOORED, "count_local_floor": "min_rois"}
 # The detectors whose participation minimum the floor sets run at it. The rest (rate+context,
 # locust) run as tuned and keep the calls whose participants reach the floor, as chorus does.
 _MODELS: dict = {}
@@ -269,7 +276,12 @@ def recording_task(args):
                               own_floor_stable=own.stable if own else None)
                 def run(det_name, params, k):
                     """One run of a coded detector, its calls inside this window."""
-                    if det_name in ("coact", "rate", "sync", "count", "count_sliding"):
+                    if det_name in LOCAL_DETECTORS:
+                        p = dict(params, local_keep_floor=LOCAL_DETECTORS[det_name])
+                        p.setdefault("local_rate_sec", 30.0)
+                        p["min_rois"] = int(k) if LOCAL_DETECTORS[det_name] else 3
+                        det = count_sliding_detect(tr, (lo, hi), **p)
+                    elif det_name in ("coact", "rate", "sync", "count", "count_sliding"):
                         fn = {"coact": coact_detect, "rate": rate_detect,
                               "sync": sync_detect, "count": count_detect,
                               "count_sliding": count_sliding_detect}[det_name]

@@ -492,6 +492,8 @@ LANE_NAMES = {"cicada": "locust"}
 #: one kind at a glance while still separating its four members.
 LANE_COLORS = {
     "rate": "#0B5FFF", "coact": "#00B3A4", "loco": "#7A00E6",
+    # The local-rate threshold (PR #856): amber, the floor-kept form darker.
+    "count_local": "#E08E0B", "count_local_floor": "#8A4B08",
     "sce": "#00A100", "cicada": "#FF00A8", "sync": "#FF3B00",
     # A warm ramp, dark to light, well separated at the ends AND in the middle.
     # A first attempt ran four browns from #4A2E00 to #D4A017 and the top two were
