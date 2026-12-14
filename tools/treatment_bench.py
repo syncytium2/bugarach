@@ -313,7 +313,11 @@ def main(argv=None) -> int:
         if not f:
             ap.error(f"no {stream}_*.json in {a.twins}")
         rec = json.loads(f[0].read_text(encoding="utf-8"))
-        sources[stream] = dict(file=f[0].name, dataset=rec.get("dataset"),
+        ds = rec.get("dataset") or {}
+        # The dataset's role only: its folder name carries group codes, and nothing on the bench
+        # carries a group (ADR 1063, "no group").
+        sources[stream] = dict(file=f[0].name,
+                               dataset_role=ds.get("role") if isinstance(ds, dict) else None,
                                instrument=rec.get("participation_instrument"))
         twins = rec["twins"][: a.limit] if a.limit else rec["twins"]
         for entry in twins:
