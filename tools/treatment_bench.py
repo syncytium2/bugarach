@@ -75,13 +75,15 @@ DUR = 2400.0
 RAMP, HOLD, TAU = 30.0, 60.0, 150.0
 LEVELS = {"flat": (1.0, 1.0), "mid": (4.0, 2.0), "high": (15.0, 4.0), "burst": (40.0, 6.0),
           "down": (0.5, 0.5)}
-CONDS = {"none": None, "base": (1.0, 1.0), "int05": (0.5, 1.0), "part05": (1.0, 0.5)}
+CONDS = {"none": None, "base": (1.0, 1.0), "int05": (0.5, 1.0), "part05": (1.0, 0.5),
+         "part15": (1.0, 1.5)}
 SEGMENTS = {"baseline": BASE,
             "surge": (WASH_END, WASH_END + RAMP + HOLD + 2 * TAU),
             "steady1": (WASH_END + RAMP + HOLD + 2 * TAU, WASH_END + RAMP + HOLD + 2 * TAU + 300),
             "steady2": (WASH_END + RAMP + HOLD + 2 * TAU + 300, TREAT[1])}
 WIN_SEC, MERGE_SEC = 1.0, 1.0
 MATCH_PAD = 1.0
+PARTICIPANT_PAD_SEC = 1.0                   # detect_with_floors.PARTICIPANT_PAD_SEC
 CANDIDATES = ("own", "baseline", "own_rigid5", "own_jitter5", "block5", "block2_rigid5",
               "local30", "local60", "local30_base")
 
@@ -132,9 +134,9 @@ def with_course(trains, level, rng):
 def plant(trains, entry, cond, rng):
     """Planted events: times from the twin's own gaps (resampled), size from its participation
     levels in turn; the treatment segment's gaps and sizes scaled by the condition. Returns the
-    trains with the onsets added and the event times."""
+    trains with the onsets added, the event times and each event's size (ROIs given an onset)."""
     if CONDS[cond] is None:
-        return trains, np.empty(0)
+        return trains, np.empty(0), np.empty(0, int)
     gfac, pfac = CONDS[cond]
     p = entry["params"]
     n = len(trains)
@@ -150,11 +152,12 @@ def plant(trains, entry, cond, rng):
             sizes.append(max(2, int(round(parts[len(times) % len(parts)] * f * n))))
             t += max(3.0, rng.choice(gaps) * g)
     out = [list(x) for x in trains]
+    sizes = [min(k, n) for k in sizes]
     for te, k in zip(times, sizes):
-        for r in rng.choice(n, size=min(k, n), replace=False):
+        for r in rng.choice(n, size=k, replace=False):
             out[r].append(te + rng.normal(0.0, jit))
     out = [np.unique(q(np.clip(np.asarray(x, float), 0, DUR - DT))) for x in out]
-    return out, np.asarray(times)
+    return out, np.asarray(times), np.asarray(sizes, int)
 
 
 def in_range(trains, lo, hi):
@@ -238,19 +241,65 @@ def run_candidates(trains, lo, hi, base_floor, key, draws, p30, p60, n_roi):
     return out
 
 
-def score(on, wd, ev, lo, hi):
-    """Recalled events, calls and false calls in ``[lo, hi)``, a call placed by its onset."""
+def participants(trains, onset, width, pad=PARTICIPANT_PAD_SEC):
+    """ROIs with an onset in ``[onset - pad, onset + width + pad]``: the export's rule
+    (``detect_with_floors.participants``), so the bench measures what the export reports."""
+    lo, hi = onset - pad, onset + max(0.0, float(width)) + pad
+    return int(sum(np.any((t >= lo) & (t <= hi)) for t in trains))
+
+
+def peak_and_expected(trains, onset, width, index, lo, hi, context=30.0):
+    """The call's peak (most distinct ROIs with an onset in any 1 s window inside its span) and the
+    count chance gives a random 1 s window there: each ROI's probability of an onset in it from its
+    own onsets within ``±context`` of the call's centre (``EventIndex.catch_probabilities``, the
+    local-rate threshold's own null), summed. Peak minus expected is participation above chance."""
+    a, b = onset - WIN_SEC, onset + max(0.0, float(width)) + WIN_SEC
+    ids, ts = [], []
+    for i, t in enumerate(trains):
+        x = t[(t >= a) & (t <= b)]
+        ids.extend([i] * x.size)
+        ts.extend(x.tolist())
+    peak = 0
+    if ts:
+        ts, ids = np.asarray(ts), np.asarray(ids)
+        for t0 in ts:
+            peak = max(peak, np.unique(ids[(ts >= t0) & (ts < t0 + WIN_SEC)]).size)
+    c = onset + max(0.0, float(width)) / 2
+    pr = index.catch_probabilities(max(lo, c - context), min(hi, c + context), WIN_SEC)
+    return int(peak), float(np.sum(pr))
+
+
+def score(on, wd, ev, size, lo, hi, trains, win=None):
+    """For ``[lo, hi)``: events planted, recalled, calls, false calls (a call placed by its
+    onset), and for participation (ADR-0013 open point 7): the summed size of every planted event,
+    and over recalled events the summed planted size and the summed participants of the call that
+    recalled it, counted by the export's rule. Mean measured over mean planted, on recalled events,
+    is the inflation; mean planted on recalled events over mean planted on all, the selection."""
+    from bugarach.detectors import sliding as sl
+
     hit = np.zeros(ev.size, bool)
+    measured = np.zeros(ev.size)
+    peak = np.zeros(ev.size)
+    expected = np.zeros(ev.size)
+    index = sl.EventIndex(trains)
+    wlo, whi = win if win else (lo, hi)
     false = 0
     n = 0
     for a, w in zip(on, wd):
-        m = (ev >= a - MATCH_PAD) & (ev <= a + w + MATCH_PAD)
+        m = (ev >= a - MATCH_PAD) & (ev <= a + w + MATCH_PAD) & ~hit
+        if m.any() and np.any(m & (ev >= lo) & (ev < hi)):
+            measured[m] = participants(trains, a, w)
+            peak[m], expected[m] = peak_and_expected(trains, a, w, index, wlo, whi)
         hit |= m
         if lo <= a < hi:
             n += 1
-            false += int(not m.any())
+            false += int(not ((ev >= a - MATCH_PAD) & (ev <= a + w + MATCH_PAD)).any())
     inside = (ev >= lo) & (ev < hi)
-    return int(inside.sum()), int((hit & inside).sum()), n, false
+    rec = hit & inside
+    return dict(planted=int(inside.sum()), recalled=int(rec.sum()), calls=n, false_calls=false,
+                k_planted_all=int(size[inside].sum()), k_planted_recalled=int(size[rec].sum()),
+                k_measured_recalled=int(measured[rec].sum()), k_peak_recalled=int(peak[rec].sum()),
+                k_expected_recalled=float(expected[rec].sum()))
 
 
 def task(args):
@@ -269,7 +318,7 @@ def task(args):
         name = next(iter(s.streams))
         bg = [np.asarray(t, float) for t in stream_trains(s.streams[name], (0.0, DUR))]
         trains = with_course(bg, level, rng)
-        trains, ev = plant(trains, entry, cond, rng)
+        trains, ev, size = plant(trains, entry, cond, rng)
     except Exception as ex:  # noqa: BLE001 - recorded, not hidden
         return [dict(recording=entry["recording"], stream=stream, level=level, cond=cond,
                      seed=seed, error=repr(ex))]
@@ -283,12 +332,10 @@ def task(args):
             for seg, (a, b) in SEGMENTS.items():
                 if not (lo <= a and b <= hi):
                     continue
-                planted, recalled, n, false = score(on, wd, ev, a, b)
+                sc = score(on, wd, ev, size, a, b, in_range(trains, lo, hi), (lo, hi))
                 rows.append(dict(recording=entry["recording"], stream=stream, level=level,
                                  cond=cond, seed=seed, n_roi=n_roi, base_floor=base_floor,
-                                 candidate=cand, segment=seg, hours=(b - a) / 3600.0,
-                                 planted=planted, recalled=recalled, calls=n,
-                                 false_calls=false,
+                                 candidate=cand, segment=seg, hours=(b - a) / 3600.0, **sc,
                                  unmeasurable_sec=float(dead) * (b - a) / (hi - lo)))
     return rows
 
@@ -332,7 +379,9 @@ def main(argv=None) -> int:
     errors = [r for r in rows if "error" in r]
     rows = [r for r in rows if "error" not in r]
     fields = ["recording", "stream", "level", "cond", "seed", "n_roi", "base_floor", "candidate",
-              "segment", "hours", "planted", "recalled", "calls", "false_calls",
+              "segment", "hours", "planted", "recalled", "calls", "false_calls", "k_planted_all",
+              "k_planted_recalled", "k_measured_recalled", "k_peak_recalled",
+              "k_expected_recalled",
               "unmeasurable_sec"]
     with (a.out / "scores.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)

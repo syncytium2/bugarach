@@ -15,7 +15,14 @@ rows and level × segment in columns, the value written in each cell:
   every call there is a false alarm. The budget the floors are set for is 1 per hour;
 * ``fig2_recall``: share of planted events recalled at the twin's own coordination (``base``);
 * ``fig3_unmeasurable``: share of the segment's time where the threshold asked for more ROIs than
-  the recording has, so no call was possible (ADR-0013 decision 5, "unmeasurable").
+  the recording has, so no call was possible (ADR-0013 decision 5, "unmeasurable");
+* ``fig4_participation_<measure>``: on recalled events at the twin's own coordination, the mean
+  measured participation over the mean planted participation of ALL planted events in the segment
+  (1.00 = unbiased; it carries both which events get called and how each is counted), for three
+  measures: ``pad`` (the export's rule, ROIs with an onset within 1 s of the call), ``peak`` (most
+  ROIs in any 1 s window inside the call) and ``excess`` (peak less the count chance gives there,
+  from each ROI's own rate within ±30 s). ADR-0013 open point 7: a baseline-versus-treatment
+  difference in participation is only readable where this ratio holds across levels.
 """
 from __future__ import annotations
 
@@ -42,7 +49,11 @@ def summarize(d):
     g = d.groupby(["stream", "candidate", "level", "cond", "segment"], as_index=False).agg(
         hours=("hours", "sum"), planted=("planted", "sum"), recalled=("recalled", "sum"),
         calls=("calls", "sum"), false_calls=("false_calls", "sum"),
-        unmeasurable_sec=("unmeasurable_sec", "sum"), recordings=("seed", "size"))
+        unmeasurable_sec=("unmeasurable_sec", "sum"), recordings=("seed", "size"),
+        k_planted_all=("k_planted_all", "sum"), k_planted_recalled=("k_planted_recalled", "sum"),
+        k_measured_recalled=("k_measured_recalled", "sum"),
+        k_peak_recalled=("k_peak_recalled", "sum"),
+        k_expected_recalled=("k_expected_recalled", "sum"))
     g["false_per_hour"] = g.false_calls / g.hours
     g["recall"] = np.where(g.planted > 0, g.recalled / g.planted.where(g.planted > 0, 1), np.nan)
     g["unmeasurable_share"] = g.unmeasurable_sec / (g.hours * 3600)
@@ -77,6 +88,15 @@ def heat(g, value, cond, title, fname, out, fmt, vmax, cmap):
                     M[i, j] = r.false_calls.sum() / r.hours.sum()
                 elif value == "recall":
                     M[i, j] = r.recalled.sum() / r.planted.sum() if r.planted.sum() else np.nan
+                elif value.startswith("part_"):
+                    if not (r.recalled.sum() and r.planted.sum()):
+                        continue
+                    true = r.k_planted_all.sum() / r.planted.sum()
+                    num = {"part_pad": r.k_measured_recalled.sum(),
+                           "part_peak": r.k_peak_recalled.sum(),
+                           "part_excess": r.k_peak_recalled.sum() - r.k_expected_recalled.sum()
+                           }[value]
+                    M[i, j] = (num / r.recalled.sum()) / true
                 else:
                     M[i, j] = r.unmeasurable_sec.sum() / (r.hours.sum() * 3600)
         ax.imshow(np.minimum(M, vmax), aspect="auto", cmap=cmap, vmin=0, vmax=vmax)
@@ -120,6 +140,13 @@ def main(argv=None) -> int:
     heat(g, "unmeasurable", "base",
          "Figure 3. Share of time no call was possible (threshold above the ROI count)",
          "fig3_unmeasurable", a.out, lambda v: f"{v:.2f}", 1.0, "Greys")
+    for m, name in (("pad", "the export's rule, onsets within 1 s of the call"),
+                    ("peak", "most ROIs in any 1 s window inside the call"),
+                    ("excess", "peak less the count chance gives there")):
+        heat(g, f"part_{m}", "base",
+             f"Figure 4{'abc'[('pad', 'peak', 'excess').index(m)]}. Measured over planted "
+             f"participation on recalled events ({name}); 1.00 is unbiased",
+             f"fig4_participation_{m}", a.out, lambda v: f"{v:.2f}", 2.0, "RdBu_r")
     print(f"{len(runs)} run(s), {len(g)} cells; wrote {a.out}")
     return 0
 
