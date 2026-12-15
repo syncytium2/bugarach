@@ -1,5 +1,5 @@
 {
- "_comment_scope": "bugarach's murderboard vendor set. tools/fetch_paper.py is DELIBERATELY absent: it hardcodes a personal/institutional library path, sapper SAP004 blocks that, and this repo is public. See docs/todo/2026-08-12-vendored-lit-tool-carries-personal-paths.md and the deviation note in CLAUDE.md. Do not add it back without reading that file first.",
+ "_comment_scope": "bugarach's murderboard vendor set. tools/fetch_paper.py was left out from 2026-08-12 to 2026-12-11 because its library autodetect named an institution and a person; upstream replaced the names with a folder-shape glob on 2026-09-10, and it is vendored again unmodified. See docs/todo/2026-08-12-vendored-lit-tool-carries-personal-paths.md. Read any newly vendored file in full before it lands.",
  "_comment_hook": ".claude/hooks/session-start.sh is vendored from interface2, not from here, and bugarach wraps it in tools/session_start_trimmed.sh because the upstream hook cats the whole board. It is left out of this family on purpose so a murderboard bump cannot silently change the briefing.",
  "families": [
   {
@@ -13,7 +13,8 @@
     "tools/murderboard_roster.sh",
     "tools/murderboard_revendor.py",
     ".claude/skills/murderboard/SKILL.md",
-    "tools/murderboard_agents.py"
+    "tools/murderboard_agents.py",
+    "tools/fetch_paper.py"
    ],
    "remap": {
     "docs/doc_review_process.md": "doc_review_process.md",
@@ -21,7 +22,8 @@
     "tools/murderboard_roster.sh": "murderboard_roster.sh",
     "tools/murderboard_revendor.py": "murderboard_revendor.py",
     ".claude/skills/murderboard/SKILL.md": "skills/murderboard/SKILL.md",
-    "tools/murderboard_agents.py": "murderboard_agents.py"
+    "tools/murderboard_agents.py": "murderboard_agents.py",
+    "tools/fetch_paper.py": "fetch_paper.py"
    },
    "adapted": [
     "tools/murderboard_freshness.sh",

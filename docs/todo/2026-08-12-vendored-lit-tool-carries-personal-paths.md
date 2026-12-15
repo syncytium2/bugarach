@@ -1,9 +1,10 @@
 ---
-status: open
+status: done
 filed: 2026-08-12
+closed: 2026-12-11
 ---
 
-# murderboard's `fetch_paper.py` carries personal paths — removed here; history decided, upstream report still open
+# murderboard's `fetch_paper.py` carried personal paths — fixed upstream, vendored again 2026-12-11
 
 ## What
 
@@ -87,3 +88,24 @@ Vendored files arrive in bulk from a codebase written under different
 assumptions, and nobody reads 482 lines they did not write. A check that scans
 *newly added* files harder than existing ones — or simply the `--all` scope fix
 in the sapper_feedback item — would have caught this at the right moment.
+
+## Closed (2026-12-11)
+
+Upstream fixed it on 2026-09-10, the way §2 suggested: the `01-lit` autodetect now
+globs for the folder's shape (`*Dropbox*/…/01-lit`) and names nobody. The file at
+`syncytium2/murderboard @ b4841c2` was read in full before vendoring; it carries no
+personal or institutional path, and it still finds the library on Tony's machine.
+It is vendored at `fdbad18` (murderboard PR #96), which changes two lines and no behaviour: a
+comment that spelled a Dropbox path as a path now says it in prose (sapper SAP004), and the
+bot-check regex reads `[<]title` instead of `<title` (SAP005 reads a literal opening with a tag
+as markup being built).
+Tony ruled the same day to vendor it again (*"fix fetch_paper.py"*, then *"go"*).
+
+What leaving it out cost is why it came back: without it a review had no `--have`
+search of the library and no `_NEEDED.md` channel, so a paper a reviewer could not
+reach became an unrecorded gap rather than a request. Three reviews here recorded that
+they could not follow the lit-cache protocol for that reason.
+
+§3, a sapper check that scans newly vendored files harder, was not built. The rule it
+would have mechanized now sits in CLAUDE.md as a sentence: read any newly vendored file
+in full before it lands.
