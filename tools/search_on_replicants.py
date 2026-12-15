@@ -129,8 +129,20 @@ def load_replicant(path: Path, stream: str):
               for e in d.get("planted", [])]
     gt = GroundTruth(events=events, params=dict(duration_sec=float(d["duration_s"]), n_roi=n,
                                                 source=d.get("tool", "")))
-    s, gt = bench.with_floor((s, gt)) if hasattr(bench, "with_floor") else \
-        _module("fast").with_floor((s, gt))
+    floor = bench.with_floor if hasattr(bench, "with_floor") else _module("fast").with_floor
+    try:
+        s, gt = floor((s, gt))
+    except ValueError as err:
+        # A near-silent Replicant gives no extent from its onsets: give it one region over its
+        # duration, the fallback stage 2 on senk/TTX used (todo 2026-12-14, a near-silent twin
+        # has no extent). Every other Replicant is loaded exactly as before.
+        if "extent" not in str(err):
+            raise
+        from bugarach.store import Region
+        s = slice_from_events({bench.STREAM: per_roi}, dt=dt, slice_id=path.stem,
+                              durations={bench.STREAM: widths}, width_def={bench.STREAM: wdef},
+                              regions=[Region(None, None, 0.0, float(d["duration_s"]))])
+        s, gt = floor((s, gt))
     info = dict(slice=d["slice"], stream=d["stream"], construction=d["construction"],
                 seed=int(d["seed"]), duration_s=float(d["duration_s"]), widths=wdef)
     return s, gt, info
@@ -217,6 +229,10 @@ def main(argv=None) -> int:
     ap.add_argument("--jobs", type=int, default=24)
     ap.add_argument("--max-rounds", type=int, default=4)
     ap.add_argument("--smoke", action="store_true", help="2 rounds, seeds 1 and 6 only")
+    ap.add_argument("--select-seeds", type=int, nargs="+", default=list(SELECT),
+                    help="seeds the settings are chosen on (default 1-5)")
+    ap.add_argument("--held-out-seeds", type=int, nargs="+", default=list(HELD_OUT),
+                    help="seeds the chosen settings are re-scored on (default 6-10)")
     a = ap.parse_args(argv)
     if a.root is None:
         from bugarach import paths
@@ -225,7 +241,7 @@ def main(argv=None) -> int:
     import search_all_settings as sas
     sas.use_bench(a.stream)
     bench = _module(a.stream)
-    select, held = ((1,), (6,)) if a.smoke else (SELECT, HELD_OUT)
+    select, held = ((1,), (6,)) if a.smoke else (tuple(a.select_seeds), tuple(a.held_out_seeds))
     files = find_files(a.root, a.stream, a.pipeline)
     cons = sorted({f.stem.split(f"_{a.stream}_", 1)[1].rsplit("_seed", 1)[0] for f in files})
     missing = [k for k in ("null", "null-rate") if f"{a.pipeline}-{k}" not in cons]
@@ -313,8 +329,18 @@ def main(argv=None) -> int:
             h = rec["held_out"]["objective"]
             if det not in best or (h == h and not h <= best[det]["held_out"]["objective"]):
                 best[det] = rec
+        # Every parameter the detector was scored with, not only the searched ones:
+        # `bugarach detect` starts each detector from the FAST bench's operating point whatever
+        # the stream (detect_folder.detector_params), so a slow or combined file holding only
+        # the searched axes would run e.g. coact at fast's min_rois. The stream's own operating
+        # point under the chosen values is what the search scored.
+        # The participation minimum is left out: ADR-0008's per-recording floor sets it, and no
+        # settings file may (bench.FLOORED_SETTING).
+        from bugarach.bench import FLOORED_SETTING
         for det, rec in best.items():
-            for k, v in rec["chosen"].items():
+            full = {**bench.OPERATING_POINTS[det].params, **rec["chosen"]}
+            full.pop(FLOORED_SETTING.get(det, ""), None)
+            for k, v in full.items():
                 w.writerow([det, a.stream, k, v])
     print("wrote", path, file=sys.stderr)
     return 0
