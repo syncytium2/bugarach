@@ -27,8 +27,8 @@ folder, or it must refuse one:
   They have no rate panel. A preview from a scratch copy of the 20261205 export, gaps built
   from its blank windows, is in the darkroom. The Panel viewer and `make_diagnostic.py` do not
   draw gaps yet.
-- **Co-modulation and other shuffle-based figures** that build their own nulls
-  (`tools/make_slow_comodulation_figure.py`, and any tool with its own circular shift). Either
+- **Shared rate change and other shuffle-based figures** that build their own nulls
+  (`tools/make_shared_rate_change_figure.py`, and any tool with its own circular shift). Either
   splice through `bugarach.imaging`, or refuse a recording with `imaging.csv`.
 
 A shared helper that gives the imaged seconds inside a span (stretches clipped to the span)

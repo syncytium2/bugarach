@@ -3,6 +3,8 @@ status: open
 filed: 2026-08-19
 ---
 
+> **Still applies on r5 (2026-12-08):** whether a silent cell counts as evidence is a method question that every r5 measure faces.
+
 # A cell that contributed nothing is being counted as evidence, in two instruments
 
 Two of this project's measures hand **cells that contributed nothing to the data being

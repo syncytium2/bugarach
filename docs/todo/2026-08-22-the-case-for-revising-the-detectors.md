@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-22
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench: argued from the August bake-off figures; the revisions were overtaken by the every-knob searches and then ADR 43ba and c7e4. Redo on r5 only if asked.
 
 # The case for revising the detectors, and the tasks that follow from it
 

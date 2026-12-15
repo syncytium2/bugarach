@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-20
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data: the `pensub` and `revised_2v` folders it pairs are archived. Redo on r5 only if asked.
 
 # The crosstalk control has no export folder, so it can no longer be run
 

@@ -598,14 +598,14 @@ one interval schedule and several participation levels; `PlantedEvent.kind` is o
 `coordinated` or `distractor`. **Membership is a fresh uniform draw per event**
 (`rng.choice(n_roi, …)`); there is no assembly mode. `tools/assembly_power.py` plants a fixed
 assembly on an events-by-ROI matrix with no times, and is the template for one.
-**Shared slow comodulation is not in the generator either**: its burst multiplier is drawn per
-ROI. The shared form exists only inside `tools/measure_slow_comodulation.py` (`_ou_multiplier`).
+**Shared rate change is not in the generator either**: its burst multiplier is drawn per
+ROI. The shared form exists only inside `tools/measure_shared_rate_change.py` (`_ou_multiplier`).
 
 **Measuring tools that run on arrays in memory**, so Aim 1 can use them directly:
 `assess.assess_coactivity` (participants, jitter, span, cluster rate, rate per ROI, at chosen K)
 and `measure_coordination_rates.measure` + `solve` (participants per shared moment, their rate and
 the coordinated share, with no K and no event definition). So do the correlogram tool's
-`pairs` and `hwhm`. The command lines of the correlogram, real-interval and slow-comodulation
+`pairs` and `hwhm`. The command lines of the correlogram, real-interval and shared rate change
 tools read `dataset.default()` only; running them on a synthetic folder needs a `--folder` flag
 or a pointer swap, and there is **no library writer** for a simulated folder (three tests write
 one inline).
@@ -693,7 +693,7 @@ byte-identical; `tests/test_real_intervals_off_by_default.py` guards that), and 
 `PlantedEvent`.
 
 **Aim 2: a capability map per detector.** Factorial grid over jitter, participation,
-background rate, shared slow comodulation (needs the generator change above), intervals, number of
+background rate, shared rate change (needs the generator change above), intervals, number of
 channels, membership and source separation. Same tuning budget in every condition. Recall scored **per
 source**, false alarms on the rate-matched negative. One column scored on a generator setting the
 detectors were not tuned on.
@@ -705,12 +705,11 @@ in for a stranger's data.
 
 ## Waiting on Tony
 
-- **Accepting [ADR 2026-11-24-1063](../adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md)**,
-  and its six open points: benches that cover the range the recordings show (a twin per
-  recording, sweeps per feature), because within each group the recordings spread widely and the
-  groups spread on different features
-  ([evidence](../learned/runs/2026-11-24-bench-coverage/README.md)). Drafted at his request,
-  2026-11-24.
+- ~~Accepting ADR 2026-11-24-1063~~ **Accepted 2026-12-08**, with Tony's rulings on its six open
+  points recorded in [the ADR](../adr/2026-11-24-1063-the-benches-cover-the-range-the-recordings-show-a-twin-for-e.md).
+  Still his: which setting (whole-range or per-group) produces the calls a comparison is built
+  on, once both are seen side by side; and confirming the 0.10 F1 adoption margin once it has
+  been seen in action.
 - **Has the lab asked Kreuz (or Mulansky)** whether a fast sort or an analytical null for the
   Synfire Indicator exists? The repository's correspondence with Kreuz does not cover it: his
   letter of 2026-04-23 (paraphrased in
@@ -736,14 +735,18 @@ in for a stranger's data.
 3. The rate-matched negative tool (todo above).
 4. The generator: several sources, each with its own participation, jitter, intervals, membership
    rule (random or an assembly) and latency template; optional shared slow comodulation.
-5. A `--folder` route for the correlogram, real-interval and slow-comodulation tools, and one
+5. A `--folder` route for the correlogram, real-interval and shared rate change tools, and one
    library function that writes a simulation as a folder.
 6. `score` per source.
 
 ## Not here
 
 The real-data run; any group or treatment comparison (fireflies' by default, ADR-0017); the
-learned models.
+learned models' own work, which lives on [`learned-model-family.md`](learned-model-family.md).
+This line used to exclude the learned models outright, from the hold of 2026-10-22. Since
+[ADR 2026-11-16-4feb](../adr/2026-11-16-4feb-the-learned-models-are-off-hold-on-the-reviewed-tracked-coho.md)
+(decision 4) they are tuned and trained on the same synthetic sets as the coded detectors and go
+through the same reviews, so the sets this goal builds are theirs too.
 
 ## Where the work lives
 

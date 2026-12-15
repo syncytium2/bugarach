@@ -15,7 +15,7 @@ tools/make_line_sensors_figure.py          tools/make_tube_aggregate_figure.py
 tools/make_rigid_shift_controls_figure.py  tools/make_tube_real_summary_figure.py
 tools/make_rigid_shift_gates_figure.py     tools/make_tube_ssl_figure.py
 tools/make_rigid_shift_look_figure.py      tools/make_twin_check_figure.py
-tools/make_slow_comodulation_figure.py     tools/measure_recording_identity.py
+tools/make_shared_rate_change_figure.py     tools/measure_recording_identity.py
 tools/make_surrogate_schematic_figure.py
 ```
 

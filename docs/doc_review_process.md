@@ -1,4 +1,4 @@
-<!-- vendored from syncytium2/murderboard @ 01c3e21 — canonical source; do NOT edit here, update upstream and re-copy -->
+<!-- vendored from syncytium2/murderboard @ 8392e6f — canonical source; do NOT edit here, update upstream and re-copy -->
 # The murderboard — critical review process for document deliverables (anti-slop)
 
 A standing, project-neutral review process. Its purpose is to stop **slop** — unsourced
@@ -21,6 +21,13 @@ Any time you request a **document deliverable**: an explainer, a methods section
 manuscript / abstract / cover-letter text, a figure **or its caption / labels**, a
 report, or a human-facing handoff or slide. **Not** for: source code, quick
 conversational answers, throwaway diagnostics, or internal scratch notes.
+
+**That list says what you hand the process, not what the review examines.** A codebase is not a
+deliverable you submit here. The code behind a number in a deliverable *is* in scope, and the
+paragraph below says so — the subject is the deliverable's content, whatever that content
+rests on. Reading the exclusion as *"the subject is prose"* is a misreading this section has
+produced more than once, and a tool's own framing is the first place to look when a reader
+describes it backwards.
 
 **When the deliverable rests on NEW analysis code** (a figure or number produced by a
 script written for this task), the review extends to that code — not just the prose.
@@ -188,6 +195,58 @@ No fabricated or approximate citation. No internal contradiction. No filler.
      contract*), and the appendix tells the
      incident behind this
      ([issue #74](https://github.com/syncytium2/murderboard/issues/74)).
+   - **Name the reader in the brief, before any role runs.** Every role's brief states who the
+     reader is and the conventions the deliverable must follow: the language variety (US or UK
+     English, and so on), date order and time format, currency and units, and which country's
+     places, laws and institutions it may assume. **If the human has not said, ask; never infer it
+     from the draft.** A draft written in one variety teaches its reviewers that variety, and they
+     will enforce it. Any convention the drafter picked without being told is a claim like any
+     other, and is checked like one.
+   - **A brief carries the artifact, its sources and its reader — never anyone's prior findings
+     (blocking, for the first pass of every round).** The blindness rule in step 4 governs the
+     passes *inside* a run: the follow-up pass may hold the previous finding list, the blind pass
+     may not. Nothing here said what to do when a finding list arrives from **outside** the run —
+     an earlier review by a different tool, a previous session's report, a tracker, a colleague's
+     comments, or the human's own list of what they already know is wrong — and the silence read as
+     permission, because handing it over looks like courtesy. It spares eleven reviewers from
+     re-reporting what is already being fixed.
+     It is the same defect as a non-blind first pass, bought more cheaply and so taken more
+     readily. **A list of what has already been found is a map of where the author has already
+     looked**, and role 4's one structural advantage is that it does not inherit that map. A
+     reviewer handed it confirms the items on it and stops at its edge — so the report comes back
+     agreeing with the previous review rather than second-guessing it, which is the one thing a
+     second review was for. The findings that justify a fan-out are the ones nobody has thought to
+     look for, and they sit exactly where the list is silent.
+     So the first pass of every round is briefed with no prior findings, whatever their source.
+     **Reconcile at step 3 instead**, where a duplicate costs a paragraph and where *we already
+     knew that* is a note attached to a finding rather than an instruction that stopped one from
+     being made. A prior list may then drive a follow-up pass on exactly the terms step 4 sets for
+     the round's own list: after the blind pass, never instead of it.
+     ⚠ **No gate can see a brief.** The record shows what every role reported and never what it was
+     told, so this rule rests on whoever writes the briefs — and a steered review reads in the
+     ledger exactly like an independent one, which is this document's recurring failure shape. If a
+     brief did carry prior findings, the record says so and names which roles got what.
+     *2026-12-11:* a consuming project asked for a review and offered, in good faith, twelve items
+     a different tool had already flagged, fixes pending. Handing those to the roles would have
+     bought a tidier report and a weaker one.
+   - **The artifact is FROZEN while a round runs — the orchestrator included (blocking).** From
+     the first spawn of a round until its last report is banked, **nobody modifies the artifact or
+     anything it depends on**: the files it embeds or links locally (figures, tables, included
+     files) and the generators that build them. Fixes start when the round closes. If a fix cannot
+     wait, **abandon the round and rerun it on the new tree**; a round whose reviewers read
+     different versions of the artifact has not reviewed either of them. Blindness governs what
+     reviewers may *read*; this governs what everyone else may *write* while they read, and the
+     pull to break it is predictable — fixes are waiting, the reviewers are slow, and starting
+     early feels like using idle time.
+     **Fingerprint the closure, not the file, at both ends of every round.**
+     `murderboard_roster.sh manifest <artifact> --dep <generator>… --digest` hashes the artifact,
+     every local file it embeds or links, and every generator you name; take it at the first
+     spawn and again after the last report, and record both on a line per round (see *Output
+     contract*). A hash of the markdown alone passes a round in which every figure changed.
+     Cheap insurance on top: run the round against a clean commit, and spawn reviewers in a
+     read-only snapshot (`git worktree add --detach <sha>`) so an edit to the live checkout
+     cannot reach them. The snapshot does not replace the manifest — only the manifest *shows*
+     that nothing moved. (See the appendix, 2026-10-29.)
    A role with genuinely nothing to check returns **"no findings, and here is what I checked."**
    See **"The team is not optional"** below.
 3. **Synthesize** (main thread) — consolidate findings, dedupe, rank by severity,
@@ -253,6 +312,10 @@ No fabricated or approximate citation. No internal contradiction. No filler.
      - Role **10 re-runs in full in the blind pass**, always — it is the cheapest role, and every
        repair to a rendering deliverable changes the file it inspects. Its table must name the NEW
        render.
+     - **Every verify round is frozen like the first** (step 2): fixes from round *n* are applied
+       and rebuilt *before* round *n+1* spawns, never while it runs, and each round records its
+       manifest at spawn and at close. A mismatch voids the round — a blocking run-level finding,
+       not something one role happens to notice.
      - **Stop on SEVERITY, not on silence, and cap the rounds.** Stop when a blind round produces
        **no blocking and no major** findings, **or after 3 blind rounds**, whichever comes first.
        Minors surviving the final round are **recorded as residual `⚠`, not fixed** — fixing them
@@ -477,6 +540,31 @@ defect a role whose unit matches it (11, 9), or it will be found by the reader i
      search target, not an optional field** — read the tool's publication page, not only the paper
      it was introduced in. A citation set can be complete back to 1968 and still miss the paper
      the same author published last year doing exactly what the deliverable claims as its own.
+   - **A description of what a named tool, corpus or method DOES is a claim, and that thing's own
+     documentation is the source.** Attribution is not only who made a thing; a deliverable that
+     says what it *does* has asserted something the thing itself can refute. Read its own
+     description and check the sentence against it — then find the sentence saying what it is
+     **not**. A deliverable asserting the one job a tool disclaims is wrong in the most checkable
+     way available to a reader, and the link is one click away.
+     **Compare the object of the verb, not the vocabulary — and treat a mismatch as a reason to
+     read the source, never as the verdict.** Two sentences can share every word and take
+     different objects, so a search for the suspect terms returns both alike and no grep can
+     stand in for this check. Once the mismatch is found, rule on which defect it is, because
+     they are repaired differently: a sentence asserting what the thing **disclaims** is false,
+     while a sentence asserting a real part of what the thing does, with the condition dropped,
+     is **incomplete**. Check what the sentence says comes **out**, too: a *recomputed value*
+     exists to be compared against a quoted one, while *recomputed results* promise a
+     reproduction instead of a comparison. *Incident:* a letter described a document-review
+     harness as reviewing "the code" and recomputing "the results", lifting its vocabulary from
+     that harness's own page, which says it checks every **claim** against the data, the code, or
+     the earlier result. Comparing the objects — claim against code — is what surfaced the
+     sentence; reading the source then settled it as **incomplete rather than false**, since that
+     harness does reach the code, but only where something in the deliverable rests on it. The
+     sentence had dropped the condition, and with it the thing under review. A harder instance of
+     the same class, found the same way, asserted the one job its tool explicitly disclaims —
+     that one was false, and it shipped on a published page through a mechanical checker and
+     eleven adversarial roles. **Do not promote an omission to a contradiction**: by that test
+     every compression is a false statement, and the finding stops being actionable.
    - **Ask what the humans hold. Correspondence is a source.** Before reporting that a claim is
      unattributed, or that prior art could not be found, ask the people involved whether anyone
      **has already asked someone** — an email to a tool's author, a reviewer exchange, a
@@ -636,6 +724,12 @@ defect a role whose unit matches it (11, 9), or it will be found by the reader i
      *data*, then a singular verb. The determiner is what keeps it off code such as
      `data is None`. A match split across a line break is missed, so read for it as well. Like
      the banned list, this is a house convention: a consuming project may drop it, and says so.
+   - **Spelling and conventions match the reader named in the brief.** Check every word's
+     spelling variety, the date order, the time format and the number and currency style against
+     the brief, and flag each one that belongs to another variety. Flag a **mix** too
+     (*judgment* in one file, *judgement* in the next), which is a defect even when the brief is
+     silent. If the brief names no reader, that is the first finding, not a reason to adopt the
+     draft's variety as the house style. Quotations keep the source's spelling.
    - **The passage test — what does this block assert that its last sentence does not?** A block
      can be true, correctly placed, and clean line by line, and still spend four hundred words
      arriving at one. **Every other role passes it**: role 4 finds the claim supported, role 11
@@ -707,6 +801,12 @@ defect a role whose unit matches it (11, 9), or it will be found by the reader i
      correct; a line can pass both and still be read as something else. Boundary with the
      three-undefined-terms rule below: that one is about a reader who cannot follow; this is about
      a reader who follows and arrives somewhere false.)
+   - **Settings nobody asked for.** A place, a currency, a time zone, a law or an institution
+     from somewhere other than the reader's own looks right to everyone who checks it: it is
+     internally consistent, and other roles verify it *against that country's sources*, which
+     makes it more convincing, not less. Read as the reader named in the brief, and flag every
+     such setting the brief did not ask for. A deliberate foreign setting stays, once someone says
+     it is deliberate.
    - **Output contract: a per-slide verdict, not a deck-wide list of terms.** One row per
      slide/panel: *terms and identifiers first used here · which are defined on the slide · can a
      cold reader follow it (yes / no / blocking)*. A pooled list of undefined terms lets the worst
@@ -1211,17 +1311,27 @@ with the `MURDERBOARD_LIT` environment variable (see the tool's header). Three s
    python3 fetch_paper.py --have <author> <keyword> <keyword>
    ```
    This is the step that "prevents many downloads" — the `_autofetch` cache only dedupes by
-   URL, but `--have` finds a paper already filed under a human name.
+   URL, but `--have` finds a paper already filed under a human name. It matches the text of
+   each PDF's first pages as well as its filename, so a PDF saved under the publisher's name
+   is still found; if it reports that part of the library is not yet indexed, repeat the
+   query before concluding the paper is missing.
 2. **Promote the keepers.** When a fetched paper actually earns its place in the review
    (verified a citation, grounded a method), copy it into the curated library so the next
    session finds it via `--have` instead of re-fetching:
    ```
-   python3 fetch_paper.py --promote <url> "Author Year short title.pdf"
+   python3 fetch_paper.py --promote <url> --name "Author Year short title.pdf"
    ```
-3. **Flag what you can't get.** Every failed or paywalled fetch is auto-appended to
-   **`<lit>/_NEEDED.md`** (a `--need "<citation>"` also flags a citation with no reachable
-   URL). **Surface that want-list in the delivery message** — a human can get any PDF; a
-   paper you couldn't reach becomes a residual `⚠`, never a guess about its contents.
+3. **Flag what you can't get.** A paywalled host, an access denial, or a captcha page is
+   auto-appended to **`<lit>/_NEEDED.md`** (a `--need "<citation>"` also flags a citation
+   with no reachable URL); a temporary server error or a wrong URL is reported but not
+   flagged — retry or find the right route first. **Surface that want-list in the delivery
+   message** — a human can get any PDF; a paper you couldn't reach becomes a residual `⚠`,
+   never a guess about its contents. **Never try to get past a captcha or bot check**; it
+   is the host declining automation, and the paper goes on the want-list.
+   A run that is **not working for the library's owner** — a test, a cost measurement, a
+   review of someone else's paper — passes `--no-flag` (or sets `MURDERBOARD_NO_FLAG=1`)
+   so it reads the library without writing the owner's want-list, and lists what it could
+   not get in its own report instead.
 
 ## Adjudication (main thread)
 
@@ -1288,6 +1398,24 @@ evidence*.
 
 An eleven-of-eleven ledger says every role ran. It does not say the loop finished, and until the
 mode line existed there was nowhere for that difference to be recorded.
+
+**The record also carries one manifest line per round**, showing that the artifact held still
+while that round read it:
+
+```
+- round 1 manifest: 3f9a0c1e… at spawn, 3f9a0c1e… at close
+- round 2 manifest: 8d21b7f4… at spawn, 8d21b7f4… at close
+```
+
+Each digest is `murderboard_roster.sh manifest <artifact> [--dep <generator>]… --digest`, taken
+at the first spawn and after the last report. The gate fails a round whose two digests differ
+**with or without a flag** — the honest record of a moving artifact must not pass — and fails a
+line without two digests or a gap in the numbering. A round voided for a mid-round edit is
+written with `VOID` after its digests and passes only beside its rerun (`round 2b …`) with
+matching ones. No lines at all is reported as undeclared and exits 0, on the same terms as the
+mode line; `--require-manifest` is how a project opts in. ⚠ **It reads digests a person typed**
+and cannot tell that they were computed, or computed when claimed. What it buys is that the
+check becomes a command the run executes rather than a habit one role happens to have.
 
 **The record also declares how the roles were executed**, on a line of its own, as a
 **controlled token** followed by prose the gate never reads:
@@ -1705,3 +1833,29 @@ seriously than a rule stated in the abstract.
   role reports. (Reviewing the fix showed the probe's limit: a capable model passed a fixed
   answer key from memory, so the probe checks equipment, not honesty. The drawn rows and the
   hashed key stay, as a hurdle for a careless pass and a record of the probe, not as proof.)
+- **The review learned the draft's accent** (a consumer's response to a training design brief,
+  2026-10-23 to 2026-10-27) — three blind rounds and a follow-up pass shipped a deliverable for a
+  US reader in British spelling, with day-first dates, 24-hour times and a UK setting nobody had
+  asked for: a job advert in Leeds, salaries in pounds, a note on UK equality law. The owner caught
+  it on the finished attachment, not the review. No brief had said who the reader was, so the
+  line editor read the drafter's habits as the house style and enforced them, recommending British
+  punctuation "because house spelling is British"; the drafter followed it. Methods reviewers
+  checked the UK legal notes against UK guidance, which made the setting more convincing, not
+  less. By the end the files mixed *judgment* and *judgement*, and no role flagged it. Lessons: the
+  brief names the reader before anyone reviews, a convention nobody chose is a claim to check, and
+  a setting verified against the wrong country's sources looks right to everyone who checks it.
+- **The artifact moved under a blind round, and the fingerprint passed** (a dissertation chapter,
+  2026-10-29) — a full eleven-role run with two blind rounds reviewed a markdown chapter that
+  embeds sixteen generated figures. While round 3 was still out, the **orchestrator** — the
+  session running the review, which had also written the chapter — started a helper on figure
+  fixes. It edited two generator scripts and regenerated three PNGs in the working tree; one
+  figure's panels were relettered, and another PNG was left older than its edited generator. The
+  chapter's markdown never changed, so the only fingerprint the run kept, a hash of that one file,
+  matched at both ends, and both gates exited 0. **Role 10 caught it, and only because it compares
+  file timestamps** as part of hunting stale builds: a run-level check performed by a figure role,
+  outside its charter. No rule said the artifact was frozen during a round — blindness governed
+  what reviewers read, nothing governed what the orchestrator wrote — and nobody re-checked the
+  fingerprint at the end of a round, so even a complete one could not have fired. Lessons: freeze
+  the artifact for the duration of a round, the orchestrator first; fingerprint everything the
+  artifact puts in front of a reader, not the file that names it; and check the fingerprint at
+  **both** ends of every round, in a gate, rather than relying on one role's habits.

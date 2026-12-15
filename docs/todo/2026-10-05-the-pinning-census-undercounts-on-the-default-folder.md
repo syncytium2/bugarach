@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-10-05
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data: the folder it stopped is no longer the default (r5, `apv-cnqx-then-gz_4x_20261207_v2`, is), and the four pinned recordings were redone by the producer from rigid motion correction. Redo on r5 only if asked.
 
 # The pinning census undercounts, so the default folder's pinned-ROI exclusion is wrong on `20260629_312` and `20260629_309`
 

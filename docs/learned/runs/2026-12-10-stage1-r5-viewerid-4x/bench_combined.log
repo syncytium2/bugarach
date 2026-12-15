@@ -1,0 +1,28 @@
+dataset: export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261209_v2 [apv-cnqx-then-gz_4x_20261209_v2, default] — export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261209_v2: export folder — 14 recording CSVs
+export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261209_v2 (14 recordings), stream 'combined', baseline analysis windows, K = 4, bins (0.5, 1.0, 2.0, 3.0, 5.0)
+14 recordings measured (14 in the shape fits), 0 skipped
+coordinated share from docs/learned/runs/2026-12-10-stage1-r5-viewerid-4x/rates/coordination_rates.json: 14 of 14 recordings; the regimes are background rates
+jitter_sec from docs/learned/runs/2026-12-10-stage1-r5-viewerid-4x/jitter/jitter_correlogram.json (hwhm, 14 recordings): 0.1531 s
+
+value                  measured          95% interval
+rate_shape               2.6510     1.6582 - 4.8626  
+burst_shape_300s         3.2695     2.2229 - 4.5664  
+burst_shape_60s          3.2805     2.1172 - 4.5593  
+regime_quiet_hz          0.0171     0.0127 - 0.0216  
+regime_busy_hz           0.0363     0.0214 - 0.0982  
+n_roi                   36.0000    26.0000 - 54.5250 
+participation            0.3056     0.2034 - 0.4231  
+jitter_sec_clustering     0.3980     0.3658 - 0.6060    provenance
+jitter_sec@0.5s          0.2498     0.2429 - 0.2739  
+participation@0.5s       0.2639     0.1835 - 0.3794  
+jitter_sec@1s            0.3980     0.3658 - 0.6060  
+participation@1s         0.3056     0.2034 - 0.4231  
+jitter_sec@2s            0.7285     0.5371 - 1.0920  
+participation@2s         0.3472     0.2446 - 0.4595  
+jitter_sec@3s            0.9563     0.7588 - 1.6796  
+participation@3s         0.3819     0.2606 - 0.6084  
+jitter_sec@5s            1.7412     1.2822 - 2.6108  
+participation@5s         0.4514     0.3068 - 0.6156  
+jitter_sec               0.1531     0.1353 - 0.1771  
+
+widths: 33394 events; median 1.6 s, interquartile 0.9-2.2 s, 99th percentile 4.7 s, max 13.3 s

@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-28
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench: measured with `fair_bakeoff.py`, which Tony ruled stale on 2026-08-28 (ADR 43ba, c7e4). Redo on r5 only if asked.
 
 # Two of the three architectures pick a threshold at the floor, so two of the three rows are not operating points
 

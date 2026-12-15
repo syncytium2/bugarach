@@ -247,7 +247,7 @@ def test_a_hand_reviewed_folder_is_drawn_without_the_no_scan_warning(tmp_path):
     unscanned one (no manifest), drawn the same way, and the page does not carry the warning."""
     d = _folder(tmp_path, manifest=None)
     args = ["--folder", str(d), "--treatments", "TTX", "--signal", "roi",
-            "--win", "win20min", "--source", "none"]
+            "--win", "win20min", "--source", "none", "--thr", "thr4x"]
     assert mod.main(args + ["--hand-reviewed", "--out", str(tmp_path / "reviewed")]) == 0
     pages = list((tmp_path / "reviewed").glob("*.html"))
     assert pages

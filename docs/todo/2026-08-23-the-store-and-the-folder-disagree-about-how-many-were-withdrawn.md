@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-23
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on archived data: the 84-recording folder and the bake-off it reconciles are archived. Redo on r5 only if asked.
 
 # One withdrawn recording, or two? Two records disagree, and the README needs one number
 

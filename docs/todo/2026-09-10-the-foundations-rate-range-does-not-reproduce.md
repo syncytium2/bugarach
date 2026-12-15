@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-10
 ---
 
+> **Still applies on r5 (2026-12-08):** FOUNDATIONS §9's ranges come from the archived folder, so they need re-deriving from r5 rather than reproducing.
+
 # FOUNDATIONS §9's per-ROI rate range does not reproduce from any current folder
 
 > **Needs its own review before FOUNDATIONS changes.** FOUNDATIONS is canonical; this todo does not

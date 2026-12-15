@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-30
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Overtaken by ADR-0019 (2026-10-23): the decoys (`distractor` in code) are retired, so a metric over them is not ranked on. Redo on r5 only if asked.
 
 # `distractor_hits` counts span coverage, not firing on a burst — and it cannot be ranked on until it doesn't
 

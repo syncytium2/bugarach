@@ -58,7 +58,7 @@ Use [`INDEX.md`](../INDEX.md) for anything not listed here.
 | Simulate with planted truth | `bugarach.simulate.simulate_coordination` (read its docstring: rate shape, slow bursts, real-gap spacing, widths) |
 | Timing spread across cells within an event | `tools/measure_jitter_correlogram.py` |
 | Gaps between coordinated events | `tools/measure_real_intervals.py`; `bugarach.real_intervals` |
-| Slow shared change in rate | `tools/measure_slow_comodulation.py`; [`learned/slow_comodulation/`](../learned/slow_comodulation/README.md) |
+| Shared rate change | `tools/measure_shared_rate_change.py`; [`learned/shared_rate_change/`](../learned/shared_rate_change/README.md) |
 | Close events | `tools/measure_close_events.py` |
 | The share of events that are coordinated, measured without defining an event | `tools/measure_coordination_rates.py` |
 | The chance floor per window | `bugarach.event_floor` (ADR-0008) |

@@ -192,7 +192,7 @@ numbers barely moved, which is the correct outcome for 83 events out of 264,075 
 worth stating. The page still carries the superseded run's numbers **and a stop notice that is
 no longer true**.
 
-**Evidence:** `HANDOFF-slow-comodulation-on-the-de-pinned-export.md`, and the held reports in
+**Evidence:** `docs/handoffs/2026-09-17-slow-comodulation-on-the-de-pinned-export.md`, and the held reports in
 `<darkroom>/bugarach/archive/2026-09/2026-09-17-slow-comodulation/round3-roles-held/`.
 
 **Recommendation:** finish it on any machine with the data; it is done work that never shipped,

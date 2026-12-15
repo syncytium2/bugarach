@@ -769,9 +769,9 @@ OPERATING_POINTS: dict[str, OperatingPoint] = {
         # ⚠ STILL BINNED HERE. The sliding values below are measured and chosen; they are
         # NOT switched on in this change, because switching them moves the viewer's
         # calibrated defaults while the browser still runs both detectors binned, and moves
-        # the calls a slow-comodulation analysis is pinned to. Both are consequences of
+        # the calls a shared rate change analysis is pinned to. Both are consequences of
         # shipping sliding rather than defects in the values. The switch, with those two
-        # handled, is on branch `opt-every-knob-run` and in HANDOFF-coded-detectors.md.
+        # handled, is on branch `opt-every-knob-run` and in docs/handoffs/2026-09-17-coded-detectors.md.
         params=dict(bin_width_sec=1.0, context_win_sec=120.0, thr_step_sec=15.0,
                     merge_gap_sec=2.0, threshold_pctile=99.5, n_surrogates=100),
         source=f"{RETUNE}: 99.9 -> 99.5, mean F1 0.669 -> 0.686, gain +0.017 "

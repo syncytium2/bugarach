@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-21
 ---
 
+> **Still applies on r5 (2026-12-08):** events visible by eye that the detectors miss is the same question as `2026-11-12-close-events-visible-by-eye-must-not-be-merged`, and it is asked of r5 now.
+
 # Clear vertical lines in the raster that CoactDetect and chorus_gain_norm miss
 
 ## What Tony saw

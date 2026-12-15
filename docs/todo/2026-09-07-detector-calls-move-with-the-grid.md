@@ -3,6 +3,8 @@ status: open
 filed: 2026-09-07
 ---
 
+> **Still applies on r5 (2026-12-08):** the grid dependence is a property of the detector code, not of the archived folder it was seen on.
+
 # Four of the six detectors change their calls when the recording is shifted by a fraction of a bin
 
 Tony, 2026-09-07, after turbo's marks flickered with the bin width and the window was

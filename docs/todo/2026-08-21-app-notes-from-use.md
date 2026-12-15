@@ -3,6 +3,8 @@ status: open
 filed: 2026-08-21
 ---
 
+> **Still applies on r5 (2026-12-08):** Tony's notes are about the app, not the folder it was showing.
+
 # Notes from Tony using the app — collecting, not yet acted on
 
 Tony, 2026-08-21, while driving the deployed page: *"hold until I say go. these

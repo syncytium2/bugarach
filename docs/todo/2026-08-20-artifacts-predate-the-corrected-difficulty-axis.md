@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-20
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench (ADR 43ba, c7e4): every committed scoring artifact is history, whichever difficulty axis it used. Redo on r5 only if asked.
 
 # Committed figures and learned/*.json were computed at the old difficulty axis
 

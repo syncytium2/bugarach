@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 filed: 2026-08-28
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (superseded):** Premise on stale bench: `bakeoff.md` reports bake-offs Tony ruled stale on 2026-08-28 (ADR 43ba, c7e4). Redo on r5 only if asked.
 
 # `bakeoff.md` retypes nine rows a token could substitute, and one of its claims went stale for eight days
 

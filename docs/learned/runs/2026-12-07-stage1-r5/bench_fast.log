@@ -1,0 +1,18 @@
+dataset: export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261207_v2 [apv-cnqx-then-gz_4x_20261207_v2, default] — export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261207_v2: export folder — 14 recording CSVs
+
+OUTSIDE: at least one bench constant disagrees with the folder beyond its bootstrap interval. The bench is not edited here; moving it moves every number measured on it, so Tony decides first.
+role 'default' -> export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261207_v2 (14 recordings), stream 'fast', baseline analysis windows, K = 4
+14 recordings measured (14 with enough baseline events for the shape fits), 0 skipped
+coordinated share from docs/learned/runs/2026-12-07-stage1-r5/rates/coordination_rates.json: 14 of 14 recordings; the regimes are background rates (raw minus that share)
+jitter_sec from docs/learned/runs/2026-12-07-stage1-r5/jitter/jitter_correlogram.json (hwhm, 14 recordings): 0.1215 s
+
+value                in bench   measured          95% interval  verdict
+rate_shape             0.2910     1.5620     0.9733 - 2.7262    OUTSIDE
+burst_shape_300s       1.7700     2.9625     2.2837 - 3.6615    OUTSIDE
+burst_shape_60s        1.4390     2.1683     1.6337 - 2.7435    OUTSIDE
+regime_quiet_hz        0.0049     0.0073     0.0043 - 0.0128    inside
+regime_busy_hz         0.0169     0.0221     0.0098 - 0.0710    inside
+n_roi                 32.0000    36.0000    26.0000 - 59.0000   inside
+jitter_sec             0.1050     0.1215     0.1059 - 0.1489    OUTSIDE
+participation          0.2030     0.1944     0.1356 - 0.2694    inside
+jitter_sec_clustering          -     0.3457     0.3147 - 0.4803    provenance

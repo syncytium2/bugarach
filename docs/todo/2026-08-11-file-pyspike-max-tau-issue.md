@@ -1,7 +1,10 @@
 ---
-status: in-progress
+status: done
 filed: 2026-08-11
+closed: 2026-12-08
 ---
+
+> **Closed 2026-12-08 (done):** Filed upstream as PySpike PR #89 on 2026-09-01 (still open there); every step this file asked for is done, as its own header says.
 
 # File the PySpike max_tau bug upstream
 
