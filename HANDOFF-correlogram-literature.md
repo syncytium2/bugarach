@@ -25,7 +25,9 @@ literature only.
    home: a new subfolder **`correlogram/`** — the existing shelves are about surrogates and
    detection, and this one answers "what do we cite for the onset correlogram". Ask Tony before
    creating it if in doubt; `01-lit` is his master library. Papers, most needed first:
-   - Shimazaki et al. 2015 *Sci Rep* 5:9821 **and its correction** (doi:10.1038/srep14893)
+   - ~~Shimazaki et al. 2015 *Sci Rep* 5:9821 and its correction~~ — **done 2026-12-16**, both in
+     `01-lit/bugarach/synchrony/` (Tony: "put the pdf where it belongs"; no new `correlogram/`
+     folder was made, since `synchrony/` already covers "how synchrony is measured")
    - Cohen & Kohn 2011 *Nat Neurosci* 14:811
    - Sorensen et al. 2017 *J Neurophysiol* 117:885; Spencer et al. 2018 *J Neurosci* 38:5507
    - Cutts & Eglen 2014 *J Neurosci* 34:14288; Wong, Meister & Shatz 1993 *Neuron* 11:923
@@ -45,8 +47,9 @@ literature only.
 
 2. **Read what was not read, and fix the record in the same commit.** Every *abstract* and
    *memory* item in the record, specifically:
-   - **Shimazaki correction**: does it touch Fig. 1D / 5B or the correlogram methods? If it
-     does, the top recommendation changes.
+   - ~~Shimazaki correction~~ — **done 2026-12-16**: typographical only, the recommendation
+     stands. Reading the full paper also corrected the record's peak width (±0.2 s, not ±0.4 s)
+     and found that its Methods do not describe the correlogram.
    - **Wong 1993**: is the correlation index observed ÷ expected for independent trains?
    - **Kohn & Smith 2005, Smith & Kohn 2008, Bair 2001**: how is width measured; is it jitter
      correction or rate normalisation?
