@@ -1,0 +1,95 @@
+{
+  "title": "What our coordination detectors are built from, and where each part comes from",
+  "reading": "<p>The threads are the components the detectors are assembled from, not schools of thought. Each detector of ours is a diamond on its own row, dated by when it was first written (interface2's git for the six detectors written there, this repository's for the rest; commit dates are a lower bound). It is joined to exactly the components it uses. A solid link starts at the paper our code or documents cite for that component; a heavier solid link is locust's, the one detector that ports published code (CICADA). A dotted link is a resemblance recognised after the detector was designed: rate+context, CoactDetect and LoCo were built from April to July 2026, and their likeness to radar constant-false-alarm-rate (CFAR) detection was found on 2026-08-22. A faint link with no paper at its start is a component the detector uses for which nothing is cited anywhere in the code or documents.</p><p>A thread drawn dotted from the left edge has no established origin: the minimum number of co-active regions of interest (ROIs) was <q>a working convention</q> (ADR-0008); the event detection under every detector (a noise-multiple threshold, onsets at half rise) cites no paper; and where greatest-of selection began is not established (docs/detector_history.md), so Hansen 1973, the earliest description found, is drawn on it but not as its root. A hollow node is a paper not recorded as on the shelf, which includes papers whose shelf status no source states.</p><p>Left off on purpose: the kisspeptin/neurokinin B/dynorphin (KNDy) coincidence rule, recorded on 2026-12-16 on an unmerged branch, which no code or document links to a detector; Kreuz 2022, cited for SPIKE-synchronization until 2026-09-17 and withdrawn; Cotterill 2016, unread. The same unmerged branch calls Cossart 2003 the root of CoactDetect's threshold; docs/detector_history.md makes it the root of binned SCE, and that is what is drawn. No link was first recorded today, so none is dashed.</p><p>Abbreviations: CFAR, constant false alarm rate; SCE, synchronous calcium event; ROI, region of interest; CICADA, the Cossart lab's calcium-imaging analysis package; ADR, architecture decision record.</p>",
+  "threads": [
+    {"id": "coincidence", "label": "coincidence window / bin count",
+     "about": "Count the distinct ROIs with an event in a bin or a sliding window, each ROI counted once (coact.py, count.py, sliding.py). Root in the record: Cossart, Aronov & Yuste 2003, after Mao et al. 2001."},
+    {"id": "chance-null", "label": "threshold against chance (surrogates)",
+     "about": "A surrogate that keeps each ROI's own events and destroys the timing between ROIs: Cossart 2003's interval reshuffle, the circular shift of Bocchio 2020, Dard 2022 and CICADA, the floor's rigid per-ROI shift. What counts as a negative is taken from Grün 2002, Louis 2010 and Stella 2022 (ADR-0006)."},
+    {"id": "cfar", "label": "local-background threshold (radar CFAR)",
+     "about": "Set the bar from a reference window around the test point: cell-averaging (Finn & Johnson 1968), guard cells, multiplicative scaling, order statistic (Rohling 1983)."},
+    {"id": "greatest-of", "label": "greatest-of selection", "origin": "not established",
+     "about": "Take the larger of the two side windows' estimates (LoCo's maxlt). docs/detector_history.md: where greatest-of selection began is not established. Hansen 1973 is the earliest description found; Rohling credits Moore & Lawrence 1980; the methods document cites Hansen & Sawyers 1980."},
+    {"id": "participation", "label": "participation minimum / chance floor", "origin": "not established",
+     "about": "The fewest co-active ROIs a call needs. Since ADR-0008 it is max(3, the window's own chance floor). The 3 was a working convention; no paper is cited for it."},
+    {"id": "event-detection", "label": "event detection (per ROI)", "origin": "not established",
+     "about": "The calcium events every detector reads: a threshold at a multiple of the noise (the 4x chosen by eye), onset at half rise (t50rise). Producer territory; no paper is cited."},
+    {"id": "spike-synch", "label": "SPIKE-synchronization",
+     "about": "A per-event coincidence value with an adaptive window capped at tau_max (Quian Quiroga 2002; Kreuz 2015, 2017), with a dual-threshold detection layer on its profile."}
+  ],
+  "ours": {
+    "label": "Our detectors",
+    "identified": "2026-12-16",
+    "nodes": [
+      {"id": "sync", "label": "SPIKE-synch (Apr 2026)", "year": 2026, "date": "2026-04-23",
+       "about": "SpikyDetect 1-3, interface2, 2026-04-23 to 04-28; in bugarach 2026-08-10. Built on someone else's measure.",
+       "links": [
+         {"thread": "spike-synch", "paper": "quianquiroga2002", "since": "2026-08-17", "source": "docs/methods/coordination_pipeline_methods.md:220", "what": "adaptive window and its cap"},
+         {"thread": "spike-synch", "paper": "kreuz2015", "since": "2026-09-22", "source": "docs/methods/coordination_pipeline_methods.md:218", "what": "the SPIKE-synchronization measure; sync.py has named the Kreuz lab since 2026-08-10"},
+         {"thread": "spike-synch", "paper": "kreuz2017", "since": "2026-08-17", "source": "docs/methods/coordination_pipeline_methods.md:221", "what": "the cap used with SPIKE-synchronization"},
+         {"thread": "spike-synch", "paper": "cecchini2021", "since": "2026-08-24", "kind": "convergence", "source": "docs/detector_history.md:168", "what": "the same two-knob detector, published by the Kreuz lab"},
+         {"thread": "participation", "kind": "uncited", "since": "2026-09-24", "source": "src/bugarach/bench.py:61", "what": "min_n set by the ADR-0008 floor"},
+         {"thread": "event-detection", "kind": "uncited", "source": "docs/methods/coordination_pipeline_methods.md:16", "what": "reads the t50rise onsets"}
+       ]},
+      {"id": "rate", "label": "rate+context (May 2026)", "year": 2026, "date": "2026-05-13",
+       "about": "SpikyDetect4, later RateDetect, interface2, 2026-05-13; in bugarach 2026-08-10. Still shipped.",
+       "links": [
+         {"thread": "cfar", "paper": "finn1968", "since": "2026-08-22", "kind": "convergence", "source": "docs/methods/coordination_pipeline_methods.md:183", "what": "designed independently; resembles cell-averaging CFAR. guard_sec was then taken from it (rate.py:214)"},
+         {"thread": "cfar", "paper": "rohling1983", "since": "2026-08-22", "source": "src/bugarach/detectors/rate.py:301", "what": "the multiplicative threshold mode, added after the resemblance was found"},
+         {"thread": "coincidence", "kind": "uncited", "source": "src/bugarach/detectors/rate.py:10", "what": "a pooled population rate in a 1 s window"},
+         {"thread": "event-detection", "kind": "uncited", "source": "src/bugarach/detectors/rate.py:7", "what": "reads the t50rise onsets"}
+       ]},
+      {"id": "coact", "label": "CoactDetect (Jul 2026)", "year": 2026, "date": "2026-07-14a",
+       "about": "interface2, 2026-07-14; in bugarach 2026-08-10, sliding mode 2026-09-16.",
+       "links": [
+         {"thread": "coincidence", "kind": "uncited", "source": "src/bugarach/detectors/coact.py:4", "what": "distinct-ROI count per bin"},
+         {"thread": "chance-null", "kind": "uncited", "source": "src/bugarach/detectors/coact.py:7", "what": "circular shift within a rolling context; called standard, no paper named (docs/detector_history.md:405)"},
+         {"thread": "cfar", "paper": "finn1968", "since": "2026-08-22", "kind": "convergence", "source": "docs/detector_history.md:467", "what": "cell-averaging, per-cell test; guard_sec taken from CFAR guard cells 2026-08-23"},
+         {"thread": "participation", "kind": "uncited", "since": "2026-09-24", "source": "src/bugarach/bench.py:61", "what": "min_rois set by the ADR-0008 floor"},
+         {"thread": "event-detection", "kind": "uncited", "source": "src/bugarach/detectors/coact.py:85", "what": "reads the t50rise onsets"}
+       ]},
+      {"id": "loco", "label": "LoCo (Jul 2026)", "year": 2026, "date": "2026-07-14b",
+       "about": "interface2, 2026-07-14; in bugarach 2026-08-10, sliding mode 2026-09-16. A distinct detector sharing CoactDetect's circular-shift idea.",
+       "links": [
+         {"thread": "coincidence", "kind": "uncited", "source": "src/bugarach/detectors/loco.py:3", "what": "distinct-ROI count"},
+         {"thread": "chance-null", "kind": "uncited", "source": "src/bugarach/detectors/_shared.py:3", "what": "the circular-shift machinery it shares with CoactDetect"},
+         {"thread": "cfar", "paper": "rohling1983", "since": "2026-08-22", "kind": "convergence", "source": "docs/detector_history.md:470", "what": "kin to order-statistic CFAR; guard_sec taken from CFAR guard cells 2026-08-23"},
+         {"thread": "greatest-of", "paper": "hansen1980", "since": "2026-09-22", "kind": "convergence", "source": "docs/methods/coordination_pipeline_methods.md:197", "what": "maxlt is greatest-of, a convergent rediscovery; credited to Hansen 1973 on 2026-08-24, withdrawn 2026-09-14"},
+         {"thread": "participation", "kind": "uncited", "since": "2026-09-24", "source": "src/bugarach/bench.py:61", "what": "min_rois set by the ADR-0008 floor"},
+         {"thread": "event-detection", "kind": "uncited", "source": "src/bugarach/detectors/loco.py", "what": "reads the t50rise onsets"}
+       ]},
+      {"id": "sce", "label": "binned SCE (by Aug 2026)", "year": 2026, "date": "2026-08-10a",
+       "about": "Written in interface2 18 days before the CICADA port (no absolute date in the record); in bugarach 2026-08-10. Built on ideas in CICADA; its published root was identified on 2026-08-24.",
+       "links": [
+         {"thread": "coincidence", "paper": "cossart2003", "since": "2026-08-24", "source": "docs/detector_history.md:199", "what": "the SCE rule's root, reached through CICADA and identified after the default was carried from MATLAB that cited nothing"},
+         {"thread": "coincidence", "paper": "malvache2016", "since": "2026-08-17", "source": "docs/detector_history.md:357", "what": "the SCE phenomenon; its constants are not from it"},
+         {"thread": "chance-null", "paper": "bocchio2020", "since": "2026-08-24", "source": "docs/methods/coordination_pipeline_methods.md:205", "what": "the circular-shift form"},
+         {"thread": "chance-null", "paper": "dard2022", "since": "2026-08-24", "source": "docs/methods/coordination_pipeline_methods.md:205", "what": "the circular-shift form"},
+         {"thread": "participation", "kind": "uncited", "since": "2026-09-24", "source": "src/bugarach/bench.py:61", "what": "set by the ADR-0008 floor, whose per-window null took sce.py as precedent"},
+         {"thread": "event-detection", "kind": "uncited", "source": "docs/methods/coordination_pipeline_methods.md:16", "what": "reads the t50rise onsets"}
+       ]},
+      {"id": "locust", "label": "locust, port of CICADA (Aug 2026)", "year": 2026, "date": "2026-08-10b",
+       "about": "The one port: interface2's generate_sce_cicada, derived from the Cossart lab's CICADA (get_sce_threshold + detect_sce), modified and partial; in bugarach 2026-08-10. The papers for CICADA (Denis 2020, Hamon 2026, Dard 2022) were cited from 2026-09-22.",
+       "links": [
+         {"thread": "coincidence", "paper": "denis2020", "since": "2026-08-10", "kind": "port", "source": "src/bugarach/detectors/cicada.py:1", "what": "detect_sce"},
+         {"thread": "chance-null", "paper": "denis2020", "since": "2026-08-10", "kind": "port", "source": "src/bugarach/detectors/cicada.py:1", "what": "get_sce_threshold"},
+         {"thread": "event-detection", "kind": "uncited", "source": "src/bugarach/detectors/cicada.py:36", "what": "fed the producer's events and width_sec in place of CICADA's own transient detection"}
+       ]},
+      {"id": "floor", "label": "ADR-0008 chance floor (Sep 2026)", "year": 2026, "date": "2026-09-23",
+       "about": "event_floor 2026-09-23, ADR-0008 accepted 2026-09-24: the participation minimum becomes max(3, the window's chance floor), set by rule rather than searched.",
+       "links": [
+         {"thread": "chance-null", "paper": "grun2002", "since": "2026-09-23", "source": "docs/adr/0006", "what": "what counts as a negative; adopted as an argued choice, not inherited"},
+         {"thread": "chance-null", "paper": "louis2010", "since": "2026-09-23", "source": "docs/adr/0006", "what": "rate steps as negatives"},
+         {"thread": "chance-null", "paper": "stella2022", "since": "2026-09-23", "source": "docs/adr/0006", "what": "false-positive design"},
+         {"thread": "participation", "kind": "uncited", "since": "2026-09-24", "source": "docs/adr/0008:20", "what": "the minimum of 3 was a working convention"}
+       ]},
+      {"id": "count", "label": "count (sliding) (Sep 2026)", "year": 2026, "date": "2026-09-26",
+       "about": "Written in bugarach 2026-09-26, not a port: CoactDetect's sliding form without its null.",
+       "links": [
+         {"thread": "coincidence", "kind": "uncited", "source": "src/bugarach/detectors/sliding.py:12", "what": "sliding distinct-ROI count"},
+         {"thread": "participation", "kind": "uncited", "since": "2026-09-26", "source": "src/bugarach/detectors/count.py:13", "what": "the count against the floor and nothing else"},
+         {"thread": "event-detection", "kind": "uncited", "source": "docs/methods/coordination_pipeline_methods.md:16", "what": "reads the t50rise onsets"}
+       ]}
+    ]
+  }
+}
