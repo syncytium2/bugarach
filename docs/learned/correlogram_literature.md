@@ -38,8 +38,8 @@ carries its own chance level.
 
 ## What reading the papers in full changed (2026-12-16)
 
-Every paper on the list except Smith & Kohn 2008 was read in full on 2026-12-16 (four
-read-only agents; the claims that carry the most weight checked again against the PDF text by
+Every paper on the list was read in full on 2026-12-16 (four
+read-only agents, and Smith & Kohn 2008 by the integrating session once Tony shelved it; the claims that carry the most weight checked again against the PDF text by
 the integrating session). The corrections, most consequential first:
 
 - **Our normalisation, observed ÷ independent expectation − 1, is published and was rejected
@@ -83,6 +83,21 @@ the integrating session). The corrections, most consequential first:
   for doing so.
 - **Excess area depends on the integration window** (Cohen & Kohn Fig. 3C; Bair's r_CCG(τ),
   Appendix A): any area-type amount we report must state its window.
+- **Smith & Kohn 2008 separate sharp from broad with a jitter null, and warn about the broad
+  peak.** They subtract the expected correlogram of data whose spikes are resampled within 50 ms
+  windows (results unchanged for 25–100 ms), which keeps each cell's rate profile and removes
+  everything slower than the window (p. 12593, Fig. 2). Their Discussion (p. 12599) says that
+  earlier studies' peak height or area "can overestimate sharp synchrony by including the
+  influence of a broad CCG peak". Our 5–10 s shoulder subtraction removes only what is flat
+  across 5–10 s, so a shared component a few seconds wide would widen our half-width. A
+  jitter-window null is the published way to rule that out. They report the **area within
+  ±10 ms**, not a width, so Kohn & Smith 2005 stays the width citation.
+- **Their amount is a per-event excess, not our ratio.** The correlogram is in "coincidences per
+  spike": the count is divided by the overlap Θ(τ) and the geometric-mean rate (Eq. 2, as in Kohn
+  & Smith 2005), and the jitter predictor is subtracted. This is an excess count scaled by the
+  cells' counts. Our own reading, not theirs: when a fraction p of each cell's events are shared,
+  it scales with p and is bounded, instead of growing as 1 ÷ (rate product) the way the ratio
+  does. That makes it a published candidate for the lag explainer's non-diluting y axis.
 
 ## How this bears on bugarach's approach
 
@@ -98,7 +113,10 @@ the integrating session). The corrections, most consequential first:
    `explainer/lag-and-background`). Which one is Tony's call.
 3. **The slow correction is better framed as a null than as a subtraction.** Grün's rule names
    the shifted-copy null we already build; the 5–10 s shoulder subtraction can stay as a check
-   that the two agree.
+   that the two agree. Smith & Kohn 2008 add a second reason to prefer a null. A shared component
+   narrower than the shoulder region widens the half-width, and only a null with a window
+   shorter than the shoulder region can remove it. Whether such a component exists in our data is
+   untested.
 4. **Against the KNDy field**, the correlogram adds a chance level (Morris & Herbison 2023's own
    unstimulated periods held a coincident event 40% of the time), 0.1 s rather than 0.5 s lag
    resolution, and no window. What it cannot give is cells per event and recruitment order; a
@@ -266,7 +284,7 @@ Brief: references for (1) dividing each lag by the count expected under independ
 correcting for shared slow rate change, (3) reading timing spread from the peak's half-width.
 **No calcium-imaging paper applying these corrections to an onset correlogram was found.**
 On the day of the search only two full texts could be read (Cohen & Kohn 2011; Louis et al.
-2010). **All the papers below except Smith & Kohn 2008 were read in full later the same day**;
+2010). **All the papers below were read in full later the same day** (Smith & Kohn 2008 last);
 each row now says what the paper does, and the section above says what changed.
 
 **(1) Dividing by chance, so chance = 1**
@@ -348,8 +366,18 @@ each row now says what the paper does, and the section above says what changed.
   plateau gives the time scale; a narrow window excludes slow correlation (p. 1686). Slow
   drifts per cell were real but not shared (r_LT ≈ 0.01). No systematic width statistic.
 - **Smith MA, Kohn A (2008)** *J Neurosci* 28:12591,
-  [doi:10.1523/JNEUROSCI.2929-08.2008](https://doi.org/10.1523/JNEUROSCI.2929-08.2008): not yet
-  read (PDF not on the shelf); "jitter-corrected correlogram" is still ⚠ **memory**.
+  [doi:10.1523/JNEUROSCI.2929-08.2008](https://doi.org/10.1523/JNEUROSCI.2929-08.2008). Full
+  text (was ⚠ memory). Uses the 2005 normalisation (Eq. 2), smoothed with a 5 ms kernel. The
+  **jitter correction** (Harrison et al. 2007; Harrison & Geman 2008; p. 12593, Fig. 2)
+  subtracts the expected correlogram of spikes resampled within 50 ms windows across trials.
+  This keeps the PSTH and removes correlation slower than the window, and the results hold from
+  25 to 100 ms. Amount of synchrony = **area within ±10 ms** of the jitter-corrected correlogram
+  (Fig. 5B). Per-pair significance: a bin within 10 ms of zero above 5 SD of the noise measured
+  at lags 200–250 ms (p. 12598), a flank-based reference like our shoulder. r_CCG over growing
+  windows plateaus at 200–300 ms (Fig. 4B). **No width statistic.** The Discussion (p. 12599)
+  warns that a broad peak inflates sharp-peak height or area. Firing-rate trends were checked
+  against de la Rocha 2007 (supplemental Fig. 1). **Cite it for the jitter null and the
+  broad-peak caution, not for width.**
 - **σ√2 is in print**: Bair et al. 2001, Figure 13A legend — the simulated correlogram
   "approximates a Gaussian of SD 8√2 msec" (checked against the PDF; the legend points to the
   Fig. 7A simulation and does not say in words that both trains were jittered). It is also
@@ -384,6 +412,6 @@ was none. [`docs/INDEX.md`](../INDEX.md) now points here.
 
 **Where the PDFs are now (2026-12-16).** The correlogram precedents and method papers are in
 `01-lit/bugarach/synchrony/`, whose README has a section "The onset cross-correlogram"; Grün 2009
-is in `surrogates/`; the KNDy papers are in Tony's KNDy library, `01-lit/lit/`. Only Smith & Kohn
-2008 is not yet on disk. A paper being on the shelf does not make its row here *full text*: each
+is in `surrogates/`; the KNDy papers are in Tony's KNDy library, `01-lit/lit/`. Smith & Kohn 2008
+arrived in `synchrony/` later that day, with 17 other lineage papers. A paper being on the shelf does not make its row here *full text*: each
 verification mark changes only when someone reads the paper.

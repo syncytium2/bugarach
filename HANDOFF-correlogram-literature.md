@@ -28,8 +28,9 @@ literature only.
    - ~~Shimazaki et al. 2015 *Sci Rep* 5:9821 and its correction~~ — **done 2026-12-16**, both in
      `01-lit/bugarach/synchrony/` (Tony: "put the pdf where it belongs"; no new `correlogram/`
      folder was made, since `synchrony/` already covers "how synchrony is measured")
-   - **Everything else: done 2026-12-16 except Smith & Kohn 2008** (*J Neurosci* 28:12591,
-     doi 10.1523/JNEUROSCI.2929-08.2008), which is still to fetch. Each file was identified by
+   - **Everything else: done 2026-12-16**, Smith & Kohn 2008 last (*J Neurosci* 28:12591,
+     doi 10.1523/JNEUROSCI.2929-08.2008; Tony shelved it as
+     `synchrony/smith_kohn_2008_spatial_temporal_scales_correlation_v1.pdf`). Each file was identified by
      the DOI inside it, not by its name:
      - `01-lit/bugarach/synchrony/` (rows in its README): Cohen & Kohn 2011, Sorensen 2017,
        Spencer 2018, Cutts & Eglen 2014, Wong 1993, Aertsen 1989, Kohn & Smith 2005, Bair 2001,
@@ -55,8 +56,12 @@ literature only.
      bugarach's approach" carry the results. Biggest: Aertsen 1989 rejects our ratio
      normalisation (the record had it as support); σ√2 is in Bair 2001 Fig. 13A and agrees with
      the GLOSSARY.
-   - **Still open: Smith & Kohn 2008** (PDF not on the shelf), and the record's line 1 method
-     citation should be re-checked against it ("jitter-corrected correlogram").
+   - ~~Smith & Kohn 2008~~ — **done 2026-12-16**, read in full once Tony shelved it in
+     `synchrony/`. The memory claim "jitter-corrected correlogram" holds (50 ms jitter windows,
+     p. 12593). The paper reports the area within ±10 ms, not a width, so the line 1 width
+     citation stays Kohn & Smith 2005. New in the record: its broad-peak caution (a shared
+     component a few seconds wide would widen our half-width, which is untested), and its
+     "coincidences per spike" amount as a published candidate for #963's y axis.
    Change a verification mark only after reading; keep the old mark's history in the commit
    message, not by editing the past into the present.
 
