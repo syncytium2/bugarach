@@ -245,7 +245,10 @@ def recording_task(args):
         nested_runs: dict = {}
 
         def nested(det_name, params, k):
-            key = (det_name, int(k))
+            # The settings are part of the key: each stream has its own, and a key of detector
+            # and floor alone gave a later stream the run made with an earlier stream's settings
+            # whenever their floors matched (found 2026-12-16, per-stream tuned settings).
+            key = (det_name, int(k), json.dumps(params, sort_keys=True, default=str))
             if key not in nested_runs:
                 fn = {"loco": loco_detect, "sce": sce_detect, "cicada": cicada_detect}[det_name]
                 p = dict(params)
