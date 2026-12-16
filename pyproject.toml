@@ -25,7 +25,12 @@ dependencies = [
 [project.optional-dependencies]
 ui = ["panel>=1.4", "holoviews>=1.18"]
 docs = ["markdown>=3.5"]
-dl = ["torch>=2.0"]
+# CEILING, TEMPORARY. torch 2.16.0 (resolved by CI from 2026-12-15) has no torch.jit.trace,
+# which the vendored third_party/draughtsman/tracing.py uses to read a model's graph; fx and
+# export were measured to fail on our nets (its header). Every CI run went red on
+# test_architecture_diagram_is_current. Lift with the re-vendor in
+# docs/todo/2026-12-16-draughtsman-off-jit-trace.md, and keep both copies below in step.
+dl = ["torch>=2.0,<2.16"]
 # The figure tools under tools/ (make_*_figure.py and friends, 31 files on 2026-10-14) draw
 # with matplotlib. Nothing under src/ or tests/ does, so for weeks nothing declared it, CI
 # never noticed, and a Windows workstation built from the line above had no copy at all.
@@ -35,7 +40,7 @@ figures = ["matplotlib>=3.7"]
 # a different release can move, fix or add them without anything here noticing.
 surrogates = ["elephant==1.2.1"]
 dev = ["pytest>=8", "pytest-xdist", "pyspike", "panel>=1.4", "holoviews>=1.18", "markdown>=3.5",
-       "playwright>=1.40", "torch>=2.0", "elephant==1.2.1", "matplotlib>=3.7"]
+       "playwright>=1.40", "torch>=2.0,<2.16", "elephant==1.2.1", "matplotlib>=3.7"]  # torch ceiling: see dl above
 
 [project.scripts]
 bugarach = "bugarach.cli:main"
