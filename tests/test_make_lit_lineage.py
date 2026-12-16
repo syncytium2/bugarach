@@ -134,6 +134,41 @@ def test_a_rule_adds_its_thread_and_can_force_a_paper_in():
     assert [p["id"] for p in mll.select(papers, [], min_held_citers=2, keep=keep)] == ["1"]
 
 
+def test_a_curated_doi_the_graph_lacks_is_added_not_matched_by_name():
+    """CICADA's Zenodo record must not take the graph's other Denis 2020."""
+    graph = [{"id": "https://doi.org/10.1/deepcinac", "first_author": "J. Denis", "year": 2020,
+              "held": False, "threads": ["other"]}]
+    curated = [{"id": "denis2020", "doi": "10.5281/zenodo.1", "first_author": "Denis", "year": 2020,
+                "threads": ["coincidence"]},
+               {"id": "qq", "doi": "10.1/DEEPCINAC", "first_author": "Quian Quiroga", "short": "Quian Quiroga",
+                "year": 2020, "threads": ["spike-synch"]}]
+    out, _ = mll.overlay(graph, curated)
+    assert out[0]["curated_id"] == "qq" and mll.short(out[0]) == "Quian Quiroga"
+    assert out[1]["id"] == "denis2020" and out[1]["added_from"] == "curated"
+
+
+DETECTORS = Path(__file__).resolve().parents[1] / "tools" / "lit_lineage_detectors"
+
+
+def test_detector_chart_joins_each_detector_to_its_components(tmp_path):
+    """Every link of the detector chart is drawn, from a paper that sits on that thread."""
+    spec = json.loads((DETECTORS / "threads.json").read_text(encoding="utf-8"))
+    curated = mll.canonical(json.loads((DETECTORS / "papers.json").read_text(encoding="utf-8")), spec)
+    papers, _ = mll.overlay([], curated)
+    L = mll.build(mll.select(papers, [], only_assigned=True), [], spec)
+    want = [(n["id"], lk["thread"], lk.get("paper")) for n in spec["ours"]["nodes"] for lk in n["links"]]
+    assert [(lk["node"], lk["thread"], lk["paper"]) for lk in L["links"]] == want
+    group = {e["paper"]["id"]: e["group"] for e in L["events"]}
+    for lk in L["links"]:
+        assert lk["paper"] is None or lk["thread"] in group[lk["paper"]], lk
+        assert (lk["paper"] is None) == (lk["kind"] == "uncited"), lk
+    assert {lk["kind"] for lk in L["links"] if lk["node"] == "locust" and lk["paper"]} == {"port"}
+    html_ = mll.page(L, "", spec["title"], spec["reading"])
+    assert "port of the published code" in html_ and "uses it, no paper cited" in html_
+    for abbr in ("CFAR", "SCE", "ROI", "CICADA", "KNDy"):
+        assert f"{abbr}," in html_ or f"({abbr})" in html_, abbr
+
+
 def test_more_threads_than_colours_refuses():
     papers = [{"id": str(k), "title": "", "first_author": "A", "year": 2000 + k, "held": True,
                "shelf": "", "threads": [f"t{k}"]} for k in range(9)]

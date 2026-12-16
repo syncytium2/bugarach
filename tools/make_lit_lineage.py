@@ -96,6 +96,11 @@ def surname(name: str) -> str:
     return parts[-1] if parts else "?"
 
 
+def short(p) -> str:
+    """The name a citation label uses: the paper's own ``short`` if set, else the surname."""
+    return p.get("short") or surname(p.get("first_author", ""))
+
+
 def canonical(papers, spec):
     """Map each paper's thread tags through the aliases declared in threads.json."""
     canon = {a: t["id"] for t in spec.get("threads", []) for a in [t["id"], *t.get("aliases", [])]}
@@ -117,7 +122,9 @@ def overlay(papers, curated):
     out, report = list(papers), []
     for c in curated:
         hit = by_doi.get(plain(c.get("doi", "")) or "\0")
-        if hit is None:
+        # a DOI is decisive: a curated paper with one the graph lacks is added, never matched
+        # by name (CICADA's Zenodo record would otherwise take the graph's other Denis 2020)
+        if hit is None and not c.get("doi"):
             cands = by_name.get((plain(surname(c.get("first_author", ""))), c.get("year")), [])
             held = [i for i in cands if papers[i].get("held")]
             pick = held if len(held) == 1 else cands if len(cands) == 1 else []
@@ -128,7 +135,8 @@ def overlay(papers, curated):
         if hit is None:
             out.append({**c, "added_from": "curated", "curated_id": c["id"]})
         else:
-            out[hit] = {**out[hit], "threads": list(c["threads"]), "curated": True, "curated_id": c["id"]}
+            out[hit] = {**out[hit], "threads": list(c["threads"]), "curated": True, "curated_id": c["id"],
+                        **({"short": c["short"]} if c.get("short") else {})}
     return out, report
 
 
@@ -397,7 +405,7 @@ def build(papers, edges, spec, width: int = WIDTH):
     unlabelled = 0
     for i in order_lab:
         e = events[i]
-        text = f'{surname(e["paper"].get("first_author", ""))} {e["paper"].get("year", "")}'
+        text = f'{short(e["paper"])} {e["paper"].get("year", "")}'
         w = CHAR_PX * len(text) + 4
         a = min(max(e["x"] - w / 2, lo), hi - w)
         for r, row in enumerate(rows):
@@ -582,6 +590,8 @@ svg{display:block}
 .plabel{fill:var(--ink);font-size:10.5px;cursor:default}
 .link{fill:none;stroke-width:1.6;opacity:.85}
 .link.identified{stroke-dasharray:5 4} .link.convergence{stroke-dasharray:1.5 3.5}
+.link.port{stroke-width:3.2} .link.uncited{stroke-width:1;opacity:.45}
+.lk.port{border-top-width:4px} .lk.uncited{opacity:.45;border-top-width:1px}
 .node .pill{stroke:var(--ink);stroke-width:1.5;fill:var(--ink)}
 .node.not-held .pill{fill:var(--surface-1)}
 .node .hit,.ours .hit{fill:transparent;cursor:pointer}
@@ -658,7 +668,9 @@ wire('.node', 'id', lightPaper); wire('.plabel', 'id', lightPaper); wire('.ours'
 
 KIND_TEXT = {"cites": "cited in our code or documents",
              "identified": "link identified",
-             "convergence": "resemblance recognised after the design, not a source"}
+             "convergence": "resemblance recognised after the design, not a source",
+             "port": "port of the published code",
+             "uncited": "uses this component; no paper cited"}
 
 
 def page(L, source_note: str, title: str, reading: str) -> str:
@@ -678,7 +690,7 @@ def page(L, source_note: str, title: str, reading: str) -> str:
               .replace("%WIDTH%", str(int(L["width"]) + 40)))
 
     papers = {str(e["paper"]["id"]): {"title": e["paper"].get("title", ""),
-                                      "first_author": surname(e["paper"].get("first_author", "")),
+                                      "first_author": short(e["paper"]),
                                       "year": e["paper"].get("year"), "held": bool(e["paper"].get("held")),
                                       "shelf": e["paper"].get("shelf", ""), "threads": e["group"]}
               for e in L["events"]}
@@ -708,13 +720,17 @@ def page(L, source_note: str, title: str, reading: str) -> str:
         keys += f'<span class="key"><span class="lk identified"></span>link identified {esc(L["identified"])}</span>'
     if "convergence" in kinds:
         keys += '<span class="key"><span class="lk convergence"></span>resemblance found after the design</span>'
+    if "port" in kinds:
+        keys += '<span class="key"><span class="lk port"></span>port of the published code</span>'
+    if "uncited" in kinds:
+        keys += '<span class="key"><span class="lk uncited"></span>uses it, no paper cited</span>'
     if L["unrooted"] & set(threads):
         keys += '<span class="key"><span class="lk convergence"></span>origin not established</span>'
 
     n_papers = len(L["events"])
     n_held = sum(1 for e in L["events"] if e["paper"].get("held"))
     rows = "".join(
-        f'<tr><td>{esc(str(e["paper"].get("year", "")))}</td><td>{esc(surname(e["paper"].get("first_author", "")))}</td>'
+        f'<tr><td>{esc(str(e["paper"].get("year", "")))}</td><td>{esc(short(e["paper"]))}</td>'
         f'<td>{esc(str(e["paper"].get("title", "")))}</td>'
         f'<td>{esc(", ".join(L["labels"][t] for t in e["group"]))}</td>'
         f'<td>{"yes" if e["paper"].get("held") else "no"}</td></tr>' for e in L["events"])
