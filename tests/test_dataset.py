@@ -162,6 +162,21 @@ def test_a_deprecated_export_is_still_found_by_name_but_not_offered(tmp_path, mo
     assert "2026-02-01_new" in hint
 
 
+def test_an_export_in_the_producers_eval_folder_is_found_by_name(tmp_path, monkeypatch):
+    """The final senktide/TTX exports (2026-12-15) ship under `exports/bugarach_eval/`, the
+    producer's folder for this consumer. Registered by name, they must resolve without a path,
+    and `exports/bugarach/` still wins when both hold the same name."""
+    root = tmp_path / "data"
+    ev = root / "exports" / "bugarach_eval" / "export_x"
+    ev.mkdir(parents=True)
+    (ev / "r.csv").write_text("time_sec,roi\n")
+    monkeypatch.setenv(ds.ENV_VAR, str(root))
+    assert ds.resolve("export_x") == ev
+    main = root / "exports" / "bugarach" / "export_x"
+    main.mkdir(parents=True)
+    assert ds.resolve("export_x") == main
+
+
 def test_a_bare_name_with_nowhere_to_look_says_so(tmp_path, monkeypatch):
     """No data root and no path: the error must name the variable to set."""
     monkeypatch.setenv(ds.ENV_VAR, str(tmp_path / "does_not_exist"))

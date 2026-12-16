@@ -214,8 +214,12 @@ def resolve(spec) -> Path:
     # BUGARACH_REPRODUCE exactly as before; the archive refusal, not the location, is
     # what keeps them out of new analysis. They are left out of the "available" hint
     # below, which lists what to read.
+    #
+    # `exports/bugarach_eval/` is the producer's folder for this consumer; the final
+    # senktide/TTX exports of 2026-12-15 ship there. It comes after `exports/bugarach/`, so
+    # a name held by both means the folder this repository has always read.
     for sub in ("processed_archive", "exports/bugarach", "exports/bugarach/deprecated",
-                "exports/external", "exports", ""):
+                "exports/bugarach_eval", "exports/external", "exports", ""):
         cand = root / sub / spec if sub else root / spec
         if cand.is_dir():
             return cand

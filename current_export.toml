@@ -194,6 +194,33 @@ CONFORMING; ROI identity 14 of 14 PASS. Against the 20261207_v2 5x folder the sa
 and `imaging.csv` is byte-identical. `eval`, read by name, because one folder is the default.
 """
 
+[senk-ttx_final_20261215]
+use = "eval"
+name = "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215"
+signal = "roi"
+win = "win20min"
+recordings = 66
+note = """
+The FINAL senktide/TTX export at 4x (manifest release FINAL, registers signed 2026-12-15; Tony,
+2026-12-15: "we must assume this is the "final" export with full approval at this stage"). Whole
+recordings, every epoch; blanked on the 57 signed windows plus the first second. Lives under the
+producer's `bugarach_eval` folder. `bugarach check`: 66 of 66 CONFORMING, dead-ROI mode recorded.
+Stage 2 on it, the twins and the replicant figures: `<darkroom>/bugarach/2026-12-15-senk-ttx-final-stage2/`
+(README there). `eval`, read by name: the default stays the APV/CNQX folder until Tony moves it.
+"""
+
+[senk-ttx_final3x_20261215]
+use = "eval"
+name = "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr3x_flex+rigid_l50_blanked_20261215"
+signal = "roi"
+win = "win20min"
+recordings = 66
+note = """
+The sibling of `senk-ttx_final_20261215` at 3x: a lean 3x build from the same signed registers,
+the same blanking and the same ROIs ruled out; dead ROIs by the 3x verdict. `bugarach check`: 66
+of 66 CONFORMING. Stage 2: `<darkroom>/bugarach/2026-12-15-senk-ttx-final3x-stage2/`.
+"""
+
 [apv-cnqx-then-gz_4x_20261207_v2]
 use = "archive"       # superseded 2026-12-10 by apv-cnqx-then-gz_4x_20261209_v2 (452 labelled by viewer id)
 # The default from 2026-12-07 (evening) to 2026-12-10. Replaces `apv-cnqx-then-gz_4x_20261205_v2`.
