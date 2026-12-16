@@ -244,17 +244,27 @@ def recording_task(args):
         # run at its own floor.
         nested_runs: dict = {}
 
-        def nested(det_name, params, k):
+        from bugarach.combined import COMBINED, only_combined, without_combined
+        split = COMBINED in s.streams and len(s.streams) > 1
+
+        def nested(det_name, params, k, sname):
             # The settings are part of the key: each stream has its own, and a key of detector
             # and floor alone gave a later stream the run made with an earlier stream's settings
             # whenever their floors matched (found 2026-12-16, per-stream tuned settings).
-            key = (det_name, int(k), json.dumps(params, sort_keys=True, default=str))
+            # The combined stream runs ALONE and the others without it, as `bugarach detect`
+            # does (detect_slice): these three draw surrogates in one RNG sequence across the
+            # streams they are given, and locust can pool its threshold across them, so handing
+            # them all three made fast and slow calls depend on the combined stream.
+            part = ("combined" if sname == COMBINED else "rest") if split else "all"
+            key = (det_name, int(k), part, json.dumps(params, sort_keys=True, default=str))
             if key not in nested_runs:
                 fn = {"loco": loco_detect, "sce": sce_detect, "cicada": cicada_detect}[det_name]
                 p = dict(params)
                 if det_name in FLOORED:
                     p[FLOORED[det_name]] = int(k)
-                nested_runs[key] = fn(s, **p)
+                sub = s if part == "all" else (only_combined(s) if part == "combined"
+                                               else without_combined(s))
+                nested_runs[key] = fn(sub, **p)
             return nested_runs[key]
 
         for w, lo, hi, idx, label in wins:
@@ -293,7 +303,7 @@ def recording_task(args):
                             p[FLOORED[det_name]] = int(k)
                         det = fn(tr, (lo, hi), **p)
                     else:
-                        det = nested(det_name, params, k).streams[sname]
+                        det = nested(det_name, params, k, sname).streams[sname]
                     on = np.asarray(getattr(det, "onset_sec", getattr(det, "locs", [])), float)
                     wd = np.asarray(getattr(det, "width_sec", getattr(det, "widths", [])), float)
                     inside = (on >= lo) & (on < hi)
