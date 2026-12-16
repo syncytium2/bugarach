@@ -49,15 +49,14 @@ literature only.
    - ~~Shimazaki correction~~ — **done 2026-12-16**: typographical only, the recommendation
      stands. Reading the full paper also corrected the record's peak width (±0.2 s, not ±0.4 s)
      and found that its Methods do not describe the correlogram.
-   - **Wong 1993**: is the correlation index observed ÷ expected for independent trains?
-   - **Kohn & Smith 2005, Smith & Kohn 2008, Bair 2001**: how is width measured; is it jitter
-     correction or rate normalisation?
-   - **Bonifazi 2009 supplement**: were functional connections built from an onset
-     correlogram? If yes, it is a second calcium precedent and outranks the colon papers.
-   - **Qiu 2021, Kim 2020**: finish the methods the search did not reach.
-   - **σ√2**: GLOSSARY "jitter" already states the half-width as √(2 ln 2) · σ√2 ≈ 1.67 σ;
-     find a citable source or keep it as a derivation, and make the record and the glossary
-     say the same.
+   - ~~Wong 1993; Kohn & Smith 2005; Bair 2001; Bonifazi 2009 and supplement; Qiu 2021; Kim
+     2020; σ√2~~ — **done 2026-12-16**, and every other paper on the list read in full too. The
+     record's new sections "What reading the papers in full changed" and "How this bears on
+     bugarach's approach" carry the results. Biggest: Aertsen 1989 rejects our ratio
+     normalisation (the record had it as support); σ√2 is in Bair 2001 Fig. 13A and agrees with
+     the GLOSSARY.
+   - **Still open: Smith & Kohn 2008** (PDF not on the shelf), and the record's line 1 method
+     citation should be re-checked against it ("jitter-corrected correlogram").
    Change a verification mark only after reading; keep the old mark's history in the commit
    message, not by editing the past into the present.
 
