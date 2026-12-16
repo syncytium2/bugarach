@@ -1,4 +1,4 @@
-"""tools/make_lit_lineage.py: the narrative chart of the method's lineage."""
+"""tools/make_lit_lineage.py: the narrative chart of a method's lineage."""
 import json
 import sys
 from pathlib import Path
@@ -15,54 +15,53 @@ def seed():
 
 def test_no_thread_passes_between_a_papers_threads():
     L = mll.build(*seed())
-    for i, e in enumerate(L["events"]):
+    for e in L["events"]:
         inside = [t for t in L["threads"]
-                  for j, y in L["ys"][t] if j == i and e["ymin"] - 1e-6 <= y <= e["ymax"] + 1e-6]
+                  if (y := L["y_at"](t, e["x"])) is not None and e["ymin"] - 1e-6 <= y <= e["ymax"] + 1e-6]
         assert sorted(inside) == sorted(e["group"]), e["paper"]["id"]
 
 
-def test_only_threads_that_join_pass_through_the_terminus():
+def test_our_work_is_not_where_the_threads_meet():
+    """Our nodes are drawn apart, below the threads, and join only the threads they cite."""
     papers, edges, spec = seed()
     L = mll.build(papers, edges, spec)
-    term = L["events"][-1]
-    assert term.get("terminus")
-    apart = {t["id"] for t in spec["threads"] if t.get("terminus") is False}
-    assert "kndy-coincidence" in apart
-    assert set(term["group"]) == set(L["threads"]) - apart
-    # KNDy is still going in the final year: it runs past the terminus, outside the node
-    y_kndy = dict(L["ys"]["kndy-coincidence"])[len(L["events"]) - 1]
-    assert not term["ymin"] <= y_kndy <= term["ymax"]
+    band_bottom = max(y for t in L["threads"] for _, y in L["pts"][t])
+    assert all(n["y"] > band_bottom for n in L["ours"])
+    want = {(n["id"], lk["thread"]) for n in spec["ours"]["nodes"] for lk in n["links"]}
+    assert {(lk["node"], lk["thread"]) for lk in L["links"]} == want
+    conn = {lk["thread"] for lk in L["links"] if lk["node"] == "connectivity"}
+    assert conn == {"sttc"}
 
 
-def test_curated_threads_replace_the_graphs_and_missing_papers_are_added():
-    graph = [{"id": "https://doi.org/10.1/abc", "first_author": "A. Perkel", "year": 1967,
-              "held": True, "threads": ["other"]},
-             {"id": "https://doi.org/10.1/xyz", "first_author": "B. Wong", "year": 1993,
-              "held": False, "threads": ["sttc"]}]
-    curated = [{"id": "p", "first_author": "Perkel", "year": 1967, "threads": ["spike-correlogram"]},
-               {"id": "w", "doi": "10.1/XYZ", "first_author": "Wong", "year": 1993, "threads": ["normalised-index"]},
-               {"id": "h", "first_author": "Han", "year": 2023, "held": True, "threads": ["kndy-coincidence"]}]
-    out, report = mll.overlay(graph, curated)
-    assert out[0]["threads"] == ["spike-correlogram"] and out[0]["held"] is True
-    assert out[1]["threads"] == ["normalised-index"]
-    assert out[2]["id"] == "h" and out[2]["added_from"] == "curated"
-    assert report == []
+def test_a_link_first_made_on_the_identified_day_is_marked_so():
+    papers, edges, spec = seed()
+    L = mll.build(papers, edges, spec)
+    for lk in L["links"]:
+        assert (lk["kind"] == "identified") == (lk["since"] >= spec["ours"]["identified"]), lk
 
 
-def test_a_rule_adds_its_thread_and_can_force_a_paper_in():
-    spec = {"threads": [{"id": "x"}, {"id": "mea", "keep": True,
-                                      "match": {"authors": ["Ciba"], "since": 2015}}]}
-    papers = [{"id": "1", "first_author": "M. Ciba", "year": 2017, "held": False, "threads": []},
-              {"id": "2", "first_author": "M. Ciba", "year": 2010, "held": False, "threads": []}]
-    keep = mll.apply_rules(papers, spec)
-    assert papers[0]["threads"] == ["mea"] and papers[1]["threads"] == []
-    assert keep == {"1"}
-    assert [p["id"] for p in mll.select(papers, [], min_held_citers=2, keep=keep)] == ["1"]
-
-
-def test_x_never_goes_backwards():
-    xs = [e["x"] for e in mll.build(*seed())["events"]]
+def test_one_screen_wide_and_x_never_goes_backwards():
+    L = mll.build(*seed(), width=1400)
+    xs = [e["x"] for e in L["events"]]
     assert xs == sorted(xs)
+    assert max(xs) <= L["x_end"] <= 1400
+    for e in L["events"]:
+        if e.get("label"):
+            assert 0 <= e["label"]["x"] <= 1400
+
+
+def test_labels_in_one_row_never_overlap():
+    L = mll.build(*seed())
+    rows = {}
+    for e in L["events"]:
+        lab = e.get("label")
+        if lab:
+            w = mll.CHAR_PX * len(lab["text"]) + 4
+            rows.setdefault(lab["row"], []).append((lab["x"] - w / 2, lab["x"] + w / 2))
+    for spans in rows.values():
+        spans.sort()
+        for (a0, a1), (b0, b1) in zip(spans, spans[1:]):
+            assert a1 <= b0, (a0, a1, b0, b1)
 
 
 def test_page_has_figure_number_legend_and_held_marks(tmp_path):
@@ -70,7 +69,8 @@ def test_page_has_figure_number_legend_and_held_marks(tmp_path):
     page = (tmp_path / "explainer_lit-lineage_20261216.html").read_text(encoding="utf-8")
     assert "<b>Figure 1." in page
     assert 'class="node not-held' in page and 'class="node held' in page
-    for abbr in ("JPSTH", "STTC", "HWHM", "KNDy"):
+    assert "link identified 2026-12-16" in page
+    for abbr in ("JPSTH", "STTC", "KNDy"):
         assert f"({abbr})" in page or f"({abbr}:" in page, abbr
 
 
@@ -89,8 +89,53 @@ def test_any_graph_folder_renders(tmp_path):
     assert L["cites"] == {"b": ["a"]}
 
 
+def test_a_long_empty_run_is_cut_from_the_axis():
+    papers = [{"id": "a", "first_author": "A", "year": 1950, "held": True, "threads": ["x"]},
+              {"id": "b", "first_author": "B", "year": 2000, "held": True, "threads": ["x"]}]
+    L = mll.build(papers, [], {})
+    assert len(L["breaks"]) == 1 and L["breaks"][0][2:] == (1951, 1999)
+
+
+def test_an_unrooted_thread_starts_at_the_left_edge():
+    spec = {"threads": [{"id": "x"}, {"id": "u", "origin": "not established"}],
+            "ours": {"nodes": [{"id": "d", "label": "D", "year": 2026, "links": [{"thread": "u"}]}]}}
+    papers = [{"id": "a", "first_author": "A", "year": 2000, "held": True, "threads": ["x"]}]
+    L = mll.build(papers, [], spec)
+    assert "u" in L["threads"] and L["pts"]["u"][0][0] == mll.MARGIN_L
+    assert [lk["paper"] for lk in L["links"]] == [None]
+
+
+def test_curated_threads_replace_the_graphs_and_missing_papers_are_added():
+    graph = [{"id": "https://doi.org/10.1/abc", "first_author": "A. Perkel", "year": 1967,
+              "held": True, "threads": ["other"]},
+             {"id": "https://doi.org/10.1/xyz", "first_author": "B. Wong", "year": 1993,
+              "held": False, "threads": ["sttc"]}]
+    curated = [{"id": "p", "first_author": "Perkel", "year": 1967, "threads": ["spike-correlogram"]},
+               {"id": "w", "doi": "10.1/XYZ", "first_author": "Wong", "year": 1993, "threads": ["normalised-index"]},
+               {"id": "h", "first_author": "Han", "year": 2023, "held": True, "threads": ["kndy-coincidence"]}]
+    out, report = mll.overlay(graph, curated)
+    assert out[0]["threads"] == ["spike-correlogram"] and out[0]["held"] is True
+    assert out[0]["curated_id"] == "p"
+    assert out[1]["threads"] == ["normalised-index"]
+    assert out[2]["id"] == "h" and out[2]["added_from"] == "curated"
+    assert report == []
+    assert [p["id"] for p in mll.select(out, [], only_assigned=True)] == [
+        "https://doi.org/10.1/abc", "https://doi.org/10.1/xyz", "h"]
+
+
+def test_a_rule_adds_its_thread_and_can_force_a_paper_in():
+    spec = {"threads": [{"id": "x"}, {"id": "mea", "keep": True,
+                                      "match": {"authors": ["Ciba"], "since": 2015}}]}
+    papers = [{"id": "1", "first_author": "M. Ciba", "year": 2017, "held": False, "threads": []},
+              {"id": "2", "first_author": "M. Ciba", "year": 2010, "held": False, "threads": []}]
+    keep = mll.apply_rules(papers, spec)
+    assert papers[0]["threads"] == ["mea"] and papers[1]["threads"] == []
+    assert keep == {"1"}
+    assert [p["id"] for p in mll.select(papers, [], min_held_citers=2, keep=keep)] == ["1"]
+
+
 def test_more_threads_than_colours_refuses():
     papers = [{"id": str(k), "title": "", "first_author": "A", "year": 2000 + k, "held": True,
                "shelf": "", "threads": [f"t{k}"]} for k in range(9)]
     with pytest.raises(SystemExit):
-        mll.page(mll.build(papers, [], {}), "")
+        mll.page(mll.build(papers, [], {}), "", "t", "")
