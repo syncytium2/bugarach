@@ -115,8 +115,8 @@ the integrating session). The corrections, most consequential first:
    the shifted-copy null we already build; the 5–10 s shoulder subtraction can stay as a check
    that the two agree. Smith & Kohn 2008 add a second reason to prefer a null. A shared component
    narrower than the shoulder region widens the half-width, and only a null with a window
-   shorter than the shoulder region can remove it. Whether such a component exists in our data is
-   untested.
+   shorter than the shoulder region can remove it. No one has yet tested
+   whether our recordings hold such a component.
 4. **Against the KNDy field**, the correlogram adds a chance level (Morris & Herbison 2023's own
    unstimulated periods held a coincident event 40% of the time), 0.1 s rather than 0.5 s lag
    resolution, and no window. What it cannot give is cells per event and recruitment order; a
@@ -375,7 +375,7 @@ each row now says what the paper does, and the section above says what changed.
   (Fig. 5B). Per-pair significance: a bin within 10 ms of zero above 5 SD of the noise measured
   at lags 200–250 ms (p. 12598), a flank-based reference like our shoulder. r_CCG over growing
   windows plateaus at 200–300 ms (Fig. 4B). **No width statistic.** The Discussion (p. 12599)
-  warns that a broad peak inflates sharp-peak height or area. Firing-rate trends were checked
+  warns that a broad peak inflates sharp-peak height or area. Spike-rate trends were checked
   against de la Rocha 2007 (supplemental Fig. 1). **Cite it for the jitter null and the
   broad-peak caution, not for width.**
 - **σ√2 is in print**: Bair et al. 2001, Figure 13A legend — the simulated correlogram
