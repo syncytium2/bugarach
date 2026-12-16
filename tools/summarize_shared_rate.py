@@ -86,14 +86,10 @@ def real_rows(root: Path):
             row = dict(calibrated_on=cal, stream=st, config=cfg, pctile=g.pctile.iloc[0],
                        baseline_per_h=ratio(b.calls.sum(), b.hours.sum()),
                        baseline_k_median=float(b.k_median.dropna().median()),
+                       baseline_recordings=b.recording.nunique(),
                        anchor_sec=meta.get("elapsed_sec", np.nan))
-            for lab in ("senktide", "TTX"):
-                t = g[(g.window == "treat1") & (g.label == lab)]
-                rb = b[b.recording.isin(t.recording)]
-                row[f"{lab}_per_h"] = ratio(t.calls.sum(), t.hours.sum())
-                row[f"{lab}_ratio"] = ratio(row[f"{lab}_per_h"], ratio(rb.calls.sum(), rb.hours.sum()))
-                row[f"{lab}_k_median"] = float(t.k_median.dropna().median())
-                row[f"{lab}_recordings"] = t.recording.nunique()
+            # Baseline only: a treatment rate or ratio is a treatment comparison, fireflies' by
+            # default (ADR-0017).
             out.append(row)
     return out
 
