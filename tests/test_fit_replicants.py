@@ -1,0 +1,63 @@
+"""tools/fit_replicants.py: a fit on a simulated recording, its replicant files, and fe4f's
+failure reasons."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+
+import fit_replicants as fr  # noqa: E402
+import make_ground_truth_twins as gt  # noqa: E402
+import make_participation_grid as pg  # noqa: E402
+
+
+def _rec(trains, L, T, N):
+    q, e, found = pg.participation(trains, L)
+    return dict(slice="sim", stream="fast", N=N, T=T, L=L, trains=trains, q=q, e=e,
+                found=found)
+
+
+def _drift(rec):
+    n = rec["L"]
+    flat = np.ones(n)
+    return dict(T_img=rec["T"], L=rec["L"], gaps=[], prof=flat, prof_test=flat)
+
+
+def _run(rec, out, monkeypatch):
+    # a flat 5 min profile: the test is about the files, not the profile
+    monkeypatch.setattr(fr.art, "profiles",
+                        lambda d: (d["L"], dict(flat=np.ones(d["L"]), p5=np.ones(d["L"]))))
+    return fr.task(("sim-role", rec, _drift(rec), 2, str(out), "sim-role", "test"))
+
+
+def test_a_simulated_recording_fits_and_writes_three_constructions(tmp_path, monkeypatch):
+    tr, L, _ = gt.simulate(dict(bg=0.5, q=0.5, e=1.0, sigma=0.1), 30, 600.0, None, seed=7)
+    row, hist, names = _run(_rec(tr, L, 600.0, 30), tmp_path, monkeypatch)
+    assert row["failure"] == ""
+    assert len(hist) == gt.ITERATIONS + 1
+    assert row["converged"] == all(abs(row[f"ratio_{m}"] - 1) <= fr.TOLERANCE
+                                   for m, _ in fr.MEASURES)
+    assert names == [fr.FLAT, fr.NULL, fr.NULL_RATE]
+    flat = json.loads((tmp_path / "sim_fast_fitted-flat_seed02.json").read_text())
+    assert flat["n_rois"] == 30 and flat["seed"] == 2 and flat["planted"]
+    assert all(len(e["rois"]) == len(e["onsets_s"]) for e in flat["planted"])
+    null = json.loads((tmp_path / "sim_fast_fitted-null_seed02.json").read_text())
+    assert null["planted"] == [] and null["n_rois"] == 30
+
+
+def test_an_unreadable_recording_is_not_fitted_but_gets_its_nulls(tmp_path, monkeypatch):
+    rng = np.random.RandomState(3)
+    L = 6000
+    tr = [np.unique(rng.randint(0, L, 40)) for _ in range(20)]
+    row, hist, names = _run(_rec(tr, L, L * 0.1, 20), tmp_path, monkeypatch)
+    assert row["failure"].startswith("real: ")
+    assert row["off"] == "not fitted" and hist == [] and "would_plant_e" in row
+    assert names == [fr.NULL, fr.NULL_RATE]
+
+
+def test_under_three_rois_is_named():
+    assert fr.real_failure(dict(N=2, found=False, q=0)) == "real: under 3 ROIs"
