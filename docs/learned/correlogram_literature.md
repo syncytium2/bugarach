@@ -229,3 +229,9 @@ The relevant papers were partly already on disk and could not be found. Mao 2001
 to have none); Cossart 2003 sits at the top level of `01-lit/`, outside every topic folder; no
 README in `01-lit/bugarach/` mentions a correlogram precedent for calcium events, because there
 was none. [`docs/INDEX.md`](../INDEX.md) now points here.
+
+**Where the PDFs are now (2026-12-16).** The correlogram precedents and method papers are in
+`01-lit/bugarach/synchrony/`, whose README has a section "The onset cross-correlogram"; Grün 2009
+is in `surrogates/`; the KNDy papers are in Tony's KNDy library, `01-lit/lit/`. Only Smith & Kohn
+2008 is not yet on disk. A paper being on the shelf does not make its row here *full text*: each
+verification mark changes only when someone reads the paper.

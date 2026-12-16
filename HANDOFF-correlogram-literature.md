@@ -28,22 +28,21 @@ literature only.
    - ~~Shimazaki et al. 2015 *Sci Rep* 5:9821 and its correction~~ — **done 2026-12-16**, both in
      `01-lit/bugarach/synchrony/` (Tony: "put the pdf where it belongs"; no new `correlogram/`
      folder was made, since `synchrony/` already covers "how synchrony is measured")
-   - Cohen & Kohn 2011 *Nat Neurosci* 14:811
-   - Sorensen et al. 2017 *J Neurophysiol* 117:885; Spencer et al. 2018 *J Neurosci* 38:5507
-   - Cutts & Eglen 2014 *J Neurosci* 34:14288; Wong, Meister & Shatz 1993 *Neuron* 11:923
-   - Aertsen et al. 1989 *J Neurophysiol* 61:900; Ventura, Cai & Kass 2005 *J Neurophysiol*
-     94:2928 (check it is not already in `surrogates/` under another name); Grün 2009
-     *J Neurophysiol* 101:1126
-   - Kohn & Smith 2005 *J Neurosci* 25:3661; Smith & Kohn 2008 *J Neurosci* 28:12591; Bair,
-     Zohary & Newsome 2001 *J Neurosci* 21:1676
-   - KNDy field: Han et al. 2023 *Cell Rep* 42:111914; Morris & Herbison 2023 *Endocrinology*
-     164:bqad167; Moore, Coolen & Lehman 2022 *PNAS* 119:e2117767119; Morris et al. 2026
-     *Endocrinology* 167:bqag034. **Already on disk at the top of `01-lit/`**: Eddleston et al.
-     2026 (*J Neuroendocrinology*, GABA receptor modulation of arcuate kisspeptin neuron
-     bursting), and two Herbison 2025 calcium papers — check them against the record before
-     fetching anything twice.
-   - Bonifazi et al. 2009 *Science*, with its supplement (the open question below).
-   If a paywall stops you, list what is missing for Tony rather than skipping it silently.
+   - **Everything else: done 2026-12-16 except Smith & Kohn 2008** (*J Neurosci* 28:12591,
+     doi 10.1523/JNEUROSCI.2929-08.2008), which is still to fetch. Each file was identified by
+     the DOI inside it, not by its name:
+     - `01-lit/bugarach/synchrony/` (rows in its README): Cohen & Kohn 2011, Sorensen 2017,
+       Spencer 2018, Cutts & Eglen 2014, Wong 1993, Aertsen 1989, Kohn & Smith 2005, Bair 2001,
+       Bonifazi 2009 and its supplement.
+     - `01-lit/bugarach/surrogates/`: Grün 2009. Ventura, Cai & Kass 2005 (94:2928) was already
+       there as `ventura_2005_trial_to_trial_variability.pdf` ("Ventura 2005b" in its README).
+     - KNDy papers are in Tony's KNDy library, `01-lit/lit/`, not in `bugarach/`: Han 2023
+       (`Han herbison mechanism kndy sync cell rep 2023.pdf`), Morris & Herbison 2023 (`morris
+       herbison mechanism arc kndy brain slice endo 2023.pdf`; also as `herbison arc kiss
+       oscillations 2023.pdf`), Moore 2022, Qiu 2021 (`qiu kelly stim1 arc kndy jnsci 2021.pdf`),
+       Kim 2020 (`calcium oscillations arc kiss neonatal.pdf`), all already there; Morris 2026
+       added as `morris herbison serotonin arc kndy endo 2026.pdf`. Eddleston 2026 and the
+       Herbison 2025 calcium papers are at the top of `01-lit/`.
 
 2. **Read what was not read, and fix the record in the same commit.** Every *abstract* and
    *memory* item in the record, specifically:
@@ -62,10 +61,10 @@ literature only.
    Change a verification mark only after reading; keep the old mark's history in the commit
    message, not by editing the past into the present.
 
-3. **Write the shelf README** for the new subfolder (one line per paper: author, year, where it
-   came from, the decision it bears on), and add a row to `01-lit/bugarach/README.md`'s
-   subfolder table. Add one line to `surrogates/README.md`'s Mao 2001 entry: it has **no**
-   cross-correlogram and says why, so nobody files it as the correlogram precedent again.
+3. ~~Shelf README~~ — **done 2026-12-16**: rows in `synchrony/README.md` (section "The onset
+   cross-correlogram") and `surrogates/README.md` (Grün 2009; the Mao 2001 entry now says it has
+   no between-cell correlogram). No new subfolder, so `01-lit/bugarach/README.md`'s table is
+   unchanged. When the unread rows there are read, update their `read` column too.
 
 4. **Cross-reference the repository's own prior art**, which the searches did not consult:
    - [`docs/learned/synthetic_validation/prior_art/cross_field_survey.md`](docs/learned/synthetic_validation/prior_art/cross_field_survey.md),
