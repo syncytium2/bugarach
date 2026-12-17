@@ -127,3 +127,51 @@ def test_the_bootstrap_resamples_mice_and_brackets_the_width():
     wb = mjc.group_boot(recs, mjc.hwhm, 100, np.random.RandomState(3))
     lo, hi = np.nanpercentile(wb, [2.5, 97.5])
     assert lo <= w <= hi, (lo, w, hi)
+
+
+# ---------------------------------------------------------------- the peak test (2026-12-17)
+L_PT = 12_000   # frames: 20 minutes, the size of recording the test was written for
+
+
+def _poisson(n_roi=40, per_min=1.0, seed=0):
+    rng = np.random.RandomState(seed)
+    return [np.nonzero(rng.rand(L_PT) < per_min / 600.0)[0] for _ in range(n_roi)]
+
+
+def _coordinated(seed=0):
+    rng = np.random.RandomState(seed + 1000)
+    out = [list(t) for t in _poisson(seed=seed)]
+    for c in rng.uniform(20, L_PT - 20, 40):
+        for i in rng.choice(40, 20, replace=False):
+            out[i].append(int(round(c + rng.randn() * 1.3)))
+    return [np.unique(np.clip(np.array(t, int), 0, L_PT - 1)) for t in out]
+
+
+def test_the_peak_test_passes_planted_coordination():
+    h, t = mjc.hwhm_tested(_coordinated(), L_PT)
+    assert t["passes"] and t["real"] > t["threshold"] and np.isfinite(h), t
+
+
+def test_the_peak_test_rarely_passes_independent_trains():
+    passed = sum(mjc.peak_test(_poisson(seed=s), L_PT)["passes"] for s in range(8))
+    assert passed <= 1, passed
+
+
+def test_the_threshold_is_the_99th_of_100_sorted_copies():
+    import measure_coordination_rates as mcr
+    tr = _poisson(seed=3)
+    t = mjc.peak_test(tr, L_PT, seed=11)
+    rs = np.random.RandomState(11)
+    v = sorted(mjc.lag0_over_shoulder(*mjc.pairs(mcr.shifted(tr, L_PT, 20, rs), L_PT))
+               for _ in range(100))
+    assert t["threshold"] == v[98]
+
+
+def test_the_peak_test_is_seeded():
+    tr = _poisson(seed=5)
+    assert mjc.peak_test(tr, L_PT) == mjc.peak_test(tr, L_PT)
+
+
+def test_no_peak_means_no_half_width():
+    h, t = mjc.hwhm_tested(_poisson(seed=1), L_PT)
+    assert t["passes"] or np.isnan(h)
