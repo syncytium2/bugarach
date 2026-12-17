@@ -61,3 +61,30 @@ def test_an_unreadable_recording_is_not_fitted_but_gets_its_nulls(tmp_path, monk
 
 def test_under_three_rois_is_named():
     assert fr.real_failure(dict(N=2, found=False, q=0)) == "real: under 3 ROIs"
+
+
+def test_a_replicant_that_loses_its_peak_is_named_and_not_converged(tmp_path, monkeypatch):
+    real_measure = gt.measure
+    calls = []
+
+    def measure(trains, L, T=None):
+        m = real_measure(trains, L, T)
+        calls.append(T)
+        if T is None:              # the replicant's measures; the recording's carry T
+            m["w"] = float("nan")
+        return m
+
+    monkeypatch.setattr(gt, "measure", measure)
+    tr, L, _ = gt.simulate(dict(bg=0.5, q=0.5, e=1.0, sigma=0.1), 30, 600.0, None, seed=7)
+    row, hist, _ = _run(_rec(tr, L, 600.0, 30), tmp_path, monkeypatch)
+    assert any(t is None for t in calls)
+    assert "replicant: no half-width" in row["failure"]
+    assert row["converged"] is False
+    flat = json.loads((tmp_path / "sim_fast_fitted-flat_seed02.json").read_text())
+    assert flat["settings"]["failure"] == row["failure"]
+
+
+def test_replicant_failure_joins_every_reason():
+    assert fr.replicant_failure(dict(found=True, w=0.2)) == ""
+    assert fr.replicant_failure(dict(found=False, w=float("nan"))) == (
+        "replicant: no fixed-k solution; replicant: no half-width")
