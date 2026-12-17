@@ -9,7 +9,9 @@ fast, slow and combined, read as ``make_participation_grid_real.survey`` reads i
 and padded, rates per imaged second). Each recording × stream × seed is fitted by
 ``make_ground_truth_twins.fit``: the four measures (fixed-*k* participation and events per minute
 from excess pairs and triples, background = rate − λk/N, the correlogram's half-width at half
-height) set the generator, ``bugarach.simulate.simulate_coordination``, and the settings are
+height, ``measure_jitter_correlogram.hwhm_tested`` unless ``--untested-half-width``: no peak,
+and so no half-width, unless the 0-lag peak beats 99 of 100 shifted copies; the recording and
+every replicant are measured alike) set the generator, ``bugarach.simulate.simulate_coordination``, and the settings are
 corrected four times by the ratio of real to replicant, every iteration on that seed. Each seed is
 its own fit (fe4f open point 1 flagged the single seed).
 
@@ -103,6 +105,12 @@ def real_failure(rec, w=None) -> str | None:
     return "; ".join(out) or None
 
 
+def half_width_name(tested: bool) -> str:
+    """The function that measured the half-width, for the run record and every flat file."""
+    return "measure_jitter_correlogram.hwhm_tested" if tested else \
+        "measure_jitter_correlogram.hwhm"
+
+
 def replicant_failure(got) -> str:
     """Why the fit's last replicant cannot be compared with its recording; "" when it can. Every
     reason that applies, joined by "; ", as ``real_failure``. A replicant whose correlogram has no
@@ -138,10 +146,10 @@ def replicant(rec, stream, construction, seed, onsets_s, planted, settings, stam
 
 def task(args):
     """One recording × stream × seed: the fit (fitted recordings) and the replicant files."""
-    role, rec, drift, s, out_dir, stamp, tool = args
+    role, rec, drift, s, out_dir, stamp, tool, tested = args
     head = dict(dataset=role, slice_id=rec["slice"], stream=rec["stream"], seed=s,
                 n_roi=rec["N"], imaged_sec=round(rec["T"], 1))
-    want = gt.measure(rec["trains"], rec["L"], rec["T"])
+    want = gt.measure(rec["trains"], rec["L"], rec["T"], tested=tested)
     why = real_failure(rec, want["w"])
     files, hist = [], []
     row = dict(head)
@@ -155,7 +163,7 @@ def task(args):
                    would_plant_events=int(round(want["e"] * rec["T"] / 60)))
     else:
         try:
-            _, tr, Ls, gtruth, h, shape = gt.fit(rec, seed=fit_seed(s))
+            _, tr, Ls, gtruth, h, shape = gt.fit(rec, seed=fit_seed(s), tested=tested)
         except Exception as e:  # noqa: BLE001 - recorded, never dropped
             row.update(failure=f"error: {type(e).__name__}: {e}", converged=False, off="error")
             h = None
@@ -178,6 +186,7 @@ def task(args):
             if out_dir is not None:
                 settings = dict(bg_per_min=p["bg"], share=p["q"], events_per_min=p["e"],
                                 sigma_s=p["sigma"], rate_shape=shape, fit_seed=fit_seed(s),
+                                half_width=half_width_name(tested),
                                 iterations=gt.ITERATIONS, generator="simulate_coordination",
                                 fitted_to={m: want[m] for m, _ in MEASURES},
                                 replicant_measures={m: got[m] for m, _ in MEASURES},
@@ -220,6 +229,9 @@ def main(argv=None) -> int:
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--limit", type=int, default=None, help="first N recording × stream (test)")
     ap.add_argument("--out", type=Path, help="default: the darkroom")
+    ap.add_argument("--untested-half-width", action="store_true",
+                    help="measure the half-width with mjc.hwhm, as on 2026-12-16 (default: "
+                         "mjc.hwhm_tested, the peak test of 2026-12-17)")
     a = ap.parse_args(argv)
     from bugarach import dataset, paths
     from bugarach.io import load_folder
@@ -244,7 +256,8 @@ def main(argv=None) -> int:
     groups = {sl.slice_id: (sl.meta or {}).get("group_id") for sl in load_folder(folder)}
     write = set(a.write_slices) if a.write_slices else None
     jobs = [(role, r, drift[(r["slice"], r["stream"])], s,
-             str(rep_dir) if write is None or r["slice"] in write else None, stamp, tool)
+             str(rep_dir) if write is None or r["slice"] in write else None, stamp, tool,
+             not a.untested_half_width)
             for r in recs for s in range(1, a.seeds + 1)]
     print(f"{role}: {len(recs)} recording × stream, {len(jobs)} fits; skipped {skipped}",
           file=sys.stderr)
@@ -274,7 +287,8 @@ def main(argv=None) -> int:
     (out / f"results_{role}.json").write_text(json.dumps(dict(
         tool=tool, adr="2026-12-04-fe4f", dataset=stamp, seeds=a.seeds,
         fit_seed_rule=f"{FIT_SEED0} + {FIT_STEP} * (seed - 1)", iterations=gt.ITERATIONS,
-        tolerance=TOLERANCE, skipped_recordings=skipped, elapsed_sec=time.time() - t0,
+        tolerance=TOLERANCE, half_width=half_width_name(not a.untested_half_width),
+        skipped_recordings=skipped, elapsed_sec=time.time() - t0,
         summary=summary), indent=1, default=float) + "\n")
     print(json.dumps(summary), f"{time.time() - t0:.0f} s; wrote {out}")
     return 0

@@ -27,11 +27,11 @@ def _drift(rec):
     return dict(T_img=rec["T"], L=rec["L"], gaps=[], prof=flat, prof_test=flat)
 
 
-def _run(rec, out, monkeypatch):
+def _run(rec, out, monkeypatch, tested=False):
     # a flat 5 min profile: the test is about the files, not the profile
     monkeypatch.setattr(fr.art, "profiles",
                         lambda d: (d["L"], dict(flat=np.ones(d["L"]), p5=np.ones(d["L"]))))
-    return fr.task(("sim-role", rec, _drift(rec), 2, str(out), "sim-role", "test"))
+    return fr.task(("sim-role", rec, _drift(rec), 2, str(out), "sim-role", "test", tested))
 
 
 def test_a_simulated_recording_fits_and_writes_three_constructions(tmp_path, monkeypatch):
@@ -67,8 +67,8 @@ def test_a_replicant_that_loses_its_peak_is_named_and_not_converged(tmp_path, mo
     real_measure = gt.measure
     calls = []
 
-    def measure(trains, L, T=None):
-        m = real_measure(trains, L, T)
+    def measure(trains, L, T=None, tested=False):
+        m = real_measure(trains, L, T, tested=tested)
         calls.append(T)
         if T is None:              # the replicant's measures; the recording's carry T
             m["w"] = float("nan")
@@ -82,6 +82,25 @@ def test_a_replicant_that_loses_its_peak_is_named_and_not_converged(tmp_path, mo
     assert row["converged"] is False
     flat = json.loads((tmp_path / "sim_fast_fitted-flat_seed02.json").read_text())
     assert flat["settings"]["failure"] == row["failure"]
+
+
+def test_the_tested_fit_measures_recording_and_every_replicant_with_the_peak_test(
+        tmp_path, monkeypatch):
+    import measure_jitter_correlogram as mjc
+    calls = []
+    real_tested = mjc.hwhm_tested
+
+    def tested(trains, L, **kw):
+        calls.append(L)
+        return real_tested(trains, L, **kw)
+
+    monkeypatch.setattr(mjc, "hwhm_tested", tested)
+    tr, L, _ = gt.simulate(dict(bg=0.5, q=0.5, e=1.0, sigma=0.1), 30, 600.0, None, seed=7)
+    row, hist, _ = _run(_rec(tr, L, 600.0, 30), tmp_path, monkeypatch, tested=True)
+    # the recording in task, again in fit, then the twin once per iteration and once at the end
+    assert len(calls) == 2 + gt.ITERATIONS + 1
+    flat = json.loads((tmp_path / "sim_fast_fitted-flat_seed02.json").read_text())
+    assert flat["settings"]["half_width"] == "measure_jitter_correlogram.hwhm_tested"
 
 
 def test_replicant_failure_joins_every_reason():
