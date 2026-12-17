@@ -24,7 +24,7 @@ measures would plant (``would_plant_*``). The reasons, by fe4f's "where it fails
 * ``real: no half-width``: the correlogram has no peak to measure.
 
 A fitted recording whose replicant then reads no coordination is ``replicant: no fixed-k
-solution``. A fit **converges** when all four measures land within ``TOLERANCE`` of the real ones.
+solution``; one whose last replicant's correlogram has no peak is ``replicant: no half-width``. A fit **converges** when all four measures land within ``TOLERANCE`` of the real ones.
 
 **Replicant files**, in the per-recording form ``search_on_replicants.py`` reads
 (``<out>/replicants/<role>/<slice>_<stream>_<construction>_seed<NN>.json``, the keys of the
@@ -103,6 +103,20 @@ def real_failure(rec, w=None) -> str | None:
     return "; ".join(out) or None
 
 
+def replicant_failure(got) -> str:
+    """Why the fit's last replicant cannot be compared with its recording; "" when it can. Every
+    reason that applies, joined by "; ", as ``real_failure``. A replicant whose correlogram has no
+    peak (no finite half-width) is named here rather than left as an unconverged ``off`` = w: the
+    fit skips the jitter correction on any iteration where that happens, so the case is the fit
+    losing its peak, not landing more than ``TOLERANCE`` away from it."""
+    out = []
+    if not got["found"]:
+        out.append("replicant: no fixed-k solution")
+    if not np.isfinite(got["w"]):
+        out.append("replicant: no half-width")
+    return "; ".join(out)
+
+
 def commit() -> str:
     here = Path(__file__).resolve().parent
     try:
@@ -156,7 +170,7 @@ def task(args):
             for k in ("bg", "q", "e", "sigma"):
                 row[f"set_{k}"] = p[k]
             row["planted_events"] = len(gtruth.events)
-            row["failure"] = "" if got["found"] else "replicant: no fixed-k solution"
+            row["failure"] = replicant_failure(got)
             row["off"] = ";".join(m for m, _ in MEASURES
                                   if not (np.isfinite(row[f"ratio_{m}"])
                                           and abs(row[f"ratio_{m}"] - 1) <= TOLERANCE))
