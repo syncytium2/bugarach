@@ -19,11 +19,14 @@ run() {  # name twins [exclude...]
   [ $# -gt 0 ] && ex=(--exclude "$@")
   local o="$OUT/$name"
   mkdir -p "$o"
-  echo "[$(date -u +%FT%TZ)] $name calibrate"
-  "$PY" "$HERE/rate_window_sweep.py" calibrate --twins "$twins" --out "$o" \
-    --streams "${STREAMS[@]}" --workers "$WORKERS" --coact-settings "$COACT" "${ex[@]}"
+  # A finished calibration is kept, and a stopped score resumes from its finished tasks.
+  if [ ! -f "$o/calibration_fast+slow+combined.json" ]; then
+    echo "[$(date -u +%FT%TZ)] $name calibrate"
+    "$PY" "$HERE/rate_window_sweep.py" calibrate --twins "$twins" --out "$o" \
+      --streams "${STREAMS[@]}" --workers "$WORKERS" --coact-settings "$COACT" "${ex[@]}"
+  fi
   echo "[$(date -u +%FT%TZ)] $name score"
-  "$PY" "$HERE/rate_window_sweep.py" score --twins "$twins" --out "$o" \
+  "$PY" "$HERE/rate_window_sweep.py" score --resume --twins "$twins" --out "$o" \
     --streams "${STREAMS[@]}" --workers "$WORKERS" --coact-settings "$COACT" \
     --conds "${CONDS[@]}" --calibration "$o/calibration_fast+slow+combined.json" "${ex[@]}"
   echo "[$(date -u +%FT%TZ)] $name done"
