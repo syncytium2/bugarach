@@ -88,6 +88,7 @@ two never disagree, and cross-reference them.
 | [2026-12-13-5d0a](2026-12-13-5d0a-the-dead-roi-rule-is-full-trace-and-bugarach-check-refuses-anything-else.md) | The dead-ROI rule is full-trace, and `bugarach check` refuses anything else | Accepted |
 | [2026-12-13-c4e1](2026-12-13-c4e1-floors-are-shown-under-three-nulls-until-directed-review.md) | Floors are shown under three nulls until directed review settles one (amends ADR-0008 decision 2) | Accepted |
 | [2026-12-10-9d16](2026-12-10-9d16-a-re-segmented-export-is-checked-against-its-predecessor-by.md) | A re-segmented export is checked against its predecessor by event coincidence | Accepted |
+| [2026-12-18-56bd](2026-12-18-56bd-the-pipeline-keeps-one-detector-and-the-floor-is-part-of-it.md) | The pipeline keeps one detector, and the floor is part of it | Proposed |
 
 **Numbers are closed.** The rule below governed 0001 to 0023 and is kept as history; a new
 record takes a date-and-hash ID (Convention, above) and needs no such check.
