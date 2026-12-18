@@ -5,6 +5,23 @@ This file is on `wip/design-a-vs-b` (worktree `../bugarach-worktrees/design-a-vs
 `origin/feat/local-rate-threshold` a65f2131, which is 18 commits behind main). Nothing is running and no
 code has changed yet. Board block: `WSMIP064/design-a-vs-b` on the local board.
 
+## Status, 2026-12-18 2:35 pm EST
+
+- **Built:** design A is in `tools/rate_window_sweep.py` (`--coact-settings`, configurations `A_{own,base}_{rigid20,rigid5,jitter5}` and `*_tuned`).
+  - α is calibrated to 1 chance call per hour on the same half as B, from `ALPHAS`, 1 down to 1e-12; A is also scored at the tuned α.
+  - `--exclude` leaves out named twins.
+  - `down02` (0.2×) is on the bench.
+  - `tests/test_rate_window_sweep_design_a.py` pins A against `coact_detect`, call for call.
+- **Running:** `tools/run_design_a_vs_b.sh`, 32 workers, writing to `<darkroom>/bugarach/2026-12-18-design-a-vs-b/{senk-ttx_final,apv-cnqx-then-gz_r5}/`, with progress in `run.log`.
+  - Streams fast, slow, combined.
+  - Conditions none, base, part05.
+  - 3 score seeds and 20 calibration seeds.
+  - If it stops, rerun the score step with `--resume`.
+- **Excluded:** 20250731_151, 20250806_174 and 20260629_314 are left out. Their twins predate interface2's 2026-12-18 drop of 3 F0-displaced ROIs from the senk/TTX final export.
+  - The 2026-12-16 explainer-route detection and the treat1 check built on it also predate that drop. Both are flagged to Tony for rebuild.
+- **Figures:** `<darkroom>/bugarach/2026-12-18-design-a-vs-b/a_vs_b_figures.py <run folder> tools/naming/artifact_name.py` writes one figure per dataset and stream, plus `a_vs_b_table.csv`.
+- **Smoke finding, not a result:** at the tuned α the local test seldom binds above the floor. On flat-rate calibration twins, α = 1 (the floor alone) already meets the budget.
+
 ## What A and B are
 
 [ADR 2026-12-18-56bd](https://github.com/syncytium2/bugarach/pull/1023) is Proposed, in PR #1023
