@@ -22,7 +22,8 @@ made 40 minutes long:
   silent. The **levels** (ADR-0013 decision 2, amended: multiples of baseline, never a group) are
   ``flat`` (1×, a control), ``mid`` (peak 4×, steady 2×), ``high`` (peak 15×, steady 4×), ``burst`` (peak 40×, steady 6×: beyond the
   window medians, for the whole-population burst at onset; ADR 1063 puts one level past each end) and
-  ``down`` (0.5× from the ramp on, a rate fall).
+  ``down`` (0.5× from the ramp on, a rate fall) and ``down02`` (0.2×, the APV+CNQX-sized fall:
+  median 0.16–0.20× in the first treatment window, 14 slices, 2026-12-18).
 
 **Coordination** (ADR-0013 decision 3) is planted at the twin's own values in baseline, and in the
 treatment segment at those values (``base``), at half the intervals (``int05``) or at half the
@@ -74,7 +75,7 @@ TREAT = (WASH_END, 2400.0)
 DUR = 2400.0
 RAMP, HOLD, TAU = 30.0, 60.0, 150.0
 LEVELS = {"flat": (1.0, 1.0), "mid": (4.0, 2.0), "high": (15.0, 4.0), "burst": (40.0, 6.0),
-          "down": (0.5, 0.5)}
+          "down": (0.5, 0.5), "down02": (0.2, 0.2)}
 CONDS = {"none": None, "base": (1.0, 1.0), "int05": (0.5, 1.0), "part05": (1.0, 0.5),
          "part15": (1.0, 1.5)}
 SEGMENTS = {"baseline": BASE,

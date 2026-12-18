@@ -52,6 +52,15 @@ and ``base``), every ROI's whole train shifted by its own offset, uniform in ±d
 and the calls counted again by bin. Calls that survive a dither of d come from structure slower
 than d. Run on the bench, where the truth is known, before any real recording is dithered.
 
+**Design A** (ADR 2026-12-18-56bd, ``--coact-settings``): CoactDetect in sliding mode (the same
+distinct-ROI count and the same exact local null, a Gaussian-tail z-test at α over a context centred
+on the moment) with the event floor inside it as ``min_rois``. The floor is ADR-0008's, under each of
+ADR c4e1's three nulls (``rigid20``, ``rigid5``, ``jitter5``), either the window's own (``A_own_*``)
+or the baseline window's carried over (``A_base_*``). α is calibrated to the same budget on the same
+half as B (the largest α of ``ALPHAS`` at or under 1 chance call per hour), and every A configuration
+is also scored at the stream's tuned α (``A_*_tuned``). The settings file is the search's
+``candidates_*.json`` (``benches[stream].detectors.coact.proposal.params``).
+
 Writes ``calibration.json``, ``scores.csv`` / ``dither.csv`` and ``results.json``.
 """
 from __future__ import annotations
@@ -93,6 +102,57 @@ def wname(W):
 
 
 FLOOR = "floor_rigid20"
+NULLS = ("rigid20", "rigid5", "jitter5")
+ALPHAS = (1.0, 1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9, 1e-10, 1e-12)
+A_CONFIGS = {f"A_{src}_{null}": (src, null) for src in ("own", "base") for null in NULLS}
+
+
+def coact_params(stream):
+    """Design A's tuned CoactDetect settings for a stream, from ``RWS_COACT`` (set by
+    ``--coact-settings``); ``None`` when design A is not run."""
+    raw = os.environ.get("RWS_COACT")
+    return json.loads(raw).get(stream) if raw else None
+
+
+def a_configs():
+    """Design A's configurations: ``(name, floor source, null, tuned?)``. Each is scored at its
+    calibrated α (``A_*``) and at the stream's tuned α (``A_*_tuned``)."""
+    if not os.environ.get("RWS_COACT"):
+        return
+    sel = os.environ.get("RWS_CONFIGS")
+    sel = set(sel.split(",")) if sel else None
+    for c, (src, null) in A_CONFIGS.items():
+        for name, tuned in ((c, False), (c + "_tuned", True)):
+            if sel is None or name in sel or c in sel:
+                yield name, src, null, tuned
+
+
+def coact_pvals(ev, lo, hi, stream):
+    """CoactDetect's p per piece of the sliding count (NaN below 3 ROIs), at the stream's tuned
+    settings. The pieces are ``sliding.pieces``' own, so they line up with the sweep's."""
+    from bugarach.detectors.coact import coact_detect
+
+    prm = coact_params(stream)
+    if float(prm["int_win_sec"]) != tb.WIN_SEC:
+        raise ValueError("design A's count window must be the bench's")
+    d = coact_detect(ev, (lo, hi), int_win_sec=tb.WIN_SEC,
+                     context_win_sec=float(prm["context_win_sec"]), min_rois=3, alpha=1.0,
+                     merge_gap_sec=tb.MERGE_SEC, guard_sec=float(prm.get("guard_sec", 0.0)),
+                     guard_norm=prm.get("guard_norm", "compact"), window_mode="sliding")
+    return np.asarray(d.pval_prof, float)
+
+
+def a_threshold(pval, floor, alpha):
+    """Design A as a threshold per piece: the floor where the local test passes at α, else inf."""
+    k = np.inf if floor is None else float(floor)
+    with np.errstate(invalid="ignore"):
+        return np.where(pval <= alpha, k, np.inf)
+
+
+def window_floors(ev, lo, hi, key):
+    """ADR-0008's floor of one window under each null (None where none can be set)."""
+    draws = int(os.environ.get("RWS_FLOOR_DRAWS", "1000"))
+    return {n: tb.floor_of(ev, lo, hi, key + (n,), draws, n) for n in NULLS}
 
 
 def configs():
@@ -331,8 +391,14 @@ def cal_task(args):
     except Exception as ex:  # noqa: BLE001 - recorded, not hidden
         return dict(recording=entry["recording"], stream=stream, seed=seed, error=repr(ex))
     calls = {c: {str(p): 0 for p in PCT} for c, _, g in configs() if g != "floor"}
+    acfg = [(c, src, null) for c, src, null, tuned in a_configs() if not tuned]
+    for c, _, _ in acfg:
+        calls[c] = {str(al): 0 for al in ALPHAS}
+    n_roi = len(trains)
     hours = 0.0
-    for lo, hi in WINDOWS_ANALYSED.values():
+    base_floors = None
+    key = ("rate-window-sweep-cal", entry["recording"], stream, seed)
+    for wkey, (lo, hi) in WINDOWS_ANALYSED.items():
         ev = clip_sorted(trains, lo, hi)
         starts, ends, S = sl.pieces(ev, tb.WIN_SEC, lo, hi)
         hours += (hi - lo) / 3600.0
@@ -343,6 +409,18 @@ def cal_task(args):
             for p in PCT:
                 sig = np.flatnonzero(S >= K[p])
                 calls[c][str(p)] += len(sl.merge_runs(starts[sig], ends[sig], tb.MERGE_SEC))
+        if acfg:
+            pv = coact_pvals(ev, lo, hi, stream)
+            own = window_floors(ev, lo, hi, key + (wkey,))
+            if wkey == "baseline":
+                base_floors = own
+            for c, src, null in acfg:
+                k = (own if src == "own" else base_floors)[null]
+                if k is None or k > n_roi:
+                    continue
+                for al in ALPHAS:
+                    sig = np.flatnonzero(S >= a_threshold(pv, k, al))
+                    calls[c][str(al)] += len(sl.merge_runs(starts[sig], ends[sig], tb.MERGE_SEC))
     return dict(recording=entry["recording"], stream=stream, seed=seed, hours=hours, calls=calls)
 
 
@@ -369,7 +447,20 @@ def calibrate(a, entries):
             chosen.setdefault(st, {})[c] = min(ok) if ok else max(PCT)
             if not ok:
                 over_budget.setdefault(st, []).append(c)
+        for c, _, _, tuned in a_configs():
+            if tuned:
+                continue
+            # α runs the other way from a percentile: the largest α within budget is the least
+            # strict, as the smallest percentile is for B.
+            rates = {al: sum(r["calls"][c][al] for r in R) / h for al in map(str, ALPHAS)} if h else {}
+            res.setdefault(st, {})[c] = dict(rates, null_hours=h)
+            ok = [float(al) for al, v in rates.items() if v <= BUDGET]
+            chosen.setdefault(st, {})[c] = max(ok) if ok else min(ALPHAS)
+            if not ok:
+                over_budget.setdefault(st, []).append(c)
     rec = dict(tool="tools/rate_window_sweep.py calibrate", budget_per_hour=BUDGET, pctiles=PCT,
+               alphas=ALPHAS, coact=json.loads(os.environ.get("RWS_COACT", "null")),
+               excluded=list(a.exclude),
                seeds=a.seeds, recordings={st: sorted({r["recording"] for r in rows
                                                       if r["stream"] == st}) for st in entries},
                chance_calls_per_hour=res, chosen=chosen, over_budget=over_budget, errors=errors,
@@ -408,12 +499,40 @@ def score_task(args):
                      seed=seed, error=repr(ex))]
     n_roi = len(trains)
     rows = []
+    acfg = list(a_configs())
+    base_floors = {}
     for wkey, (lo, hi) in WINDOWS_ANALYSED.items():
         bins = bins_for(wkey, level)
         base = clip_sorted(trains, lo, hi)
         for d in (0.0,) + tuple(dithers):
             ev = base if d == 0 else rigid_dither(base, d, rng, lo, hi)
             starts, ends, S = sl.pieces(ev, tb.WIN_SEC, lo, hi)
+            if acfg:
+                pv = coact_pvals(ev, lo, hi, stream)
+                key = ("rate-window-sweep", entry["recording"], stream, level, cond, seed, wkey, d)
+                own = window_floors(ev, lo, hi, key)
+                if wkey == "baseline":
+                    base_floors[d] = own
+                prm = coact_params(stream)
+                Wa = float(prm["context_win_sec"]) / 2
+                for c, src, null, tuned in acfg:
+                    al = float(prm["alpha"]) if tuned else chosen.get(c)
+                    if al is None:
+                        continue
+                    k = (own if src == "own" else base_floors[d])[null]
+                    if k is not None and k > n_roi:
+                        k = None
+                    Kc = a_threshold(pv, k, al)
+                    on, wd = calls_from(starts, ends, S, Kc, ev)
+                    index = sl.EventIndex(ev)
+                    sc = score_bins(on, wd, ev_t, size, bins, ev, index, Wa, "none", lo, hi)
+                    Kf = np.full(starts.size, np.inf if k is None else float(k))
+                    tt = threshold_time(starts, ends, Kf, n_roi, bins)
+                    for b, _, _ in bins:
+                        rows.append(dict(recording=entry["recording"], stream=stream, level=level,
+                                         cond=cond, seed=seed, n_roi=n_roi, config=c,
+                                         window_sec=2 * Wa, guard=f"A:{src}:{null}",
+                                         pctile=al, dither_sec=d, bin=b, **sc[b], **tt[b]))
             for c, W, g in configs():
                 if g == "floor":
                     p = "rigid20"
@@ -513,6 +632,8 @@ def score(a, entries, mode):
                         n += 1
                 fh.flush()
     res = dict(tool=f"tools/rate_window_sweep.py {mode}", calibration=str(a.calibration),
+               coact=json.loads(os.environ.get("RWS_COACT", "null")), excluded=list(a.exclude),
+               a_configs=[c for c, _, _, _ in a_configs()],
                levels=levels, conds=conds, dithers=dithers, seeds=a.seeds,
                configs=[c for c, _, _ in configs()], guard_sec=GUARD_SEC, step_at_sec=STEP_AT,
                steps={k: list(v) for k, v in STEPS.items()}, bins=BINS,
@@ -542,10 +663,18 @@ def main(argv=None) -> int:
     ap.add_argument("--configs", nargs="+", default=None,
                     help=f"these configurations only; {FLOOR} adds ADR-0008's event floor")
     ap.add_argument("--floor-draws", type=int, default=1000,
-                    help=f"null draws for {FLOOR} (ADR-0008 uses 1000)")
+                    help=f"null draws for {FLOOR} and design A's floors (ADR-0008 uses 1000)")
+    ap.add_argument("--coact-settings", type=Path, default=None,
+                    help="candidates_*.json with CoactDetect's tuned settings: adds design A")
+    ap.add_argument("--exclude", nargs="+", default=(),
+                    help="recordings whose twins are left out (e.g. built from ROIs since withdrawn)")
     a = ap.parse_args(argv)
     if a.configs:
         os.environ["RWS_CONFIGS"] = ",".join(a.configs)
+    if a.coact_settings:
+        cs = json.loads(a.coact_settings.read_text(encoding="utf-8"))
+        os.environ["RWS_COACT"] = json.dumps(
+            {st: b["detectors"]["coact"]["proposal"]["params"] for st, b in cs["benches"].items()})
     os.environ["RWS_FLOOR_DRAWS"] = str(a.floor_draws)
     if a.seeds is None:
         a.seeds = 20 if a.phase == "calibrate" else 3
@@ -555,6 +684,7 @@ def main(argv=None) -> int:
         if not f:
             ap.error(f"no {st}_*.json in {a.twins}")
         tw = json.loads(f[0].read_text(encoding="utf-8"))["twins"]
+        tw = [e for e in tw if e["recording"] not in set(a.exclude)]
         if a.limit:
             keep = []
             for h in ("cal", "test"):
