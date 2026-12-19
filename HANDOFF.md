@@ -5,6 +5,23 @@ This file is on `wip/design-a-vs-b` (worktree `../bugarach-worktrees/design-a-vs
 `origin/feat/local-rate-threshold` a65f2131, which is 18 commits behind main). Nothing is running and no
 code has changed yet. Board block: `WSMIP064/design-a-vs-b` on the local board.
 
+## Status, 2026-12-19 3:20 am EST — both runs done, waiting on Tony
+
+- **Runs:** both finished, with nothing running now.
+  - The first A-vs-B run, plus a second run of design A with a calibrated floor (`--af`, commit
+    0eb8485d). Tony said yes to the second run on 2026-12-18.
+  - Results are the README and Figures 1–12 in `<darkroom>/bugarach/2026-12-18-design-a-vs-b/`.
+    Read that README first.
+- **Result:** B (±20–30 s with the two-pass guard) beats A at the same budget. A's single floor per
+  window makes 75–105 false calls per hour in the first 10 s of a falling window (the down02
+  course, rate × 0.2).
+- **Waiting on Tony:** the decision on ADR 56bd (PR #1023).
+- **Open finding:** `tools/detect_with_floors.py` (the 12-16 explainer route) computes floors at
+  ADR-0008's 2 s window and gives them to detectors that count over their own window (coact over
+  1 s). Those floors are stricter than the budget they were meant to hit.
+- **Next on the board:** `explainer-route-peaktest`. Its darkroom folder does not exist yet and it
+  has no launch script.
+
 ## Status, 2026-12-18 2:35 pm EST
 
 - **Built:** design A is in `tools/rate_window_sweep.py` (`--coact-settings`, configurations `A_{own,base}_{rigid20,rigid5,jitter5}` and `*_tuned`).
