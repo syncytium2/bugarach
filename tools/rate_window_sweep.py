@@ -532,7 +532,8 @@ def calibrate(a, entries):
             chosen.setdefault(st, {})[c] = max(ok) if ok else min(FA_GRID)
             if not ok:
                 over_budget.setdefault(st, []).append(c)
-    rec = dict(tool="tools/rate_window_sweep.py calibrate", budget_per_hour=BUDGET, pctiles=PCT,
+    rec = dict(tool="tools/rate_window_sweep.py calibrate", dataset=a.dataset, twins=str(a.twins),
+               budget_per_hour=BUDGET, pctiles=PCT,
                alphas=ALPHAS, fa_grid=FA_GRID if os.environ.get("RWS_AF") else None, coact=json.loads(os.environ.get("RWS_COACT", "null")),
                excluded=list(a.exclude),
                seeds=a.seeds, recordings={st: sorted({r["recording"] for r in rows
@@ -731,7 +732,8 @@ def score(a, entries, mode):
                         w.writerow(r)
                         n += 1
                 fh.flush()
-    res = dict(tool=f"tools/rate_window_sweep.py {mode}", calibration=str(a.calibration),
+    res = dict(tool=f"tools/rate_window_sweep.py {mode}", dataset=a.dataset, twins=str(a.twins),
+               calibration=str(a.calibration),
                coact=json.loads(os.environ.get("RWS_COACT", "null")), excluded=list(a.exclude),
                a_configs=[c for c, _, _, _ in a_configs()],
                af_configs=[c for c, _, _ in af_configs()],
@@ -786,11 +788,16 @@ def main(argv=None) -> int:
     if a.seeds is None:
         a.seeds = 20 if a.phase == "calibrate" else 3
     entries = {}
+    stamps = {}
     for st in a.streams:
         f = sorted(a.twins.glob(f"{st}_*.json"))
         if not f:
             ap.error(f"no {st}_*.json in {a.twins}")
-        tw = json.loads(f[0].read_text(encoding="utf-8"))["twins"]
+        twin_rec = json.loads(f[0].read_text(encoding="utf-8"))
+        # The twins carry the stamp of the export they were measured on; every record this run
+        # writes carries it on, so a result can show which data it rests on.
+        stamps[st] = twin_rec.get("dataset")
+        tw = twin_rec["twins"]
         tw = [e for e in tw if e["recording"] not in set(a.exclude)]
         if a.limit:
             keep = []
@@ -798,6 +805,10 @@ def main(argv=None) -> int:
                 keep += [e for e in tw if half_of(e["recording"]) == h][: a.limit]
             tw = keep
         entries[st] = tw
+    if len({json.dumps(v, sort_keys=True) for v in stamps.values()}) != 1:
+        ap.error(f"the streams' twins were built on different datasets: {stamps}")
+    a.dataset = next(iter(stamps.values()))
+    print(f"dataset (from the twins): {a.dataset}", file=sys.stderr)
     if a.phase == "calibrate":
         calibrate(a, entries)
     else:

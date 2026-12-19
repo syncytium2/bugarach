@@ -5,7 +5,8 @@
 #   bash tools/run_design_a_vs_b.sh <python> <darkroom/bugarach> <out> [workers]
 #
 # The senktide/TTX final export lost three ROIs on 2026-12-18 (interface2's F0-displacement drop);
-# the twins predate that, so the twins of those three recordings are left out.
+# the first runs read twins from before that and left those three recordings out; the default now
+# reads twins rebuilt from the final folders (see the bottom).
 set -euo pipefail
 PY="$1"; D="$2"; OUT="$3"; WORKERS="${4:-32}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -34,6 +35,15 @@ run() {  # name twins [exclude...]
   echo "[$(date -u +%FT%TZ)] $name done"
 }
 
-run senk-ttx_final "$D/2026-12-15-senk-ttx-final-stage2/twins/Cfloor" \
-  20250731_151 20250806_174 20260629_314
-run apv-cnqx-then-gz_r5 "$D/2026-12-11-participation-options/Cfloor_by_thr/4x"
+# FINAL twins (2026-12-19): built from the final folders as they stand, so no recording is left out.
+# RWS_TWINS=old reproduces the first runs (2026-12-18), which read twins built before the folders
+# were final.
+if [ "${RWS_TWINS:-final}" = old ]; then
+  run senk-ttx_final "$D/2026-12-15-senk-ttx-final-stage2/twins/Cfloor" \
+    20250731_151 20250806_174 20260629_314
+  run apv-cnqx-then-gz_r5 "$D/2026-12-11-participation-options/Cfloor_by_thr/4x"
+else
+  F="$D/2026-12-19-final-twins"
+  run senk-ttx_final_20261215 "$F/senk-ttx_final_20261215/twins/Cfloor"
+  run apv-cnqx-then-gz_4x_final_20261219 "$F/apv-cnqx-then-gz_4x_final_20261219/twins/Cfloor"
+fi
