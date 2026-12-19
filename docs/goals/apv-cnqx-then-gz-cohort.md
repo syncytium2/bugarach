@@ -54,14 +54,19 @@ own live ROIs (ADR 2026-12-01-5b0e). The streams are fast, slow and combined.
   16, 17 and 23; at 5x 411 gains ROI 1 and drops 4, 6, 16 and 23, 20260925_431 drops 2 and
   20261020_439 drops 33; 3x is identical
   ([ADR 2026-12-10-9d16](../adr/2026-12-10-9d16-a-re-segmented-export-is-checked-against-its-predecessor-by.md)).
-  L0.5 stays the default; nothing has been run on L0.7 yet.
+  L0.5 stays the default; nothing has been run on L0.7 yet, and L0.7 is not final (see below).
 - ✅ **The FINAL folders are the default, 2026-12-19:** `apv-cnqx-then-gz_4x_final_20261219`, with
   3x and 5x siblings (Tony: *"Get the final apv cnqx then gz data"*). The 20261209_v2 folders failed
   `bugarach check` because their manifests did not record the dead-ROI mode (ADR 2026-12-13-5d0a).
   interface2 found from the shipped files that the rule had run full-trace, and re-released the
   folders as FINAL with the mode recorded. Every other file is byte-identical, and `--against`
   finds every ROI with the same events under the same label, so nothing measured on 20261209_v2
-  changes.
+  changes. interface2's records of the finality (Tony, 2026-12-19; its PR #82):
+  `decisions/2026-12-19-7e32-apv-cnqx-then-gz-di-male-r5-l0-5-the-data-are-final.md`, which names
+  the three 20261219 folders as the final bugarach data, and
+  `decisions/2026-12-19-f1af-senk-ttx-2026-12-15-release-the-data-are-final.md` for senktide/TTX.
+  Under both, nothing in either cohort is pending unless a newer ruling from Tony reopens it. The
+  L0.7 folders are not final; Tony reserved them for later analysis.
 - ✅ **The three waterfall items once listed here as pending were ruled before r5, and r5 has
   them.** This line wrongly carried them as open until 2026-12-19. The bursts in the first 5 s of
   475 and 465 are real events (interface2 `docs/rulings/r3_to_r4_review_20261206.md`, W001 and
