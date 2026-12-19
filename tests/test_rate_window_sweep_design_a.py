@@ -55,3 +55,22 @@ def test_no_floor_means_no_calls(monkeypatch):
     pv = np.array([1e-12, 0.5, np.nan])
     assert np.all(np.isinf(rws.a_threshold(pv, None, 1.0)))
     assert list(rws.a_threshold(pv, 4, 1e-3)[:2]) == [4.0, np.inf]
+
+
+@pytest.mark.parametrize("null", ["rigid20", "rigid5", "jitter5"])
+@pytest.mark.parametrize("fa", [1.0, 5.0, 50.0])
+def test_calibrated_floor_is_adr_0008s_floor_at_the_detectors_window(monkeypatch, null, fa):
+    """Design A's calibrated floor is ``event_floor.window_floor`` at the detector's 1 s count
+    window and the chosen chance rate, nothing else."""
+    import treatment_bench as tb
+    from bugarach import event_floor as ef
+
+    monkeypatch.setenv("RWS_FLOOR_DRAWS", "40")
+    lo, hi = 0.0, 600.0
+    ev = clip_sorted(trains_with_events(7), lo, hi)
+    key = ("t",)
+    ph = rws.window_null_rates(ev, lo, hi, key)
+    want = ef.window_floor(tb.frames(tb.in_range(ev, lo, hi), lo), int(round((hi - lo) / tb.DT)),
+                           tb.DT, key=key + (null, "af"), draws=40, window_sec=tb.WIN_SEC,
+                           fa_per_hour=fa, null=null).floor
+    assert rws.af_floor(ph[null], fa) == want

@@ -12,6 +12,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 COACT="$D/2026-12-16-explainer-route/candidates_existing_final_senk.json"
 STREAMS=(fast slow combined)
 CONDS=(none base part05)
+# Extra arguments for both phases, e.g. RWS_EXTRA="--af --configs Af_own_rigid20 ..." (word-split).
+read -r -a EXTRA <<< "${RWS_EXTRA:-}"
 
 run() {  # name twins [exclude...]
   local name="$1" twins="$2"; shift 2
@@ -23,12 +25,12 @@ run() {  # name twins [exclude...]
   if [ ! -f "$o/calibration_fast+slow+combined.json" ]; then
     echo "[$(date -u +%FT%TZ)] $name calibrate"
     "$PY" "$HERE/rate_window_sweep.py" calibrate --twins "$twins" --out "$o" \
-      --streams "${STREAMS[@]}" --workers "$WORKERS" --coact-settings "$COACT" "${ex[@]}"
+      --streams "${STREAMS[@]}" --workers "$WORKERS" --coact-settings "$COACT" "${ex[@]}" "${EXTRA[@]}"
   fi
   echo "[$(date -u +%FT%TZ)] $name score"
   "$PY" "$HERE/rate_window_sweep.py" score --resume --twins "$twins" --out "$o" \
     --streams "${STREAMS[@]}" --workers "$WORKERS" --coact-settings "$COACT" \
-    --conds "${CONDS[@]}" --calibration "$o/calibration_fast+slow+combined.json" "${ex[@]}"
+    --conds "${CONDS[@]}" --calibration "$o/calibration_fast+slow+combined.json" "${ex[@]}" "${EXTRA[@]}"
   echo "[$(date -u +%FT%TZ)] $name done"
 }
 
