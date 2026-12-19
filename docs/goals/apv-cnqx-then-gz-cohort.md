@@ -55,8 +55,19 @@ own live ROIs (ADR 2026-12-01-5b0e). The streams are fast, slow and combined.
   20261020_439 drops 33; 3x is identical
   ([ADR 2026-12-10-9d16](../adr/2026-12-10-9d16-a-re-segmented-export-is-checked-against-its-predecessor-by.md)).
   L0.5 stays the default; nothing has been run on L0.7 yet.
-- **Still pending from Tony's waterfall review, not in r5:** the bursts at the start of 475
-  and 465, and 423's window at 229.8–233.7 s. interface2's clearance review holds them.
+- ✅ **The FINAL folders are the default, 2026-12-19:** `apv-cnqx-then-gz_4x_final_20261219`, with
+  3x and 5x siblings (Tony: *"Get the final apv cnqx then gz data"*). The 20261209_v2 folders failed
+  `bugarach check` because their manifests did not record the dead-ROI mode (ADR 2026-12-13-5d0a).
+  interface2 found from the shipped files that the rule had run full-trace, and re-released the
+  folders as FINAL with the mode recorded. Every other file is byte-identical, and `--against`
+  finds every ROI with the same events under the same label, so nothing measured on 20261209_v2
+  changes.
+- ✅ **The three waterfall items once listed here as pending were ruled before r5, and r5 has
+  them.** This line wrongly carried them as open until 2026-12-19. The bursts in the first 5 s of
+  475 and 465 are real events (interface2 `docs/rulings/r3_to_r4_review_20261206.md`, W001 and
+  W002, Tony, 2026-12-06), so they need no blank window. 423's 229.8–263 s was settled by
+  option C (Tony, 2026-12-04, interface2 ADR 2026-12-03-1889, Decision 7): 229.8–233.7 s is
+  onset-only and 233.7–263 s is blanked. Both registers were signed on 2026-12-07.
 - **Tony's review of the rebuilt rasters.** The 2026-12-07 pages were built from
   `20261205_v2`, so 431's page needs a rebuild from r5. The review comes before the
   deliverables copy and before the bench, stage-1 and twin re-runs.
