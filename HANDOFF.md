@@ -5,7 +5,7 @@ This file is on `wip/design-a-vs-b` (worktree `../bugarach-worktrees/design-a-vs
 `origin/feat/local-rate-threshold` a65f2131, which is 18 commits behind main). Nothing is running and no
 code has changed yet. Board block: `WSMIP064/design-a-vs-b` on the local board.
 
-## Status, 2026-12-20 8:30 am EST — both designs run on the real final recordings, waiting on Tony
+## Status, 2026-12-20 8:13 am EST — both designs run on the real final recordings, waiting on Tony
 
 - **Read first:** the README in `<darkroom>/bugarach/2026-12-20-design-b-final/`: the design B
   explainer figure, A against B in every real window, and 30 raster pages with both designs' calls.
