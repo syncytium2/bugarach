@@ -5,6 +5,18 @@ This file is on `wip/design-a-vs-b` (worktree `../bugarach-worktrees/design-a-vs
 `origin/feat/local-rate-threshold` a65f2131, which is 18 commits behind main). Nothing is running and no
 code has changed yet. Board block: `WSMIP064/design-a-vs-b` on the local board.
 
+## Status, 2026-12-20 8:30 am EST — both designs run on the real final recordings, waiting on Tony
+
+- **Read first:** the README in `<darkroom>/bugarach/2026-12-20-design-b-final/`: the design B
+  explainer figure, A against B in every real window, and 30 raster pages with both designs' calls.
+- **Result:** B makes nearly all of A's calls and more, most of all under senktide. Chance is low
+  for both, and B's extra calls are as tightly timed as A's.
+- **Waiting on Tony:** A or B. ADR 56bd (PR #1023) is updated and stays Proposed. He said he will
+  not decide until he has seen this output.
+- **If B:** land this branch's detector on main, then run the explainer route with it on the final
+  data. The explainer figure has not been murderboarded.
+- Nothing is running.
+
 ## Status, 2026-12-20 1:15 am EST — re-run on the FINAL data, done, waiting on Tony
 
 - **Read first:** the README in `<darkroom>/bugarach/2026-12-19-design-a-vs-b-final/`. It replaces
