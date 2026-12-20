@@ -132,6 +132,64 @@ def hwhm(obs, exp) -> float:
     return float(DT * (i - 1 + (q[i - 1] - 0.5) / (q[i - 1] - q[i])))
 
 
+PEAK_COPIES = 100
+"""Shifted copies of the slice a 0-lag value is judged against (:func:`peak_test`)."""
+PEAK_RANK = 99
+"""A peak must be above this many of the ``PEAK_COPIES`` copies: real > sorted copies[98]."""
+PEAK_SPACING_SEC = 2.0
+"""Two ROIs' circular offsets in one copy differ by at least this (Step 1d's surrogate)."""
+PEAK_SEED = 0
+"""Default seed of the copies' ``RandomState``, so a slice's verdict reproduces run to run."""
+
+
+def lag0_over_shoulder(obs, exp) -> float:
+    """The peak statistic: excess at 0 lag minus the mean excess over the 5-10 s shoulder."""
+    x = excess(obs, exp)
+    return float(x[0] - np.nanmean(x[SHOULDER[0]:SHOULDER[1] + 1]))
+
+
+def peak_test(trains, L: int, n_copies: int = PEAK_COPIES, seed=PEAK_SEED, rng=None) -> dict:
+    """Is the 0-lag peak above what the slice's own shifted copies give? (Tony, 2026-12-17.)
+
+    The older test, :func:`hwhm`'s ``p[0] > 0``, passes on noise: the 0-lag 0.1 s bin holds
+    about 25 chance pairs in a 40-ROI, 20-minute recording, and on simulated recordings with
+    nothing planted it read a half-width in about half of them. Here every ROI's train is moved
+    circularly by its own offset, every two ROIs at least ``PEAK_SPACING_SEC`` apart
+    (``measure_coordination_rates.shifted``, as in Step 1d), and the same statistic
+    (:func:`lag0_over_shoulder`, each copy against its own shoulder) is read on each copy.
+    The slice has a peak only if its real value is above ``PEAK_RANK`` of the ``n_copies``
+    copies: with 100 copies, real > the 99th of the 100 sorted ascending (p <= 0.01).
+
+    Copies come from ``rng`` if given, else ``RandomState(seed)``; the default seed is fixed,
+    so a verdict reproduces. Returns ``real``, ``threshold`` (that 99th value), ``passes``,
+    ``n_copies`` and ``seed``."""
+    import measure_coordination_rates as mcr
+
+    if n_copies < PEAK_RANK:
+        raise ValueError(f"peak_test needs at least {PEAK_RANK} copies, got {n_copies}")
+    rank = int(np.ceil(PEAK_RANK / PEAK_COPIES * n_copies))
+    rs = rng if rng is not None else np.random.RandomState(seed)
+    spacing = int(round(PEAK_SPACING_SEC / DT))
+    real = lag0_over_shoulder(*pairs(trains, L))
+    copies = np.array([lag0_over_shoulder(*pairs(mcr.shifted(trains, L, spacing, rs), L))
+                       for _ in range(n_copies)])
+    threshold = float(np.sort(copies)[rank - 1])
+    passes = bool(np.isfinite(real) and np.isfinite(threshold) and real > threshold)
+    return dict(real=real, threshold=threshold, passes=passes, n_copies=int(n_copies),
+                seed=None if rng is not None else seed)
+
+
+def hwhm_tested(trains, L: int, **kw) -> tuple[float, dict]:
+    """:func:`hwhm` behind :func:`peak_test`: NaN unless the 0-lag peak beats the copies.
+
+    The half-width itself is measured exactly as :func:`hwhm` measures it; only the decision
+    whether there is a peak to measure changes. Keyword arguments go to :func:`peak_test`."""
+    test = peak_test(trains, L, **kw)
+    if not test["passes"]:
+        return float("nan"), test
+    return hwhm(*pairs(trains, L)), test
+
+
 def _real(args):
     folder, i, stream = args
     from bugarach.assess_folder import NoBaselineRegion, generation_window

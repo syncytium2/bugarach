@@ -10,6 +10,13 @@ cannot travel (live process ids, that box's free disk, local scratch paths).
 
 ---
 
+### WSMIP065/lit-lineage — DARKROOM claim: `bugarach/2026-12-16-lit-lineage/` except `graph/` (NEW)
+- **Status:** ACTIVE, claimed 2026-12-16 before any write. Tony, via the 064 coordinator: a narrative
+  chart of how the onset-correlogram approach evolved through the literature. `graph/` is WSMIP064
+  apv's (the citation graph this chart reads); this claim covers the rendered page only. Released
+  when its pull request merges.
+- **Touches:** that folder, except `graph/`.
+
 ### WSMIP064/darkroom-tidy — DARKROOM claim RELEASED 2026-12-01: `bugarach/` top level and `bugarach/archive/`
 - **Status:** **RELEASED 2026-12-01**, moves verified: 28 items archived, 93 items at the top level became
   65 items. Was: claimed 2026-12-01 by WSMIP064 before any move, on Tony's instruction ("there's a

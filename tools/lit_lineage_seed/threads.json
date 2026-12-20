@@ -1,0 +1,65 @@
+{
+  "note": "Thread order is the chart's starting order and its colour order. Read by tools/make_lit_lineage.py. Every link under 'ours' names the repository file that cites the paper and the date that citation first entered the repository (git log -S on origin/main, or on origin/docs/correlogram-literature for the 2026-12-16 record).",
+  "title": "The onset correlogram's literature, and what this repository cites from it",
+  "reading": "<p>Our work is drawn apart, on the rows below the threads: the threads do not meet in it. A node of ours connects only to the threads it uses, and each connection runs from the paper our code or documents cite for that use. A solid connection was cited before 2026-12-16, on the date the table below gives. A dashed one was identified on 2026-12-16, when the literature record was written, and is not a source the work was built on. Threads with no connection run past.</p>",
+  "threads": [
+    {"id": "spike-correlogram", "label": "Spike-train cross-correlogram",
+     "about": "The histogram of lags between two cells' event times (Perkel, Gerstein & Moore 1967)."},
+    {"id": "covariance-jpsth", "label": "Covariance / JPSTH", "aliases": ["covariance/JPSTH"],
+     "about": "Excess over the rate product: the joint peri-stimulus time histogram (JPSTH) and the cross-covariance (Aertsen et al. 1989)."},
+    {"id": "normalised-index", "label": "Observed ÷ chance",
+     "about": "Each count divided by the count expected from independent cells, so chance reads 1 (Wong's correlation index, 1993)."},
+    {"id": "sttc", "label": "STTC",
+     "about": "The spike time tiling coefficient (STTC), built to be independent of rate (Cutts & Eglen 2014)."},
+    {"id": "surrogates-null", "label": "Surrogate null", "aliases": ["surrogates/null"],
+     "about": "Chance measured from shuffled, shifted, jittered or dithered copies of the data rather than computed from rates."},
+    {"id": "width-as-timing", "label": "Peak width as timing spread",
+     "about": "The width of the correlogram's central peak read as how tightly the cells' events are timed."},
+    {"id": "calcium-onset-correlogram", "label": "Calcium-onset correlogram",
+     "about": "Correlograms of calcium-event times rather than spikes."},
+    {"id": "kndy-coincidence", "label": "KNDy coincidence rule", "dashed": true,
+     "about": "How arcuate kisspeptin (KNDy: kisspeptin, neurokinin B, dynorphin) papers detect synchronised events: events in two or more cells within a fixed window. A detection rule, not a correlation measure; none of these papers cites a paper on the methods shelves."},
+    {"id": "unitary-events", "label": "Precise spike patterns and unitary events", "outside": true,
+     "about": "Abeles's precise firing patterns and the unitary-event analysis of Grün, Diesmann, Riehle and Aertsen: excess coincidences tested against a rate-based null. A lineage beside ours, drawn grey.",
+     "match": {"authors": ["Abeles", "Grün", "Prut", "Riehle"],
+               "title_any": ["unitary event", "spike pattern", "spatiotemporal firing pattern", "firing sequences"]}},
+    {"id": "mea-calcium-correlation", "label": "In vitro MEA and calcium correlation, since 2015", "outside": true, "dashed": true,
+     "about": "Synchrony and correlation measures for multi-electrode array (MEA) cultures and calcium imaging since 2015 (Ciba, Yatsenko). A lineage beside ours, drawn grey and dashed; shown whatever the citation filter says, because papers this recent have few citers on the shelf.",
+     "match": {"authors": ["Ciba", "Yatsenko"],
+               "title_any": ["multi-electrode array", "multielectrode array", "microelectrode array"],
+               "since": 2015},
+     "keep": true}
+  ],
+  "ours": {
+    "label": "This repository",
+    "identified": "2026-12-16",
+    "nodes": [
+      {"id": "connectivity", "label": "Connectivity / modularity (Aug 2026, negative)", "year": 2026, "date": "2026-08",
+       "about": "Functional connectivity and modularity from pairwise STTC, src/bugarach/graph.py and docs/assembly_report.md. A negative result; not part of the correlogram work.",
+       "links": [
+         {"thread": "sttc", "paper": "cutts2014", "since": "2026-08-19", "source": "src/bugarach/graph.py:17",
+          "what": "STTC written from Cutts & Eglen (2014) as published"}
+       ]},
+      {"id": "onset-correlogram", "label": "Onset correlogram (Sept 2026)", "year": 2026, "date": "2026-09",
+       "about": "The folded cross-correlogram of calcium-event onsets divided by chance, its shoulder-subtracted half-width calibrated to σ, and the shifted-copy null.",
+       "links": [
+         {"thread": "spike-correlogram", "paper": "perkel1967", "since": "2026-09-12",
+          "source": "tools/measure_shared_rate_change.py:13", "what": "the correlogram's definition"},
+         {"thread": "surrogates-null", "paper": "louis2010", "since": "2026-09-10",
+          "source": "src/bugarach/surrogates.py:705", "what": "operational-time dither, the shipped surrogate"},
+         {"thread": "surrogates-null", "paper": "harrison2009", "since": "2026-09-10",
+          "source": "src/bugarach/surrogates.py:683", "what": "pattern jitter, clean-room"},
+         {"thread": "surrogates-null", "paper": "grun2009", "since": "2026-09-12",
+          "source": "docs/learned/recombination_nulls_reading_log.md:259", "what": "cross-trial rate covariation as a source of false positives"},
+         {"thread": "covariance-jpsth", "paper": "bair2001", "since": "2026-09-17",
+          "source": "docs/learned/shared_rate_change/README.md:139", "what": "the triangle-weighted counting window"},
+         {"thread": "width-as-timing", "paper": "bair2001", "since": "2026-12-16",
+          "source": "docs/learned/correlogram_literature.md", "what": "σ√2 in print (Fig. 13A legend)"},
+         {"thread": "width-as-timing", "paper": "kohn2005", "since": "2026-12-16",
+          "source": "docs/learned/correlogram_literature.md", "what": "baseline-subtracted half-height width"},
+         {"thread": "normalised-index", "paper": "wong1993", "since": "2026-12-16",
+          "source": "docs/learned/correlogram_literature.md", "what": "the correlation index is our ratio"}
+       ]}
+    ]
+  }
+}

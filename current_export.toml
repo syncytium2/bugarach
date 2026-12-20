@@ -52,7 +52,7 @@
 # `tools/check_scored_dataset.py` flags, at session start, every result scored on a folder
 # other than the default.
 
-default = "apv-cnqx-then-gz_4x_20261209_v2"
+default = "apv-cnqx-then-gz_4x_final_20261219"
 
 # FILENAME FACTS. Optional per table: `signal` ("roi" or "pensub"), `win` (the analysis window,
 # e.g. "win20min") and `source` ("pilot-YYYYMMDD"; absent = the main imaging series). Figure
@@ -143,9 +143,59 @@ CONFORMING (producer, 2026-11-23). NOT FINAL, for the reason given under `full_s
 # that gets lost. this should be apv-cnqx-then-gz with whatever version this is"). The version is
 # the producer's export date. Until that day these two tables were `revised_study` and
 # `revised_study_3x`, and records made then carry those names.
-[apv-cnqx-then-gz_4x_20261209_v2]
+[apv-cnqx-then-gz_4x_final_20261219]
 use = "input"
-# THE DEFAULT since 2026-12-10. Replaces `apv-cnqx-then-gz_4x_20261207_v2`.
+# THE DEFAULT since 2026-12-19. Replaces `apv-cnqx-then-gz_4x_20261209_v2`, whose data it holds unchanged.
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261219"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+The FINAL APV+CNQX then GZ export at 4x (manifest release "FINAL 2026-12-19"; Tony, 2026-12-07,
+"Keep 11-25 final", and on 2026-12-19 the final waterfall review closed the cohort, per interface2).
+Asked for on 2026-12-19 (Tony: "Get the final apv cnqx then gz data") because the 20261209_v2
+folders fail `bugarach check` under ADR 2026-12-13-5d0a: their manifests did not record the
+dead-ROI step's mode. Producer: interface2 roi_tracking/runs/r5_20261207/release_final_20261219.py
+@ 05aa086e. Every file except manifest.json is byte-identical to the 20261209_v2 folder (sha256,
+checked here on arrival); the manifest adds screens.dead_roi.mode = "full_trace" with the
+producer's evidence from the shipped files (the CSV's ROIs are the verdict's minus rejected=1 minus
+ruled exclusions, and rejected=1 exactly when an ROI has no event in either stream), release.state
+and derived_from. So nothing measured on 20261209_v2 changes; only its stamp does. 53,619 combined
+events. Checked on arrival, 2026-12-19: `bugarach check` 14 of 14 CONFORMING, and `--against` the
+20261209_v2 folder: 14 of 14 recordings, every ROI has the same events under the same label.
+ADR a451's F0-displaced drop (senktide/TTX) does not apply: f0_displaced stays "kept".
+"""
+
+[apv-cnqx-then-gz_3x_final_20261219]
+use = "eval"
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261219"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+The sibling of `apv-cnqx-then-gz_4x_final_20261219` at 3x, FINAL 2026-12-19: the 20261209_v2 3x
+folder byte for byte with the dead-ROI mode recorded. 75,559 combined events. Checked on arrival:
+14 of 14 CONFORMING, and against the 20261209_v2 3x folder every ROI has the same events under the
+same label. `eval`, read by name, because one folder is the default.
+"""
+
+[apv-cnqx-then-gz_5x_final_20261219]
+use = "eval"
+name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261219"
+signal = "roi"
+win = "win20min"
+recordings = 14
+note = """
+The sibling of `apv-cnqx-then-gz_4x_final_20261219` at 5x, FINAL 2026-12-19: the 20261209_v2 5x
+folder byte for byte with the dead-ROI mode recorded. 41,973 combined events. Checked on arrival:
+14 of 14 CONFORMING, and against the 20261209_v2 5x folder every ROI has the same events under the
+same label. The producer's naming hook flags thr5x as unregistered; Tony deferred that to the next
+release. `eval`, read by name, because one folder is the default.
+"""
+
+[apv-cnqx-then-gz_4x_20261209_v2]
+use = "archive"       # superseded 2026-12-19 by apv-cnqx-then-gz_4x_final_20261219 (same data, dead-ROI mode recorded)
+# The default from 2026-12-10 to 2026-12-19. Replaces `apv-cnqx-then-gz_4x_20261207_v2`.
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261209_v2"
 signal = "roi"
 win = "win20min"
@@ -169,7 +219,7 @@ Anything measured on 452 in the 20261207 folders is to be rerun.
 """
 
 [apv-cnqx-then-gz_3x_20261209_v2]
-use = "eval"
+use = "archive"       # superseded 2026-12-19 by apv-cnqx-then-gz_3x_final_20261219 (same data, dead-ROI mode recorded)
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr3x_rigid_blanked_20261209_v2"
 signal = "roi"
 win = "win20min"
@@ -182,7 +232,7 @@ and `imaging.csv` is byte-identical. `eval`, read by name, because one folder is
 """
 
 [apv-cnqx-then-gz_5x_20261209_v2]
-use = "eval"
+use = "archive"       # superseded 2026-12-19 by apv-cnqx-then-gz_5x_final_20261219 (same data, dead-ROI mode recorded)
 name = "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr5x_rigid_blanked_20261209_v2"
 signal = "roi"
 win = "win20min"
@@ -192,6 +242,36 @@ The sibling of `apv-cnqx-then-gz_4x_20261209_v2` at threshold 5 x sigma_est, wit
 relabelling of 452 (1,944 rows replace 1,906). 41,973 combined events. `bugarach check` 14 of 14
 CONFORMING; ROI identity 14 of 14 PASS. Against the 20261207_v2 5x folder the same files differ
 and `imaging.csv` is byte-identical. `eval`, read by name, because one folder is the default.
+"""
+
+[senk-ttx_final_20261215]
+use = "eval"
+name = "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215"
+signal = "roi"
+win = "win20min"
+recordings = 66
+note = """
+The FINAL senktide/TTX export at 4x (manifest release FINAL, registers signed 2026-12-15; Tony,
+2026-12-15: "we must assume this is the "final" export with full approval at this stage"). Whole
+recordings, every epoch; blanked on the 57 signed windows plus the first second. Lives under the
+producer's `bugarach_eval` folder. `bugarach check`: 66 of 66 CONFORMING, dead-ROI mode recorded.
+On 2026-12-18 the producer removed three F0-displaced ROIs in place (20250731_151 ROI 3, 20250806_174 ROI
+8, 20260629_314 ROI 5; interface2 ADR 2026-12-18-a451; `f0_displaced_excluded.tsv`); still 66 of 66
+CONFORMING after it. Work on the folder before that change reads those three recordings as they were.
+Stage 2 on it, the twins and the replicant figures: `<darkroom>/bugarach/2026-12-15-senk-ttx-final-stage2/`
+(README there). `eval`, read by name: the default stays the APV/CNQX folder until Tony moves it.
+"""
+
+[senk-ttx_final3x_20261215]
+use = "eval"
+name = "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr3x_flex+rigid_l50_blanked_20261215"
+signal = "roi"
+win = "win20min"
+recordings = 66
+note = """
+The sibling of `senk-ttx_final_20261215` at 3x: a lean 3x build from the same signed registers,
+the same blanking and the same ROIs ruled out; dead ROIs by the 3x verdict. `bugarach check`: 66
+of 66 CONFORMING. Stage 2: `<darkroom>/bugarach/2026-12-15-senk-ttx-final3x-stage2/`.
 """
 
 [apv-cnqx-then-gz_4x_20261207_v2]
