@@ -5,7 +5,18 @@ This file is on `wip/design-a-vs-b` (worktree `../bugarach-worktrees/design-a-vs
 `origin/feat/local-rate-threshold` a65f2131, which is 18 commits behind main). Nothing is running and no
 code has changed yet. Board block: `WSMIP064/design-a-vs-b` on the local board.
 
-## Status, 2026-12-19 3:20 am EST — both runs done, waiting on Tony
+## Status, 2026-12-20 1:15 am EST — re-run on the FINAL data, done, waiting on Tony
+
+- **Read first:** the README in `<darkroom>/bugarach/2026-12-19-design-a-vs-b-final/`. It replaces
+  the 2026-12-18 folder, which read twins built before the exports were final (`STALE.md` there).
+- **Data:** every record carries the stamp of its final folder (66 and 14 recordings, none left out,
+  0 failed runs). The twins are in `2026-12-19-final-twins/`, with a sha256 of each export folder.
+- **Result:** unchanged. B with the two-pass guard recalls more than calibrated A, with fewer false
+  calls. A makes a burst of false calls after a sharp fall; B makes a smaller one after a sharp rise.
+- **Still to come from the final data:** the 12-16 explainer route, and with it design A's tuned
+  CoactDetect settings.
+
+## Status, 2026-12-19 3:20 am EST — superseded by the status above
 
 - **Runs:** both finished, with nothing running now.
   - The first A-vs-B run, plus a second run of design A with a calibrated floor (`--af`, commit
