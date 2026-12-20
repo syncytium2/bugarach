@@ -90,9 +90,9 @@ def detect_a(ev, lo, hi, floor, prm):
                         guard_norm=prm.get("guard_norm", "compact"), window_mode="sliding")
 
 
-def shifted(ev, lo, hi, rng):
-    """Every ROI's train moved by its own offset in ±``SHIFT_SEC``, wrapped in the window."""
-    return [np.sort(lo + np.mod(t - lo + rng.uniform(-SHIFT_SEC, SHIFT_SEC), hi - lo))
+def shifted(ev, lo, hi, rng, shift=SHIFT_SEC):
+    """Every ROI's train moved by its own offset in ±``shift`` s, wrapped in the window."""
+    return [np.sort(lo + np.mod(t - lo + rng.uniform(-shift, shift), hi - lo))
             for t in ev]
 
 
@@ -107,7 +107,7 @@ _SLICES: dict = {}
 
 
 def task(args):
-    folder, i, sname, pct, per_hour, prm, shuffles = args
+    folder, i, sname, pct, per_hour, prm, shuffles, shift = args
     from bugarach.detect_folder import _region_index, folder_analysis_windows
     from bugarach.detectors._shared import clip_sorted
     from bugarach.detectors.rate import stream_trains
@@ -135,7 +135,7 @@ def task(args):
             rng = np.random.default_rng(zlib.crc32("|".join(map(str, key)).encode()))
             null = {A_KEY: [], B_KEY: []}
             for _ in range(shuffles):
-                sh = shifted(ev, lo, hi, rng)
+                sh = shifted(ev, lo, hi, rng, shift)
                 null[B_KEY].append(detect_b(sh, lo, hi, pct).n_events)
                 if floor is not None:
                     null[A_KEY].append(detect_a(sh, lo, hi, floor, prm).n_events)
@@ -187,6 +187,9 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--streams", nargs="+", default=list(dwf.STREAMS))
     ap.add_argument("--shuffles", type=int, default=20)
+    ap.add_argument("--shift-sec", type=float, default=SHIFT_SEC,
+                    help="how far each ROI is shifted in the copies. Calls that a 2 s shift "
+                         "removes came from timing tighter than that")
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--limit", type=int, default=None, help="only the first N recordings")
     a = ap.parse_args(argv)
@@ -206,7 +209,7 @@ def main(argv=None) -> int:
     n = len(load_folder(folder))
     n = min(n, a.limit) if a.limit else n
     tasks = [(str(folder), i, st, settings[st]["pctile"], settings[st]["floor_chance_per_hour"],
-              settings[st]["coact"], a.shuffles) for i in range(n) for st in a.streams]
+              settings[st]["coact"], a.shuffles, a.shift_sec) for i in range(n) for st in a.streams]
     t0 = time.time()
     with mp.Pool(a.workers) as pool:
         recs = list(pool.imap(task, tasks, chunksize=1))
@@ -229,7 +232,7 @@ def main(argv=None) -> int:
                commit=git("rev-parse", "HEAD"),
                uncommitted_files=len(git("status", "--porcelain").splitlines()),
                win_sec=WIN_SEC, merge_gap_sec=MERGE_SEC, local_rate_sec=LOCAL_SEC, two_pass=True,
-               shift_sec=SHIFT_SEC, shuffles=a.shuffles, draws=DRAWS, settings=settings,
+               shift_sec=a.shift_sec, shuffles=a.shuffles, draws=DRAWS, settings=settings,
                calibration=str(a.calibration), af_calibration=str(a.af_calibration),
                calls=len(calls), failed=failed, elapsed_sec=time.time() - t0)
     (a.out / "results.json").write_text(json.dumps(res, indent=1, default=float) + "\n",
