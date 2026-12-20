@@ -7,6 +7,10 @@ be part of the detector, not a separate step"*, then *"draft the ADR, leave W op
 that the two detectors of the first draft share one count and one null, he said *"yes, revise the
 ADR to one detector"*.
 
+**Updated 2026-12-20 with the treatment test and design B's specification. Still Proposed, and the
+choice between A and B is not made.** Tony, the same day: *"Go ahead and update the adr but I won't
+make a decision until I've seen the output on final data."*
+
 ## Context
 
 The route to calls ([ADR 2026-11-17-b16b](2026-11-17-b16b-the-route-to-calls-has-three-human-reviews-and-a-treatment-l.md))
@@ -70,9 +74,78 @@ from:
 | floor | the event floor (rigid ±20 s by default), given as `min_rois` from outside | none: the local quantile is the floor, never below 3. `local_keep_floor` adds the event floor on top |
 
 Design B already puts the floor inside the detector. It is on the branch
-`feat/local-rate-threshold`, which is not merged. Its sweep over W is done and waits on Tony:
-±10–30 s held false calls near 1 per hour through rate steps, and the whole-window setting gave
-false calls in floods on rate courses.
+`feat/local-rate-threshold`, which is not merged.
+
+### Design B, as tested
+
+The version of B that did best, and the one Tony is asked about, is this. The analysis window is
+cut out first and analysed alone, so nothing outside it can change a threshold.
+
+1. **Count.** At every moment, the distinct ROIs with an event onset in the last 1 s.
+2. **First look.** Each ROI's onsets within ±20 s of the moment give its chance of an onset in any
+   1 s. If the ROIs were independent, those chances fix how often each count would occur. The
+   threshold is the smallest count reached at most 0.01 % of the time, and never below 3 ROIs.
+3. **Second look, the two-pass guard.** The onsets inside first-look calls are left out of the
+   rates, and the threshold is set again for every moment. A large coordinated event then no longer
+   raises the threshold for itself or its neighbours.
+4. **Call.** Where the count reaches the second threshold. Runs at most 1 s apart are joined.
+
+There is no separate floor: the threshold of step 3 is the floor, and it moves with the event rate.
+The 0.01 % was calibrated, not chosen: it is the loosest level on the grid tested that kept chance
+calls at or under 1 per hour on simulated twins, and it came out the same on all three streams of
+both cohorts. `tools/make_design_b_explainer.py` draws the steps by running the detector on
+simulated onsets.
+
+### The treatment test, on simulated twins of the final data
+
+Run 2026-12-19 on twins built from both final exports (`senk-ttx_final_20261215`, 66 recordings;
+`apv-cnqx-then-gz_4x_final_20261219`, 14 recordings). Settings were calibrated on one half of the
+recordings and scored on the other (38 and 8 recordings, 3 seeds). Combined stream, treatment
+window, pooled over the bench's rate courses:
+
+| | false calls per hour | recall, twin's own participation | recall, half that participation |
+|---|---|---|---|
+| senktide/TTX, A with ADR-0008's floor | 0.03 | 0.80 | 0.48 |
+| senktide/TTX, A with a calibrated floor | 0.75 | 0.97 | 0.74 |
+| senktide/TTX, B (±20 s, two-pass) | 0.48 | 0.99 | 0.83 |
+| APV+CNQX then GZ, A with ADR-0008's floor | 0.00 | 0.85 | 0.48 |
+| APV+CNQX then GZ, A with a calibrated floor | 1.04 | 0.96 | 0.78 |
+| APV+CNQX then GZ, B (±20 s, two-pass) | 0.54 | 0.99 | 0.85 |
+
+The calibrated A in this table is the floor alone, without CoactDetect's local test. With the local
+test at its tuned α the recalls are the same to within 0.003, and the false calls are 0.68 and 0.92
+per hour.
+
+- **B recalls more than calibrated A, with fewer false calls, in all three streams of both
+  cohorts.** The gain is largest for events with few ROIs. W between ±20 and ±60 s gives nearly the
+  same result.
+- **The two fail in opposite places.** In the first 10 s after the rate drops to a fifth, A makes
+  88 (senktide/TTX) and 105 (APV+CNQX then GZ) false calls per hour, and B makes none. In the first
+  10 s after a sharp 4× rise, B makes about 6 (senktide/TTX) and A none.
+- **The bench is harsher than a real window in one way.** Its rate changes inside the scored
+  window. A real treatment window starts 2 minutes after the solution change.
+
+### Both designs on the real final recordings
+
+Run 2026-12-20 on every analysis window of both final exports, groups pooled, as a check of the
+detectors and not a comparison of groups or treatments (`tools/detect_floor_designs.py`; A here is
+the calibrated floor with CoactDetect's local test). No recording failed.
+
+- **B finds most of what A finds, and more.** It has a call within 1 s of 92–99 % of A's calls in
+  baseline, senktide and TTX windows. On the fast stream under APV+CNQX and under gabazine, where
+  events are few, that falls to 86 % and 82 %.
+- **The difference is largest under senktide.** B makes 3.4 times A's calls on fast, 2.2 times on
+  combined and 1.4 times on slow. In baseline, TTX, APV+CNQX and gabazine windows the ratio is 0.9 to 1.5. A has one floor for
+  the whole 20 minutes, and the busiest minutes set it (median 13 ROIs on fast under senktide). B's
+  threshold comes down again when the surge passes.
+- **Chance does not explain B's extra calls.** When each ROI is shifted on its own by up to 20 s,
+  both designs fall to at most 1.6 calls per hour, averaged over the windows of any period.
+- **The extra calls are as tightly timed as A's.** When each ROI is shifted by up to only 2 s, about
+  the same share of calls survives in both designs (under senktide, 36 % for each on combined, and
+  21 % for A against 17 % for B on fast). A
+  shared surge lasting many seconds would survive that shift.
+- **What this cannot show** is whether a call is a coordinated event a person would accept. There
+  is no ground truth in a real recording; that is what the raster pages are for.
 
 ### Why no second detector
 
@@ -126,9 +199,10 @@ one.
    A slice where the detector and these measures move in opposite directions is flagged for review.
    They stay instrument checks and are not exported as results.
 4. **Left open, and decided by measurement, not by this record:**
-   - which **floor design** is kept, A or B;
-   - design B's **W**, its guard, the two-pass rule, and whether the event floor is kept on top
-     (`local_keep_floor`);
+   - which **floor design** is kept, A or B. The treatment test favours B. Tony decides after
+     seeing both on the final recordings;
+   - if B is kept, its settings. The proposal is W = ±20 s with the two-pass guard, at 99.99 %,
+     without the event floor on top (`local_keep_floor` off);
    - **which null** sets design A's floor.
      [ADR 2026-12-13-c4e1](2026-12-13-c4e1-floors-are-shown-under-three-nulls-until-directed-review.md) stands: rigid ±20 s, rigid ±5 s and
      interval jitter are all computed and shown until Tony settles one in directed review;
@@ -139,16 +213,13 @@ one.
 
 ## Consequences
 
-- **The next measurement is the treatment test of b16b step 10, on both floor designs.**
-  - The replicants follow a treatment's rate course
-    ([ADR-0013](0013-the-bench-simulates-treatment-periods.md)): a step up sized to senktide and a
-    step down sized to APV+CNQX, with coordination planted at known participation.
-  - Each design is scored for false calls per hour and for recall, under each null, at the own
-    floor and the baseline floor.
-  - The result picks the design, W and the null, and shows what a floor that climbs under a surge
-    costs in recall.
-  - The instrument check above is the evidence that treatment windows break the detectors as tuned,
-    which is the condition step 10 waits on.
+- **The treatment test of b16b step 10 is done, on both floor designs** (results above). It used
+  the treatment bench of [ADR-0013](0013-the-bench-simulates-treatment-periods.md). The instrument
+  check above was the evidence that treatment windows break the detectors as tuned, which is the
+  condition step 10 waited on.
+- **If B is kept, "CoactDetect" is no longer the pipeline's detector.** Methods text has to name and
+  describe B. CoactDetect's tuned settings, and the choice of null for a separate floor, stop
+  mattering to the pipeline.
 - **Two branches have to land on `main` first.** `feat/local-rate-threshold` carries design B, the
   rate-window sweep and the treatment bench; it changes 16 files and about 2,900 lines. The step-3
   search tool, `tools/search_on_replicants.py`, is only on `twin-rate-change`.
