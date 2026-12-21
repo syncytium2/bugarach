@@ -184,6 +184,20 @@ def draw(r):
          "inside first-look calls, then set the threshold again. Large events",
          "no longer raise the threshold for their neighbours, so the small event is called."))
     ks = []
+    # Each ROI's own chance, ROI by ROI, so a ROI keeps its place across the two looks (the
+    # detector's call returns only ROIs with onsets in the context, which loses who is who).
+    clo, chi = max(0.0, c - W), min(T_SEC, c + W)
+
+    def per_roi(trains):
+        out = np.zeros(N_ROI)
+        for i, t in enumerate(trains):
+            v = sl.EventIndex([t]).catch_probabilities(clo, chi, WIN) if t.size else np.empty(0)
+            out[i] = v[0] if v.size else 0.0
+        return 100 * out
+
+    first = per_roi(ev)
+    order = np.argsort(-first, kind="stable")
+    rank = np.arange(N_ROI)
     for trains, col, y0, n, t1, t2 in rows:
         head(y0 + 0.175, n, t1, col)
         fig.text(L + 0.02, y0 + 0.159, t2, fontsize=11.5, va="baseline", color=INK)
@@ -197,9 +211,18 @@ def draw(r):
         p, pmf = chance_at(sl.EventIndex(trains), c)
         k = threshold_of(pmf)
         ks.append(k)
+        mine = per_roi(trains)
+        assert np.allclose(np.sort(mine[mine > 0]), np.sort(100 * p)), "per-ROI chance differs"
         b = box(0.475, y0, 0.655, y1)
-        b.bar(np.arange(p.size), 100 * np.sort(p)[::-1], width=0.9, color=col)
-        b.set(xlim=(-1, N_ROI), ylim=(0, 17), xlabel="ROIs, most active first",
+        if trains is not ev:
+            b.plot(rank, first[order], "o", ms=5, mfc="none", mec=PASS1, mew=0.9,
+                   label="first look")
+        b.plot(rank, mine[order], "o", ms=5, color=col, mec="none",
+               label="second look" if trains is not ev else None)
+        if trains is not ev:
+            b.legend(frameon=False, fontsize=9.5, loc="upper right", handletextpad=0.2,
+                     borderaxespad=0)
+        b.set(xlim=(-1.5, N_ROI + 0.5), ylim=(-0.6, 17), xlabel=f"{N_ROI} ROIs, one dot each",
               ylabel="chance of an onset\nin any 1 s (%)")
         b.set_xticks([])
         q = box(0.745, y0, R, y1)
@@ -213,12 +236,12 @@ def draw(r):
         q.set_yticklabels(["0.0001", "0.01", "1", "100"])
         q.minorticks_off()
         q.axhline(100 - PCT, color=INK, lw=0.9, ls=":")
-        q.plot([k - 0.5] * 2, [1e-5, 500], color=col, lw=2)
-        q.text(k - 0.5, 900, f"threshold: {k} ROIs", color=col, fontweight="bold", fontsize=10,
-               ha="center", va="bottom")
+        q.text(k, 900, f"threshold: {k} ROIs", color=col, fontweight="bold",
+               fontsize=10, ha="center", va="bottom")
         ok = peak >= k
-        q.plot([peak], [12], "v", color=GOOD, ms=8)
-        q.text(12.2, 12, f"small event:\n{peak} ROIs, " + ("called" if ok else "missed"),
+        top = max(tail[peak], q.get_ylim()[0])
+        q.plot([peak], [top * 6], "v", color=GOOD, ms=8, clip_on=False)
+        q.text(peak + 0.8, top * 6, f"small event:\n{peak} ROIs, " + ("called" if ok else "missed"),
                color=GOOD, fontsize=10, va="center", ha="left")
     return fig, dict(small_event_peak=peak, thresholds=ks)
 
