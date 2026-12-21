@@ -5,6 +5,21 @@ This file is on `wip/design-a-vs-b` (worktree `../bugarach-worktrees/design-a-vs
 `origin/feat/local-rate-threshold` a65f2131, which is 18 commits behind main). Nothing is running and no
 code has changed yet. Board block: `WSMIP064/design-a-vs-b` on the local board.
 
+## Status, 2026-12-21 1:40 pm EST — both designs all the way through on the final data, RUNNING
+
+- Tony, 2026-12-21: *"run both all the way through then we decide"*. Running in the background:
+  `<darkroom>/bugarach/2026-12-21-full-route-a-b/tools/launch.sh` → `run.log`, `senk.log`, `apv.log`.
+- Per cohort (side by side): replicants from the FINAL twins, CoactDetect searched on them
+  (064-xroute-search at ab4cf455 + local fallback), candidates file, A's floor recalibrated and scored
+  with those settings (`run_design_a_vs_b.sh`, now per-cohort settings), then A and B on every real
+  window (`detect_floor_designs.py`). B's percentile is the 12-19 final-twin calibration, unchanged.
+- If it stops: rerun `tools/cohort.sh <role> <jobs>` for the cohort that failed; step 0 (own5min twins)
+  is done for both.
+- Owed after it: the closing check (stage-1 quantities re-measured from calls on real baseline; no tool
+  exists yet), raster pages from the new calls, the report.
+- Explainers: design A is Figure 5 (`explainer_design-a_20261221`), design B Figure 1, both in
+  `2026-12-20-design-b-final/`. Neither is murderboarded.
+
 ## Status, 2026-12-20 8:13 am EST — both designs run on the real final recordings, waiting on Tony
 
 - **Read first:** the README in `<darkroom>/bugarach/2026-12-20-design-b-final/`: the design B
