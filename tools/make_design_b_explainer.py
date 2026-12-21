@@ -137,11 +137,11 @@ def draw(r):
              "rates around that moment", fontsize=13, fontweight="bold", va="baseline")
 
     # --- lane, raster, count: one x axis
-    lane = box(L, 0.905, R, 0.945)
+    lane = box(L, 0.905, R, 0.958)
     for d, y, c in ((r["d1"], 1, PASS1), (r["d2"], 0, PASS2)):
         lane.plot(d.onset_sec + d.width_sec / 2, np.full(d.n_events, y), "v", ms=8, color=c,
                   clip_on=False)
-    lane.set(ylim=(-0.6, 1.6), yticks=[1, 0], yticklabels=["first look", "final calls"],
+    lane.set(ylim=(-0.6, 2.7), yticks=[1, 0], yticklabels=["first look", "final calls"],
              xlim=(0, T_SEC))
     lane.tick_params(left=False, bottom=False, labelbottom=False)
     lane.spines[:].set_visible(False)
@@ -164,7 +164,7 @@ def draw(r):
     minutes(co, 30)
     co.legend(frameon=False, loc="lower right", ncol=3, fontsize=10, bbox_to_anchor=(1.0, 0.95),
               borderaxespad=0)
-    co.annotate("small event,\nclose up below", (WEAK + 0.7, 10.2), xytext=(94, 18), fontsize=10,
+    co.annotate("low-ROI event", (WEAK + 0.7, 10.2), xytext=(94, 18), fontsize=10,
                 color=GOOD, arrowprops=dict(arrowstyle="-", color=GOOD, lw=0.9), va="center")
     co.annotate("event rate doubles:\nthe threshold follows", (STEP_AT, 8.2), xytext=(137, 18),
                 fontsize=10, ha="center", va="center",
@@ -175,6 +175,12 @@ def draw(r):
     near_weak = np.abs(starts - WEAK) < 1.5
     peak = int(S[near_weak].max())
     c = float(starts[np.argmax(np.where(near_weak, S, 0))]) - WIN / 2
+    # where rows 2 and 3 come from: a bracket in the lane, above the raster, never on it
+    yb = 2.05
+    lane.plot([lo, lo, hi, hi], [yb - 0.35, yb, yb, yb - 0.35], color=GOOD, lw=1.3,
+              clip_on=False)
+    lane.text(hi + 2, yb, "rows 2 and 3: ±20 s around the low-ROI event", color=GOOD,
+              fontsize=10, va="center", ha="left")
     rows = (
         (ev, PASS1, 0.285, "2", "First look. Each ROI's onsets within ±20 s give its chance of "
          "being active in any 1 s. Together those give the count that",
@@ -182,7 +188,7 @@ def draw(r):
          "threshold, and it is never below 3 ROIs."),
         (r["rest"], PASS2, 0.045, "3", "Second look (the two-pass guard). Leave out the onsets "
          "inside first-look calls, then set the threshold again. Large events",
-         "no longer raise the threshold for their neighbours, so the small event is called."))
+         "no longer raise the threshold for their neighbours, so the low-ROI event is called."))
     ks = []
     # Each ROI's own chance, ROI by ROI, so a ROI keeps its place across the two looks (the
     # detector's call returns only ROIs with onsets in the context, which loses who is who).
@@ -207,7 +213,11 @@ def draw(r):
         a.set_yticks([])
         a.set_ylabel("ROIs")
         a.set_xticks([lo, WEAK, hi])
-        a.set_xticklabels(["−20 s", "small event", "+20 s"])
+        a.set_xticklabels(["−20 s", "0 s", "+20 s"])
+        tri = a.get_xaxis_transform()
+        a.plot([WEAK], [-0.22], "^", color=GOOD, ms=8, transform=tri, clip_on=False)
+        a.text(WEAK + 1.2, -0.22, "low-ROI event", color=GOOD, fontsize=10, transform=tri,
+               va="center", ha="left")
         p, pmf = chance_at(sl.EventIndex(trains), c)
         k = threshold_of(pmf)
         ks.append(k)
@@ -244,7 +254,7 @@ def draw(r):
         ok = peak >= k
         top = max(tail[peak], q.get_ylim()[0])
         q.plot([peak], [top * 6], "v", color=GOOD, ms=8, clip_on=False)
-        q.text(peak + 0.8, top * 6, f"small event:\n{peak} ROIs, " + ("called" if ok else "missed"),
+        q.text(peak + 0.8, top * 6, f"low-ROI event:\n{peak} ROIs, " + ("called" if ok else "missed"),
                color=GOOD, fontsize=10, va="center", ha="left")
     return fig, dict(small_event_peak=peak, thresholds=ks)
 
