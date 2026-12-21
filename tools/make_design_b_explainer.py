@@ -238,6 +238,9 @@ def draw(r):
         q.axhline(100 - PCT, color=INK, lw=0.9, ls=":")
         q.text(k, 900, f"threshold: {k} ROIs", color=col, fontweight="bold",
                fontsize=10, ha="center", va="bottom")
+        for ax_, letter in zip((a, b, q), "abc"):
+            ax_.text(0, 1.06, letter, transform=ax_.transAxes, fontsize=13, fontweight="bold",
+                     ha="left", va="bottom", color=col)
         ok = peak >= k
         top = max(tail[peak], q.get_ylim()[0])
         q.plot([peak], [top * 6], "v", color=GOOD, ms=8, clip_on=False)
