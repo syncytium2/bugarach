@@ -360,8 +360,9 @@ def _frames(v, lo, hi) -> np.ndarray:
 
 
 def _real(args):
-    folder, i, seed = args
-    from bugarach.assess_folder import NoBaselineRegion, generation_window
+    folder, i, seed, *rest = args
+    which = rest[0] if rest else "baseline"   # callers from before 2026-12-22 pass three
+    from bugarach.assess_folder import NoBaselineRegion, measurement_window
     from bugarach.bench import MIN_BASELINE_SEC
     from bugarach.io import load_folder
 
@@ -372,7 +373,7 @@ def _real(args):
     # neither a count nor a surrogate shift spans unimaged time (ADR 2026-12-06-da74).
     s, sp = for_measurement(s, pad_sec=max(WINDOWS))
     try:
-        w, _ = generation_window(s)
+        w, _ = measurement_window(s, which)
     except NoBaselineRegion:
         return None
     if w is None or imaged_seconds(sp, *w) < MIN_BASELINE_SEC:
@@ -617,6 +618,7 @@ def print_group_block(stream: str, B: dict) -> None:
 ALL_STREAMS = ("fast", "slow", "combined")
 
 def main(argv=None) -> int:
+    from bugarach.assess_folder import MEASUREMENT_WINDOWS
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--jobs", type=int, default=12)
@@ -634,6 +636,10 @@ def main(argv=None) -> int:
     ap.add_argument("--role", default="default",
                     help="the declared table to read (default: the default). Another threshold's "
                          "eval sibling is read by naming it, e.g. apv-cnqx-then-gz_3x_20261209_v2")
+    ap.add_argument("--window", default="baseline", choices=MEASUREMENT_WINDOWS,
+                    help="which analysis window of each recording to measure (default: baseline). "
+                         "treat1 / treat2 are the first and second non-baseline regions "
+                         "(assess_folder.measurement_window); the bench calibration is unchanged")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -644,12 +650,12 @@ def main(argv=None) -> int:
 
     folder = dataset.current(a.role)
     n = len(load_folder(folder))
-    rec = {"dataset": dataset.stamp(a.role), "dt": DT, "windows_sec": list(WINDOWS),
+    rec = {"dataset": dataset.stamp(a.role), "window": a.window, "dt": DT, "windows_sec": list(WINDOWS),
            "primary_window_sec": PRIMARY_W, "surrogate": "per-cell circular offsets, all pairs >= 2 windows apart", "surrogates": N_SURR,
            "stretch_sec": STRETCH_SEC, "probe_percentile": PROBE_PCT, "cal_tolerance": CAL_TOL,
            "streams": {}, "calibration": {}}
     with ProcessPoolExecutor(a.jobs) as ex:
-        real = [r for r in ex.map(_real, [(str(folder), i, a.seed) for i in range(n)]) if r]
+        real = [r for r in ex.map(_real, [(str(folder), i, a.seed, a.window) for i in range(n)]) if r]
         for stream in a.streams:
             recs = [r[stream] for r in real if stream in r]
             probe_now = None

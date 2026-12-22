@@ -191,8 +191,9 @@ def hwhm_tested(trains, L: int, **kw) -> tuple[float, dict]:
 
 
 def _real(args):
-    folder, i, stream = args
-    from bugarach.assess_folder import NoBaselineRegion, generation_window
+    folder, i, stream, *rest = args
+    which = rest[0] if rest else "baseline"   # callers from before 2026-12-22 pass three
+    from bugarach.assess_folder import NoBaselineRegion, measurement_window
     from bugarach.io import load_folder
 
     from bugarach.combined import COMBINED, has_combined, only_combined
@@ -208,7 +209,7 @@ def _real(args):
     # padded by the widest lag counted, so no pair spans a gap (ADR 2026-12-06-da74).
     s, sp = for_measurement(s, pad_sec=MAX_LAG * DT)
     try:
-        w, _ = generation_window(s)
+        w, _ = measurement_window(s, which)
     except NoBaselineRegion:
         return None
     if w is None or imaged_seconds(sp, *w) < 900.0:
@@ -452,6 +453,7 @@ def _group_block(real, converters, a, stream):
 
 
 def main(argv=None) -> int:
+    from bugarach.assess_folder import MEASUREMENT_WINDOWS
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--jobs", type=int, default=12)
@@ -466,6 +468,10 @@ def main(argv=None) -> int:
     ap.add_argument("--role", default="default",
                     help="the declared table to read (default: the default). Another threshold's "
                          "eval sibling is read by naming it, e.g. apv-cnqx-then-gz_3x_20261209_v2")
+    ap.add_argument("--window", default="baseline", choices=MEASUREMENT_WINDOWS,
+                    help="which analysis window of each recording to measure (default: baseline). "
+                         "treat1 / treat2 are the first and second non-baseline regions "
+                         "(assess_folder.measurement_window); the bench calibration is unchanged")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -474,7 +480,7 @@ def main(argv=None) -> int:
 
     folder = dataset.current(a.role)
     n = len(load_folder(folder))
-    rec = {"dataset": dataset.stamp(a.role),"dt": DT, "peak_sec": [PEAK[0] * DT, PEAK[1] * DT],
+    rec = {"dataset": dataset.stamp(a.role), "window": a.window, "dt": DT, "peak_sec": [PEAK[0] * DT, PEAK[1] * DT],
            "shoulder_sec": [SHOULDER[0] * DT, SHOULDER[1] * DT], "jitters": list(JITTERS),
            "sim_seeds": [SIM_SEEDS[0], SIM_SEEDS[-1]], "boot_draws": a.boot,
            "permutations": (a.perm if a.by_group else None),
@@ -482,7 +488,7 @@ def main(argv=None) -> int:
     with ProcessPoolExecutor(a.jobs) as ex:
         for stream in a.streams:
             bench_name = BENCHES[stream]
-            real = [r for r in ex.map(_real, [(str(folder), i, stream) for i in range(n)]) if r]
+            real = [r for r in ex.map(_real, [(str(folder), i, stream, a.window) for i in range(n)]) if r]
             o, e = pooled(real)
             rng = np.random.RandomState(20260922)
             draws = [pooled([real[j] for j in rng.randint(0, len(real), len(real))])
