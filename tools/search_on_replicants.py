@@ -234,6 +234,9 @@ def main(argv=None) -> int:
     ap.add_argument("--merge-events", action="store_true",
                     help="ADR 2026-12-22-7242: hold the merge gap at the stream's measured "
                          "silence (merge_from='events'), search CoactDetect sliding only")
+    ap.add_argument("--fix", nargs="*", default=[], metavar="AXIS=VALUE",
+                    help="hold a searched axis at one value, e.g. int_win_sec=1.0 (design A "
+                         "detects at the 1 s count window, rate_window_sweep refuses another)")
     ap.add_argument("--select-seeds", type=int, nargs="+", default=list(SELECT),
                     help="seeds the settings are chosen on (default 1-5)")
     ap.add_argument("--held-out-seeds", type=int, nargs="+", default=list(HELD_OUT),
@@ -290,10 +293,16 @@ def main(argv=None) -> int:
             label = det if form is None else f"{det}[{form}]"
             force = {} if form is None else {"window_mode": form}
             grids = None
+            held = {}
             if a.merge_events and "merge_gap_sec" in sas._bench.FULL_GRIDS.get(det, {}):
-                force = {**force, "merge_gap_sec": MERGE_GAP_SEC[a.stream], "merge_from": "events"}
-                grids = {k: v for k, v in sas._bench.FULL_GRIDS[det].items()
-                         if k != "merge_gap_sec"}
+                held = {"merge_gap_sec": MERGE_GAP_SEC[a.stream], "merge_from": "events"}
+            for kv in a.fix:
+                k, v = kv.split("=", 1)
+                if k in sas._bench.FULL_GRIDS.get(det, {}):
+                    held[k] = float(v)
+            if held:
+                force = {**force, **held}
+                grids = {k: v for k, v in sas._bench.FULL_GRIDS[det].items() if k not in held}
             ok, budgets = admissible_for(det, a.stream)
             last = {}
 

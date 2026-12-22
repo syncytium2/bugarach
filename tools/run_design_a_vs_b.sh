@@ -48,7 +48,7 @@ if [ "${RWS_TWINS:-final}" = old ]; then
     20250731_151 20250806_174 20260629_314
   run apv-cnqx-then-gz_r5 "$D/2026-12-11-participation-options/Cfloor_by_thr/4x" "$COACT_APV"
 else
-  F="$D/2026-12-19-final-twins"
+  F="${RWS_FINAL_TWINS:-$D/2026-12-19-final-twins}"   # the merge-window rerun builds its own
   run senk-ttx_final_20261215 "$F/senk-ttx_final_20261215/twins/Cfloor" "$COACT_SENK"
   run apv-cnqx-then-gz_4x_final_20261219 "$F/apv-cnqx-then-gz_4x_final_20261219/twins/Cfloor" "$COACT_APV"
 fi
