@@ -79,6 +79,7 @@ def coact_detect(
     guard_sec: float = 0.0,
     guard_norm: str = "compact",
     window_mode: str = "binned",
+    merge_from: str = "window",
 ) -> CoactDetection:
     """Distinct-ROI coincidence vs a rolling rate-local circular-shift null.
 
@@ -108,7 +109,7 @@ def coact_detect(
     if window_mode == "sliding":
         return _coact_sliding(trains, t_range, int_win_sec=int_win_sec,
                               context_win_sec=context_win_sec, min_rois=min_rois,
-                              alpha=alpha, merge_gap_sec=merge_gap_sec,
+                              alpha=alpha, merge_gap_sec=merge_gap_sec, merge_from=merge_from,
                               detection_mode=detection_mode, guard_sec=guard_sec,
                               opts_extra=dict(n_surrogates=n_surrogates, rng_seed=rng_seed,
                                               guard_norm=guard_norm,
@@ -312,7 +313,8 @@ def coact_detect(
 
 
 def _coact_sliding(trains, t_range, *, int_win_sec, context_win_sec, min_rois, alpha,
-                   merge_gap_sec, detection_mode, guard_sec, opts_extra) -> CoactDetection:
+                   merge_gap_sec, detection_mode, guard_sec, opts_extra,
+                   merge_from="window") -> CoactDetection:
     """CoactDetect in a sliding window with the exact rate-local null.
 
     Same statistic (distinct ROIs in a window of ``int_win_sec``), same null (each
@@ -372,7 +374,8 @@ def _coact_sliding(trains, t_range, *, int_win_sec, context_win_sec, min_rois, a
     with np.errstate(invalid="ignore"):
         sig = np.flatnonzero((S >= min_rois) & (pval <= alpha))
 
-    runs = sl.merge_runs(starts[sig], ends[sig], merge_gap_sec)
+    from bugarach.detectors.count import _merge
+    runs = _merge(sl, ev, starts[sig], ends[sig], w, merge_gap_sec, merge_from)
     n = len(runs)
     onset, width = np.zeros(n), np.zeros(n)
     ev_nrois, ev_z, ev_p = np.zeros(n), np.zeros(n), np.zeros(n)
@@ -386,6 +389,7 @@ def _coact_sliding(trains, t_range, *, int_win_sec, context_win_sec, min_rois, a
     nan = np.full(n, np.nan)
     opts = {"int_win_sec": int_win_sec, "context_win_sec": context_win_sec,
             "min_rois": min_rois, "alpha": alpha, "merge_gap_sec": merge_gap_sec,
+            "merge_from": merge_from,
             "detection_mode": detection_mode, "guard_sec": guard_sec,
             "window_mode": "sliding", **opts_extra}
     return CoactDetection(

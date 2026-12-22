@@ -10,7 +10,7 @@ Each window is cut out first and analysed alone (``detect_folder.folder_analysis
 windows every other detection tool uses), so no onset outside it can change a threshold.
 
 * **B** (``count_local · design B``): ``count_sliding_detect`` with the local-rate threshold: 1 s count window,
-  1 s merge gap, rates from ±20 s, the two-pass guard, at the percentile ``--calibration`` chose.
+  1 s merge gap measured as silence between events (``MERGE_FROM``), rates from ±20 s, the two-pass guard, at the percentile ``--calibration`` chose.
 * **A** (``coact · design A``): CoactDetect's count and local test at the stream's tuned α, with the window's
   own floor inside it, measured at the same 1 s count window under the rigid ±20 s null, at the
   chance rate ``--af-calibration`` chose (the sweep's ``Af_own_rigid20_tuned``).
@@ -50,6 +50,10 @@ for _p in (REPO / "src", REPO / "tools"):
 import detect_with_floors as dwf  # noqa: E402
 
 WIN_SEC, MERGE_SEC, LOCAL_SEC, SHIFT_SEC = 1.0, 1.0, 20.0, 20.0
+# Both designs join two runs only across at most MERGE_SEC of silence between events, not
+# MERGE_SEC after the count window closes, which let two events 1.4 s apart become one call
+# (Tony, 2026-12-22, first row of the TTX DI fast page; sliding.merge_runs_by_events).
+MERGE_FROM = "events"
 B_CONFIG, A_CONFIG = "w20_twopass", "Af_own_rigid20_tuned"
 A_KEY, B_KEY = "coact · design A", "count_local · design B"   # lane names on a raster page
 DRAWS = 1000
@@ -61,7 +65,7 @@ def detect_b(ev, lo, hi, pctile):
 
     return count_sliding_detect(ev, (lo, hi), win_sec=WIN_SEC, merge_gap_sec=MERGE_SEC,
                                 local_rate_sec=LOCAL_SEC, local_pctile=pctile,
-                                local_two_pass=True)
+                                local_two_pass=True, merge_from=MERGE_FROM)
 
 
 def a_floor(ev, lo, hi, dt, key, per_hour):
@@ -87,7 +91,8 @@ def detect_a(ev, lo, hi, floor, prm):
                         context_win_sec=float(prm["context_win_sec"]), min_rois=int(floor),
                         alpha=float(prm["alpha"]), merge_gap_sec=MERGE_SEC,
                         guard_sec=float(prm.get("guard_sec", 0.0)),
-                        guard_norm=prm.get("guard_norm", "compact"), window_mode="sliding")
+                        guard_norm=prm.get("guard_norm", "compact"), window_mode="sliding",
+                        merge_from=MERGE_FROM)
 
 
 def shifted(ev, lo, hi, rng, shift=SHIFT_SEC):
@@ -231,7 +236,8 @@ def main(argv=None) -> int:
     res = dict(tool="tools/detect_floor_designs.py", dataset=stamp, recordings=n,
                commit=git("rev-parse", "HEAD"),
                uncommitted_files=len(git("status", "--porcelain").splitlines()),
-               win_sec=WIN_SEC, merge_gap_sec=MERGE_SEC, local_rate_sec=LOCAL_SEC, two_pass=True,
+               win_sec=WIN_SEC, merge_gap_sec=MERGE_SEC, merge_from=MERGE_FROM,
+               local_rate_sec=LOCAL_SEC, two_pass=True,
                shift_sec=a.shift_sec, shuffles=a.shuffles, draws=DRAWS, settings=settings,
                calibration=str(a.calibration), af_calibration=str(a.af_calibration),
                calls=len(calls), failed=failed, elapsed_sec=time.time() - t0)

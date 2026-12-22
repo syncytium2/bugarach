@@ -242,6 +242,16 @@ def called_onsets_removed(ev, starts, ends, S, K, w: float):
     return out
 
 
+def _merge(sl, ev, starts, ends, w, gap, merge_from):
+    """``merge_from="window"`` (the default, as shipped) or ``"events"`` (silence between events,
+    :func:`~bugarach.detectors.sliding.merge_runs_by_events`)."""
+    if merge_from == "window":
+        return sl.merge_runs(starts, ends, gap)
+    if merge_from == "events":
+        return sl.merge_runs_by_events(ev, starts, ends, w, gap)
+    raise ValueError('merge_from must be "window" or "events"')
+
+
 def count_sliding_detect(
     trains: list[np.ndarray],
     t_range: tuple[float, float],
@@ -256,6 +266,7 @@ def count_sliding_detect(
     local_keep_floor: bool = False,
     local_guard_sec: float = 0.0,
     local_two_pass: bool = False,
+    merge_from: str = "window",
 ) -> CountDetection:
     """v2, the sliding form (Tony, 2026-09-26: *"Simple rule v2 should be sliding"*).
 
@@ -346,7 +357,7 @@ def count_sliding_detect(
             Kt = np.maximum(Kt, float(int(min_rois) + int(k_offset)))
             K = max(K, int(min_rois) + int(k_offset))
     sig = np.flatnonzero(S >= Kt)
-    runs = sl.merge_runs(starts[sig], ends[sig], merge_gap_sec)
+    runs = _merge(sl, ev, starts[sig], ends[sig], w, merge_gap_sec, merge_from)
     calls = []                          # arrays of piece indices at or above K, one per call
     for a, b in runs:
         idx = sig[a:b + 1]
@@ -361,7 +372,8 @@ def count_sliding_detect(
         onset[j], width[j] = tfirst, tlast - tfirst
         nrois[j] = S[idx].max()
     opts = dict(win_sec=win_sec, min_rois=min_rois, k_offset=k_offset,
-                merge_gap_sec=merge_gap_sec, split_dip=split_dip, window_mode="sliding",
+                merge_gap_sec=merge_gap_sec, merge_from=merge_from, split_dip=split_dip,
+                window_mode="sliding",
                 local_rate_sec=local_rate_sec,
                 local_pctile=local_pctile if local_rate_sec is not None else None,
                 local_keep_floor=bool(local_keep_floor) if local_rate_sec is not None else None,

@@ -236,3 +236,27 @@ def merge_runs(starts: np.ndarray, ends: np.ndarray, gap: float) -> list[tuple[i
         else:
             runs.append((i, i))
     return runs
+
+
+def merge_runs_by_events(ev: list[np.ndarray], starts: np.ndarray, ends: np.ndarray,
+                         w: float, gap: float) -> list[tuple[int, int]]:
+    """Index runs of firing pieces joined only across at most ``gap`` seconds of *silence*.
+
+    :func:`merge_runs` measures the gap from where a run's count drops, which is ``w`` after
+    its last event, so with a ``w`` s window it joins two events up to ``gap + w`` s apart
+    (Tony, 2026-12-22, on the first TTX DI fast row: two columns 1.4 s apart drawn as one call,
+    *"if it took me 5 seconds to see a problem in the detection, it needs to be rerun"*). Here
+    the gap runs from the last event inside the run so far to the first event of the next
+    piece, both as :func:`span_of` reads a call's extent, so ``gap`` means time with no event.
+    """
+    runs: list[tuple[int, int]] = []
+    last = -np.inf
+    for i in range(starts.size):
+        first_i, last_i, _ = span_of(ev, starts[i] - w, ends[i])
+        if runs and first_i - last <= gap:
+            runs[-1] = (runs[-1][0], i)
+            last = max(last, last_i)
+        else:
+            runs.append((i, i))
+            last = last_i
+    return runs

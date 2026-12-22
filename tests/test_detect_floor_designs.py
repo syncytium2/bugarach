@@ -23,8 +23,16 @@ from bugarach.detectors.count import clip_sorted  # noqa: E402
 from test_rate_window_sweep_design_a import trains_with_events  # noqa: E402
 
 
+def test_the_merge_is_the_one_departure_from_the_bench():
+    # Tony, 2026-12-22: the window merge joined two events 1.4 s apart; the runner measures the
+    # merge gap as silence between events. The bench scored twins with the window merge, so this
+    # is a known departure, and the next test pins that nothing else differs.
+    assert dfd.MERGE_FROM == "events"
+
+
 @pytest.mark.parametrize("seed", [0, 1, 2])
-def test_design_b_is_the_configuration_the_sweep_scored(seed):
+def test_design_b_is_the_configuration_the_sweep_scored(seed, monkeypatch):
+    monkeypatch.setattr(dfd, "MERGE_FROM", "window")
     lo, hi = 0.0, 600.0
     ev = clip_sorted(trains_with_events(seed), lo, hi)
     starts, ends, S = sl.pieces(ev, dfd.WIN_SEC, lo, hi)
