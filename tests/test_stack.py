@@ -5,13 +5,13 @@ Six parts:
 - the module stands alone: it imports nothing from ``bugarach``;
 - one width with a fixed ``alpha`` is LoCo's sliding path, call for call;
 - the null it reads is the exact local null that ``sliding.py`` computes for LoCo and CoactDetect;
-- its settings come from where they say: ``call_measure``'s per-stream gaps, whole frames at
+- its settings come from where they say: ``event_width_and_strength``'s per-stream gaps, whole frames at
   0.1 s, and a stream and a floor that must be named;
 - the calibration holds it to count (sliding)'s call rate on rigid shifts;
 - the several-width form does what it says: it calls a tight group under the 2 s floor, names
   the width that won, and follows the local rate.
 
-The comparisons with LoCo, ``sliding.py``, ``call_measure`` and count (sliding) live here, outside
+The comparisons with LoCo, ``sliding.py``, ``event_width_and_strength`` and count (sliding) live here, outside
 the module, on purpose. A change to any of them shows up as a failing test, never as a silent
 change to stack.
 """
@@ -124,10 +124,10 @@ def test_pieces_and_run_labels_agree_with_sliding_py():
 
 def test_the_merge_gaps_are_call_measures_per_stream_gaps():
     """Tony, 2026-10-07: merge gaps consistent with each stream. Copied, not imported, so a
-    change to call_measure shows up here rather than silently in stack."""
-    from bugarach import call_measure
+    change to event_width_and_strength shows up here rather than silently in stack."""
+    from bugarach import event_width_and_strength
 
-    assert st.MERGE_GAP_SEC == {s: g for s, (g, _) in call_measure.DEFAULTS.items()}
+    assert st.MERGE_GAP_SEC == {s: g for s, (g, _) in event_width_and_strength.DEFAULTS.items()}
 
 
 def test_the_widths_are_whole_frames_at_a_tenth_of_a_second():
