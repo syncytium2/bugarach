@@ -5,7 +5,19 @@ This file is on `wip/design-a-vs-b` (worktree `../bugarach-worktrees/design-a-vs
 `origin/feat/local-rate-threshold` a65f2131, which is 18 commits behind main). Nothing is running and no
 code has changed yet. Board block: `WSMIP064/design-a-vs-b` on the local board.
 
-## Status, 2026-12-21 1:40 pm EST — both designs all the way through on the final data, RUNNING
+## Status, 2026-12-21 8:30 pm EST — full route DONE for both cohorts, waiting on Tony (A or B)
+
+- **Read first:** `<darkroom>/bugarach/2026-12-21-full-route-a-b/README.md`.
+- Both cohorts detected on the final data with A's settings searched per cohort; closing check
+  (`tools/closing_check.py`, dac85d80) run on both: the loop does not close for either design (both
+  find more, smaller, looser events than stage 1); A is nearer stage 1 than B on all but jitter.
+- senktide/TTX: the re-search reproduced A's settings exactly; calls identical to 12-20.
+  APV+CNQX then GZ: own settings now, combined count window pinned to 1 s (README says why).
+- Still running at handoff: senktide/TTX A's twin score (`cohort.sh` step 4, a check on twins only),
+  after which cohort.sh rewrites the same seeded calls to `detect/`. Nothing waits on it.
+- Board: mark `WSMIP064/full-route-a-b` DONE when that score ends.
+
+## Status, 2026-12-21 1:40 pm EST — both designs all the way through on the final data (superseded above)
 
 - Tony, 2026-12-21: *"run both all the way through then we decide"*. Running in the background:
   `<darkroom>/bugarach/2026-12-21-full-route-a-b/tools/launch.sh` → `run.log`, `senk.log`, `apv.log`.
