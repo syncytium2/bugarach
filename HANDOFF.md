@@ -5,6 +5,22 @@ This file is on `wip/design-a-vs-b` (worktree `../bugarach-worktrees/design-a-vs
 `origin/feat/local-rate-threshold` a65f2131, which is 18 commits behind main). Nothing is running and no
 code has changed yet. Board block: `WSMIP064/design-a-vs-b` on the local board.
 
+## Status, 2026-12-22 10:20 am EST — STOPPED by Tony; the 12-21 results are superseded
+
+- Tony, reviewing the raster pages: two events 1.4 s apart on the first TTX DI fast row
+  (20240930_65, 1502.8 s) were one call in both lanes. Cause: the detectors' merge measured its
+  1 s gap from where the 1 s count window closes, so it joined events up to 2 s apart.
+  `merge_from="events"` (d6bd7912) measures silence instead; `detect_floor_designs` uses it.
+- A detect-only rerun was started and stopped on Tony's word (*"stop everything"*). APV's
+  `detect_merge_events/` and `closing_check_merge_events/` exist and were never reviewed; senk
+  wrote nothing. Raster pages and every 12-21 output are untouched.
+- Tony: *"if the merge error is in the synthetic data, the whole pipeline must rerun"*. It is,
+  in three places: stage 1 (`measure_real_intervals.events_of` merges peaks under 2 s apart,
+  and the twins are built from what it measures), the replicant search (`merge_gap_sec` is a
+  searched parameter, window merge), and the twin calibrations (`rate_window_sweep`,
+  `calibrate_local_rate`, window merge). Waiting on Tony for the merge rule at each stage before
+  anything reruns.
+
 ## Status, 2026-12-21 8:30 pm EST — full route DONE for both cohorts, waiting on Tony (A or B)
 
 - **Read first:** `<darkroom>/bugarach/2026-12-21-full-route-a-b/README.md`.
