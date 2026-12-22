@@ -146,6 +146,38 @@ def generation_window(s, *, baseline_labels: tuple[str, ...] | None = None
             f"period (no analysis window sent)")
 
 
+#: The windows a characterization tool can be pointed at (Tony, 2026-12-22: *"background,
+#: shoulder and jitter all well established tools for characterizing baseline. Simply apply them
+#: to treat1/2"*).
+MEASUREMENT_WINDOWS = ("baseline", "treat1", "treat2")
+
+
+def measurement_window(s, which: str = "baseline"
+                       ) -> tuple[tuple[float, float] | None, str]:
+    """:func:`generation_window` for ``"baseline"``; the n-th treatment region for ``"treatN"``.
+
+    Treatments are the regions that are not a baseline, in the order they start, so ``treat1`` is
+    the first period after baseline and ``treat2`` the next. As for the baseline, the producer's
+    analysis window wins wherever the folder states one. Returns ``(None, reason)`` when the
+    recording has no such treatment, so a caller skips it rather than measuring something else.
+    """
+    if which == "baseline":
+        return generation_window(s)
+    if not (which.startswith("treat") and which[5:].isdigit() and int(which[5:]) >= 1):
+        raise ValueError(f"window {which!r}: one of {', '.join(MEASUREMENT_WINDOWS)}")
+    n = int(which[5:])
+    treats = sorted((r for r in (s.regions or []) if not is_baseline(r)),
+                    key=lambda r: r.start_sec)
+    if len(treats) < n:
+        return None, f"no {which}: {len(treats)} treatment region(s)"
+    r = treats[n - 1]
+    if r.has_analysis_window:
+        return ((float(r.analysis_start_sec), float(r.analysis_end_sec)),
+                f"{which} = region {r.name!r}, analysis window as the folder states it")
+    return ((r.start_sec, r.end_sec),
+            f"{which} = region {r.name!r}, whole period (no analysis window sent)")
+
+
 @dataclass
 class RecordingAssessment:
     """One recording's assessment, or the reason there isn't one."""
