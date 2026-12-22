@@ -1,0 +1,110 @@
+{
+ "senktide/TTX | baseline | fast": {
+  "end_of_excess_sec": 0.7,
+  "onsets": 58700,
+  "windows": 66,
+  "dataset": "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215"
+ },
+ "senktide/TTX | baseline | slow": {
+  "end_of_excess_sec": 1.2,
+  "onsets": 34231,
+  "windows": 66,
+  "dataset": "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215"
+ },
+ "senktide/TTX | baseline | combined": {
+  "end_of_excess_sec": 1.3,
+  "onsets": 92931,
+  "windows": 66,
+  "dataset": "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215"
+ },
+ "senktide/TTX | senktide | fast": {
+  "end_of_excess_sec": 0.5,
+  "onsets": 82987,
+  "windows": 33,
+  "dataset": "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215"
+ },
+ "senktide/TTX | senktide | slow": {
+  "end_of_excess_sec": 1.4,
+  "onsets": 33065,
+  "windows": 33,
+  "dataset": "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215"
+ },
+ "senktide/TTX | senktide | combined": {
+  "end_of_excess_sec": 1.3,
+  "onsets": 116052,
+  "windows": 33,
+  "dataset": "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215"
+ },
+ "senktide/TTX | TTX | fast": {
+  "end_of_excess_sec": 1.4,
+  "onsets": 15977,
+  "windows": 37,
+  "dataset": "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215"
+ },
+ "senktide/TTX | TTX | slow": {
+  "end_of_excess_sec": 1.3,
+  "onsets": 20370,
+  "windows": 37,
+  "dataset": "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215"
+ },
+ "senktide/TTX | TTX | combined": {
+  "end_of_excess_sec": 1.4,
+  "onsets": 36347,
+  "windows": 37,
+  "dataset": "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215"
+ },
+ "APV+CNQX then GZ | baseline | fast": {
+  "end_of_excess_sec": 0.7,
+  "onsets": 16696,
+  "windows": 14,
+  "dataset": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261219"
+ },
+ "APV+CNQX then GZ | baseline | slow": {
+  "end_of_excess_sec": 1.2,
+  "onsets": 16700,
+  "windows": 14,
+  "dataset": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261219"
+ },
+ "APV+CNQX then GZ | baseline | combined": {
+  "end_of_excess_sec": 1.5,
+  "onsets": 33396,
+  "windows": 14,
+  "dataset": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261219"
+ },
+ "APV+CNQX then GZ | APV+CNQX | fast": {
+  "end_of_excess_sec": 1.0,
+  "onsets": 3447,
+  "windows": 14,
+  "dataset": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261219"
+ },
+ "APV+CNQX then GZ | APV+CNQX | slow": {
+  "end_of_excess_sec": 1.2,
+  "onsets": 6021,
+  "windows": 14,
+  "dataset": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261219"
+ },
+ "APV+CNQX then GZ | APV+CNQX | combined": {
+  "end_of_excess_sec": 1.3,
+  "onsets": 9468,
+  "windows": 14,
+  "dataset": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261219"
+ },
+ "APV+CNQX then GZ | gabazine | fast": {
+  "end_of_excess_sec": 0.7,
+  "onsets": 1170,
+  "windows": 13,
+  "dataset": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261219"
+ },
+ "APV+CNQX then GZ | gabazine | slow": {
+  "end_of_excess_sec": 1.0,
+  "onsets": 1431,
+  "windows": 13,
+  "dataset": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261219"
+ },
+ "APV+CNQX then GZ | gabazine | combined": {
+  "end_of_excess_sec": 1.3,
+  "onsets": 2601,
+  "windows": 13,
+  "dataset": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261219"
+ }
+}
