@@ -64,19 +64,19 @@ UNIFIED_LABEL = ("Bar width is the UNIFIED event width, the same rule for every 
 
 def unified_rule(stream: str) -> str:
     """The rule's name and its one setting for ``stream``, as written into ``width_def``."""
-    from bugarach import call_measure as cm
+    from bugarach import event_width_and_strength as cm
 
     gap, half = cm.defaults_for(stream)
-    return (f"unified width: bugarach.call_measure core span, onsets no more than {gap:g} s "
+    return (f"unified width: bugarach.event_width_and_strength core span, onsets no more than {gap:g} s "
             f"apart, looked for within {half:g} s of the call")
 
 
 def unified_width(stream_obj, onset_sec: float, width_sec: float, stream: str, dt: float):
     """``(first onset, width, ROIs)`` of one call by the project's one rule for every detector
-    (``bugarach.call_measure``, GLOSSARY "width of a coordinated event"): the detector says
+    (``bugarach.event_width_and_strength``, GLOSSARY "width of a coordinated event"): the detector says
     WHERE the event is, and the recording's own onsets say how wide. A call with no onset near
     it keeps the detector's own onset and width, with no ROIs."""
-    from bugarach import call_measure as cm
+    from bugarach import event_width_and_strength as cm
 
     gap, half = cm.defaults_for(stream)
     m = cm.measure_call(stream_obj, cm.call_center(onset_sec, width_sec), gap_sec=gap,

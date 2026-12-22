@@ -37,7 +37,7 @@ it (:attr:`StackDetection.stability_sec`; the narrowest wins a tie).
 **Settings, and where each comes from:**
 
 * ``stream`` is required and sets the merge gap, :data:`MERGE_GAP_SEC`: fast 0.5 s, slow 2.5 s,
-  combined 2.5 s. They are the gaps that define one event's onsets in ``bugarach.call_measure``
+  combined 2.5 s. They are the gaps that define one event's onsets in ``bugarach.event_width_and_strength``
   (Tony, 2026-09-21), copied here and checked against it from outside, so each stream merges as it
   defines an event (Tony, 2026-10-07: *"stack should have merge gaps consistent with each
   stream"*). On combined that replaces the 3 s first form, which his September pilot rasters show
@@ -57,7 +57,7 @@ region windows (``tests/test_stack.py``).
 change under it). This module imports numpy and the standard library and nothing else from
 ``bugarach``; the exact null, the sweep and the result types are its own.
 ``tests/test_stack.py`` fails if an import from the package appears here. The equivalences with
-LoCo and ``call_measure`` are tested from outside, so a change to either shows up as a failing
+LoCo and ``event_width_and_strength`` are tested from outside, so a change to either shows up as a failing
 test, never as a silent change to stack.
 
 ``stack_global`` (``stack_global.py``) is stack's first form, kept unchanged: one null for the
@@ -74,7 +74,7 @@ import numpy as np
 NULL_CONTEXT_MODES = ("maxlt", "symmetric")
 
 MERGE_GAP_SEC = {"fast": 0.5, "slow": 2.5, "combined": 2.5}
-"""Per stream, the gap at which called pieces join into one call: ``call_measure``'s per-stream
+"""Per stream, the gap at which called pieces join into one call: ``event_width_and_strength``'s per-stream
 gap, the spacing that defines one event's onsets on that stream."""
 
 MINIMUM_ROIS = 3

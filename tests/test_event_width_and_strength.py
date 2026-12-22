@@ -1,4 +1,4 @@
-"""One yardstick for every detector's calls (bugarach.call_measure, tools/measure_calls.py).
+"""One yardstick for every detector's calls (bugarach.event_width_and_strength, tools/measure_event_width_and_strength.py).
 
 Width is the earliest to the last onset in the coordinated event; amplitude is proportional to
 the cells taking part and inversely proportional to the interval between their onsets (Tony,
@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from bugarach import call_measure as cm
+from bugarach import event_width_and_strength as cm
 from bugarach.store import Stream
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -122,7 +122,7 @@ def test_slow_gets_its_own_lengths():
 
 
 def _tool():
-    spec = importlib.util.spec_from_file_location("measure_calls", ROOT / "tools" / "measure_calls.py")
+    spec = importlib.util.spec_from_file_location("measure_event_width_and_strength", ROOT / "tools" / "measure_event_width_and_strength.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -150,3 +150,33 @@ def test_the_tool_refuses_a_detection_the_folder_does_not_carry():
     rows = [{"slice_id": "missing", "stream": "fast", "onset_sec": 1.0, "width_sec": 0.1}]
     with pytest.raises(SystemExit, match="does not carry"):
         mc.measure_rows(rows, {})
+
+
+def test_a_passed_gap_replaces_the_default_and_keeps_the_aperture():
+    """Onsets 0.6 s apart: one group at fast's 0.7 s merge gap, two at the module's 0.5 s."""
+    mc = _tool()
+    rows = [{"slice_id": "s1", "stream": "fast", "onset_sec": 10.0, "width_sec": 0.6}]
+    sl = {"s1": _Slice({"fast": stream([[10.0], [10.0], [10.6], [10.6], [10.6]])})}
+    default = mc.measure_rows(rows, sl)[0]
+    passed = mc.measure_rows(rows, sl, lengths=mc.parse_gaps(["fast=0.7"]))[0]
+    assert default["gap_sec"] == 0.5 and default["core_n_roi"] == 3
+    assert default["core_span_sec"] == pytest.approx(0.0)
+    assert passed["gap_sec"] == 0.7 and passed["core_n_roi"] == 5
+    assert passed["core_span_sec"] == pytest.approx(0.6)
+    assert passed["half_aperture_sec"] == default["half_aperture_sec"] == 1.0
+
+
+def test_gaps_name_known_streams_and_positive_seconds():
+    mc = _tool()
+    assert mc.parse_gaps(["fast=0.7", "SLOW=1.2", "combined=1.5"]) == {
+        "fast": (0.7, 1.0), "slow": (1.2, 5.0), "combined": (1.5, 5.0)}
+    assert mc.parse_gaps([]) == {}
+    for bad in ("fast", "medium=1", "slow=0", "slow=-1"):
+        with pytest.raises(SystemExit):
+            mc.parse_gaps([bad])
+
+
+def test_the_old_name_still_imports():
+    from bugarach import call_measure
+
+    assert call_measure.measure_call is cm.measure_call and call_measure.DEFAULTS is cm.DEFAULTS
