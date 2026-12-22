@@ -293,16 +293,18 @@ def main(argv=None) -> int:
             label = det if form is None else f"{det}[{form}]"
             force = {} if form is None else {"window_mode": form}
             grids = None
-            held = {}
+            # Not ``held``: that name is the held-out seeds, and shadowing it sent the held-out
+            # re-score zero files (every held-out number NaN, WSMIP064 rerun of 2026-12-22).
+            pinned = {}
             if a.merge_events and "merge_gap_sec" in sas._bench.FULL_GRIDS.get(det, {}):
-                held = {"merge_gap_sec": MERGE_GAP_SEC[a.stream], "merge_from": "events"}
+                pinned = {"merge_gap_sec": MERGE_GAP_SEC[a.stream], "merge_from": "events"}
             for kv in a.fix:
                 k, v = kv.split("=", 1)
                 if k in sas._bench.FULL_GRIDS.get(det, {}):
-                    held[k] = float(v)
-            if held:
-                force = {**force, **held}
-                grids = {k: v for k, v in sas._bench.FULL_GRIDS[det].items() if k not in held}
+                    pinned[k] = float(v)
+            if pinned:
+                force = {**force, **pinned}
+                grids = {k: v for k, v in sas._bench.FULL_GRIDS[det].items() if k not in pinned}
             ok, budgets = admissible_for(det, a.stream)
             last = {}
 
