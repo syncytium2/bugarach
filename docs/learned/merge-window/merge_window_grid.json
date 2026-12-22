@@ -1,0 +1,7 @@
+{
+ "senk-ttx_final_20261215#stamp": "export_roi_senktide+ttx+hik_di+ovx+male+orx_thr4x_flex+rigid_l50_blanked_20261215",
+ "apv-cnqx-then-gz_4x_final_20261219#stamp": "export_roi_apv+cnqx-then-gz-then-hik_di+male_thr4x_rigid_blanked_20261219",
+ "shuffles": 20,
+ "shift_sec": 20.0,
+ "bin_sec": 0.1
+}

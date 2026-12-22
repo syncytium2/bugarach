@@ -118,3 +118,4 @@ it while it did not exist, because it was written and green on
 `parity-was-the-inheritance` when PR #298 was closed without merging and nobody knew
 whether that was deliberate. Tony answered it on 2026-08-30 by asking for the branch to
 be merged. The nine citations resolve; the question that held the number is closed.
+- [Two runs are one call only across a fixed per-stream silence measured on baseline](2026-12-22-7242-two-runs-are-one-call-only-across-a-fixed-per-stream-silence.md) — Proposed, 2026-12-22
