@@ -240,7 +240,7 @@ def merge_runs(starts: np.ndarray, ends: np.ndarray, gap: float) -> list[tuple[i
 
 def merge_runs_by_events(ev: list[np.ndarray], starts: np.ndarray, ends: np.ndarray,
                          w: float, gap: float) -> list[tuple[int, int]]:
-    """Index runs of firing pieces joined only across at most ``gap`` seconds of *silence*.
+    """Index runs of called pieces joined only across at most ``gap`` seconds of *silence*.
 
     :func:`merge_runs` measures the gap from where a run's count drops, which is ``w`` after
     its last event, so with a ``w`` s window it joins two events up to ``gap + w`` s apart
