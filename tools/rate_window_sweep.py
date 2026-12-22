@@ -344,11 +344,25 @@ def thresholds(ev, starts, ends, S, lo, hi, W, guard, pctiles):
     return K, rate_ev
 
 
-def calls_from(starts, ends, S, K, ev):
+def merged(ev, starts, ends, sig, stream, spans=None):
+    """The runs of called pieces ``sig``, joined across at most the stream's gap of silence
+    between events (ADR 2026-12-22-7242). ``spans`` is ``sliding.piece_event_spans`` of all the
+    window's pieces, computed once when many thresholds are merged."""
+    from bugarach.detectors import sliding as sl
+
+    first, last = spans if spans is not None else sl.piece_event_spans(ev, starts, ends, tb.WIN_SEC)
+    return sl.merge_runs_by_events(ev, starts[sig], ends[sig], tb.WIN_SEC,
+                                   sl.MERGE_GAP_SEC[stream], first=first[sig], last_ev=last[sig])
+
+
+def calls_from(starts, ends, S, K, ev, stream=None, spans=None):
+    """Calls at threshold ``K``. With ``stream``, merged as ADR 2026-12-22-7242 says; without it,
+    the window merge this sweep used before 2026-12-22 (kept for the tools that reproduce it)."""
     from bugarach.detectors import sliding as sl
 
     sig = np.flatnonzero(S >= K)
-    runs = sl.merge_runs(starts[sig], ends[sig], tb.MERGE_SEC)
+    runs = (merged(ev, starts, ends, sig, stream, spans) if stream is not None
+            else sl.merge_runs(starts[sig], ends[sig], tb.MERGE_SEC))
     on, wd = [], []
     for a, b in runs:
         idx = sig[a:b + 1]
@@ -455,6 +469,7 @@ def cal_task(args):
     for wkey, (lo, hi) in WINDOWS_ANALYSED.items():
         ev = clip_sorted(trains, lo, hi)
         starts, ends, S = sl.pieces(ev, tb.WIN_SEC, lo, hi)
+        spans = sl.piece_event_spans(ev, starts, ends, tb.WIN_SEC)
         hours += (hi - lo) / 3600.0
         for c, W, g in configs():
             if g == "floor":
@@ -462,7 +477,7 @@ def cal_task(args):
             K, _ = thresholds(ev, starts, ends, S, lo, hi, W, g, PCT)
             for p in PCT:
                 sig = np.flatnonzero(S >= K[p])
-                calls[c][str(p)] += len(sl.merge_runs(starts[sig], ends[sig], tb.MERGE_SEC))
+                calls[c][str(p)] += len(merged(ev, starts, ends, sig, stream, spans))
         if acfg:
             pv = coact_pvals(ev, lo, hi, stream)
             own = window_floors(ev, lo, hi, key + (wkey,))
@@ -474,7 +489,7 @@ def cal_task(args):
                     continue
                 for al in ALPHAS:
                     sig = np.flatnonzero(S >= a_threshold(pv, k, al))
-                    calls[c][str(al)] += len(sl.merge_runs(starts[sig], ends[sig], tb.MERGE_SEC))
+                    calls[c][str(al)] += len(merged(ev, starts, ends, sig, stream, spans))
         if fcfg:
             pv = coact_pvals(ev, lo, hi, stream) if any(t for _, _, t in fcfg) else None
             ph = window_null_rates(ev, lo, hi, key + (wkey,))
@@ -486,7 +501,7 @@ def cal_task(args):
                         continue
                     K = a_threshold(pv, k, al_t) if tuned else np.full(S.size, float(k))
                     sig = np.flatnonzero(S >= K)
-                    calls[c][str(fa)] += len(sl.merge_runs(starts[sig], ends[sig], tb.MERGE_SEC))
+                    calls[c][str(fa)] += len(merged(ev, starts, ends, sig, stream, spans))
     return dict(recording=entry["recording"], stream=stream, seed=seed, hours=hours, calls=calls)
 
 
@@ -582,6 +597,7 @@ def score_task(args):
         for d in (0.0,) + tuple(dithers):
             ev = base if d == 0 else rigid_dither(base, d, rng, lo, hi)
             starts, ends, S = sl.pieces(ev, tb.WIN_SEC, lo, hi)
+            spans = sl.piece_event_spans(ev, starts, ends, tb.WIN_SEC)
             if acfg:
                 pv = coact_pvals(ev, lo, hi, stream)
                 key = ("rate-window-sweep", entry["recording"], stream, level, cond, seed, wkey, d)
@@ -598,7 +614,7 @@ def score_task(args):
                     if k is not None and k > n_roi:
                         k = None
                     Kc = a_threshold(pv, k, al)
-                    on, wd = calls_from(starts, ends, S, Kc, ev)
+                    on, wd = calls_from(starts, ends, S, Kc, ev, stream, spans)
                     index = sl.EventIndex(ev)
                     sc = score_bins(on, wd, ev_t, size, bins, ev, index, Wa, "none", lo, hi)
                     Kf = np.full(starts.size, np.inf if k is None else float(k))
@@ -625,7 +641,7 @@ def score_task(args):
                         k = None
                     Kf = np.full(starts.size, np.inf if k is None else float(k))
                     Kc = a_threshold(pv, k, float(prm["alpha"])) if tuned else Kf
-                    on, wd = calls_from(starts, ends, S, Kc, ev)
+                    on, wd = calls_from(starts, ends, S, Kc, ev, stream, spans)
                     sc = score_bins(on, wd, ev_t, size, bins, ev, index, Wa, "none", lo, hi)
                     tt = threshold_time(starts, ends, Kf, n_roi, bins)
                     for b, _, _ in bins:
@@ -647,7 +663,7 @@ def score_task(args):
                         continue
                     K, rate_ev = thresholds(ev, starts, ends, S, lo, hi, W, g, (p,))
                     g_rate = g
-                on, wd = calls_from(starts, ends, S, K[p], ev)
+                on, wd = calls_from(starts, ends, S, K[p], ev, stream, spans)
                 index = sl.EventIndex(rate_ev[p])
                 sc = score_bins(on, wd, ev_t, size, bins, ev, index, W, g_rate, lo, hi)
                 tt = threshold_time(starts, ends, K[p], n_roi, bins)

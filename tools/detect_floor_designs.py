@@ -10,7 +10,7 @@ Each window is cut out first and analysed alone (``detect_folder.folder_analysis
 windows every other detection tool uses), so no onset outside it can change a threshold.
 
 * **B** (``count_local · design B``): ``count_sliding_detect`` with the local-rate threshold: 1 s count window,
-  1 s merge gap measured as silence between events (``MERGE_FROM``), rates from ±20 s, the two-pass guard, at the percentile ``--calibration`` chose.
+  the stream's merge gap measured as silence between events (``merge_gap``, ADR 2026-12-22-7242), rates from ±20 s, the two-pass guard, at the percentile ``--calibration`` chose.
 * **A** (``coact · design A``): CoactDetect's count and local test at the stream's tuned α, with the window's
   own floor inside it, measured at the same 1 s count window under the rigid ±20 s null, at the
   chance rate ``--af-calibration`` chose (the sweep's ``Af_own_rigid20_tuned``).
@@ -49,21 +49,28 @@ for _p in (REPO / "src", REPO / "tools"):
 
 import detect_with_floors as dwf  # noqa: E402
 
-WIN_SEC, MERGE_SEC, LOCAL_SEC, SHIFT_SEC = 1.0, 1.0, 20.0, 20.0
-# Both designs join two runs only across at most MERGE_SEC of silence between events, not
-# MERGE_SEC after the count window closes, which let two events 1.4 s apart become one call
-# (Tony, 2026-12-22, first row of the TTX DI fast page; sliding.merge_runs_by_events).
+WIN_SEC, LOCAL_SEC, SHIFT_SEC = 1.0, 20.0, 20.0
+# Both designs join two runs only across at most the stream's gap of silence between events
+# (ADR 2026-12-22-7242: fast 0.7 s, slow 1.2 s, combined 1.5 s), not 1 s after the count window
+# closes, which let two events 1.4 s apart become one call (Tony, 2026-12-22, first row of the
+# TTX DI fast page; sliding.merge_runs_by_events).
 MERGE_FROM = "events"
+
+
+def merge_gap(stream: str) -> float:
+    from bugarach.detectors.sliding import MERGE_GAP_SEC
+
+    return MERGE_GAP_SEC[stream]
 B_CONFIG, A_CONFIG = "w20_twopass", "Af_own_rigid20_tuned"
 A_KEY, B_KEY = "coact · design A", "count_local · design B"   # lane names on a raster page
 DRAWS = 1000
 
 
-def detect_b(ev, lo, hi, pctile):
+def detect_b(ev, lo, hi, pctile, gap):
     """Design B on one window: the detector itself, as ``bugarach`` ships it."""
     from bugarach.detectors.count import count_sliding_detect
 
-    return count_sliding_detect(ev, (lo, hi), win_sec=WIN_SEC, merge_gap_sec=MERGE_SEC,
+    return count_sliding_detect(ev, (lo, hi), win_sec=WIN_SEC, merge_gap_sec=gap,
                                 local_rate_sec=LOCAL_SEC, local_pctile=pctile,
                                 local_two_pass=True, merge_from=MERGE_FROM)
 
@@ -83,13 +90,13 @@ def a_floor(ev, lo, hi, dt, key, per_hour):
     return max(ef.MINIMUM_ROIS, ef.floor_of(runs.sum(axis=0) / (DRAWS * hours), per_hour))
 
 
-def detect_a(ev, lo, hi, floor, prm):
+def detect_a(ev, lo, hi, floor, prm, gap):
     """Design A on one window: CoactDetect, sliding, with the floor as its ``min_rois``."""
     from bugarach.detectors.coact import coact_detect
 
     return coact_detect(ev, (lo, hi), int_win_sec=WIN_SEC,
                         context_win_sec=float(prm["context_win_sec"]), min_rois=int(floor),
-                        alpha=float(prm["alpha"]), merge_gap_sec=MERGE_SEC,
+                        alpha=float(prm["alpha"]), merge_gap_sec=gap,
                         guard_sec=float(prm.get("guard_sec", 0.0)),
                         guard_norm=prm.get("guard_norm", "compact"), window_mode="sliding",
                         merge_from=MERGE_FROM)
@@ -127,6 +134,7 @@ def task(args):
     try:
         s, windows = folder_analysis_windows(s0)
         dt = s.require_dt()
+        gap = merge_gap(sname)
         calls, rows = [], []
         for w in windows:
             lo, hi = float(w.win_start), float(w.win_end)
@@ -141,9 +149,9 @@ def task(args):
             null = {A_KEY: [], B_KEY: []}
             for _ in range(shuffles):
                 sh = shifted(ev, lo, hi, rng, shift)
-                null[B_KEY].append(detect_b(sh, lo, hi, pct).n_events)
+                null[B_KEY].append(detect_b(sh, lo, hi, pct, gap).n_events)
                 if floor is not None:
-                    null[A_KEY].append(detect_a(sh, lo, hi, floor, prm).n_events)
+                    null[A_KEY].append(detect_a(sh, lo, hi, floor, prm, gap).n_events)
             common = dict(head, region_idx=idx, label=label,
                           window_kind="baseline" if dwf.is_baseline(label) else "treatment",
                           win_start=lo, win_end=hi, hours=hours, n_roi=len(ev),
@@ -152,8 +160,8 @@ def task(args):
                 if det_name == A_KEY and floor is None:
                     rows.append(dict(common, detector=det_name))
                     continue
-                det = detect_a(ev, lo, hi, floor, prm) if det_name == A_KEY else \
-                    detect_b(ev, lo, hi, pct)
+                det = detect_a(ev, lo, hi, floor, prm, gap) if det_name == A_KEY else \
+                    detect_b(ev, lo, hi, pct, gap)
                 ks = []
                 for a_, b_ in zip(det.onset_sec, det.width_sec):
                     k = floor if det_name == A_KEY else peak_threshold(det, a_, b_)
@@ -236,7 +244,8 @@ def main(argv=None) -> int:
     res = dict(tool="tools/detect_floor_designs.py", dataset=stamp, recordings=n,
                commit=git("rev-parse", "HEAD"),
                uncommitted_files=len(git("status", "--porcelain").splitlines()),
-               win_sec=WIN_SEC, merge_gap_sec=MERGE_SEC, merge_from=MERGE_FROM,
+               win_sec=WIN_SEC, merge_gap_sec={s: merge_gap(s) for s in a.streams},
+               merge_from=MERGE_FROM,
                local_rate_sec=LOCAL_SEC, two_pass=True,
                shift_sec=a.shift_sec, shuffles=a.shuffles, draws=DRAWS, settings=settings,
                calibration=str(a.calibration), af_calibration=str(a.af_calibration),

@@ -231,6 +231,9 @@ def main(argv=None) -> int:
     ap.add_argument("--jobs", type=int, default=24)
     ap.add_argument("--max-rounds", type=int, default=4)
     ap.add_argument("--smoke", action="store_true", help="2 rounds, seeds 1 and 6 only")
+    ap.add_argument("--merge-events", action="store_true",
+                    help="ADR 2026-12-22-7242: hold the merge gap at the stream's measured "
+                         "silence (merge_from='events'), search CoactDetect sliding only")
     ap.add_argument("--select-seeds", type=int, nargs="+", default=list(SELECT),
                     help="seeds the settings are chosen on (default 1-5)")
     ap.add_argument("--held-out-seeds", type=int, nargs="+", default=list(HELD_OUT),
@@ -273,11 +276,24 @@ def main(argv=None) -> int:
             {k: prev.get(k) for k in ("started", "n_files", "constructions")}]
     with ProcessPoolExecutor(a.jobs) as pool:
         ev = Evaluator(files, a.stream, pool, print)
-        units = [(d, w) for d in a.detectors for w in WINDOW_FORMS.get(d, (None,))]
+        forms = dict(WINDOW_FORMS)
+        if a.merge_events:
+            # ADR 2026-12-22-7242: the merge gap is the stream's measured silence, not searched;
+            # only the sliding form can merge on events, and it is the form design A detects with.
+            from bugarach.detectors.sliding import MERGE_GAP_SEC
+            forms = {d: ("sliding",) for d in forms}
+            record["merge"] = dict(merge_from="events", merge_gap_sec=MERGE_GAP_SEC[a.stream],
+                                   adr="2026-12-22-7242")
+        units = [(d, w) for d in a.detectors for w in forms.get(d, (None,))]
         for det, form in units:
             t0 = time.time()
             label = det if form is None else f"{det}[{form}]"
             force = {} if form is None else {"window_mode": form}
+            grids = None
+            if a.merge_events and "merge_gap_sec" in sas._bench.FULL_GRIDS.get(det, {}):
+                force = {**force, "merge_gap_sec": MERGE_GAP_SEC[a.stream], "merge_from": "events"}
+                grids = {k: v for k, v in sas._bench.FULL_GRIDS[det].items()
+                         if k != "merge_gap_sec"}
             ok, budgets = admissible_for(det, a.stream)
             last = {}
 
@@ -300,6 +316,7 @@ def main(argv=None) -> int:
                 return bench.settings_are_valid(d, {**op, **p, **force})
 
             ch = sas.choose_settings(det, score=score, admissible=admissible, is_valid=is_valid,
+                                     grids=grids,
                                      max_rounds=2 if a.smoke else a.max_rounds,
                                      log=lambda m, label=label: print(f"  {label}: {m}",
                                                                       file=sys.stderr))

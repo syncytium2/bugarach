@@ -238,8 +238,32 @@ def merge_runs(starts: np.ndarray, ends: np.ndarray, gap: float) -> list[tuple[i
     return runs
 
 
+#: The merge gap per stream, in seconds of silence between events: the lag at which onsets in
+#: different ROIs stop being more common than a ±20 s shift makes them, read from baseline in
+#: both final datasets, fixed in every window, cohort and stage (ADR 2026-12-22-7242;
+#: evidence in docs/learned/merge-window/).
+MERGE_GAP_SEC: dict[str, float] = {"fast": 0.7, "slow": 1.2, "combined": 1.5}
+
+
+def piece_event_spans(ev: list[np.ndarray], starts: np.ndarray, ends: np.ndarray,
+                      w: float) -> tuple[np.ndarray, np.ndarray]:
+    """``(first, last)``: each piece's first and last event in ``[start - w, end)``, any ROI, as
+    :func:`span_of` reads them (NaN where none), from one sorted pool, so a caller that merges
+    many thresholds of the same pieces computes them once."""
+    pool = np.sort(np.concatenate([np.asarray(v, float) for v in ev] or [np.empty(0)]))
+    a = np.searchsorted(pool, np.asarray(starts, float) - w, side="left")
+    b = np.searchsorted(pool, np.asarray(ends, float), side="left")
+    has = b > a
+    first = np.full(a.size, np.nan)
+    last = np.full(a.size, np.nan)
+    first[has] = pool[a[has]]
+    last[has] = pool[b[has] - 1]
+    return first, last
+
+
 def merge_runs_by_events(ev: list[np.ndarray], starts: np.ndarray, ends: np.ndarray,
-                         w: float, gap: float) -> list[tuple[int, int]]:
+                         w: float, gap: float, *, first: np.ndarray | None = None,
+                         last_ev: np.ndarray | None = None) -> list[tuple[int, int]]:
     """Index runs of called pieces joined only across at most ``gap`` seconds of *silence*.
 
     :func:`merge_runs` measures the gap from where a run's count drops, which is ``w`` after
@@ -248,11 +272,15 @@ def merge_runs_by_events(ev: list[np.ndarray], starts: np.ndarray, ends: np.ndar
     *"if it took me 5 seconds to see a problem in the detection, it needs to be rerun"*). Here
     the gap runs from the last event inside the run so far to the first event of the next
     piece, both as :func:`span_of` reads a call's extent, so ``gap`` means time with no event.
+    ``first``/``last_ev`` are :func:`piece_event_spans` of these same pieces, when the caller has
+    them.
     """
+    if first is None or last_ev is None:
+        first, last_ev = piece_event_spans(ev, starts, ends, w)
     runs: list[tuple[int, int]] = []
     last = -np.inf
     for i in range(starts.size):
-        first_i, last_i, _ = span_of(ev, starts[i] - w, ends[i])
+        first_i, last_i = first[i], last_ev[i]
         if runs and first_i - last <= gap:
             runs[-1] = (runs[-1][0], i)
             last = max(last, last_i)

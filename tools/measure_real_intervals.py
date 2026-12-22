@@ -55,25 +55,42 @@ MERGE_SEC = 2.0
 
 
 def events_of(counts: np.ndarray, floor: int, dt: float, wf: int, lo: float,
-              merge_sec: float = MERGE_SEC) -> list[tuple[float, int]]:
+              merge_sec: float = MERGE_SEC, frames=None) -> list[tuple[float, int]]:
     """``[(time_s, peak_count)]``: one per maximal run of ``counts >= floor``, at the run's highest
     position (the first if tied), timed at that window's centre; events closer than ``merge_sec``
-    merged, keeping the higher (the earlier if equal)."""
+    merged, keeping the higher (the earlier if equal).
+
+    With ``frames`` (each ROI's onset frames, the ones ``counts`` was made from), two runs are
+    merged only when the **silence** between them, from the last onset inside the first run's
+    windows to the first onset inside the next's, is at most ``merge_sec``
+    (ADR 2026-12-22-7242). Without it, the peak-to-peak rule above, as run before 2026-12-22."""
     above = counts >= floor
     if not above.any():
         return []
     edges = np.flatnonzero(np.diff(np.concatenate([[0], above.astype(np.int8), [0]])))
-    raw = []
+    raw, spans = [], []
+    pool = (np.sort(np.concatenate([np.asarray(f, np.int64) for f in frames] or
+                                   [np.empty(0, np.int64)])) if frames is not None else None)
     for a, b in zip(edges[::2], edges[1::2]):
         k = a + int(np.argmax(counts[a:b]))
         raw.append((lo + (k + wf / 2.0) * dt, int(counts[k])))
+        if pool is not None:     # onsets in the run's windows: positions a..b-1, wf frames each
+            i, j = np.searchsorted(pool, a), np.searchsorted(pool, b - 1 + wf)
+            spans.append((pool[i], pool[j - 1]) if j > i else (a, b - 1 + wf - 1))
     merged = [raw[0]]
-    for t, c in raw[1:]:
-        if t - merged[-1][0] < merge_sec:
+    last = spans[0][1] if spans else None
+    for n, (t, c) in enumerate(raw[1:], start=1):
+        near = ((spans[n][0] - last) * dt <= merge_sec + 1e-9 if spans
+                else t - merged[-1][0] < merge_sec)
+        if near:
             if c > merged[-1][1]:
                 merged[-1] = (t, c)
+            if spans:
+                last = max(last, spans[n][1])
         else:
             merged.append((t, c))
+            if spans:
+                last = spans[n][1]
     return merged
 
 
@@ -88,7 +105,7 @@ def floor_key(window_sec: float, slice_id, stream, idx) -> tuple:
 
 
 def task(args):
-    i, folder, draws, window_sec = args
+    i, folder, draws, window_sec, merge_events = args
     from bugarach import event_floor as ef
     from bugarach.detect_folder import _region_index, folder_analysis_windows
     from bugarach.detectors.rate import stream_trains
@@ -130,8 +147,13 @@ def task(args):
             except ValueError as e:
                 rows.append(dict(base, floor=None, n_events=None, note=str(e)))
                 continue
-            e = events_of(ef.coactive_counts(frames, n_frames, wf), f.floor, dt, wf, lo,
-                          merge_sec=window_sec)
+            if merge_events:
+                from bugarach.detectors.sliding import MERGE_GAP_SEC
+                e = events_of(ef.coactive_counts(frames, n_frames, wf), f.floor, dt, wf, lo,
+                              merge_sec=MERGE_GAP_SEC[sname], frames=frames)
+            else:
+                e = events_of(ef.coactive_counts(frames, n_frames, wf), f.floor, dt, wf, lo,
+                              merge_sec=window_sec)
             rows.append(dict(base, floor=f.floor, n_events=len(e), note=""))
             evs += [dict(base, time_sec=real(t), peak_count=c, floor=f.floor) for t, c in e]
             gaps += [dict(base, gap_sec=b[0] - a[0], floor=f.floor) for a, b in zip(e, e[1:])
@@ -164,6 +186,10 @@ def main(argv=None) -> int:
     ap.add_argument("--role", default="default",
                     help="the declared table to read (default: the default). Another threshold's "
                          "eval sibling is read by naming it, e.g. apv-cnqx-then-gz_3x_20261209_v2")
+    ap.add_argument("--merge-events", action="store_true",
+                    help="ADR 2026-12-22-7242: merge two events only across at most the stream's "
+                         "measured silence between onsets (fast 0.7 s, slow 1.2 s, combined "
+                         "1.5 s), not by peak distance under the window")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -178,7 +204,8 @@ def main(argv=None) -> int:
     stamp = dataset.stamp(a.role)
     n = len(load_folder(folder))
     with mp.Pool(a.workers) as pool:
-        recs = pool.map(task, [(i, str(folder), a.draws, a.window_sec) for i in range(n)])
+        recs = pool.map(task, [(i, str(folder), a.draws, a.window_sec, a.merge_events)
+                               for i in range(n)])
     rows = [r for rec in recs for r in rec["rows"]]
     events = [r for rec in recs for r in rec["events"]]
     gaps = [r for rec in recs for r in rec["gaps"]]
@@ -222,7 +249,10 @@ def main(argv=None) -> int:
                  floor="event_floor.window_floor, the baseline window's own, counted in the "
                        f"same {a.window_sec:g} s window, {a.draws} draws",
                  event="a maximal run of count >= floor, at its peak",
-                 merge=f"events less than {a.window_sec:g} s apart merged, keeping the higher",
+                 merge=("two events merged only across at most the stream's silence between "
+                        "onsets (ADR 2026-12-22-7242: fast 0.7 s, slow 1.2 s, combined 1.5 s), "
+                        "keeping the higher" if a.merge_events else
+                        f"events less than {a.window_sec:g} s apart merged, keeping the higher"),
                  windows="baseline windows only (FOUNDATIONS section 9)",
                  caveat="gaps within one recording are not independent; the tests treat them as "
                         "if they were, so their p values are optimistic")

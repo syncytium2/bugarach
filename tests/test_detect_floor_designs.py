@@ -23,22 +23,22 @@ from bugarach.detectors.count import clip_sorted  # noqa: E402
 from test_rate_window_sweep_design_a import trains_with_events  # noqa: E402
 
 
-def test_the_merge_is_the_one_departure_from_the_bench():
-    # Tony, 2026-12-22: the window merge joined two events 1.4 s apart; the runner measures the
-    # merge gap as silence between events. The bench scored twins with the window merge, so this
-    # is a known departure, and the next test pins that nothing else differs.
+def test_the_runner_merges_on_events_at_the_adrs_gaps():
+    # ADR 2026-12-22-7242: silence between events, fast 0.7 s, slow 1.2 s, combined 1.5 s.
     assert dfd.MERGE_FROM == "events"
+    assert {s: dfd.merge_gap(s) for s in ("fast", "slow", "combined")} == \
+        {"fast": 0.7, "slow": 1.2, "combined": 1.5}
 
 
+@pytest.mark.parametrize("stream", ["fast", "slow", "combined"])
 @pytest.mark.parametrize("seed", [0, 1, 2])
-def test_design_b_is_the_configuration_the_sweep_scored(seed, monkeypatch):
-    monkeypatch.setattr(dfd, "MERGE_FROM", "window")
+def test_design_b_is_the_configuration_the_sweep_scored(seed, stream):
     lo, hi = 0.0, 600.0
     ev = clip_sorted(trains_with_events(seed), lo, hi)
     starts, ends, S = sl.pieces(ev, dfd.WIN_SEC, lo, hi)
     K, _ = rws.thresholds(ev, starts, ends, S, lo, hi, dfd.LOCAL_SEC, "twopass", (99.99,))
-    on, wd = rws.calls_from(starts, ends, S, K[99.99], ev)
-    d = dfd.detect_b(ev, lo, hi, 99.99)
+    on, wd = rws.calls_from(starts, ends, S, K[99.99], ev, stream)
+    d = dfd.detect_b(ev, lo, hi, 99.99, dfd.merge_gap(stream))
     assert on.size == d.n_events > 0
     np.testing.assert_allclose(on, d.onset_sec)
     np.testing.assert_allclose(wd, d.width_sec)
@@ -53,5 +53,15 @@ def test_a_shifted_copy_keeps_every_rois_event_count_and_stays_in_the_window():
     assert all(((t >= 100.0) & (t < 500.0)).all() for t in sh)
 
 
-def test_the_count_window_and_merge_gap_are_the_benchs():
-    assert dfd.WIN_SEC == rws.tb.WIN_SEC and dfd.MERGE_SEC == rws.tb.MERGE_SEC
+def test_the_count_window_is_the_benchs():
+    assert dfd.WIN_SEC == rws.tb.WIN_SEC
+
+
+def test_the_precomputed_spans_merge_exactly_as_span_of_does():
+    ev = clip_sorted(trains_with_events(1), 0.0, 600.0)
+    starts, ends, S = sl.pieces(ev, 1.0, 0.0, 600.0)
+    sig = np.flatnonzero(S >= 4)
+    first, last = sl.piece_event_spans(ev, starts, ends, 1.0)
+    for i in sig[:200]:
+        f, l, _ = sl.span_of(ev, starts[i] - 1.0, ends[i])
+        assert (f, l) == (first[i], last[i])

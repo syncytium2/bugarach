@@ -49,6 +49,14 @@ def test_design_a_matches_coact_detect(monkeypatch, guard, floor, alpha):
         assert on.size == d.n_events
         np.testing.assert_allclose(on, d.onset_sec)
         np.testing.assert_allclose(wd, d.width_sec)
+        # The merge the rerun uses (ADR 2026-12-22-7242): the sweep and the detector agree too.
+        on, wd = rws.calls_from(starts, ends, S, rws.a_threshold(pv, floor, alpha), ev, "fast")
+        d = coact_detect(ev, (lo, hi), int_win_sec=1.0, context_win_sec=60.0, min_rois=floor,
+                         alpha=alpha, merge_gap_sec=0.7, guard_sec=guard, window_mode="sliding",
+                         merge_from="events")
+        assert on.size == d.n_events
+        np.testing.assert_allclose(on, d.onset_sec)
+        np.testing.assert_allclose(wd, d.width_sec)
 
 
 def test_no_floor_means_no_calls(monkeypatch):
