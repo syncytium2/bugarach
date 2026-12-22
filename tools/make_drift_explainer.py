@@ -167,18 +167,14 @@ def measure_all(trains, L, gaps=(), T=None):
 
 
 # ---------------------------------------------------------------- real recordings
-def survey(stream, folder=None, slices=None):
-    """Every recording of ``folder`` (default: the default dataset) on ``stream``; ``slices``:
-    only these slice ids."""
+def survey(stream):
     from bugarach import dataset
     from bugarach.assess_folder import generation_window
     from bugarach.imaging import for_measurement, imaged_seconds
     from bugarach.io import load_folder
 
     out = []
-    for sl in load_folder(folder if folder is not None else dataset.default()):
-        if slices is not None and sl.slice_id not in slices:
-            continue
+    for sl in load_folder(dataset.default()):
         # As production and Figure 4 read a recording (murderboard 2026-12-09, round 4, roles 1
         # and 7): gaps spliced out and padded, frames clamped, rates per imaged second. The pads
         # were never imaged, so the rate CV and the profile leave them out as gaps.
