@@ -627,6 +627,35 @@ def detector_lanes(*detections: Path):
     return out
 
 
+#: --lanes-all-streams: a lane's ink is its stream's, matching the two-ink combined raster.
+STREAM_LANE_INK = {"fast": "#000000", "slow": "#d55e00", "combined": "#8C8C8C"}
+
+
+def all_stream_lanes(lanes: dict) -> dict:
+    """Every (slice, stream) key gets the slice's lanes from all three streams.
+
+    Lane keys become ``"<detector> · <stream>"``, ordered detector by detector and, within one,
+    fast, slow, combined, so each detector's three lanes sit together. The colours are registered
+    in :data:`LANE_COLORS` under those keys."""
+    streams = ("fast", "slow", "combined")
+    by_slice: dict = defaultdict(dict)
+    for (sid, st), per in lanes.items():
+        by_slice[sid][st] = per
+    out = {}
+    for sid, per_stream in by_slice.items():
+        dets = list(dict.fromkeys(d for st in streams for d in per_stream.get(st, {})))
+        merged = {}
+        for d in dets:
+            for st in streams:
+                if d in per_stream.get(st, {}):
+                    key = f"{d}{LANE_VARIANT_SEP}{st}"
+                    merged[key] = per_stream[st][d]
+                    LANE_COLORS[key] = STREAM_LANE_INK[st]
+        for st in streams:
+            out[(sid, st)] = merged
+    return out
+
+
 def call_line(row: dict) -> str:
     """One call's hover line: its participants and its window's two floors, in co-active ROIs."""
     def n(v):
@@ -1199,6 +1228,12 @@ def main(argv=None) -> int:
     ap.add_argument("--calls-variant", default="own_floor",
                     help="which run to draw for detectors that take the floor as their own "
                          "minimum (default own_floor); the rest ran once and are all drawn")
+    ap.add_argument("--lanes-all-streams", action="store_true",
+                    help="every page carries each detector's calls on the fast, slow AND combined "
+                         "streams, one lane per detector and stream, grouped by detector (Tony, "
+                         "2026-12-23: the two-ink combined raster with both designs' lanes for "
+                         "each stream). Lane colour is the stream's: fast in the raster's ink, "
+                         "slow in the slow ink, combined grey")
     a = ap.parse_args(argv)
     floors = read_floors(a.floors) if a.floors else None
     if a.calls:
@@ -1269,6 +1304,8 @@ def main(argv=None) -> int:
         drop = set(a.exclude)
         lanes = {k: {d: v for d, v in per.items() if d not in drop}
                  for k, per in lanes.items()}
+    if a.lanes_all_streams:
+        lanes = all_stream_lanes(lanes)
     ran = list(dict.fromkeys(d for per in lanes.values() for d in per))
     not_run = tuple(a.not_run) if a.not_run is not None else ()
 
