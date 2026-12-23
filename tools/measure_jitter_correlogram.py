@@ -475,8 +475,8 @@ def main(argv=None) -> int:
                          "treat1 / treat2 are the first and second non-baseline regions "
                          "(assess_folder.measurement_window); the bench calibration is unchanged")
     ap.add_argument("--label", default=None,
-                    help="with a treatN window: only recordings whose treatN region has this name "
-                         "(e.g. senktide or TTX), so a pooled group measure holds one drug")
+                    help="only recordings whose window is this drug: with treatN, the treatN region is named this; "
+                         "with baseline, the recording's treat1 is (e.g. senktide or TTX)")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 
