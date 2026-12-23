@@ -213,7 +213,7 @@ def test_the_paired_difference_is_seed_by_seed():
 
 
 def test_the_call_measure_check_bins_by_the_nearest_neighbour():
-    import check_call_measure as ccm
+    import check_event_width_and_strength as ccm
 
     assert [ccm.gap_bin(g) for g in (3.0, 10.0, 29.9, 30.0, float("inf"))] == [
         "under 10 s", "10 to 30 s", "10 to 30 s", "over 30 s", "over 30 s"]

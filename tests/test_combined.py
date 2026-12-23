@@ -271,6 +271,6 @@ def test_detect_runs_the_combined_stream_at_its_own_settings_and_labels_the_rows
 
 
 def test_the_combined_calls_take_the_slow_aperture():
-    from bugarach.call_measure import DEFAULTS, defaults_for
+    from bugarach.event_width_and_strength import DEFAULTS, defaults_for
 
     assert defaults_for(COMBINED) == DEFAULTS["slow"]
