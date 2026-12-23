@@ -51,7 +51,23 @@ def test_a_missing_treatment_is_none_not_another_window():
     assert w is None and "no treat2" in why
 
 
-@pytest.mark.parametrize("bad", ["treat0", "treatment", "treat", "after"])
+def test_a_label_keeps_only_the_recordings_whose_treatment_is_that_drug():
+    # senk/TTX: treat1 is senktide in some recordings and TTX in the rest (2026-12-23)
+    ttx = recording(region("baseline", 0, 1200), region("TTX", 1200, 2400))
+    senk = recording(region("baseline", 0, 1200), region("senktide", 1200, 2400))
+    assert measurement_window(ttx, "treat1", "ttx")[0] == (1200, 2400)    # case ignored
+    w, why = measurement_window(senk, "treat1", "TTX")
+    assert w is None and "senktide" in why and "TTX" in why
+    assert measurement_window(S, "baseline", "TTX") == generation_window(S)
+
+
+def test_excess_of_an_empty_pool_is_nan_not_a_crash():
+    from measure_jitter_correlogram import excess
+    import numpy as np
+    assert np.isnan(excess(0.0, 0.0))
+
+
+@pytest.mark.parametrize("bad",["treat0", "treatment", "treat", "after"])
 def test_an_unknown_window_is_refused(bad):
     with pytest.raises(ValueError):
         measurement_window(S, bad)

@@ -152,7 +152,7 @@ def generation_window(s, *, baseline_labels: tuple[str, ...] | None = None
 MEASUREMENT_WINDOWS = ("baseline", "treat1", "treat2")
 
 
-def measurement_window(s, which: str = "baseline"
+def measurement_window(s, which: str = "baseline", label: str | None = None
                        ) -> tuple[tuple[float, float] | None, str]:
     """:func:`generation_window` for ``"baseline"``; the n-th treatment region for ``"treatN"``.
 
@@ -160,6 +160,11 @@ def measurement_window(s, which: str = "baseline"
     the first period after baseline and ``treat2`` the next. As for the baseline, the producer's
     analysis window wins wherever the folder states one. Returns ``(None, reason)`` when the
     recording has no such treatment, so a caller skips it rather than measuring something else.
+
+    ``label`` keeps a treatment window only where its region is named that (case ignored). In a
+    cohort whose treat1 is one drug in some recordings and another in the rest (senktide or TTX),
+    ``treat1`` with ``label="TTX"`` is the TTX recordings' treat1 and nothing else, so a measure
+    pooled over a group does not mix the two drugs.
     """
     if which == "baseline":
         return generation_window(s)
@@ -171,6 +176,8 @@ def measurement_window(s, which: str = "baseline"
     if len(treats) < n:
         return None, f"no {which}: {len(treats)} treatment region(s)"
     r = treats[n - 1]
+    if label is not None and (r.name or "").casefold() != label.casefold():
+        return None, f"{which} is region {r.name!r}, not {label!r}"
     if r.has_analysis_window:
         return ((float(r.analysis_start_sec), float(r.analysis_end_sec)),
                 f"{which} = region {r.name!r}, analysis window as the folder states it")

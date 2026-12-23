@@ -101,7 +101,8 @@ def pairs(trains, L: int, max_lag: int = MAX_LAG):
 
 def excess(obs, exp):
     with np.errstate(invalid="ignore", divide="ignore"):
-        return obs / exp - 1.0
+        # arrays: a pool with no pairs (leave-one-out of a one-recording group) is NaN, not a crash
+        return np.asarray(obs, float) / np.asarray(exp, float) - 1.0
 
 
 def width(obs, exp) -> float:
@@ -193,6 +194,7 @@ def hwhm_tested(trains, L: int, **kw) -> tuple[float, dict]:
 def _real(args):
     folder, i, stream, *rest = args
     which = rest[0] if rest else "baseline"   # callers from before 2026-12-22 pass three
+    label = rest[1] if len(rest) > 1 else None
     from bugarach.assess_folder import NoBaselineRegion, measurement_window
     from bugarach.io import load_folder
 
@@ -209,7 +211,7 @@ def _real(args):
     # padded by the widest lag counted, so no pair spans a gap (ADR 2026-12-06-da74).
     s, sp = for_measurement(s, pad_sec=MAX_LAG * DT)
     try:
-        w, _ = measurement_window(s, which)
+        w, _ = measurement_window(s, which, label)
     except NoBaselineRegion:
         return None
     if w is None or imaged_seconds(sp, *w) < 900.0:
@@ -472,6 +474,9 @@ def main(argv=None) -> int:
                     help="which analysis window of each recording to measure (default: baseline). "
                          "treat1 / treat2 are the first and second non-baseline regions "
                          "(assess_folder.measurement_window); the bench calibration is unchanged")
+    ap.add_argument("--label", default=None,
+                    help="with a treatN window: only recordings whose treatN region has this name "
+                         "(e.g. senktide or TTX), so a pooled group measure holds one drug")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -480,7 +485,7 @@ def main(argv=None) -> int:
 
     folder = dataset.current(a.role)
     n = len(load_folder(folder))
-    rec = {"dataset": dataset.stamp(a.role), "window": a.window, "dt": DT, "peak_sec": [PEAK[0] * DT, PEAK[1] * DT],
+    rec = {"dataset": dataset.stamp(a.role), "window": a.window, "label": a.label, "dt": DT, "peak_sec": [PEAK[0] * DT, PEAK[1] * DT],
            "shoulder_sec": [SHOULDER[0] * DT, SHOULDER[1] * DT], "jitters": list(JITTERS),
            "sim_seeds": [SIM_SEEDS[0], SIM_SEEDS[-1]], "boot_draws": a.boot,
            "permutations": (a.perm if a.by_group else None),
@@ -488,7 +493,7 @@ def main(argv=None) -> int:
     with ProcessPoolExecutor(a.jobs) as ex:
         for stream in a.streams:
             bench_name = BENCHES[stream]
-            real = [r for r in ex.map(_real, [(str(folder), i, stream, a.window) for i in range(n)]) if r]
+            real = [r for r in ex.map(_real, [(str(folder), i, stream, a.window, a.label) for i in range(n)]) if r]
             o, e = pooled(real)
             rng = np.random.RandomState(20260922)
             draws = [pooled([real[j] for j in rng.randint(0, len(real), len(real))])
