@@ -179,7 +179,7 @@ the page says so.
 Every analysis names the dataset it read, on stderr and in its record (ADR-0018).
 
 **Then the closing check:** the stage 1 quantities are re-measured from the calls on
-real baseline and compared with the stage 1 record (*Owed*, item 8). A disagreement means the
+real baseline and compared with the stage 1 record (item 8, `tools/closing_check.py`). A disagreement means the
 loop has not closed, whatever the reviews said.
 
 ## The treatment half (Tony's steps 7 to 10)
@@ -237,7 +237,11 @@ None of these needs a ruling unless it says so.
    whole route can be rehearsed on a synthetic stand-in before the export arrives.
 7. **An evaluation stage between 6 and 7**: the capability map per detector (Aim 2), scored per
    source on rate-matched negatives.
-8. **Re-measuring the parameters from the calls** after stage 7 (Aim 3).
+8. **Re-measuring the parameters from the calls** after stage 7 (Aim 3). **Tool built
+   2026-12-21**: [`tools/closing_check.py`](../../tools/closing_check.py) measures events per
+   hour, participation, the median gap, background and jitter from each detector's calls on real
+   baseline and gates each against the stage 1 coverage record at 10 %. Background shapes and
+   widths are not coordination quantities and are not re-measured.
 9. ~~**The producer's own statement of what assigns an event to fast or slow**~~ **Closed 2026-11-30**
    ([`goals/combined-stream-coordination.md`](../goals/combined-stream-coordination.md)) by
    [ADR 2026-11-30-4493](../adr/2026-11-30-4493-a-slow-event-removes-one-custard-event-and-any-fast-event-le.md): the code states the rule, and a fast event left beside a slow one is a separate event.

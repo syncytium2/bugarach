@@ -163,6 +163,95 @@ def _split_at_dips(S: np.ndarray, idx: np.ndarray, K: int, ratio: float) -> list
     return out
 
 
+LOCAL_MINIMUM = 3
+"""The local-rate threshold's minimum: a pair never counts as a coordinated event (ADR-0008,
+decision 1, kept for the local-rate variant)."""
+
+
+def local_thresholds(ev, starts, S, w: float, t_range, context_sec: float, pctiles,
+                     minimum: int = LOCAL_MINIMUM, guard_sec: float = 0.0,
+                     rate_events=None) -> dict:
+    """``{pctile: K}``, one threshold per sliding piece, from each ROI's own local event rate.
+
+    For each piece whose count reaches ``minimum`` (the others cannot be called at any level, so
+    their K is left at infinity), the window's centre ``c = start - w / 2`` gets a context
+    ``[c - context_sec, c + context_sec]`` clipped to the range, each ROI's probability of an onset
+    in a random width-``w`` window of it (:meth:`bugarach.detectors.sliding.EventIndex.
+    catch_probabilities`, CoactDetect's sliding null), and the Poisson-binomial of the count.
+    ``K = max(minimum, q + 1)``, ``q`` the ``pctile`` quantile: the smallest count whose chance
+    probability of being reached is at most ``1 - pctile / 100``. Several levels in one pass, for
+    calibration.
+
+    ``guard_sec`` > 0 leaves ``[c - guard_sec, c + guard_sec]`` out of the context, so the moment
+    under test does not raise its own reference (CFAR's guard cells; Finn & Johnson 1968, Rohling
+    1983). ``rate_events`` (default ``ev``) are the onsets the rates are estimated from; the
+    two-pass rule passes the onsets with the first pass's called moments removed. A context
+    covering the whole range (``context_sec`` = inf) gives every moment the same threshold.
+    """
+    from bugarach.detectors import sliding as sl
+
+    t0, t1 = t_range
+    idx = sl.EventIndex(ev if rate_events is None else rate_events)
+    out = {p: np.full(S.size, np.inf) for p in pctiles}
+    todo = np.flatnonzero(S >= minimum)
+    if todo.size == 0:
+        return out
+
+    def levels(p):
+        cdf = np.cumsum(sl.poisson_binomial(p)) if p.size else np.ones(1)
+        return {pc: max(minimum, float(np.searchsorted(cdf, pc / 100.0 - 1e-12, side="left")) + 1)
+                for pc in pctiles}
+
+    if context_sec >= (t1 - t0) and guard_sec <= 0:
+        k = levels(idx.catch_probabilities(t0, t1, w))
+        for pc in pctiles:
+            out[pc][todo] = k[pc]
+        return out
+    for i in todo:
+        c = starts[i] - w / 2
+        g = (c - guard_sec, c + guard_sec) if guard_sec > 0 else None
+        k = levels(idx.catch_probabilities(max(t0, c - context_sec), min(t1, c + context_sec), w,
+                                           guard=g))
+        for pc in pctiles:
+            out[pc][i] = k[pc]
+    return out
+
+
+def called_onsets_removed(ev, starts, ends, S, K, w: float):
+    """``ev`` with every onset that falls in a called moment's window removed: the first pass of
+    the two-pass rule, so the rate a threshold is set from is the rate outside the calls."""
+    sig = np.flatnonzero(S >= K)
+    if sig.size == 0:
+        return ev
+    lo = starts[sig] - w
+    hi = ends[sig]
+    order = np.argsort(lo)
+    lo, hi = lo[order], hi[order]
+    out = []
+    for t in ev:
+        t = np.asarray(t, float)
+        if t.size == 0:
+            out.append(t)
+            continue
+        j = np.searchsorted(lo, t, side="right") - 1
+        # any covering interval: the latest-starting interval may not cover t while an earlier,
+        # longer one does, so compare against the running maximum of the ends
+        hmax = np.maximum.accumulate(hi)
+        inside = (j >= 0) & (t <= hmax[np.clip(j, 0, None)])
+        out.append(t[~inside])
+    return out
+
+
+def _merge(sl, ev, starts, ends, w, gap, merge_from):
+    """``merge_from="window"`` (the default, as shipped) or ``"events"`` (silence between events,
+    :func:`~bugarach.detectors.sliding.merge_runs_by_events`)."""
+    if merge_from == "window":
+        return sl.merge_runs(starts, ends, gap)
+    if merge_from == "events":
+        return sl.merge_runs_by_events(ev, starts, ends, w, gap)
+    raise ValueError('merge_from must be "window" or "events"')
+
+
 def count_sliding_detect(
     trains: list[np.ndarray],
     t_range: tuple[float, float],
@@ -172,6 +261,12 @@ def count_sliding_detect(
     k_offset: int = 0,
     merge_gap_sec: float = 3.0,
     split_dip: float | None = None,
+    local_rate_sec: float | None = None,
+    local_pctile: float = 99.99,
+    local_keep_floor: bool = False,
+    local_guard_sec: float = 0.0,
+    local_two_pass: bool = False,
+    merge_from: str = "window",
 ) -> CountDetection:
     """v2, the sliding form (Tony, 2026-09-26: *"Simple rule v2 should be sliding"*).
 
@@ -184,6 +279,27 @@ def count_sliding_detect(
     senktide raster page (2026-09-28, 20260130_270 near 2.5 min, 20260130_272 near 4.5
     min): *"we need to fix the merge"*. A split is taken at the valley, so a ragged single
     event whose count wobbles without falling far stays one call.
+
+    **``local_rate_sec``** (off by default, an experiment) replaces the fixed threshold with a
+    local-rate one (Tony, 2026-09-28: "go for it"). At each moment the threshold is the count
+    that chance, given each ROI's own event rate within ``±local_rate_sec`` of that moment,
+    reaches with probability at most ``1 - local_pctile / 100``, never below
+    :data:`LOCAL_MINIMUM` (3), plus ``k_offset`` (:func:`local_thresholds`). **In this mode
+    ``min_rois`` is not used**: the recording's ADR-0008 floor, which a bench or
+    ``detect_with_floors`` passes as ``min_rois``, is replaced rather than combined, and the
+    call's record says so. With ``local_keep_floor`` the floor is kept as well: the threshold at
+    each moment is the larger of the local one and ``min_rois`` (the window's or the baseline's
+    ADR-0008 floor), so a quiet moment asks exactly what the floor asks and a busy one asks more.
+    ``local_guard_sec`` leaves the ``±local_guard_sec`` around each moment out of its rate
+    estimate (CFAR's guard cells), and ``local_two_pass`` sets the threshold a second time from
+    the onsets outside the first pass's calls (:func:`called_onsets_removed`), so a long
+    coordinated event does not raise its own reference either. Both are off by default; the
+    rate-window sweep (``tools/rate_window_sweep.py``) scores them.
+    ``local_pctile`` is calibrated on baseline windows under rigid-shift
+    shuffles to about one chance call per hour (``<darkroom>/bugarach/2026-09-28-senktide-rasters/
+    local-rate-floor/``). It exists because the senktide surge raises every ROI's rate together
+    for minutes, which ADR-0008's rigid shift cannot break, so the per-window floor rises until
+    a small recording cannot be called at all (20240814a47).
 
     At every instant t, the distinct ROIs with an onset in ``(t - win_sec, t]``; a call while
     that count is at least ``min_rois + k_offset``, and called runs joined when their gap is at
@@ -214,13 +330,34 @@ def count_sliding_detect(
         raise ValueError("merge_gap_sec must be >= 0")
     if split_dip is not None and not 0.0 < split_dip < 1.0:
         raise ValueError("split_dip must be None or strictly between 0 and 1")
+    if local_rate_sec is not None and not local_rate_sec > 0:
+        raise ValueError("local_rate_sec must be None or positive")
+    if local_guard_sec < 0:
+        raise ValueError("local_guard_sec must be >= 0")
+    if not 0.0 < local_pctile < 100.0:
+        raise ValueError("local_pctile must be strictly between 0 and 100")
     t0, t1 = t_range
     w = float(win_sec)
-    K = max(1, int(min_rois) + int(k_offset))
     ev = clip_sorted(trains, t0, t1)
     starts, ends, S = sl.pieces(ev, w, t0, t1)
-    sig = np.flatnonzero(S >= K)
-    runs = sl.merge_runs(starts[sig], ends[sig], merge_gap_sec)
+    if local_rate_sec is None:
+        K = max(1, int(min_rois) + int(k_offset))
+        Kt = np.full(S.size, float(K))
+    else:
+        Kt = local_thresholds(ev, starts, S, w, t_range, float(local_rate_sec),
+                              (local_pctile,), guard_sec=float(local_guard_sec))[local_pctile]
+        if local_two_pass:
+            rest = called_onsets_removed(ev, starts, ends, S, Kt, w)
+            Kt = local_thresholds(ev, starts, S, w, t_range, float(local_rate_sec),
+                                  (local_pctile,), guard_sec=float(local_guard_sec),
+                                  rate_events=rest)[local_pctile]
+        Kt = Kt + int(k_offset)
+        K = LOCAL_MINIMUM + int(k_offset)          # the least any moment asks for
+        if local_keep_floor:
+            Kt = np.maximum(Kt, float(int(min_rois) + int(k_offset)))
+            K = max(K, int(min_rois) + int(k_offset))
+    sig = np.flatnonzero(S >= Kt)
+    runs = _merge(sl, ev, starts[sig], ends[sig], w, merge_gap_sec, merge_from)
     calls = []                          # arrays of piece indices at or above K, one per call
     for a, b in runs:
         idx = sig[a:b + 1]
@@ -235,11 +372,22 @@ def count_sliding_detect(
         onset[j], width[j] = tfirst, tlast - tfirst
         nrois[j] = S[idx].max()
     opts = dict(win_sec=win_sec, min_rois=min_rois, k_offset=k_offset,
-                merge_gap_sec=merge_gap_sec, split_dip=split_dip, window_mode="sliding")
+                merge_gap_sec=merge_gap_sec, merge_from=merge_from, split_dip=split_dip,
+                window_mode="sliding",
+                local_rate_sec=local_rate_sec,
+                local_pctile=local_pctile if local_rate_sec is not None else None,
+                local_keep_floor=bool(local_keep_floor) if local_rate_sec is not None else None,
+                local_guard_sec=float(local_guard_sec) if local_rate_sec is not None else None,
+                local_two_pass=bool(local_two_pass) if local_rate_sec is not None else None,
+                threshold_rule=("min_rois + k_offset" if local_rate_sec is None else
+                                "local rate: max(3, chance quantile + 1, min_rois) + k_offset"
+                                if local_keep_floor else
+                                "local rate: max(3, chance quantile + 1) + k_offset; min_rois "
+                                "(the floor) not used"))
     return CountDetection(
         onset_sec=onset, width_sec=width, strength=nrois.copy(), nrois=nrois,
         width_kind="tightness", ctr=starts, obs=S, threshold=K,
-        signal=DetectorSignal(t=starts, y=S, ref=np.full(S.size, float(K)), threshold=None,
+        signal=DetectorSignal(t=starts, y=S, ref=Kt.astype(float), threshold=None,
                               hilite=np.empty((0, 2)), name="count (sliding) / floor + k",
                               kind="count"),
         ext=t_range, opts=opts,
