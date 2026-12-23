@@ -44,14 +44,19 @@ SEED = 20261204
 MIN_SEP_SEC = 2.0     # the event definition's 2 s: planted events no closer than that
 
 
-def measure(trains, L, T=None):
+def measure(trains, L, T=None, tested=False):
     """The four measures. ``T``: the imaged seconds, when ``L`` holds pads (a spliced recording);
-    the rate is per imaged second, as production's (``measure_coordination_rates.measure``)."""
+    the rate is per imaged second, as production's (``measure_coordination_rates.measure``).
+    ``tested``: the half-width is ``mjc.hwhm_tested`` (NaN unless the 0-lag peak beats 99 of 100
+    shifted copies, 2026-12-17) instead of ``mjc.hwhm``, whose ``p[0] > 0`` passes on noise."""
     q, e, found = pg.participation(trains, L)
     N = len(trains)
     rate = sum(map(len, trains)) / N / ((T if T else L * mcr.DT) / 60)
-    obs, exp = mjc.pairs(trains, L)
-    return dict(q=q, e=e, found=found, bg=max(rate - e * q, 1e-3), w=mjc.hwhm(obs, exp))
+    if tested:
+        w = mjc.hwhm_tested(trains, L)[0]
+    else:
+        w = mjc.hwhm(*mjc.pairs(trains, L))
+    return dict(q=q, e=e, found=found, bg=max(rate - e * q, 1e-3), w=w)
 
 
 def rate_shape(trains, m=None, T=None):
@@ -88,18 +93,20 @@ def simulate(p, N, T, shape, seed=SEED):
     return [mcr._frames(v, 0.0, T) for v in (st.t50rise or st.locs)], L, gt
 
 
-def fit(real):
-    """Settings whose twin measures like ``real``; the twin, its ground truth, and the history."""
+def fit(real, seed=SEED, tested=False):
+    """Settings whose twin measures like ``real``; the twin, its ground truth, and the history.
+    ``seed``: the one simulation seed every iteration uses (ADR 2026-12-04-fe4f, open point 1).
+    ``tested``: ``measure``'s, for the recording and every twin alike (one instrument, fe4f)."""
     N, T, L = real["N"], real["T"], real["L"]
-    want = measure(real["trains"], L, T)
+    want = measure(real["trains"], L, T, tested=tested)
     shape = rate_shape(real["trains"], want, T)
     # HWHM of the pair-lag peak is about 1.665 sigma for Gaussian jitter; a start, then corrected
     p = dict(bg=want["bg"], q=want["q"], e=want["e"],
              sigma=want["w"] / 1.665 if np.isfinite(want["w"]) else 0.2)
     hist = []
     for it in range(ITERATIONS + 1):
-        tr, Ls, gt = simulate(p, N, T, shape)
-        got = measure(tr, Ls)
+        tr, Ls, gt = simulate(p, N, T, shape, seed=seed)
+        got = measure(tr, Ls, tested=tested)
         hist.append((dict(p), got))
         if it == ITERATIONS:
             break
