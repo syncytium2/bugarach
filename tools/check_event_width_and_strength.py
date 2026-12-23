@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Does ``call_measure``'s core count track the planted participants on the realistic bench?
+"""Does ``event_width_and_strength``'s core count track the planted participants on the realistic bench?
 
-    python tools/check_call_measure.py --out <folder> [--also docs/learned/runs/<name>]
+    python tools/check_event_width_and_strength.py --out <folder> [--also docs/learned/runs/<name>]
         [--spacing realistic] [--seeds 24] [--workers 16]
 
-**Why.** ADR-0010 ruling 3: the review tool is to show ``call_measure``'s core count
+**Why.** ADR-0010 ruling 3: the review tool is to show ``event_width_and_strength``'s core count
 (``core_n_roi``) on each stream where it tracks the planted participants on the realistic bench,
 and its own ±1 s window elsewhere; adoption is decided per stream in the morning. This measures the
 tracking.
 
 **How.** On each stream's bench under ``--spacing`` (default ``realistic``), for seeds 1 to
 ``--seeds`` on both backgrounds (doubled on fast, as ``bench.seed_factor`` doubles every realistic
-count there), every planted event is measured with ``call_measure.measure_call``:
+count there), every planted event is measured with ``event_width_and_strength.measure_call``:
 - centred on the event's time;
-- at that stream's defaults (``call_measure.DEFAULTS``: gap and half-aperture);
+- at that stream's defaults (``event_width_and_strength.DEFAULTS``: gap and half-aperture);
 - with the recording's frame interval as the minimum interval.
 
 Its ``core_n_roi`` is compared with the event's true participant count (``n_part``), split by the
@@ -57,7 +57,7 @@ def gap_bin(gap: float) -> str:
 
 def job(args):
     stream, regime, seed = args
-    from bugarach.call_measure import defaults_for, measure_call
+    from bugarach.event_width_and_strength import defaults_for, measure_call
 
     b = importlib.import_module(BENCHES[stream])
     s, gt = b.make_recording(regime, seed)
@@ -144,7 +144,7 @@ def main(argv=None) -> int:
     (a.out / "summary.json").write_text(json.dumps(dict(
         spacing=a.spacing, seeds_per_background={s: a.seeds * _b.seed_factor(s) for s in BENCHES},
         bins=[b[0] for b in BINS], centred_on="the planted event's time",
-        defaults="call_measure.DEFAULTS per stream", summary=summ), indent=1) + "\n")
+        defaults="event_width_and_strength.DEFAULTS per stream", summary=summ), indent=1) + "\n")
     png = figure(rows, a.out / "figure1_call_measure_vs_planted.png")
     for stream, v in summ.items():
         for name, d in v.items():

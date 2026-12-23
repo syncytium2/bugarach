@@ -1,0 +1,1459 @@
+cohort,label,stream,lag_sec,real,chance_mean
+senktide/TTX,baseline,fast,0.0,13065,3999.35
+senktide/TTX,baseline,fast,0.1,21600,8035.90
+senktide/TTX,baseline,fast,0.2,16761,8004.30
+senktide/TTX,baseline,fast,0.3,12729,8033.95
+senktide/TTX,baseline,fast,0.4,10598,8020.90
+senktide/TTX,baseline,fast,0.5,9088,8031.10
+senktide/TTX,baseline,fast,0.6,8487,8028.55
+senktide/TTX,baseline,fast,0.7,7763,8024.55
+senktide/TTX,baseline,fast,0.8,7570,7980.70
+senktide/TTX,baseline,fast,0.9,7233,7973.00
+senktide/TTX,baseline,fast,1.0,7270,8009.50
+senktide/TTX,baseline,fast,1.1,7086,7967.05
+senktide/TTX,baseline,fast,1.2,7147,7990.65
+senktide/TTX,baseline,fast,1.3,7172,7990.05
+senktide/TTX,baseline,fast,1.4,7308,7942.90
+senktide/TTX,baseline,fast,1.5,7385,7985.35
+senktide/TTX,baseline,fast,1.6,7607,8012.00
+senktide/TTX,baseline,fast,1.7,7451,7994.50
+senktide/TTX,baseline,fast,1.8,7461,8011.15
+senktide/TTX,baseline,fast,1.9,7688,7979.10
+senktide/TTX,baseline,fast,2.0,7608,8000.00
+senktide/TTX,baseline,fast,2.1,7599,7972.30
+senktide/TTX,baseline,fast,2.2,7847,7966.15
+senktide/TTX,baseline,fast,2.3,7753,7968.55
+senktide/TTX,baseline,fast,2.4,7748,7963.90
+senktide/TTX,baseline,fast,2.5,8006,7994.75
+senktide/TTX,baseline,fast,2.6,8048,7978.05
+senktide/TTX,baseline,fast,2.7,8042,7994.05
+senktide/TTX,baseline,fast,2.8,8451,8008.80
+senktide/TTX,baseline,fast,2.9,8437,8008.05
+senktide/TTX,baseline,fast,3.0,8693,8014.25
+senktide/TTX,baseline,fast,3.1,8465,7952.85
+senktide/TTX,baseline,fast,3.2,8570,7995.50
+senktide/TTX,baseline,fast,3.3,8196,7932.10
+senktide/TTX,baseline,fast,3.4,8068,7970.75
+senktide/TTX,baseline,fast,3.5,8171,7984.05
+senktide/TTX,baseline,fast,3.6,7952,7991.00
+senktide/TTX,baseline,fast,3.7,8032,7959.85
+senktide/TTX,baseline,fast,3.8,7950,7992.65
+senktide/TTX,baseline,fast,3.9,8098,7937.05
+senktide/TTX,baseline,fast,4.0,8111,7948.10
+senktide/TTX,baseline,fast,4.1,7956,7980.90
+senktide/TTX,baseline,fast,4.2,8100,7949.85
+senktide/TTX,baseline,fast,4.3,7899,7953.80
+senktide/TTX,baseline,fast,4.4,8219,7982.90
+senktide/TTX,baseline,fast,4.5,8150,7988.75
+senktide/TTX,baseline,fast,4.6,8020,7941.25
+senktide/TTX,baseline,fast,4.7,7912,7957.35
+senktide/TTX,baseline,fast,4.8,7974,7948.85
+senktide/TTX,baseline,fast,4.9,7795,7998.05
+senktide/TTX,baseline,fast,5.0,7893,7920.00
+senktide/TTX,baseline,fast,5.1,7920,7944.70
+senktide/TTX,baseline,fast,5.2,7901,7964.05
+senktide/TTX,baseline,fast,5.3,7685,7934.75
+senktide/TTX,baseline,fast,5.4,7831,7988.10
+senktide/TTX,baseline,fast,5.5,7577,7929.60
+senktide/TTX,baseline,fast,5.6,7817,7921.50
+senktide/TTX,baseline,fast,5.7,7942,7935.50
+senktide/TTX,baseline,fast,5.8,7810,7903.10
+senktide/TTX,baseline,fast,5.9,7870,7961.70
+senktide/TTX,baseline,fast,6.0,8019,7938.45
+senktide/TTX,baseline,fast,6.1,7924,7959.30
+senktide/TTX,baseline,fast,6.2,7785,7989.80
+senktide/TTX,baseline,fast,6.3,7693,7921.45
+senktide/TTX,baseline,fast,6.4,7894,7933.10
+senktide/TTX,baseline,fast,6.5,7614,7950.75
+senktide/TTX,baseline,fast,6.6,7508,7914.55
+senktide/TTX,baseline,fast,6.7,7829,7903.80
+senktide/TTX,baseline,fast,6.8,8008,7921.05
+senktide/TTX,baseline,fast,6.9,7905,7940.05
+senktide/TTX,baseline,fast,7.0,7915,7924.55
+senktide/TTX,baseline,fast,7.1,7599,7921.70
+senktide/TTX,baseline,fast,7.2,7704,7945.70
+senktide/TTX,baseline,fast,7.3,7445,7935.05
+senktide/TTX,baseline,fast,7.4,7541,7893.80
+senktide/TTX,baseline,fast,7.5,7497,7891.40
+senktide/TTX,baseline,fast,7.6,7468,7926.50
+senktide/TTX,baseline,fast,7.7,7680,7922.50
+senktide/TTX,baseline,fast,7.8,7721,7929.65
+senktide/TTX,baseline,fast,7.9,7448,7910.65
+senktide/TTX,baseline,fast,8.0,7656,7906.35
+senktide/TTX,baseline,slow,0.0,42320,2157.35
+senktide/TTX,baseline,slow,0.1,68267,4291.00
+senktide/TTX,baseline,slow,0.2,46993,4285.95
+senktide/TTX,baseline,slow,0.3,31710,4335.60
+senktide/TTX,baseline,slow,0.4,22292,4308.15
+senktide/TTX,baseline,slow,0.5,16502,4318.60
+senktide/TTX,baseline,slow,0.6,12699,4291.60
+senktide/TTX,baseline,slow,0.7,9672,4300.60
+senktide/TTX,baseline,slow,0.8,7868,4300.95
+senktide/TTX,baseline,slow,0.9,6334,4247.25
+senktide/TTX,baseline,slow,1.0,5404,4268.70
+senktide/TTX,baseline,slow,1.1,4690,4299.20
+senktide/TTX,baseline,slow,1.2,4213,4266.55
+senktide/TTX,baseline,slow,1.3,3656,4277.40
+senktide/TTX,baseline,slow,1.4,3371,4273.75
+senktide/TTX,baseline,slow,1.5,3077,4260.85
+senktide/TTX,baseline,slow,1.6,2851,4241.35
+senktide/TTX,baseline,slow,1.7,2676,4247.40
+senktide/TTX,baseline,slow,1.8,2539,4245.85
+senktide/TTX,baseline,slow,1.9,2429,4208.90
+senktide/TTX,baseline,slow,2.0,2271,4214.85
+senktide/TTX,baseline,slow,2.1,2212,4212.80
+senktide/TTX,baseline,slow,2.2,1979,4227.75
+senktide/TTX,baseline,slow,2.3,2000,4206.55
+senktide/TTX,baseline,slow,2.4,1826,4203.10
+senktide/TTX,baseline,slow,2.5,1868,4225.20
+senktide/TTX,baseline,slow,2.6,1639,4226.85
+senktide/TTX,baseline,slow,2.7,1606,4206.10
+senktide/TTX,baseline,slow,2.8,1541,4214.55
+senktide/TTX,baseline,slow,2.9,1480,4179.10
+senktide/TTX,baseline,slow,3.0,1474,4185.00
+senktide/TTX,baseline,slow,3.1,1498,4204.75
+senktide/TTX,baseline,slow,3.2,1380,4176.10
+senktide/TTX,baseline,slow,3.3,1475,4195.15
+senktide/TTX,baseline,slow,3.4,1444,4188.90
+senktide/TTX,baseline,slow,3.5,1366,4180.25
+senktide/TTX,baseline,slow,3.6,1282,4190.90
+senktide/TTX,baseline,slow,3.7,1339,4184.25
+senktide/TTX,baseline,slow,3.8,1321,4168.70
+senktide/TTX,baseline,slow,3.9,1315,4141.30
+senktide/TTX,baseline,slow,4.0,1422,4191.00
+senktide/TTX,baseline,slow,4.1,1390,4171.65
+senktide/TTX,baseline,slow,4.2,1405,4159.55
+senktide/TTX,baseline,slow,4.3,1524,4148.85
+senktide/TTX,baseline,slow,4.4,1609,4172.15
+senktide/TTX,baseline,slow,4.5,1600,4147.80
+senktide/TTX,baseline,slow,4.6,1537,4196.75
+senktide/TTX,baseline,slow,4.7,1515,4154.75
+senktide/TTX,baseline,slow,4.8,1534,4187.55
+senktide/TTX,baseline,slow,4.9,1743,4152.20
+senktide/TTX,baseline,slow,5.0,1767,4142.40
+senktide/TTX,baseline,slow,5.1,1903,4168.85
+senktide/TTX,baseline,slow,5.2,2090,4147.30
+senktide/TTX,baseline,slow,5.3,2179,4159.55
+senktide/TTX,baseline,slow,5.4,2363,4151.35
+senktide/TTX,baseline,slow,5.5,2546,4131.30
+senktide/TTX,baseline,slow,5.6,2772,4167.70
+senktide/TTX,baseline,slow,5.7,2838,4134.85
+senktide/TTX,baseline,slow,5.8,2623,4137.55
+senktide/TTX,baseline,slow,5.9,2395,4129.60
+senktide/TTX,baseline,slow,6.0,2415,4129.85
+senktide/TTX,baseline,slow,6.1,2605,4161.25
+senktide/TTX,baseline,slow,6.2,2866,4156.75
+senktide/TTX,baseline,slow,6.3,3032,4132.40
+senktide/TTX,baseline,slow,6.4,2902,4123.20
+senktide/TTX,baseline,slow,6.5,2847,4118.35
+senktide/TTX,baseline,slow,6.6,2884,4134.95
+senktide/TTX,baseline,slow,6.7,2955,4127.00
+senktide/TTX,baseline,slow,6.8,2981,4099.40
+senktide/TTX,baseline,slow,6.9,2895,4080.90
+senktide/TTX,baseline,slow,7.0,2897,4084.40
+senktide/TTX,baseline,slow,7.1,2624,4117.00
+senktide/TTX,baseline,slow,7.2,2580,4086.45
+senktide/TTX,baseline,slow,7.3,2753,4090.60
+senktide/TTX,baseline,slow,7.4,2906,4078.00
+senktide/TTX,baseline,slow,7.5,2979,4099.45
+senktide/TTX,baseline,slow,7.6,3051,4100.65
+senktide/TTX,baseline,slow,7.7,3289,4088.95
+senktide/TTX,baseline,slow,7.8,3503,4084.80
+senktide/TTX,baseline,slow,7.9,3585,4086.40
+senktide/TTX,baseline,slow,8.0,3323,4076.80
+senktide/TTX,baseline,combined,0.0,65859,9855.60
+senktide/TTX,baseline,combined,0.1,111241,19679.80
+senktide/TTX,baseline,combined,0.2,83887,19650.45
+senktide/TTX,baseline,combined,0.3,63736,19670.00
+senktide/TTX,baseline,combined,0.4,51010,19630.05
+senktide/TTX,baseline,combined,0.5,42719,19629.75
+senktide/TTX,baseline,combined,0.6,36826,19618.70
+senktide/TTX,baseline,combined,0.7,31913,19584.90
+senktide/TTX,baseline,combined,0.8,28353,19577.15
+senktide/TTX,baseline,combined,0.9,25318,19601.35
+senktide/TTX,baseline,combined,1.0,23284,19598.45
+senktide/TTX,baseline,combined,1.1,21447,19535.05
+senktide/TTX,baseline,combined,1.2,20492,19595.50
+senktide/TTX,baseline,combined,1.3,19603,19499.20
+senktide/TTX,baseline,combined,1.4,19080,19545.55
+senktide/TTX,baseline,combined,1.5,18500,19553.60
+senktide/TTX,baseline,combined,1.6,18324,19502.90
+senktide/TTX,baseline,combined,1.7,17857,19472.25
+senktide/TTX,baseline,combined,1.8,17642,19497.45
+senktide/TTX,baseline,combined,1.9,17227,19535.30
+senktide/TTX,baseline,combined,2.0,16822,19510.05
+senktide/TTX,baseline,combined,2.1,16545,19467.45
+senktide/TTX,baseline,combined,2.2,16435,19503.00
+senktide/TTX,baseline,combined,2.3,16244,19466.95
+senktide/TTX,baseline,combined,2.4,16056,19498.25
+senktide/TTX,baseline,combined,2.5,16395,19479.55
+senktide/TTX,baseline,combined,2.6,16201,19520.85
+senktide/TTX,baseline,combined,2.7,16015,19479.10
+senktide/TTX,baseline,combined,2.8,16242,19455.35
+senktide/TTX,baseline,combined,2.9,16030,19487.75
+senktide/TTX,baseline,combined,3.0,16366,19487.20
+senktide/TTX,baseline,combined,3.1,16347,19425.70
+senktide/TTX,baseline,combined,3.2,16078,19507.30
+senktide/TTX,baseline,combined,3.3,16042,19413.60
+senktide/TTX,baseline,combined,3.4,15932,19429.45
+senktide/TTX,baseline,combined,3.5,15702,19441.10
+senktide/TTX,baseline,combined,3.6,15685,19412.45
+senktide/TTX,baseline,combined,3.7,15847,19407.60
+senktide/TTX,baseline,combined,3.8,15624,19429.60
+senktide/TTX,baseline,combined,3.9,15872,19369.85
+senktide/TTX,baseline,combined,4.0,15847,19336.35
+senktide/TTX,baseline,combined,4.1,15803,19369.25
+senktide/TTX,baseline,combined,4.2,15770,19383.00
+senktide/TTX,baseline,combined,4.3,15681,19359.10
+senktide/TTX,baseline,combined,4.4,16123,19361.30
+senktide/TTX,baseline,combined,4.5,16147,19305.60
+senktide/TTX,baseline,combined,4.6,15996,19277.90
+senktide/TTX,baseline,combined,4.7,15993,19287.50
+senktide/TTX,baseline,combined,4.8,16171,19332.20
+senktide/TTX,baseline,combined,4.9,16114,19341.35
+senktide/TTX,baseline,combined,5.0,16244,19236.95
+senktide/TTX,baseline,combined,5.1,16305,19274.55
+senktide/TTX,baseline,combined,5.2,16308,19289.30
+senktide/TTX,baseline,combined,5.3,16222,19360.20
+senktide/TTX,baseline,combined,5.4,16571,19295.85
+senktide/TTX,baseline,combined,5.5,16271,19325.05
+senktide/TTX,baseline,combined,5.6,16984,19294.15
+senktide/TTX,baseline,combined,5.7,17195,19289.85
+senktide/TTX,baseline,combined,5.8,17226,19281.40
+senktide/TTX,baseline,combined,5.9,16744,19339.15
+senktide/TTX,baseline,combined,6.0,16892,19294.20
+senktide/TTX,baseline,combined,6.1,16961,19373.60
+senktide/TTX,baseline,combined,6.2,17223,19277.80
+senktide/TTX,baseline,combined,6.3,17302,19268.30
+senktide/TTX,baseline,combined,6.4,17203,19243.00
+senktide/TTX,baseline,combined,6.5,17220,19227.20
+senktide/TTX,baseline,combined,6.6,17122,19279.15
+senktide/TTX,baseline,combined,6.7,17496,19238.60
+senktide/TTX,baseline,combined,6.8,17548,19218.05
+senktide/TTX,baseline,combined,6.9,17495,19161.45
+senktide/TTX,baseline,combined,7.0,17592,19198.90
+senktide/TTX,baseline,combined,7.1,17023,19182.85
+senktide/TTX,baseline,combined,7.2,16795,19231.60
+senktide/TTX,baseline,combined,7.3,16638,19144.90
+senktide/TTX,baseline,combined,7.4,16842,19166.05
+senktide/TTX,baseline,combined,7.5,16361,19214.65
+senktide/TTX,baseline,combined,7.6,16647,19252.55
+senktide/TTX,baseline,combined,7.7,17357,19224.50
+senktide/TTX,baseline,combined,7.8,17808,19174.90
+senktide/TTX,baseline,combined,7.9,17670,19165.55
+senktide/TTX,baseline,combined,8.0,17435,19227.60
+senktide/TTX,senktide,fast,0.0,48602,27223.60
+senktide/TTX,senktide,fast,0.1,82438,54527.75
+senktide/TTX,senktide,fast,0.2,71084,54432.50
+senktide/TTX,senktide,fast,0.3,62098,54460.35
+senktide/TTX,senktide,fast,0.4,57388,54423.10
+senktide/TTX,senktide,fast,0.5,53409,54504.90
+senktide/TTX,senktide,fast,0.6,51820,54383.25
+senktide/TTX,senktide,fast,0.7,50015,54499.95
+senktide/TTX,senktide,fast,0.8,50763,54466.15
+senktide/TTX,senktide,fast,0.9,51723,54386.55
+senktide/TTX,senktide,fast,1.0,53443,54309.70
+senktide/TTX,senktide,fast,1.1,53070,54483.95
+senktide/TTX,senktide,fast,1.2,55149,54353.90
+senktide/TTX,senktide,fast,1.3,54122,54446.35
+senktide/TTX,senktide,fast,1.4,55909,54444.50
+senktide/TTX,senktide,fast,1.5,55927,54333.80
+senktide/TTX,senktide,fast,1.6,56581,54329.70
+senktide/TTX,senktide,fast,1.7,55926,54400.10
+senktide/TTX,senktide,fast,1.8,56755,54349.15
+senktide/TTX,senktide,fast,1.9,56229,54301.25
+senktide/TTX,senktide,fast,2.0,56979,54349.80
+senktide/TTX,senktide,fast,2.1,55525,54433.70
+senktide/TTX,senktide,fast,2.2,55729,54464.25
+senktide/TTX,senktide,fast,2.3,55840,54411.75
+senktide/TTX,senktide,fast,2.4,55837,54286.25
+senktide/TTX,senktide,fast,2.5,55427,54383.05
+senktide/TTX,senktide,fast,2.6,56466,54418.25
+senktide/TTX,senktide,fast,2.7,55781,54407.70
+senktide/TTX,senktide,fast,2.8,56891,54348.35
+senktide/TTX,senktide,fast,2.9,55801,54326.70
+senktide/TTX,senktide,fast,3.0,56429,54391.30
+senktide/TTX,senktide,fast,3.1,56089,54278.50
+senktide/TTX,senktide,fast,3.2,57070,54300.55
+senktide/TTX,senktide,fast,3.3,55915,54342.25
+senktide/TTX,senktide,fast,3.4,57659,54361.20
+senktide/TTX,senktide,fast,3.5,56923,54306.85
+senktide/TTX,senktide,fast,3.6,57389,54321.10
+senktide/TTX,senktide,fast,3.7,56603,54317.30
+senktide/TTX,senktide,fast,3.8,56855,54336.80
+senktide/TTX,senktide,fast,3.9,55272,54338.95
+senktide/TTX,senktide,fast,4.0,55905,54319.10
+senktide/TTX,senktide,fast,4.1,55602,54315.25
+senktide/TTX,senktide,fast,4.2,55735,54246.15
+senktide/TTX,senktide,fast,4.3,55580,54204.15
+senktide/TTX,senktide,fast,4.4,55746,54283.15
+senktide/TTX,senktide,fast,4.5,56051,54286.60
+senktide/TTX,senktide,fast,4.6,56629,54236.25
+senktide/TTX,senktide,fast,4.7,55426,54215.10
+senktide/TTX,senktide,fast,4.8,55713,54237.00
+senktide/TTX,senktide,fast,4.9,55595,54097.70
+senktide/TTX,senktide,fast,5.0,56932,54305.70
+senktide/TTX,senktide,fast,5.1,54470,54268.20
+senktide/TTX,senktide,fast,5.2,55673,54286.30
+senktide/TTX,senktide,fast,5.3,55701,54119.80
+senktide/TTX,senktide,fast,5.4,56412,54258.70
+senktide/TTX,senktide,fast,5.5,56225,54282.25
+senktide/TTX,senktide,fast,5.6,56787,54301.20
+senktide/TTX,senktide,fast,5.7,55788,54115.55
+senktide/TTX,senktide,fast,5.8,56550,54223.10
+senktide/TTX,senktide,fast,5.9,55359,54189.35
+senktide/TTX,senktide,fast,6.0,55931,54163.35
+senktide/TTX,senktide,fast,6.1,54772,54143.75
+senktide/TTX,senktide,fast,6.2,55829,54100.10
+senktide/TTX,senktide,fast,6.3,55416,54179.10
+senktide/TTX,senktide,fast,6.4,54844,54014.35
+senktide/TTX,senktide,fast,6.5,54052,54114.50
+senktide/TTX,senktide,fast,6.6,55416,53977.30
+senktide/TTX,senktide,fast,6.7,55053,54138.70
+senktide/TTX,senktide,fast,6.8,56078,54078.70
+senktide/TTX,senktide,fast,6.9,55878,54127.50
+senktide/TTX,senktide,fast,7.0,56284,54136.70
+senktide/TTX,senktide,fast,7.1,55379,54092.70
+senktide/TTX,senktide,fast,7.2,55654,54109.70
+senktide/TTX,senktide,fast,7.3,55941,54129.35
+senktide/TTX,senktide,fast,7.4,56098,54045.30
+senktide/TTX,senktide,fast,7.5,55804,54055.85
+senktide/TTX,senktide,fast,7.6,55734,53985.35
+senktide/TTX,senktide,fast,7.7,54919,54056.05
+senktide/TTX,senktide,fast,7.8,55614,54026.65
+senktide/TTX,senktide,fast,7.9,54894,54046.30
+senktide/TTX,senktide,fast,8.0,55360,53968.40
+senktide/TTX,senktide,slow,0.0,21752,2381.55
+senktide/TTX,senktide,slow,0.1,36259,4788.95
+senktide/TTX,senktide,slow,0.2,26326,4784.10
+senktide/TTX,senktide,slow,0.3,19305,4804.75
+senktide/TTX,senktide,slow,0.4,15093,4773.55
+senktide/TTX,senktide,slow,0.5,12062,4794.10
+senktide/TTX,senktide,slow,0.6,9922,4782.05
+senktide/TTX,senktide,slow,0.7,8312,4799.85
+senktide/TTX,senktide,slow,0.8,7310,4820.55
+senktide/TTX,senktide,slow,0.9,6819,4749.20
+senktide/TTX,senktide,slow,1.0,6147,4785.50
+senktide/TTX,senktide,slow,1.1,5409,4763.85
+senktide/TTX,senktide,slow,1.2,5148,4796.75
+senktide/TTX,senktide,slow,1.3,4960,4792.60
+senktide/TTX,senktide,slow,1.4,4726,4810.95
+senktide/TTX,senktide,slow,1.5,4467,4784.10
+senktide/TTX,senktide,slow,1.6,4312,4808.95
+senktide/TTX,senktide,slow,1.7,4255,4815.70
+senktide/TTX,senktide,slow,1.8,3958,4761.45
+senktide/TTX,senktide,slow,1.9,3887,4789.45
+senktide/TTX,senktide,slow,2.0,3866,4800.40
+senktide/TTX,senktide,slow,2.1,3782,4782.40
+senktide/TTX,senktide,slow,2.2,3713,4775.70
+senktide/TTX,senktide,slow,2.3,3741,4779.70
+senktide/TTX,senktide,slow,2.4,3676,4775.80
+senktide/TTX,senktide,slow,2.5,3435,4746.55
+senktide/TTX,senktide,slow,2.6,3459,4777.25
+senktide/TTX,senktide,slow,2.7,3446,4761.35
+senktide/TTX,senktide,slow,2.8,3425,4719.10
+senktide/TTX,senktide,slow,2.9,3466,4740.75
+senktide/TTX,senktide,slow,3.0,3444,4770.75
+senktide/TTX,senktide,slow,3.1,3348,4748.80
+senktide/TTX,senktide,slow,3.2,3303,4757.75
+senktide/TTX,senktide,slow,3.3,3394,4723.60
+senktide/TTX,senktide,slow,3.4,3455,4750.90
+senktide/TTX,senktide,slow,3.5,3234,4757.50
+senktide/TTX,senktide,slow,3.6,3315,4732.85
+senktide/TTX,senktide,slow,3.7,3341,4724.75
+senktide/TTX,senktide,slow,3.8,3323,4741.25
+senktide/TTX,senktide,slow,3.9,3299,4738.50
+senktide/TTX,senktide,slow,4.0,3289,4706.25
+senktide/TTX,senktide,slow,4.1,3165,4737.40
+senktide/TTX,senktide,slow,4.2,3250,4723.10
+senktide/TTX,senktide,slow,4.3,3441,4734.20
+senktide/TTX,senktide,slow,4.4,3405,4733.70
+senktide/TTX,senktide,slow,4.5,3517,4740.05
+senktide/TTX,senktide,slow,4.6,3478,4733.50
+senktide/TTX,senktide,slow,4.7,3573,4743.15
+senktide/TTX,senktide,slow,4.8,3601,4722.10
+senktide/TTX,senktide,slow,4.9,3605,4741.20
+senktide/TTX,senktide,slow,5.0,3651,4716.10
+senktide/TTX,senktide,slow,5.1,3714,4727.30
+senktide/TTX,senktide,slow,5.2,3824,4710.10
+senktide/TTX,senktide,slow,5.3,3929,4727.45
+senktide/TTX,senktide,slow,5.4,4026,4706.30
+senktide/TTX,senktide,slow,5.5,3987,4695.05
+senktide/TTX,senktide,slow,5.6,4094,4715.40
+senktide/TTX,senktide,slow,5.7,4208,4729.15
+senktide/TTX,senktide,slow,5.8,3976,4720.40
+senktide/TTX,senktide,slow,5.9,4085,4715.05
+senktide/TTX,senktide,slow,6.0,4078,4706.85
+senktide/TTX,senktide,slow,6.1,4099,4680.10
+senktide/TTX,senktide,slow,6.2,4164,4739.85
+senktide/TTX,senktide,slow,6.3,4270,4702.50
+senktide/TTX,senktide,slow,6.4,4298,4733.55
+senktide/TTX,senktide,slow,6.5,4188,4724.50
+senktide/TTX,senktide,slow,6.6,4039,4707.40
+senktide/TTX,senktide,slow,6.7,4117,4710.70
+senktide/TTX,senktide,slow,6.8,3997,4682.65
+senktide/TTX,senktide,slow,6.9,3964,4694.55
+senktide/TTX,senktide,slow,7.0,4104,4703.75
+senktide/TTX,senktide,slow,7.1,4072,4666.95
+senktide/TTX,senktide,slow,7.2,4162,4690.10
+senktide/TTX,senktide,slow,7.3,4139,4703.30
+senktide/TTX,senktide,slow,7.4,4243,4691.15
+senktide/TTX,senktide,slow,7.5,4274,4667.70
+senktide/TTX,senktide,slow,7.6,4313,4693.25
+senktide/TTX,senktide,slow,7.7,4414,4687.20
+senktide/TTX,senktide,slow,7.8,4397,4694.45
+senktide/TTX,senktide,slow,7.9,4271,4704.80
+senktide/TTX,senktide,slow,8.0,4148,4684.60
+senktide/TTX,senktide,combined,0.0,85746,41130.75
+senktide/TTX,senktide,combined,0.1,149610,82037.05
+senktide/TTX,senktide,combined,0.2,128449,82043.10
+senktide/TTX,senktide,combined,0.3,111961,82065.90
+senktide/TTX,senktide,combined,0.4,102759,82101.75
+senktide/TTX,senktide,combined,0.5,94309,82085.55
+senktide/TTX,senktide,combined,0.6,89858,82159.20
+senktide/TTX,senktide,combined,0.7,85215,82111.40
+senktide/TTX,senktide,combined,0.8,83700,82115.10
+senktide/TTX,senktide,combined,0.9,83769,82013.15
+senktide/TTX,senktide,combined,1.0,84163,82039.00
+senktide/TTX,senktide,combined,1.1,82829,81970.95
+senktide/TTX,senktide,combined,1.2,84462,81959.40
+senktide/TTX,senktide,combined,1.3,82551,82012.85
+senktide/TTX,senktide,combined,1.4,84326,82017.75
+senktide/TTX,senktide,combined,1.5,83443,82053.50
+senktide/TTX,senktide,combined,1.6,83720,82129.60
+senktide/TTX,senktide,combined,1.7,82812,81985.75
+senktide/TTX,senktide,combined,1.8,83154,81909.00
+senktide/TTX,senktide,combined,1.9,82336,81966.95
+senktide/TTX,senktide,combined,2.0,83147,81990.95
+senktide/TTX,senktide,combined,2.1,81688,81984.55
+senktide/TTX,senktide,combined,2.2,81415,82095.05
+senktide/TTX,senktide,combined,2.3,81357,81943.10
+senktide/TTX,senktide,combined,2.4,81535,81869.80
+senktide/TTX,senktide,combined,2.5,80745,81954.85
+senktide/TTX,senktide,combined,2.6,81847,81898.85
+senktide/TTX,senktide,combined,2.7,80886,81965.70
+senktide/TTX,senktide,combined,2.8,81913,81965.05
+senktide/TTX,senktide,combined,2.9,80755,81910.40
+senktide/TTX,senktide,combined,3.0,81375,81974.20
+senktide/TTX,senktide,combined,3.1,81348,81899.50
+senktide/TTX,senktide,combined,3.2,82406,81865.65
+senktide/TTX,senktide,combined,3.3,81295,82059.10
+senktide/TTX,senktide,combined,3.4,83202,81780.25
+senktide/TTX,senktide,combined,3.5,82151,81779.55
+senktide/TTX,senktide,combined,3.6,82846,81853.80
+senktide/TTX,senktide,combined,3.7,82024,81889.10
+senktide/TTX,senktide,combined,3.8,82308,81732.15
+senktide/TTX,senktide,combined,3.9,80555,81842.55
+senktide/TTX,senktide,combined,4.0,80859,81916.75
+senktide/TTX,senktide,combined,4.1,80467,81983.35
+senktide/TTX,senktide,combined,4.2,81064,81662.80
+senktide/TTX,senktide,combined,4.3,80770,81736.65
+senktide/TTX,senktide,combined,4.4,81146,81722.70
+senktide/TTX,senktide,combined,4.5,81751,81746.70
+senktide/TTX,senktide,combined,4.6,82187,81832.90
+senktide/TTX,senktide,combined,4.7,81462,81882.45
+senktide/TTX,senktide,combined,4.8,81595,81847.00
+senktide/TTX,senktide,combined,4.9,81278,81788.65
+senktide/TTX,senktide,combined,5.0,82859,81744.10
+senktide/TTX,senktide,combined,5.1,80533,81661.90
+senktide/TTX,senktide,combined,5.2,81669,81926.10
+senktide/TTX,senktide,combined,5.3,81825,81740.20
+senktide/TTX,senktide,combined,5.4,83045,81767.20
+senktide/TTX,senktide,combined,5.5,82903,81708.05
+senktide/TTX,senktide,combined,5.6,83560,81820.00
+senktide/TTX,senktide,combined,5.7,82561,81692.05
+senktide/TTX,senktide,combined,5.8,82967,81609.80
+senktide/TTX,senktide,combined,5.9,81872,81604.20
+senktide/TTX,senktide,combined,6.0,82370,81723.10
+senktide/TTX,senktide,combined,6.1,81130,81659.70
+senktide/TTX,senktide,combined,6.2,82653,81601.60
+senktide/TTX,senktide,combined,6.3,81929,81648.10
+senktide/TTX,senktide,combined,6.4,81507,81541.90
+senktide/TTX,senktide,combined,6.5,80553,81699.85
+senktide/TTX,senktide,combined,6.6,81687,81683.75
+senktide/TTX,senktide,combined,6.7,81535,81549.30
+senktide/TTX,senktide,combined,6.8,82528,81603.25
+senktide/TTX,senktide,combined,6.9,82247,81502.60
+senktide/TTX,senktide,combined,7.0,82740,81672.75
+senktide/TTX,senktide,combined,7.1,81179,81488.05
+senktide/TTX,senktide,combined,7.2,82009,81517.50
+senktide/TTX,senktide,combined,7.3,82687,81578.55
+senktide/TTX,senktide,combined,7.4,82491,81517.80
+senktide/TTX,senktide,combined,7.5,82090,81561.40
+senktide/TTX,senktide,combined,7.6,82261,81433.75
+senktide/TTX,senktide,combined,7.7,81530,81395.20
+senktide/TTX,senktide,combined,7.8,82907,81402.85
+senktide/TTX,senktide,combined,7.9,81565,81412.10
+senktide/TTX,senktide,combined,8.0,81742,81371.30
+senktide/TTX,TTX,fast,0.0,3321,706.40
+senktide/TTX,TTX,fast,0.1,5945,1416.90
+senktide/TTX,TTX,fast,0.2,4669,1400.40
+senktide/TTX,TTX,fast,0.3,3742,1420.30
+senktide/TTX,TTX,fast,0.4,3084,1406.45
+senktide/TTX,TTX,fast,0.5,2604,1412.20
+senktide/TTX,TTX,fast,0.6,2148,1418.95
+senktide/TTX,TTX,fast,0.7,1925,1410.40
+senktide/TTX,TTX,fast,0.8,1799,1408.40
+senktide/TTX,TTX,fast,0.9,1705,1408.10
+senktide/TTX,TTX,fast,1.0,1605,1412.65
+senktide/TTX,TTX,fast,1.1,1503,1404.40
+senktide/TTX,TTX,fast,1.2,1577,1413.70
+senktide/TTX,TTX,fast,1.3,1564,1409.80
+senktide/TTX,TTX,fast,1.4,1490,1424.20
+senktide/TTX,TTX,fast,1.5,1462,1419.85
+senktide/TTX,TTX,fast,1.6,1488,1396.35
+senktide/TTX,TTX,fast,1.7,1407,1399.95
+senktide/TTX,TTX,fast,1.8,1460,1406.20
+senktide/TTX,TTX,fast,1.9,1481,1423.95
+senktide/TTX,TTX,fast,2.0,1467,1397.15
+senktide/TTX,TTX,fast,2.1,1467,1387.80
+senktide/TTX,TTX,fast,2.2,1491,1414.70
+senktide/TTX,TTX,fast,2.3,1411,1412.80
+senktide/TTX,TTX,fast,2.4,1472,1407.65
+senktide/TTX,TTX,fast,2.5,1432,1407.40
+senktide/TTX,TTX,fast,2.6,1364,1406.45
+senktide/TTX,TTX,fast,2.7,1359,1400.25
+senktide/TTX,TTX,fast,2.8,1332,1392.75
+senktide/TTX,TTX,fast,2.9,1376,1401.80
+senktide/TTX,TTX,fast,3.0,1360,1417.60
+senktide/TTX,TTX,fast,3.1,1413,1396.75
+senktide/TTX,TTX,fast,3.2,1457,1399.15
+senktide/TTX,TTX,fast,3.3,1390,1395.85
+senktide/TTX,TTX,fast,3.4,1555,1403.45
+senktide/TTX,TTX,fast,3.5,1608,1407.95
+senktide/TTX,TTX,fast,3.6,1505,1398.35
+senktide/TTX,TTX,fast,3.7,1386,1409.80
+senktide/TTX,TTX,fast,3.8,1294,1396.20
+senktide/TTX,TTX,fast,3.9,1362,1409.00
+senktide/TTX,TTX,fast,4.0,1351,1402.50
+senktide/TTX,TTX,fast,4.1,1264,1398.30
+senktide/TTX,TTX,fast,4.2,1285,1399.00
+senktide/TTX,TTX,fast,4.3,1188,1397.15
+senktide/TTX,TTX,fast,4.4,1269,1403.10
+senktide/TTX,TTX,fast,4.5,1266,1391.95
+senktide/TTX,TTX,fast,4.6,1262,1384.65
+senktide/TTX,TTX,fast,4.7,1310,1408.90
+senktide/TTX,TTX,fast,4.8,1285,1393.75
+senktide/TTX,TTX,fast,4.9,1298,1398.95
+senktide/TTX,TTX,fast,5.0,1253,1392.90
+senktide/TTX,TTX,fast,5.1,1254,1407.10
+senktide/TTX,TTX,fast,5.2,1288,1384.65
+senktide/TTX,TTX,fast,5.3,1213,1397.65
+senktide/TTX,TTX,fast,5.4,1246,1386.80
+senktide/TTX,TTX,fast,5.5,1213,1388.85
+senktide/TTX,TTX,fast,5.6,1321,1388.60
+senktide/TTX,TTX,fast,5.7,1229,1390.55
+senktide/TTX,TTX,fast,5.8,1266,1388.95
+senktide/TTX,TTX,fast,5.9,1185,1408.40
+senktide/TTX,TTX,fast,6.0,1247,1385.30
+senktide/TTX,TTX,fast,6.1,1263,1379.30
+senktide/TTX,TTX,fast,6.2,1288,1402.95
+senktide/TTX,TTX,fast,6.3,1248,1386.90
+senktide/TTX,TTX,fast,6.4,1212,1382.10
+senktide/TTX,TTX,fast,6.5,1220,1381.75
+senktide/TTX,TTX,fast,6.6,1244,1391.35
+senktide/TTX,TTX,fast,6.7,1263,1395.95
+senktide/TTX,TTX,fast,6.8,1289,1365.50
+senktide/TTX,TTX,fast,6.9,1254,1406.25
+senktide/TTX,TTX,fast,7.0,1353,1370.60
+senktide/TTX,TTX,fast,7.1,1281,1379.80
+senktide/TTX,TTX,fast,7.2,1325,1389.00
+senktide/TTX,TTX,fast,7.3,1309,1385.40
+senktide/TTX,TTX,fast,7.4,1265,1387.50
+senktide/TTX,TTX,fast,7.5,1369,1390.45
+senktide/TTX,TTX,fast,7.6,1278,1392.50
+senktide/TTX,TTX,fast,7.7,1258,1375.75
+senktide/TTX,TTX,fast,7.8,1320,1377.60
+senktide/TTX,TTX,fast,7.9,1261,1385.10
+senktide/TTX,TTX,fast,8.0,1339,1369.40
+senktide/TTX,TTX,slow,0.0,30048,1535.45
+senktide/TTX,TTX,slow,0.1,51180,3106.55
+senktide/TTX,TTX,slow,0.2,35288,3112.50
+senktide/TTX,TTX,slow,0.3,24454,3059.80
+senktide/TTX,TTX,slow,0.4,17313,3084.45
+senktide/TTX,TTX,slow,0.5,12928,3081.20
+senktide/TTX,TTX,slow,0.6,9745,3081.35
+senktide/TTX,TTX,slow,0.7,7582,3094.10
+senktide/TTX,TTX,slow,0.8,6226,3090.20
+senktide/TTX,TTX,slow,0.9,5106,3088.40
+senktide/TTX,TTX,slow,1.0,4197,3058.30
+senktide/TTX,TTX,slow,1.1,3654,3080.90
+senktide/TTX,TTX,slow,1.2,3245,3093.70
+senktide/TTX,TTX,slow,1.3,2745,3088.40
+senktide/TTX,TTX,slow,1.4,2422,3054.85
+senktide/TTX,TTX,slow,1.5,2216,3046.65
+senktide/TTX,TTX,slow,1.6,1999,3051.40
+senktide/TTX,TTX,slow,1.7,1895,3060.75
+senktide/TTX,TTX,slow,1.8,1746,3034.70
+senktide/TTX,TTX,slow,1.9,1572,3050.00
+senktide/TTX,TTX,slow,2.0,1476,3045.60
+senktide/TTX,TTX,slow,2.1,1319,3080.55
+senktide/TTX,TTX,slow,2.2,1296,3042.15
+senktide/TTX,TTX,slow,2.3,1232,3053.10
+senktide/TTX,TTX,slow,2.4,1248,3042.40
+senktide/TTX,TTX,slow,2.5,1166,3054.05
+senktide/TTX,TTX,slow,2.6,1124,3017.65
+senktide/TTX,TTX,slow,2.7,1121,3022.70
+senktide/TTX,TTX,slow,2.8,1169,3008.40
+senktide/TTX,TTX,slow,2.9,1024,3003.60
+senktide/TTX,TTX,slow,3.0,1079,3017.35
+senktide/TTX,TTX,slow,3.1,1073,3008.00
+senktide/TTX,TTX,slow,3.2,1009,3009.20
+senktide/TTX,TTX,slow,3.3,1008,3028.15
+senktide/TTX,TTX,slow,3.4,1056,3015.50
+senktide/TTX,TTX,slow,3.5,1107,3028.95
+senktide/TTX,TTX,slow,3.6,1087,2988.50
+senktide/TTX,TTX,slow,3.7,1097,2999.90
+senktide/TTX,TTX,slow,3.8,1085,2995.55
+senktide/TTX,TTX,slow,3.9,1099,2988.00
+senktide/TTX,TTX,slow,4.0,1019,2992.90
+senktide/TTX,TTX,slow,4.1,1068,3035.35
+senktide/TTX,TTX,slow,4.2,959,2996.80
+senktide/TTX,TTX,slow,4.3,911,2993.10
+senktide/TTX,TTX,slow,4.4,861,3016.70
+senktide/TTX,TTX,slow,4.5,784,3009.95
+senktide/TTX,TTX,slow,4.6,898,2995.85
+senktide/TTX,TTX,slow,4.7,934,2964.65
+senktide/TTX,TTX,slow,4.8,936,2985.75
+senktide/TTX,TTX,slow,4.9,1026,2978.15
+senktide/TTX,TTX,slow,5.0,979,2986.35
+senktide/TTX,TTX,slow,5.1,1161,3003.50
+senktide/TTX,TTX,slow,5.2,1110,2996.40
+senktide/TTX,TTX,slow,5.3,1237,2994.20
+senktide/TTX,TTX,slow,5.4,1367,2975.10
+senktide/TTX,TTX,slow,5.5,1395,2986.35
+senktide/TTX,TTX,slow,5.6,1403,2988.20
+senktide/TTX,TTX,slow,5.7,1377,2984.85
+senktide/TTX,TTX,slow,5.8,1269,3001.85
+senktide/TTX,TTX,slow,5.9,1345,2986.45
+senktide/TTX,TTX,slow,6.0,1450,2965.95
+senktide/TTX,TTX,slow,6.1,1646,2971.25
+senktide/TTX,TTX,slow,6.2,2043,2989.10
+senktide/TTX,TTX,slow,6.3,2295,2981.90
+senktide/TTX,TTX,slow,6.4,2359,2964.00
+senktide/TTX,TTX,slow,6.5,2313,2944.30
+senktide/TTX,TTX,slow,6.6,2112,2959.45
+senktide/TTX,TTX,slow,6.7,2220,2980.50
+senktide/TTX,TTX,slow,6.8,2041,2958.05
+senktide/TTX,TTX,slow,6.9,2069,2975.30
+senktide/TTX,TTX,slow,7.0,2140,2935.25
+senktide/TTX,TTX,slow,7.1,2340,2962.15
+senktide/TTX,TTX,slow,7.2,2439,2945.40
+senktide/TTX,TTX,slow,7.3,2521,2964.80
+senktide/TTX,TTX,slow,7.4,2548,2959.05
+senktide/TTX,TTX,slow,7.5,2627,2947.65
+senktide/TTX,TTX,slow,7.6,2614,2937.10
+senktide/TTX,TTX,slow,7.7,2668,2914.70
+senktide/TTX,TTX,slow,7.8,2650,2950.20
+senktide/TTX,TTX,slow,7.9,2745,2939.00
+senktide/TTX,TTX,slow,8.0,2685,2943.25
+senktide/TTX,TTX,combined,0.0,40112,3570.10
+senktide/TTX,TTX,combined,0.1,70813,7109.55
+senktide/TTX,TTX,combined,0.2,53051,7153.00
+senktide/TTX,TTX,combined,0.3,40345,7102.35
+senktide/TTX,TTX,combined,0.4,31365,7137.55
+senktide/TTX,TTX,combined,0.5,25373,7111.65
+senktide/TTX,TTX,combined,0.6,20520,7113.40
+senktide/TTX,TTX,combined,0.7,17025,7110.40
+senktide/TTX,TTX,combined,0.8,14666,7094.10
+senktide/TTX,TTX,combined,0.9,12482,7082.60
+senktide/TTX,TTX,combined,1.0,10683,7071.05
+senktide/TTX,TTX,combined,1.1,9518,7069.60
+senktide/TTX,TTX,combined,1.2,8818,7033.05
+senktide/TTX,TTX,combined,1.3,7783,7038.65
+senktide/TTX,TTX,combined,1.4,6982,7041.40
+senktide/TTX,TTX,combined,1.5,6570,7077.15
+senktide/TTX,TTX,combined,1.6,6324,7036.60
+senktide/TTX,TTX,combined,1.7,5937,7031.70
+senktide/TTX,TTX,combined,1.8,5805,7057.35
+senktide/TTX,TTX,combined,1.9,5563,7040.90
+senktide/TTX,TTX,combined,2.0,5402,7069.80
+senktide/TTX,TTX,combined,2.1,5027,7009.70
+senktide/TTX,TTX,combined,2.2,4913,7039.20
+senktide/TTX,TTX,combined,2.3,4670,6997.40
+senktide/TTX,TTX,combined,2.4,4627,7014.30
+senktide/TTX,TTX,combined,2.5,4469,6992.45
+senktide/TTX,TTX,combined,2.6,4386,7006.35
+senktide/TTX,TTX,combined,2.7,4333,7010.05
+senktide/TTX,TTX,combined,2.8,4321,7006.05
+senktide/TTX,TTX,combined,2.9,4229,7021.00
+senktide/TTX,TTX,combined,3.0,4273,7016.75
+senktide/TTX,TTX,combined,3.1,4330,7004.75
+senktide/TTX,TTX,combined,3.2,4242,7000.70
+senktide/TTX,TTX,combined,3.3,4323,7009.25
+senktide/TTX,TTX,combined,3.4,4489,7016.00
+senktide/TTX,TTX,combined,3.5,4699,6983.50
+senktide/TTX,TTX,combined,3.6,4646,7015.65
+senktide/TTX,TTX,combined,3.7,4450,6972.30
+senktide/TTX,TTX,combined,3.8,4461,6978.95
+senktide/TTX,TTX,combined,3.9,4505,6959.05
+senktide/TTX,TTX,combined,4.0,4380,6969.65
+senktide/TTX,TTX,combined,4.1,4294,6968.40
+senktide/TTX,TTX,combined,4.2,4100,6959.45
+senktide/TTX,TTX,combined,4.3,3841,6921.90
+senktide/TTX,TTX,combined,4.4,3940,6937.40
+senktide/TTX,TTX,combined,4.5,3764,6936.90
+senktide/TTX,TTX,combined,4.6,3799,6929.55
+senktide/TTX,TTX,combined,4.7,3933,6920.95
+senktide/TTX,TTX,combined,4.8,3847,6888.00
+senktide/TTX,TTX,combined,4.9,3922,6913.35
+senktide/TTX,TTX,combined,5.0,3929,6892.10
+senktide/TTX,TTX,combined,5.1,4030,6895.00
+senktide/TTX,TTX,combined,5.2,4150,6910.95
+senktide/TTX,TTX,combined,5.3,4243,6886.30
+senktide/TTX,TTX,combined,5.4,4445,6870.30
+senktide/TTX,TTX,combined,5.5,4460,6888.45
+senktide/TTX,TTX,combined,5.6,4432,6888.55
+senktide/TTX,TTX,combined,5.7,4380,6888.90
+senktide/TTX,TTX,combined,5.8,4228,6888.75
+senktide/TTX,TTX,combined,5.9,4290,6882.65
+senktide/TTX,TTX,combined,6.0,4361,6895.55
+senktide/TTX,TTX,combined,6.1,4682,6848.55
+senktide/TTX,TTX,combined,6.2,5221,6850.55
+senktide/TTX,TTX,combined,6.3,5569,6846.40
+senktide/TTX,TTX,combined,6.4,5662,6867.70
+senktide/TTX,TTX,combined,6.5,5836,6833.95
+senktide/TTX,TTX,combined,6.6,5643,6851.30
+senktide/TTX,TTX,combined,6.7,5752,6865.65
+senktide/TTX,TTX,combined,6.8,5673,6886.10
+senktide/TTX,TTX,combined,6.9,5648,6859.85
+senktide/TTX,TTX,combined,7.0,5898,6861.30
+senktide/TTX,TTX,combined,7.1,5911,6856.85
+senktide/TTX,TTX,combined,7.2,6154,6849.20
+senktide/TTX,TTX,combined,7.3,6262,6884.95
+senktide/TTX,TTX,combined,7.4,6239,6864.60
+senktide/TTX,TTX,combined,7.5,6169,6848.75
+senktide/TTX,TTX,combined,7.6,6071,6873.90
+senktide/TTX,TTX,combined,7.7,6089,6854.60
+senktide/TTX,TTX,combined,7.8,6244,6812.60
+senktide/TTX,TTX,combined,7.9,6362,6862.05
+senktide/TTX,TTX,combined,8.0,6371,6817.70
+APV+CNQX then GZ,baseline,fast,0.0,8219,1610.10
+APV+CNQX then GZ,baseline,fast,0.1,13729,3259.25
+APV+CNQX then GZ,baseline,fast,0.2,10169,3240.70
+APV+CNQX then GZ,baseline,fast,0.3,7175,3251.80
+APV+CNQX then GZ,baseline,fast,0.4,5520,3250.80
+APV+CNQX then GZ,baseline,fast,0.5,4525,3247.95
+APV+CNQX then GZ,baseline,fast,0.6,3740,3234.00
+APV+CNQX then GZ,baseline,fast,0.7,3178,3242.75
+APV+CNQX then GZ,baseline,fast,0.8,3069,3257.30
+APV+CNQX then GZ,baseline,fast,0.9,2918,3256.65
+APV+CNQX then GZ,baseline,fast,1.0,2797,3232.85
+APV+CNQX then GZ,baseline,fast,1.1,2814,3221.05
+APV+CNQX then GZ,baseline,fast,1.2,2815,3239.95
+APV+CNQX then GZ,baseline,fast,1.3,3094,3251.30
+APV+CNQX then GZ,baseline,fast,1.4,3170,3259.35
+APV+CNQX then GZ,baseline,fast,1.5,3267,3238.80
+APV+CNQX then GZ,baseline,fast,1.6,3416,3235.75
+APV+CNQX then GZ,baseline,fast,1.7,3458,3244.35
+APV+CNQX then GZ,baseline,fast,1.8,3350,3258.40
+APV+CNQX then GZ,baseline,fast,1.9,3277,3249.25
+APV+CNQX then GZ,baseline,fast,2.0,3268,3222.90
+APV+CNQX then GZ,baseline,fast,2.1,3104,3241.85
+APV+CNQX then GZ,baseline,fast,2.2,3152,3251.05
+APV+CNQX then GZ,baseline,fast,2.3,3200,3235.35
+APV+CNQX then GZ,baseline,fast,2.4,3143,3241.15
+APV+CNQX then GZ,baseline,fast,2.5,3021,3243.80
+APV+CNQX then GZ,baseline,fast,2.6,3128,3244.60
+APV+CNQX then GZ,baseline,fast,2.7,3055,3237.05
+APV+CNQX then GZ,baseline,fast,2.8,3139,3246.90
+APV+CNQX then GZ,baseline,fast,2.9,3091,3234.00
+APV+CNQX then GZ,baseline,fast,3.0,3139,3228.75
+APV+CNQX then GZ,baseline,fast,3.1,3243,3225.15
+APV+CNQX then GZ,baseline,fast,3.2,3350,3251.60
+APV+CNQX then GZ,baseline,fast,3.3,3305,3202.85
+APV+CNQX then GZ,baseline,fast,3.4,3404,3220.85
+APV+CNQX then GZ,baseline,fast,3.5,3292,3223.20
+APV+CNQX then GZ,baseline,fast,3.6,3333,3223.30
+APV+CNQX then GZ,baseline,fast,3.7,3316,3224.80
+APV+CNQX then GZ,baseline,fast,3.8,3275,3227.45
+APV+CNQX then GZ,baseline,fast,3.9,3118,3214.85
+APV+CNQX then GZ,baseline,fast,4.0,3124,3228.70
+APV+CNQX then GZ,baseline,fast,4.1,2969,3245.85
+APV+CNQX then GZ,baseline,fast,4.2,2948,3246.10
+APV+CNQX then GZ,baseline,fast,4.3,2922,3227.30
+APV+CNQX then GZ,baseline,fast,4.4,2940,3228.30
+APV+CNQX then GZ,baseline,fast,4.5,2847,3224.90
+APV+CNQX then GZ,baseline,fast,4.6,3000,3206.25
+APV+CNQX then GZ,baseline,fast,4.7,2902,3227.20
+APV+CNQX then GZ,baseline,fast,4.8,3075,3211.80
+APV+CNQX then GZ,baseline,fast,4.9,3026,3229.85
+APV+CNQX then GZ,baseline,fast,5.0,3115,3236.35
+APV+CNQX then GZ,baseline,fast,5.1,2922,3196.90
+APV+CNQX then GZ,baseline,fast,5.2,2950,3215.35
+APV+CNQX then GZ,baseline,fast,5.3,2905,3224.10
+APV+CNQX then GZ,baseline,fast,5.4,2939,3218.90
+APV+CNQX then GZ,baseline,fast,5.5,3020,3224.15
+APV+CNQX then GZ,baseline,fast,5.6,3175,3228.85
+APV+CNQX then GZ,baseline,fast,5.7,2929,3221.05
+APV+CNQX then GZ,baseline,fast,5.8,2998,3226.30
+APV+CNQX then GZ,baseline,fast,5.9,2957,3222.30
+APV+CNQX then GZ,baseline,fast,6.0,3113,3206.65
+APV+CNQX then GZ,baseline,fast,6.1,3011,3214.05
+APV+CNQX then GZ,baseline,fast,6.2,3200,3222.35
+APV+CNQX then GZ,baseline,fast,6.3,3037,3231.50
+APV+CNQX then GZ,baseline,fast,6.4,3016,3226.25
+APV+CNQX then GZ,baseline,fast,6.5,2917,3187.85
+APV+CNQX then GZ,baseline,fast,6.6,2965,3219.35
+APV+CNQX then GZ,baseline,fast,6.7,3000,3218.60
+APV+CNQX then GZ,baseline,fast,6.8,3049,3208.40
+APV+CNQX then GZ,baseline,fast,6.9,2980,3206.25
+APV+CNQX then GZ,baseline,fast,7.0,3017,3209.00
+APV+CNQX then GZ,baseline,fast,7.1,2863,3182.75
+APV+CNQX then GZ,baseline,fast,7.2,2818,3203.35
+APV+CNQX then GZ,baseline,fast,7.3,2816,3196.70
+APV+CNQX then GZ,baseline,fast,7.4,2742,3200.75
+APV+CNQX then GZ,baseline,fast,7.5,2710,3180.25
+APV+CNQX then GZ,baseline,fast,7.6,2795,3225.10
+APV+CNQX then GZ,baseline,fast,7.7,2799,3207.85
+APV+CNQX then GZ,baseline,fast,7.8,2951,3193.40
+APV+CNQX then GZ,baseline,fast,7.9,2952,3229.50
+APV+CNQX then GZ,baseline,fast,8.0,3142,3184.95
+APV+CNQX then GZ,baseline,slow,0.0,30207,1824.95
+APV+CNQX then GZ,baseline,slow,0.1,50033,3668.10
+APV+CNQX then GZ,baseline,slow,0.2,34630,3649.65
+APV+CNQX then GZ,baseline,slow,0.3,24142,3657.15
+APV+CNQX then GZ,baseline,slow,0.4,17057,3637.50
+APV+CNQX then GZ,baseline,slow,0.5,13033,3626.70
+APV+CNQX then GZ,baseline,slow,0.6,10058,3611.15
+APV+CNQX then GZ,baseline,slow,0.7,8132,3624.85
+APV+CNQX then GZ,baseline,slow,0.8,6639,3628.30
+APV+CNQX then GZ,baseline,slow,0.9,5354,3624.30
+APV+CNQX then GZ,baseline,slow,1.0,4707,3626.75
+APV+CNQX then GZ,baseline,slow,1.1,3992,3650.25
+APV+CNQX then GZ,baseline,slow,1.2,3627,3609.05
+APV+CNQX then GZ,baseline,slow,1.3,3248,3613.00
+APV+CNQX then GZ,baseline,slow,1.4,2861,3576.30
+APV+CNQX then GZ,baseline,slow,1.5,2780,3610.75
+APV+CNQX then GZ,baseline,slow,1.6,2636,3602.15
+APV+CNQX then GZ,baseline,slow,1.7,2389,3581.90
+APV+CNQX then GZ,baseline,slow,1.8,2231,3593.15
+APV+CNQX then GZ,baseline,slow,1.9,1911,3579.30
+APV+CNQX then GZ,baseline,slow,2.0,1777,3586.90
+APV+CNQX then GZ,baseline,slow,2.1,1706,3588.65
+APV+CNQX then GZ,baseline,slow,2.2,1555,3604.50
+APV+CNQX then GZ,baseline,slow,2.3,1513,3569.40
+APV+CNQX then GZ,baseline,slow,2.4,1416,3555.75
+APV+CNQX then GZ,baseline,slow,2.5,1328,3599.60
+APV+CNQX then GZ,baseline,slow,2.6,1355,3564.00
+APV+CNQX then GZ,baseline,slow,2.7,1318,3564.65
+APV+CNQX then GZ,baseline,slow,2.8,1238,3593.10
+APV+CNQX then GZ,baseline,slow,2.9,1240,3577.90
+APV+CNQX then GZ,baseline,slow,3.0,1194,3583.60
+APV+CNQX then GZ,baseline,slow,3.1,1106,3568.00
+APV+CNQX then GZ,baseline,slow,3.2,1051,3585.25
+APV+CNQX then GZ,baseline,slow,3.3,1100,3574.55
+APV+CNQX then GZ,baseline,slow,3.4,1050,3578.70
+APV+CNQX then GZ,baseline,slow,3.5,924,3548.60
+APV+CNQX then GZ,baseline,slow,3.6,993,3547.55
+APV+CNQX then GZ,baseline,slow,3.7,986,3551.50
+APV+CNQX then GZ,baseline,slow,3.8,965,3546.75
+APV+CNQX then GZ,baseline,slow,3.9,974,3546.20
+APV+CNQX then GZ,baseline,slow,4.0,923,3544.55
+APV+CNQX then GZ,baseline,slow,4.1,999,3518.45
+APV+CNQX then GZ,baseline,slow,4.2,1038,3565.10
+APV+CNQX then GZ,baseline,slow,4.3,975,3563.75
+APV+CNQX then GZ,baseline,slow,4.4,1033,3562.45
+APV+CNQX then GZ,baseline,slow,4.5,1111,3531.15
+APV+CNQX then GZ,baseline,slow,4.6,1145,3564.05
+APV+CNQX then GZ,baseline,slow,4.7,1219,3532.15
+APV+CNQX then GZ,baseline,slow,4.8,1216,3549.20
+APV+CNQX then GZ,baseline,slow,4.9,1397,3532.45
+APV+CNQX then GZ,baseline,slow,5.0,1527,3519.25
+APV+CNQX then GZ,baseline,slow,5.1,1444,3547.90
+APV+CNQX then GZ,baseline,slow,5.2,1529,3562.40
+APV+CNQX then GZ,baseline,slow,5.3,1528,3530.70
+APV+CNQX then GZ,baseline,slow,5.4,1580,3535.40
+APV+CNQX then GZ,baseline,slow,5.5,1611,3535.50
+APV+CNQX then GZ,baseline,slow,5.6,1589,3569.10
+APV+CNQX then GZ,baseline,slow,5.7,1627,3545.15
+APV+CNQX then GZ,baseline,slow,5.8,1792,3535.25
+APV+CNQX then GZ,baseline,slow,5.9,2011,3536.65
+APV+CNQX then GZ,baseline,slow,6.0,2243,3519.10
+APV+CNQX then GZ,baseline,slow,6.1,2613,3487.05
+APV+CNQX then GZ,baseline,slow,6.2,2809,3485.50
+APV+CNQX then GZ,baseline,slow,6.3,2969,3493.55
+APV+CNQX then GZ,baseline,slow,6.4,3232,3505.55
+APV+CNQX then GZ,baseline,slow,6.5,3352,3515.50
+APV+CNQX then GZ,baseline,slow,6.6,2692,3503.65
+APV+CNQX then GZ,baseline,slow,6.7,2692,3508.15
+APV+CNQX then GZ,baseline,slow,6.8,2675,3516.20
+APV+CNQX then GZ,baseline,slow,6.9,2697,3495.50
+APV+CNQX then GZ,baseline,slow,7.0,3171,3496.60
+APV+CNQX then GZ,baseline,slow,7.1,3248,3499.50
+APV+CNQX then GZ,baseline,slow,7.2,3135,3485.80
+APV+CNQX then GZ,baseline,slow,7.3,3160,3502.85
+APV+CNQX then GZ,baseline,slow,7.4,3323,3488.70
+APV+CNQX then GZ,baseline,slow,7.5,3427,3463.50
+APV+CNQX then GZ,baseline,slow,7.6,3361,3485.05
+APV+CNQX then GZ,baseline,slow,7.7,3153,3491.85
+APV+CNQX then GZ,baseline,slow,7.8,2891,3474.55
+APV+CNQX then GZ,baseline,slow,7.9,2521,3480.60
+APV+CNQX then GZ,baseline,slow,8.0,2402,3482.85
+APV+CNQX then GZ,baseline,combined,0.0,46402,5919.15
+APV+CNQX then GZ,baseline,combined,0.1,79848,11845.75
+APV+CNQX then GZ,baseline,combined,0.2,60291,11879.90
+APV+CNQX then GZ,baseline,combined,0.3,46023,11838.35
+APV+CNQX then GZ,baseline,combined,0.4,35727,11882.85
+APV+CNQX then GZ,baseline,combined,0.5,29340,11862.25
+APV+CNQX then GZ,baseline,combined,0.6,24684,11831.45
+APV+CNQX then GZ,baseline,combined,0.7,20910,11863.55
+APV+CNQX then GZ,baseline,combined,0.8,18284,11877.30
+APV+CNQX then GZ,baseline,combined,0.9,15920,11827.60
+APV+CNQX then GZ,baseline,combined,1.0,14457,11860.45
+APV+CNQX then GZ,baseline,combined,1.1,13064,11791.25
+APV+CNQX then GZ,baseline,combined,1.2,12549,11821.90
+APV+CNQX then GZ,baseline,combined,1.3,12272,11813.80
+APV+CNQX then GZ,baseline,combined,1.4,12085,11809.30
+APV+CNQX then GZ,baseline,combined,1.5,11745,11781.20
+APV+CNQX then GZ,baseline,combined,1.6,11684,11787.65
+APV+CNQX then GZ,baseline,combined,1.7,11368,11804.85
+APV+CNQX then GZ,baseline,combined,1.8,10682,11778.35
+APV+CNQX then GZ,baseline,combined,1.9,10293,11805.40
+APV+CNQX then GZ,baseline,combined,2.0,9968,11780.40
+APV+CNQX then GZ,baseline,combined,2.1,9640,11764.20
+APV+CNQX then GZ,baseline,combined,2.2,9563,11773.25
+APV+CNQX then GZ,baseline,combined,2.3,9434,11787.45
+APV+CNQX then GZ,baseline,combined,2.4,9261,11788.15
+APV+CNQX then GZ,baseline,combined,2.5,8988,11735.75
+APV+CNQX then GZ,baseline,combined,2.6,9051,11707.65
+APV+CNQX then GZ,baseline,combined,2.7,8714,11720.20
+APV+CNQX then GZ,baseline,combined,2.8,8534,11747.60
+APV+CNQX then GZ,baseline,combined,2.9,8641,11715.25
+APV+CNQX then GZ,baseline,combined,3.0,8567,11737.20
+APV+CNQX then GZ,baseline,combined,3.1,8681,11725.60
+APV+CNQX then GZ,baseline,combined,3.2,8636,11666.40
+APV+CNQX then GZ,baseline,combined,3.3,8670,11689.45
+APV+CNQX then GZ,baseline,combined,3.4,8422,11703.15
+APV+CNQX then GZ,baseline,combined,3.5,8105,11695.05
+APV+CNQX then GZ,baseline,combined,3.6,8075,11737.55
+APV+CNQX then GZ,baseline,combined,3.7,7879,11664.75
+APV+CNQX then GZ,baseline,combined,3.8,7740,11721.85
+APV+CNQX then GZ,baseline,combined,3.9,7668,11664.45
+APV+CNQX then GZ,baseline,combined,4.0,7545,11655.40
+APV+CNQX then GZ,baseline,combined,4.1,7633,11726.00
+APV+CNQX then GZ,baseline,combined,4.2,7655,11688.50
+APV+CNQX then GZ,baseline,combined,4.3,7698,11650.35
+APV+CNQX then GZ,baseline,combined,4.4,7958,11702.15
+APV+CNQX then GZ,baseline,combined,4.5,7929,11679.05
+APV+CNQX then GZ,baseline,combined,4.6,8123,11671.10
+APV+CNQX then GZ,baseline,combined,4.7,7760,11637.10
+APV+CNQX then GZ,baseline,combined,4.8,8019,11575.20
+APV+CNQX then GZ,baseline,combined,4.9,8108,11632.30
+APV+CNQX then GZ,baseline,combined,5.0,8346,11581.75
+APV+CNQX then GZ,baseline,combined,5.1,8295,11605.45
+APV+CNQX then GZ,baseline,combined,5.2,8284,11585.75
+APV+CNQX then GZ,baseline,combined,5.3,8410,11643.85
+APV+CNQX then GZ,baseline,combined,5.4,8453,11598.35
+APV+CNQX then GZ,baseline,combined,5.5,8466,11603.70
+APV+CNQX then GZ,baseline,combined,5.6,8662,11603.80
+APV+CNQX then GZ,baseline,combined,5.7,8461,11645.40
+APV+CNQX then GZ,baseline,combined,5.8,8763,11642.00
+APV+CNQX then GZ,baseline,combined,5.9,9141,11644.80
+APV+CNQX then GZ,baseline,combined,6.0,9751,11610.15
+APV+CNQX then GZ,baseline,combined,6.1,10260,11632.00
+APV+CNQX then GZ,baseline,combined,6.2,10688,11599.55
+APV+CNQX then GZ,baseline,combined,6.3,10676,11591.95
+APV+CNQX then GZ,baseline,combined,6.4,10898,11617.30
+APV+CNQX then GZ,baseline,combined,6.5,11091,11579.15
+APV+CNQX then GZ,baseline,combined,6.6,10260,11583.40
+APV+CNQX then GZ,baseline,combined,6.7,10336,11540.65
+APV+CNQX then GZ,baseline,combined,6.8,10087,11577.45
+APV+CNQX then GZ,baseline,combined,6.9,9842,11530.60
+APV+CNQX then GZ,baseline,combined,7.0,10250,11536.55
+APV+CNQX then GZ,baseline,combined,7.1,10270,11526.70
+APV+CNQX then GZ,baseline,combined,7.2,10286,11498.35
+APV+CNQX then GZ,baseline,combined,7.3,10302,11548.30
+APV+CNQX then GZ,baseline,combined,7.4,10628,11520.55
+APV+CNQX then GZ,baseline,combined,7.5,10666,11547.20
+APV+CNQX then GZ,baseline,combined,7.6,10577,11549.60
+APV+CNQX then GZ,baseline,combined,7.7,10222,11625.45
+APV+CNQX then GZ,baseline,combined,7.8,10072,11539.50
+APV+CNQX then GZ,baseline,combined,7.9,9762,11510.75
+APV+CNQX then GZ,baseline,combined,8.0,9934,11518.90
+APV+CNQX then GZ,APV+CNQX,fast,0.0,678,111.20
+APV+CNQX then GZ,APV+CNQX,fast,0.1,1145,215.70
+APV+CNQX then GZ,APV+CNQX,fast,0.2,960,216.15
+APV+CNQX then GZ,APV+CNQX,fast,0.3,775,209.80
+APV+CNQX then GZ,APV+CNQX,fast,0.4,592,222.70
+APV+CNQX then GZ,APV+CNQX,fast,0.5,456,213.80
+APV+CNQX then GZ,APV+CNQX,fast,0.6,396,218.90
+APV+CNQX then GZ,APV+CNQX,fast,0.7,347,208.90
+APV+CNQX then GZ,APV+CNQX,fast,0.8,316,219.35
+APV+CNQX then GZ,APV+CNQX,fast,0.9,302,219.85
+APV+CNQX then GZ,APV+CNQX,fast,1.0,234,218.15
+APV+CNQX then GZ,APV+CNQX,fast,1.1,220,215.15
+APV+CNQX then GZ,APV+CNQX,fast,1.2,253,213.15
+APV+CNQX then GZ,APV+CNQX,fast,1.3,250,220.70
+APV+CNQX then GZ,APV+CNQX,fast,1.4,242,217.75
+APV+CNQX then GZ,APV+CNQX,fast,1.5,207,215.30
+APV+CNQX then GZ,APV+CNQX,fast,1.6,233,211.90
+APV+CNQX then GZ,APV+CNQX,fast,1.7,236,216.65
+APV+CNQX then GZ,APV+CNQX,fast,1.8,238,214.65
+APV+CNQX then GZ,APV+CNQX,fast,1.9,181,215.45
+APV+CNQX then GZ,APV+CNQX,fast,2.0,175,215.80
+APV+CNQX then GZ,APV+CNQX,fast,2.1,207,214.90
+APV+CNQX then GZ,APV+CNQX,fast,2.2,203,220.75
+APV+CNQX then GZ,APV+CNQX,fast,2.3,202,214.30
+APV+CNQX then GZ,APV+CNQX,fast,2.4,201,216.80
+APV+CNQX then GZ,APV+CNQX,fast,2.5,216,216.55
+APV+CNQX then GZ,APV+CNQX,fast,2.6,201,213.60
+APV+CNQX then GZ,APV+CNQX,fast,2.7,219,209.00
+APV+CNQX then GZ,APV+CNQX,fast,2.8,182,215.45
+APV+CNQX then GZ,APV+CNQX,fast,2.9,185,213.70
+APV+CNQX then GZ,APV+CNQX,fast,3.0,205,216.40
+APV+CNQX then GZ,APV+CNQX,fast,3.1,183,212.80
+APV+CNQX then GZ,APV+CNQX,fast,3.2,206,217.30
+APV+CNQX then GZ,APV+CNQX,fast,3.3,180,208.75
+APV+CNQX then GZ,APV+CNQX,fast,3.4,203,209.30
+APV+CNQX then GZ,APV+CNQX,fast,3.5,208,215.45
+APV+CNQX then GZ,APV+CNQX,fast,3.6,204,214.15
+APV+CNQX then GZ,APV+CNQX,fast,3.7,198,216.10
+APV+CNQX then GZ,APV+CNQX,fast,3.8,203,214.15
+APV+CNQX then GZ,APV+CNQX,fast,3.9,220,224.00
+APV+CNQX then GZ,APV+CNQX,fast,4.0,241,206.90
+APV+CNQX then GZ,APV+CNQX,fast,4.1,203,213.60
+APV+CNQX then GZ,APV+CNQX,fast,4.2,214,217.30
+APV+CNQX then GZ,APV+CNQX,fast,4.3,188,217.40
+APV+CNQX then GZ,APV+CNQX,fast,4.4,177,209.80
+APV+CNQX then GZ,APV+CNQX,fast,4.5,182,212.50
+APV+CNQX then GZ,APV+CNQX,fast,4.6,207,209.80
+APV+CNQX then GZ,APV+CNQX,fast,4.7,191,210.75
+APV+CNQX then GZ,APV+CNQX,fast,4.8,201,214.80
+APV+CNQX then GZ,APV+CNQX,fast,4.9,199,212.15
+APV+CNQX then GZ,APV+CNQX,fast,5.0,203,210.30
+APV+CNQX then GZ,APV+CNQX,fast,5.1,207,210.05
+APV+CNQX then GZ,APV+CNQX,fast,5.2,194,207.65
+APV+CNQX then GZ,APV+CNQX,fast,5.3,196,215.95
+APV+CNQX then GZ,APV+CNQX,fast,5.4,183,211.80
+APV+CNQX then GZ,APV+CNQX,fast,5.5,178,213.55
+APV+CNQX then GZ,APV+CNQX,fast,5.6,194,213.90
+APV+CNQX then GZ,APV+CNQX,fast,5.7,173,214.10
+APV+CNQX then GZ,APV+CNQX,fast,5.8,199,209.45
+APV+CNQX then GZ,APV+CNQX,fast,5.9,204,208.15
+APV+CNQX then GZ,APV+CNQX,fast,6.0,197,201.60
+APV+CNQX then GZ,APV+CNQX,fast,6.1,160,211.65
+APV+CNQX then GZ,APV+CNQX,fast,6.2,172,212.60
+APV+CNQX then GZ,APV+CNQX,fast,6.3,191,211.30
+APV+CNQX then GZ,APV+CNQX,fast,6.4,215,208.35
+APV+CNQX then GZ,APV+CNQX,fast,6.5,172,207.90
+APV+CNQX then GZ,APV+CNQX,fast,6.6,194,209.55
+APV+CNQX then GZ,APV+CNQX,fast,6.7,226,206.40
+APV+CNQX then GZ,APV+CNQX,fast,6.8,212,211.80
+APV+CNQX then GZ,APV+CNQX,fast,6.9,185,212.35
+APV+CNQX then GZ,APV+CNQX,fast,7.0,195,214.75
+APV+CNQX then GZ,APV+CNQX,fast,7.1,172,209.40
+APV+CNQX then GZ,APV+CNQX,fast,7.2,191,211.10
+APV+CNQX then GZ,APV+CNQX,fast,7.3,166,209.20
+APV+CNQX then GZ,APV+CNQX,fast,7.4,169,207.00
+APV+CNQX then GZ,APV+CNQX,fast,7.5,178,206.45
+APV+CNQX then GZ,APV+CNQX,fast,7.6,222,205.60
+APV+CNQX then GZ,APV+CNQX,fast,7.7,236,210.85
+APV+CNQX then GZ,APV+CNQX,fast,7.8,256,205.60
+APV+CNQX then GZ,APV+CNQX,fast,7.9,253,207.50
+APV+CNQX then GZ,APV+CNQX,fast,8.0,290,204.90
+APV+CNQX then GZ,APV+CNQX,slow,0.0,10068,408.20
+APV+CNQX then GZ,APV+CNQX,slow,0.1,16574,809.75
+APV+CNQX then GZ,APV+CNQX,slow,0.2,11077,800.95
+APV+CNQX then GZ,APV+CNQX,slow,0.3,6981,797.60
+APV+CNQX then GZ,APV+CNQX,slow,0.4,4732,796.20
+APV+CNQX then GZ,APV+CNQX,slow,0.5,3331,787.50
+APV+CNQX then GZ,APV+CNQX,slow,0.6,2441,788.15
+APV+CNQX then GZ,APV+CNQX,slow,0.7,2010,794.35
+APV+CNQX then GZ,APV+CNQX,slow,0.8,1572,777.50
+APV+CNQX then GZ,APV+CNQX,slow,0.9,1297,795.70
+APV+CNQX then GZ,APV+CNQX,slow,1.0,1068,794.45
+APV+CNQX then GZ,APV+CNQX,slow,1.1,876,791.35
+APV+CNQX then GZ,APV+CNQX,slow,1.2,703,787.85
+APV+CNQX then GZ,APV+CNQX,slow,1.3,617,795.15
+APV+CNQX then GZ,APV+CNQX,slow,1.4,521,780.15
+APV+CNQX then GZ,APV+CNQX,slow,1.5,464,780.25
+APV+CNQX then GZ,APV+CNQX,slow,1.6,407,781.95
+APV+CNQX then GZ,APV+CNQX,slow,1.7,400,786.35
+APV+CNQX then GZ,APV+CNQX,slow,1.8,477,783.55
+APV+CNQX then GZ,APV+CNQX,slow,1.9,391,796.65
+APV+CNQX then GZ,APV+CNQX,slow,2.0,335,796.70
+APV+CNQX then GZ,APV+CNQX,slow,2.1,321,790.95
+APV+CNQX then GZ,APV+CNQX,slow,2.2,268,789.95
+APV+CNQX then GZ,APV+CNQX,slow,2.3,237,769.50
+APV+CNQX then GZ,APV+CNQX,slow,2.4,205,782.00
+APV+CNQX then GZ,APV+CNQX,slow,2.5,196,783.00
+APV+CNQX then GZ,APV+CNQX,slow,2.6,181,781.70
+APV+CNQX then GZ,APV+CNQX,slow,2.7,174,775.90
+APV+CNQX then GZ,APV+CNQX,slow,2.8,196,788.80
+APV+CNQX then GZ,APV+CNQX,slow,2.9,183,775.70
+APV+CNQX then GZ,APV+CNQX,slow,3.0,173,777.30
+APV+CNQX then GZ,APV+CNQX,slow,3.1,182,777.20
+APV+CNQX then GZ,APV+CNQX,slow,3.2,185,768.25
+APV+CNQX then GZ,APV+CNQX,slow,3.3,167,772.30
+APV+CNQX then GZ,APV+CNQX,slow,3.4,181,776.55
+APV+CNQX then GZ,APV+CNQX,slow,3.5,165,769.75
+APV+CNQX then GZ,APV+CNQX,slow,3.6,134,775.30
+APV+CNQX then GZ,APV+CNQX,slow,3.7,184,773.90
+APV+CNQX then GZ,APV+CNQX,slow,3.8,217,767.20
+APV+CNQX then GZ,APV+CNQX,slow,3.9,215,768.00
+APV+CNQX then GZ,APV+CNQX,slow,4.0,187,766.05
+APV+CNQX then GZ,APV+CNQX,slow,4.1,240,761.95
+APV+CNQX then GZ,APV+CNQX,slow,4.2,286,771.55
+APV+CNQX then GZ,APV+CNQX,slow,4.3,276,759.00
+APV+CNQX then GZ,APV+CNQX,slow,4.4,292,765.00
+APV+CNQX then GZ,APV+CNQX,slow,4.5,309,753.55
+APV+CNQX then GZ,APV+CNQX,slow,4.6,287,761.45
+APV+CNQX then GZ,APV+CNQX,slow,4.7,312,765.25
+APV+CNQX then GZ,APV+CNQX,slow,4.8,328,769.30
+APV+CNQX then GZ,APV+CNQX,slow,4.9,254,761.80
+APV+CNQX then GZ,APV+CNQX,slow,5.0,268,750.40
+APV+CNQX then GZ,APV+CNQX,slow,5.1,347,759.95
+APV+CNQX then GZ,APV+CNQX,slow,5.2,530,753.00
+APV+CNQX then GZ,APV+CNQX,slow,5.3,603,765.85
+APV+CNQX then GZ,APV+CNQX,slow,5.4,549,748.60
+APV+CNQX then GZ,APV+CNQX,slow,5.5,451,738.75
+APV+CNQX then GZ,APV+CNQX,slow,5.6,446,751.30
+APV+CNQX then GZ,APV+CNQX,slow,5.7,447,747.20
+APV+CNQX then GZ,APV+CNQX,slow,5.8,414,730.25
+APV+CNQX then GZ,APV+CNQX,slow,5.9,396,744.10
+APV+CNQX then GZ,APV+CNQX,slow,6.0,447,754.85
+APV+CNQX then GZ,APV+CNQX,slow,6.1,528,755.45
+APV+CNQX then GZ,APV+CNQX,slow,6.2,684,739.55
+APV+CNQX then GZ,APV+CNQX,slow,6.3,796,735.75
+APV+CNQX then GZ,APV+CNQX,slow,6.4,815,744.85
+APV+CNQX then GZ,APV+CNQX,slow,6.5,626,740.85
+APV+CNQX then GZ,APV+CNQX,slow,6.6,500,739.20
+APV+CNQX then GZ,APV+CNQX,slow,6.7,422,745.60
+APV+CNQX then GZ,APV+CNQX,slow,6.8,481,747.45
+APV+CNQX then GZ,APV+CNQX,slow,6.9,461,743.45
+APV+CNQX then GZ,APV+CNQX,slow,7.0,446,745.60
+APV+CNQX then GZ,APV+CNQX,slow,7.1,467,745.45
+APV+CNQX then GZ,APV+CNQX,slow,7.2,494,744.60
+APV+CNQX then GZ,APV+CNQX,slow,7.3,435,739.55
+APV+CNQX then GZ,APV+CNQX,slow,7.4,435,742.20
+APV+CNQX then GZ,APV+CNQX,slow,7.5,594,749.55
+APV+CNQX then GZ,APV+CNQX,slow,7.6,725,742.05
+APV+CNQX then GZ,APV+CNQX,slow,7.7,833,746.90
+APV+CNQX then GZ,APV+CNQX,slow,7.8,1030,740.55
+APV+CNQX then GZ,APV+CNQX,slow,7.9,1012,744.95
+APV+CNQX then GZ,APV+CNQX,slow,8.0,898,752.40
+APV+CNQX then GZ,APV+CNQX,combined,0.0,12433,853.70
+APV+CNQX then GZ,APV+CNQX,combined,0.1,20977,1709.15
+APV+CNQX then GZ,APV+CNQX,combined,0.2,15344,1716.50
+APV+CNQX then GZ,APV+CNQX,combined,0.3,10811,1705.20
+APV+CNQX then GZ,APV+CNQX,combined,0.4,8036,1708.80
+APV+CNQX then GZ,APV+CNQX,combined,0.5,6194,1707.70
+APV+CNQX then GZ,APV+CNQX,combined,0.6,4905,1714.15
+APV+CNQX then GZ,APV+CNQX,combined,0.7,4235,1704.95
+APV+CNQX then GZ,APV+CNQX,combined,0.8,3581,1714.10
+APV+CNQX then GZ,APV+CNQX,combined,0.9,3075,1701.50
+APV+CNQX then GZ,APV+CNQX,combined,1.0,2544,1708.20
+APV+CNQX then GZ,APV+CNQX,combined,1.1,2211,1700.25
+APV+CNQX then GZ,APV+CNQX,combined,1.2,1859,1701.40
+APV+CNQX then GZ,APV+CNQX,combined,1.3,1770,1705.05
+APV+CNQX then GZ,APV+CNQX,combined,1.4,1507,1691.60
+APV+CNQX then GZ,APV+CNQX,combined,1.5,1323,1705.20
+APV+CNQX then GZ,APV+CNQX,combined,1.6,1217,1686.95
+APV+CNQX then GZ,APV+CNQX,combined,1.7,1176,1697.95
+APV+CNQX then GZ,APV+CNQX,combined,1.8,1272,1677.90
+APV+CNQX then GZ,APV+CNQX,combined,1.9,1138,1678.60
+APV+CNQX then GZ,APV+CNQX,combined,2.0,1098,1667.70
+APV+CNQX then GZ,APV+CNQX,combined,2.1,1101,1691.10
+APV+CNQX then GZ,APV+CNQX,combined,2.2,1021,1680.95
+APV+CNQX then GZ,APV+CNQX,combined,2.3,1016,1676.15
+APV+CNQX then GZ,APV+CNQX,combined,2.4,910,1683.70
+APV+CNQX then GZ,APV+CNQX,combined,2.5,901,1669.90
+APV+CNQX then GZ,APV+CNQX,combined,2.6,920,1667.70
+APV+CNQX then GZ,APV+CNQX,combined,2.7,893,1658.55
+APV+CNQX then GZ,APV+CNQX,combined,2.8,850,1670.00
+APV+CNQX then GZ,APV+CNQX,combined,2.9,881,1669.20
+APV+CNQX then GZ,APV+CNQX,combined,3.0,892,1648.20
+APV+CNQX then GZ,APV+CNQX,combined,3.1,907,1655.80
+APV+CNQX then GZ,APV+CNQX,combined,3.2,882,1670.30
+APV+CNQX then GZ,APV+CNQX,combined,3.3,807,1662.80
+APV+CNQX then GZ,APV+CNQX,combined,3.4,874,1658.30
+APV+CNQX then GZ,APV+CNQX,combined,3.5,826,1655.05
+APV+CNQX then GZ,APV+CNQX,combined,3.6,754,1675.35
+APV+CNQX then GZ,APV+CNQX,combined,3.7,771,1669.65
+APV+CNQX then GZ,APV+CNQX,combined,3.8,919,1645.60
+APV+CNQX then GZ,APV+CNQX,combined,3.9,929,1635.50
+APV+CNQX then GZ,APV+CNQX,combined,4.0,980,1643.55
+APV+CNQX then GZ,APV+CNQX,combined,4.1,998,1637.10
+APV+CNQX then GZ,APV+CNQX,combined,4.2,1001,1646.30
+APV+CNQX then GZ,APV+CNQX,combined,4.3,960,1667.30
+APV+CNQX then GZ,APV+CNQX,combined,4.4,924,1641.95
+APV+CNQX then GZ,APV+CNQX,combined,4.5,1017,1640.10
+APV+CNQX then GZ,APV+CNQX,combined,4.6,1042,1650.60
+APV+CNQX then GZ,APV+CNQX,combined,4.7,1063,1643.90
+APV+CNQX then GZ,APV+CNQX,combined,4.8,1176,1647.30
+APV+CNQX then GZ,APV+CNQX,combined,4.9,1120,1649.45
+APV+CNQX then GZ,APV+CNQX,combined,5.0,1157,1643.65
+APV+CNQX then GZ,APV+CNQX,combined,5.1,1217,1636.50
+APV+CNQX then GZ,APV+CNQX,combined,5.2,1342,1641.55
+APV+CNQX then GZ,APV+CNQX,combined,5.3,1424,1649.60
+APV+CNQX then GZ,APV+CNQX,combined,5.4,1392,1640.00
+APV+CNQX then GZ,APV+CNQX,combined,5.5,1268,1627.20
+APV+CNQX then GZ,APV+CNQX,combined,5.6,1198,1633.25
+APV+CNQX then GZ,APV+CNQX,combined,5.7,1136,1638.80
+APV+CNQX then GZ,APV+CNQX,combined,5.8,1162,1630.85
+APV+CNQX then GZ,APV+CNQX,combined,5.9,1135,1642.30
+APV+CNQX then GZ,APV+CNQX,combined,6.0,1187,1630.85
+APV+CNQX then GZ,APV+CNQX,combined,6.1,1261,1621.40
+APV+CNQX then GZ,APV+CNQX,combined,6.2,1401,1637.80
+APV+CNQX then GZ,APV+CNQX,combined,6.3,1515,1629.10
+APV+CNQX then GZ,APV+CNQX,combined,6.4,1474,1624.20
+APV+CNQX then GZ,APV+CNQX,combined,6.5,1319,1624.05
+APV+CNQX then GZ,APV+CNQX,combined,6.6,1318,1614.35
+APV+CNQX then GZ,APV+CNQX,combined,6.7,1295,1629.25
+APV+CNQX then GZ,APV+CNQX,combined,6.8,1462,1643.90
+APV+CNQX then GZ,APV+CNQX,combined,6.9,1366,1591.95
+APV+CNQX then GZ,APV+CNQX,combined,7.0,1354,1628.70
+APV+CNQX then GZ,APV+CNQX,combined,7.1,1261,1636.60
+APV+CNQX then GZ,APV+CNQX,combined,7.2,1544,1607.35
+APV+CNQX then GZ,APV+CNQX,combined,7.3,1500,1626.50
+APV+CNQX then GZ,APV+CNQX,combined,7.4,1456,1608.15
+APV+CNQX then GZ,APV+CNQX,combined,7.5,1496,1605.65
+APV+CNQX then GZ,APV+CNQX,combined,7.6,1713,1623.00
+APV+CNQX then GZ,APV+CNQX,combined,7.7,1806,1618.95
+APV+CNQX then GZ,APV+CNQX,combined,7.8,2035,1603.10
+APV+CNQX then GZ,APV+CNQX,combined,7.9,1993,1600.70
+APV+CNQX then GZ,APV+CNQX,combined,8.0,1902,1596.35
+APV+CNQX then GZ,gabazine,fast,0.0,149,14.75
+APV+CNQX then GZ,gabazine,fast,0.1,203,30.15
+APV+CNQX then GZ,gabazine,fast,0.2,123,28.50
+APV+CNQX then GZ,gabazine,fast,0.3,87,27.75
+APV+CNQX then GZ,gabazine,fast,0.4,95,29.15
+APV+CNQX then GZ,gabazine,fast,0.5,55,30.50
+APV+CNQX then GZ,gabazine,fast,0.6,47,31.35
+APV+CNQX then GZ,gabazine,fast,0.7,32,28.70
+APV+CNQX then GZ,gabazine,fast,0.8,33,29.35
+APV+CNQX then GZ,gabazine,fast,0.9,33,31.25
+APV+CNQX then GZ,gabazine,fast,1.0,31,32.05
+APV+CNQX then GZ,gabazine,fast,1.1,29,27.70
+APV+CNQX then GZ,gabazine,fast,1.2,52,30.80
+APV+CNQX then GZ,gabazine,fast,1.3,28,28.95
+APV+CNQX then GZ,gabazine,fast,1.4,25,29.05
+APV+CNQX then GZ,gabazine,fast,1.5,30,30.05
+APV+CNQX then GZ,gabazine,fast,1.6,29,29.00
+APV+CNQX then GZ,gabazine,fast,1.7,24,28.60
+APV+CNQX then GZ,gabazine,fast,1.8,20,29.30
+APV+CNQX then GZ,gabazine,fast,1.9,23,33.05
+APV+CNQX then GZ,gabazine,fast,2.0,22,29.60
+APV+CNQX then GZ,gabazine,fast,2.1,23,28.10
+APV+CNQX then GZ,gabazine,fast,2.2,36,29.20
+APV+CNQX then GZ,gabazine,fast,2.3,28,30.40
+APV+CNQX then GZ,gabazine,fast,2.4,16,29.15
+APV+CNQX then GZ,gabazine,fast,2.5,20,29.40
+APV+CNQX then GZ,gabazine,fast,2.6,32,28.20
+APV+CNQX then GZ,gabazine,fast,2.7,32,30.60
+APV+CNQX then GZ,gabazine,fast,2.8,38,28.30
+APV+CNQX then GZ,gabazine,fast,2.9,38,29.95
+APV+CNQX then GZ,gabazine,fast,3.0,22,29.35
+APV+CNQX then GZ,gabazine,fast,3.1,36,30.10
+APV+CNQX then GZ,gabazine,fast,3.2,36,30.45
+APV+CNQX then GZ,gabazine,fast,3.3,24,27.45
+APV+CNQX then GZ,gabazine,fast,3.4,32,31.30
+APV+CNQX then GZ,gabazine,fast,3.5,27,27.90
+APV+CNQX then GZ,gabazine,fast,3.6,33,30.10
+APV+CNQX then GZ,gabazine,fast,3.7,20,30.00
+APV+CNQX then GZ,gabazine,fast,3.8,25,27.15
+APV+CNQX then GZ,gabazine,fast,3.9,23,27.40
+APV+CNQX then GZ,gabazine,fast,4.0,24,28.55
+APV+CNQX then GZ,gabazine,fast,4.1,17,28.25
+APV+CNQX then GZ,gabazine,fast,4.2,26,29.25
+APV+CNQX then GZ,gabazine,fast,4.3,29,28.85
+APV+CNQX then GZ,gabazine,fast,4.4,27,31.05
+APV+CNQX then GZ,gabazine,fast,4.5,19,29.20
+APV+CNQX then GZ,gabazine,fast,4.6,33,28.95
+APV+CNQX then GZ,gabazine,fast,4.7,30,29.30
+APV+CNQX then GZ,gabazine,fast,4.8,36,30.40
+APV+CNQX then GZ,gabazine,fast,4.9,27,30.15
+APV+CNQX then GZ,gabazine,fast,5.0,27,28.10
+APV+CNQX then GZ,gabazine,fast,5.1,30,28.20
+APV+CNQX then GZ,gabazine,fast,5.2,25,27.55
+APV+CNQX then GZ,gabazine,fast,5.3,24,29.00
+APV+CNQX then GZ,gabazine,fast,5.4,26,29.15
+APV+CNQX then GZ,gabazine,fast,5.5,22,28.60
+APV+CNQX then GZ,gabazine,fast,5.6,21,26.30
+APV+CNQX then GZ,gabazine,fast,5.7,29,28.60
+APV+CNQX then GZ,gabazine,fast,5.8,22,30.05
+APV+CNQX then GZ,gabazine,fast,5.9,21,29.50
+APV+CNQX then GZ,gabazine,fast,6.0,22,29.85
+APV+CNQX then GZ,gabazine,fast,6.1,20,30.35
+APV+CNQX then GZ,gabazine,fast,6.2,33,31.15
+APV+CNQX then GZ,gabazine,fast,6.3,36,29.80
+APV+CNQX then GZ,gabazine,fast,6.4,35,27.05
+APV+CNQX then GZ,gabazine,fast,6.5,39,30.60
+APV+CNQX then GZ,gabazine,fast,6.6,25,27.55
+APV+CNQX then GZ,gabazine,fast,6.7,17,29.55
+APV+CNQX then GZ,gabazine,fast,6.8,31,28.80
+APV+CNQX then GZ,gabazine,fast,6.9,35,25.05
+APV+CNQX then GZ,gabazine,fast,7.0,29,29.10
+APV+CNQX then GZ,gabazine,fast,7.1,27,29.00
+APV+CNQX then GZ,gabazine,fast,7.2,23,29.45
+APV+CNQX then GZ,gabazine,fast,7.3,21,31.00
+APV+CNQX then GZ,gabazine,fast,7.4,30,28.25
+APV+CNQX then GZ,gabazine,fast,7.5,22,29.10
+APV+CNQX then GZ,gabazine,fast,7.6,35,28.40
+APV+CNQX then GZ,gabazine,fast,7.7,31,26.70
+APV+CNQX then GZ,gabazine,fast,7.8,30,28.40
+APV+CNQX then GZ,gabazine,fast,7.9,30,29.40
+APV+CNQX then GZ,gabazine,fast,8.0,32,28.65
+APV+CNQX then GZ,gabazine,slow,0.0,2334,45.30
+APV+CNQX then GZ,gabazine,slow,0.1,3759,92.60
+APV+CNQX then GZ,gabazine,slow,0.2,2158,94.50
+APV+CNQX then GZ,gabazine,slow,0.3,1077,96.90
+APV+CNQX then GZ,gabazine,slow,0.4,649,95.20
+APV+CNQX then GZ,gabazine,slow,0.5,462,96.40
+APV+CNQX then GZ,gabazine,slow,0.6,349,98.50
+APV+CNQX then GZ,gabazine,slow,0.7,300,91.30
+APV+CNQX then GZ,gabazine,slow,0.8,248,89.70
+APV+CNQX then GZ,gabazine,slow,0.9,164,93.80
+APV+CNQX then GZ,gabazine,slow,1.0,86,96.00
+APV+CNQX then GZ,gabazine,slow,1.1,67,91.30
+APV+CNQX then GZ,gabazine,slow,1.2,49,90.25
+APV+CNQX then GZ,gabazine,slow,1.3,48,92.40
+APV+CNQX then GZ,gabazine,slow,1.4,34,92.40
+APV+CNQX then GZ,gabazine,slow,1.5,36,91.20
+APV+CNQX then GZ,gabazine,slow,1.6,27,88.15
+APV+CNQX then GZ,gabazine,slow,1.7,39,91.50
+APV+CNQX then GZ,gabazine,slow,1.8,25,91.50
+APV+CNQX then GZ,gabazine,slow,1.9,32,91.90
+APV+CNQX then GZ,gabazine,slow,2.0,23,92.15
+APV+CNQX then GZ,gabazine,slow,2.1,20,90.25
+APV+CNQX then GZ,gabazine,slow,2.2,29,89.50
+APV+CNQX then GZ,gabazine,slow,2.3,30,89.60
+APV+CNQX then GZ,gabazine,slow,2.4,36,91.15
+APV+CNQX then GZ,gabazine,slow,2.5,35,87.00
+APV+CNQX then GZ,gabazine,slow,2.6,28,90.40
+APV+CNQX then GZ,gabazine,slow,2.7,31,90.65
+APV+CNQX then GZ,gabazine,slow,2.8,30,89.40
+APV+CNQX then GZ,gabazine,slow,2.9,20,86.10
+APV+CNQX then GZ,gabazine,slow,3.0,18,86.95
+APV+CNQX then GZ,gabazine,slow,3.1,16,87.80
+APV+CNQX then GZ,gabazine,slow,3.2,14,89.60
+APV+CNQX then GZ,gabazine,slow,3.3,13,84.05
+APV+CNQX then GZ,gabazine,slow,3.4,11,88.50
+APV+CNQX then GZ,gabazine,slow,3.5,12,87.80
+APV+CNQX then GZ,gabazine,slow,3.6,12,87.45
+APV+CNQX then GZ,gabazine,slow,3.7,14,85.65
+APV+CNQX then GZ,gabazine,slow,3.8,14,90.75
+APV+CNQX then GZ,gabazine,slow,3.9,17,91.90
+APV+CNQX then GZ,gabazine,slow,4.0,9,91.90
+APV+CNQX then GZ,gabazine,slow,4.1,8,89.70
+APV+CNQX then GZ,gabazine,slow,4.2,5,87.30
+APV+CNQX then GZ,gabazine,slow,4.3,6,86.10
+APV+CNQX then GZ,gabazine,slow,4.4,11,90.40
+APV+CNQX then GZ,gabazine,slow,4.5,7,87.85
+APV+CNQX then GZ,gabazine,slow,4.6,10,93.70
+APV+CNQX then GZ,gabazine,slow,4.7,6,88.20
+APV+CNQX then GZ,gabazine,slow,4.8,7,89.80
+APV+CNQX then GZ,gabazine,slow,4.9,12,88.10
+APV+CNQX then GZ,gabazine,slow,5.0,8,88.65
+APV+CNQX then GZ,gabazine,slow,5.1,10,85.65
+APV+CNQX then GZ,gabazine,slow,5.2,11,85.30
+APV+CNQX then GZ,gabazine,slow,5.3,13,83.85
+APV+CNQX then GZ,gabazine,slow,5.4,12,87.10
+APV+CNQX then GZ,gabazine,slow,5.5,14,87.30
+APV+CNQX then GZ,gabazine,slow,5.6,12,84.75
+APV+CNQX then GZ,gabazine,slow,5.7,16,87.30
+APV+CNQX then GZ,gabazine,slow,5.8,20,88.35
+APV+CNQX then GZ,gabazine,slow,5.9,23,90.30
+APV+CNQX then GZ,gabazine,slow,6.0,20,86.15
+APV+CNQX then GZ,gabazine,slow,6.1,14,85.75
+APV+CNQX then GZ,gabazine,slow,6.2,19,82.95
+APV+CNQX then GZ,gabazine,slow,6.3,10,83.65
+APV+CNQX then GZ,gabazine,slow,6.4,12,86.15
+APV+CNQX then GZ,gabazine,slow,6.5,19,86.85
+APV+CNQX then GZ,gabazine,slow,6.6,10,84.60
+APV+CNQX then GZ,gabazine,slow,6.7,7,88.75
+APV+CNQX then GZ,gabazine,slow,6.8,13,83.40
+APV+CNQX then GZ,gabazine,slow,6.9,16,82.50
+APV+CNQX then GZ,gabazine,slow,7.0,21,79.15
+APV+CNQX then GZ,gabazine,slow,7.1,25,81.60
+APV+CNQX then GZ,gabazine,slow,7.2,15,83.20
+APV+CNQX then GZ,gabazine,slow,7.3,23,79.20
+APV+CNQX then GZ,gabazine,slow,7.4,19,82.55
+APV+CNQX then GZ,gabazine,slow,7.5,10,82.65
+APV+CNQX then GZ,gabazine,slow,7.6,10,79.10
+APV+CNQX then GZ,gabazine,slow,7.7,13,79.95
+APV+CNQX then GZ,gabazine,slow,7.8,16,81.60
+APV+CNQX then GZ,gabazine,slow,7.9,38,85.15
+APV+CNQX then GZ,gabazine,slow,8.0,35,83.85
+APV+CNQX then GZ,gabazine,combined,0.0,3017,90.25
+APV+CNQX then GZ,gabazine,combined,0.1,4852,187.00
+APV+CNQX then GZ,gabazine,combined,0.2,2817,187.65
+APV+CNQX then GZ,gabazine,combined,0.3,1541,192.05
+APV+CNQX then GZ,gabazine,combined,0.4,1054,189.95
+APV+CNQX then GZ,gabazine,combined,0.5,835,184.20
+APV+CNQX then GZ,gabazine,combined,0.6,654,189.20
+APV+CNQX then GZ,gabazine,combined,0.7,534,190.20
+APV+CNQX then GZ,gabazine,combined,0.8,460,188.95
+APV+CNQX then GZ,gabazine,combined,0.9,354,190.65
+APV+CNQX then GZ,gabazine,combined,1.0,237,191.60
+APV+CNQX then GZ,gabazine,combined,1.1,219,183.05
+APV+CNQX then GZ,gabazine,combined,1.2,221,188.15
+APV+CNQX then GZ,gabazine,combined,1.3,201,188.55
+APV+CNQX then GZ,gabazine,combined,1.4,161,186.00
+APV+CNQX then GZ,gabazine,combined,1.5,109,195.10
+APV+CNQX then GZ,gabazine,combined,1.6,98,187.60
+APV+CNQX then GZ,gabazine,combined,1.7,113,187.95
+APV+CNQX then GZ,gabazine,combined,1.8,114,185.85
+APV+CNQX then GZ,gabazine,combined,1.9,107,186.55
+APV+CNQX then GZ,gabazine,combined,2.0,92,192.70
+APV+CNQX then GZ,gabazine,combined,2.1,83,188.50
+APV+CNQX then GZ,gabazine,combined,2.2,128,188.55
+APV+CNQX then GZ,gabazine,combined,2.3,92,186.35
+APV+CNQX then GZ,gabazine,combined,2.4,101,184.90
+APV+CNQX then GZ,gabazine,combined,2.5,85,188.15
+APV+CNQX then GZ,gabazine,combined,2.6,99,186.40
+APV+CNQX then GZ,gabazine,combined,2.7,92,190.70
+APV+CNQX then GZ,gabazine,combined,2.8,115,182.65
+APV+CNQX then GZ,gabazine,combined,2.9,109,185.45
+APV+CNQX then GZ,gabazine,combined,3.0,80,184.80
+APV+CNQX then GZ,gabazine,combined,3.1,88,182.55
+APV+CNQX then GZ,gabazine,combined,3.2,92,188.40
+APV+CNQX then GZ,gabazine,combined,3.3,91,184.05
+APV+CNQX then GZ,gabazine,combined,3.4,90,175.70
+APV+CNQX then GZ,gabazine,combined,3.5,67,183.45
+APV+CNQX then GZ,gabazine,combined,3.6,83,185.50
+APV+CNQX then GZ,gabazine,combined,3.7,72,182.75
+APV+CNQX then GZ,gabazine,combined,3.8,87,187.70
+APV+CNQX then GZ,gabazine,combined,3.9,86,185.75
+APV+CNQX then GZ,gabazine,combined,4.0,70,184.50
+APV+CNQX then GZ,gabazine,combined,4.1,67,188.65
+APV+CNQX then GZ,gabazine,combined,4.2,69,181.45
+APV+CNQX then GZ,gabazine,combined,4.3,83,183.25
+APV+CNQX then GZ,gabazine,combined,4.4,96,186.45
+APV+CNQX then GZ,gabazine,combined,4.5,80,178.95
+APV+CNQX then GZ,gabazine,combined,4.6,107,184.95
+APV+CNQX then GZ,gabazine,combined,4.7,86,175.80
+APV+CNQX then GZ,gabazine,combined,4.8,95,177.65
+APV+CNQX then GZ,gabazine,combined,4.9,82,180.95
+APV+CNQX then GZ,gabazine,combined,5.0,89,181.00
+APV+CNQX then GZ,gabazine,combined,5.1,83,176.10
+APV+CNQX then GZ,gabazine,combined,5.2,73,177.00
+APV+CNQX then GZ,gabazine,combined,5.3,100,182.65
+APV+CNQX then GZ,gabazine,combined,5.4,84,176.00
+APV+CNQX then GZ,gabazine,combined,5.5,90,177.95
+APV+CNQX then GZ,gabazine,combined,5.6,82,186.35
+APV+CNQX then GZ,gabazine,combined,5.7,72,171.05
+APV+CNQX then GZ,gabazine,combined,5.8,82,179.00
+APV+CNQX then GZ,gabazine,combined,5.9,74,181.95
+APV+CNQX then GZ,gabazine,combined,6.0,77,171.95
+APV+CNQX then GZ,gabazine,combined,6.1,69,174.20
+APV+CNQX then GZ,gabazine,combined,6.2,86,176.00
+APV+CNQX then GZ,gabazine,combined,6.3,75,176.05
+APV+CNQX then GZ,gabazine,combined,6.4,73,178.85
+APV+CNQX then GZ,gabazine,combined,6.5,82,175.40
+APV+CNQX then GZ,gabazine,combined,6.6,65,175.65
+APV+CNQX then GZ,gabazine,combined,6.7,51,177.90
+APV+CNQX then GZ,gabazine,combined,6.8,81,178.85
+APV+CNQX then GZ,gabazine,combined,6.9,76,173.05
+APV+CNQX then GZ,gabazine,combined,7.0,84,175.55
+APV+CNQX then GZ,gabazine,combined,7.1,75,174.55
+APV+CNQX then GZ,gabazine,combined,7.2,61,174.30
+APV+CNQX then GZ,gabazine,combined,7.3,74,179.05
+APV+CNQX then GZ,gabazine,combined,7.4,78,172.45
+APV+CNQX then GZ,gabazine,combined,7.5,64,172.60
+APV+CNQX then GZ,gabazine,combined,7.6,95,171.55
+APV+CNQX then GZ,gabazine,combined,7.7,87,172.90
+APV+CNQX then GZ,gabazine,combined,7.8,87,176.30
+APV+CNQX then GZ,gabazine,combined,7.9,100,169.35
+APV+CNQX then GZ,gabazine,combined,8.0,114,171.30

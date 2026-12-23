@@ -88,6 +88,7 @@ two never disagree, and cross-reference them.
 | [2026-12-13-5d0a](2026-12-13-5d0a-the-dead-roi-rule-is-full-trace-and-bugarach-check-refuses-anything-else.md) | The dead-ROI rule is full-trace, and `bugarach check` refuses anything else | Accepted |
 | [2026-12-13-c4e1](2026-12-13-c4e1-floors-are-shown-under-three-nulls-until-directed-review.md) | Floors are shown under three nulls until directed review settles one (amends ADR-0008 decision 2) | Accepted |
 | [2026-12-10-9d16](2026-12-10-9d16-a-re-segmented-export-is-checked-against-its-predecessor-by.md) | A re-segmented export is checked against its predecessor by event coincidence | Accepted |
+| [2026-12-22-7242](2026-12-22-7242-two-runs-are-one-call-only-across-a-fixed-per-stream-silence.md) | Two runs are one call only across a fixed per-stream silence measured on baseline | Accepted |
 
 **Numbers are closed.** The rule below governed 0001 to 0023 and is kept as history; a new
 record takes a date-and-hash ID (Convention, above) and needs no such check.
@@ -119,3 +120,4 @@ it while it did not exist, because it was written and green on
 whether that was deliberate. Tony answered it on 2026-08-30 by asking for the branch to
 be merged. The nine citations resolve; the question that held the number is closed.
 - [A twin is fitted until it measures like its recording; four measures make it, and what they cannot see is stated](2026-12-04-fe4f-a-twin-is-fitted-until-it-measures-like-its-recording-four-m.md) — Proposed, 2026-12-04
+be merged. The nine citations resolve; the question that held the number is closed.

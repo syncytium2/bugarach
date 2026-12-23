@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Width and amplitude of every call in a detections.csv, by one yardstick for all detectors.
+"""Event width and strength of every call in a detections.csv, by one yardstick for all detectors.
 
-    python tools/measure_calls.py --detections <run>/detections.csv
-    python tools/measure_calls.py --detections <run>/detections.csv --dataset <name>
+    python tools/measure_event_width_and_strength.py --detections <run>/detections.csv
+    python tools/measure_event_width_and_strength.py --detections <run>/detections.csv --dataset <name>
+    python tools/measure_event_width_and_strength.py --detections <calls> --gap-sec fast=0.7 slow=1.2 combined=1.5
+
+Named ``measure_calls.py`` until 2026-12-22.
 
 Reads the calls a ``bugarach detect`` run wrote and the export folder it ran on (the declared
 default unless ``--dataset`` names another), and writes ``calls_measured.csv`` beside the
 detections: every detections column unchanged, then the measured ones from
-:mod:`bugarach.call_measure` — ``core_span_sec`` (the **width**: earliest to last onset in the
+:mod:`bugarach.event_width_and_strength` — ``core_span_sec`` (the **width**: earliest to last onset in the
 coordinated event), ``amplitude`` (cells taking part divided by that width, cells per second),
 and the rest. The lengths the measurement used are columns too, so a
 row can be re-derived without this tool's defaults.
@@ -35,11 +38,11 @@ def measure_rows(rows: list[dict], slices: dict, *, lengths: dict | None = None)
     """One output row per detection row, the detection's columns first.
 
     ``slices`` maps slice_id to a loaded :class:`bugarach.store.Slice`. ``lengths`` maps a
-    stream name to (gap_sec, half_aperture_sec), overriding :data:`call_measure.DEFAULTS`.
+    stream name to (gap_sec, half_aperture_sec), overriding :data:`event_width_and_strength.DEFAULTS`.
     A row whose slice or stream is not in the folder is refused, not skipped: a measurement
     silently missing from some rows is the failure a per-row table cannot show.
     """
-    from bugarach import call_measure as cm
+    from bugarach import event_width_and_strength as cm
 
     out = []
     for row in rows:
@@ -58,6 +61,24 @@ def measure_rows(rows: list[dict], slices: dict, *, lengths: dict | None = None)
                             half_aperture_sec=half, min_interval_sec=float(sl.dt),
                             window=window)
         out.append({**row, "center_sec": center, **m.row()})
+    return out
+
+
+def parse_gaps(pairs: list[str]) -> dict:
+    """``["fast=0.7", ...]`` -> {stream: (gap_sec, the stream's default half-aperture)}."""
+    from bugarach import event_width_and_strength as ews
+
+    out = {}
+    for p in pairs:
+        name, sep, val = p.partition("=")
+        name = name.strip().lower()
+        if not sep or name not in ews.DEFAULTS:
+            raise SystemExit(f"--gap-sec takes STREAM=SEC with STREAM one of "
+                             f"{sorted(ews.DEFAULTS)}; got {p!r}")
+        gap = float(val)
+        if not gap > 0:
+            raise SystemExit(f"--gap-sec {p!r}: the gap must be positive")
+        out[name] = (gap, ews.DEFAULTS[name][1])
     return out
 
 
@@ -81,7 +102,13 @@ def main(argv=None) -> int:
                     help="export folder the detections were run on (default: the declared default)")
     ap.add_argument("--out", type=Path, default=None,
                     help=f"output file (default: {OUT_NAME} beside the detections)")
+    ap.add_argument("--gap-sec", nargs="+", default=[], metavar="STREAM=SEC",
+                    help="the gap that splits a call's onsets into groups, per stream, in place "
+                         "of the module's defaults (fast 0.5, slow 2.5, combined 2.5 s); e.g. "
+                         "the merge gaps of ADR 2026-12-22-7242: fast=0.7 slow=1.2 combined=1.5. "
+                         "A stream not named keeps its default; the aperture is unchanged")
     a = ap.parse_args(argv)
+    lengths = parse_gaps(a.gap_sec)
 
     from bugarach import dataset
     from bugarach.emit import read_detections
@@ -91,7 +118,8 @@ def main(argv=None) -> int:
               else dataset.default())
     slices = {s.slice_id: s for s in load_folder(folder)}
     rows = read_detections(a.detections)
-    out = write(measure_rows(rows, slices), a.out or a.detections.with_name(OUT_NAME))
+    out = write(measure_rows(rows, slices, lengths=lengths),
+                a.out or a.detections.with_name(OUT_NAME))
     print(f"measured {len(rows)} calls on {Path(folder).name} -> {out}")
     return 0
 

@@ -399,7 +399,7 @@ load-bearing terms with no glossary entry.
 - **call** — a detector's claim that a coordinated event happened, over a span of time.
   Scored one to one against planted events (`score.score_detections`).
 - **width of a coordinated event** — the earliest to the last onset among the calcium events
-  in it (`core_span_sec`, `bugarach.call_measure`), the same rule for every detector. Not a
+  in it (`core_span_sec`, `bugarach.event_width_and_strength`, called `call_measure` until 2026-12-22), the same rule for every detector. Not a
   detector's own `width_sec`, which is six different rules (locust's is a window floor: every
   2026-09-09 senktide call read 0.3 s). Which events are *in* it: consecutive onsets no more
   than 0.5 s apart (fast; 2.5 s slow), the group with the most cells. Tony, 2026-09-21.

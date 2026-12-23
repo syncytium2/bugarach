@@ -1,0 +1,57 @@
+"""The window a characterization tool measures: baseline, or the first or second treatment.
+
+``assess_folder.measurement_window`` lets the baseline tools (background, shoulder, jitter) run on
+treat1 / treat2 (Tony, 2026-12-22). Baseline must stay exactly ``generation_window``; treatments
+are the non-baseline regions in the order they start, with the producer's analysis window winning.
+"""
+from types import SimpleNamespace
+
+import pytest
+
+from bugarach.assess_folder import generation_window, measurement_window
+
+
+def region(name, start, end, analysis=None):
+    return SimpleNamespace(name=name, start_sec=start, end_sec=end,
+                           has_analysis_window=analysis is not None,
+                           analysis_start_sec=analysis[0] if analysis else None,
+                           analysis_end_sec=analysis[1] if analysis else None)
+
+
+def recording(*regions):
+    return SimpleNamespace(regions=list(regions))
+
+
+# Listed out of order on purpose: treatments are ordered by start, not by listing.
+S = recording(region("GZ", 2700, 3900, (2760, 3900)), region("baseline", 0, 1200),
+              region("APV+CNQX", 1200, 2700, (1500, 2700)))
+
+
+def test_baseline_is_exactly_the_generation_window():
+    assert measurement_window(S, "baseline") == generation_window(S)
+    assert measurement_window(S) == generation_window(S)
+
+
+def test_treatments_are_ordered_by_start_and_take_the_analysis_window():
+    w1, why1 = measurement_window(S, "treat1")
+    w2, why2 = measurement_window(S, "treat2")
+    assert w1 == (1500.0, 2700.0) and "APV+CNQX" in why1
+    assert w2 == (2760.0, 3900.0) and "GZ" in why2
+
+
+def test_a_treatment_without_an_analysis_window_is_its_whole_period():
+    w, why = measurement_window(recording(region("baseline", 0, 1200), region("TTX", 1200, 2400)),
+                                "treat1")
+    assert w == (1200, 2400) and "whole period" in why
+
+
+def test_a_missing_treatment_is_none_not_another_window():
+    w, why = measurement_window(recording(region("baseline", 0, 1200), region("TTX", 1200, 2400)),
+                                "treat2")
+    assert w is None and "no treat2" in why
+
+
+@pytest.mark.parametrize("bad", ["treat0", "treatment", "treat", "after"])
+def test_an_unknown_window_is_refused(bad):
+    with pytest.raises(ValueError):
+        measurement_window(S, bad)

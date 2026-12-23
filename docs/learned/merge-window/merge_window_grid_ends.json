@@ -1,0 +1,266 @@
+{
+ "TTX | DI | fast | baseline": {
+  "end_of_excess_sec": 0.9,
+  "recordings": 11
+ },
+ "TTX | DI | fast | TTX": {
+  "end_of_excess_sec": 1.1,
+  "recordings": 11
+ },
+ "TTX | DI | slow | baseline": {
+  "end_of_excess_sec": 1.1,
+  "recordings": 11
+ },
+ "TTX | DI | slow | TTX": {
+  "end_of_excess_sec": 1.2,
+  "recordings": 11
+ },
+ "TTX | DI | combined | baseline": {
+  "end_of_excess_sec": 1.4,
+  "recordings": 11
+ },
+ "TTX | DI | combined | TTX": {
+  "end_of_excess_sec": 1.3,
+  "recordings": 11
+ },
+ "TTX | OVX | fast | baseline": {
+  "end_of_excess_sec": 0.6,
+  "recordings": 9
+ },
+ "TTX | OVX | fast | TTX": {
+  "end_of_excess_sec": 0.3,
+  "recordings": 9
+ },
+ "TTX | OVX | slow | baseline": {
+  "end_of_excess_sec": 1.2,
+  "recordings": 9
+ },
+ "TTX | OVX | slow | TTX": {
+  "end_of_excess_sec": 1.4,
+  "recordings": 9
+ },
+ "TTX | OVX | combined | baseline": {
+  "end_of_excess_sec": 1.6,
+  "recordings": 9
+ },
+ "TTX | OVX | combined | TTX": {
+  "end_of_excess_sec": 0.8,
+  "recordings": 9
+ },
+ "TTX | MALE | fast | baseline": {
+  "end_of_excess_sec": 0.8,
+  "recordings": 8
+ },
+ "TTX | MALE | fast | TTX": {
+  "end_of_excess_sec": 1.1,
+  "recordings": 8
+ },
+ "TTX | MALE | slow | baseline": {
+  "end_of_excess_sec": 1.2,
+  "recordings": 8
+ },
+ "TTX | MALE | slow | TTX": {
+  "end_of_excess_sec": 1.3,
+  "recordings": 8
+ },
+ "TTX | MALE | combined | baseline": {
+  "end_of_excess_sec": 1.3,
+  "recordings": 8
+ },
+ "TTX | MALE | combined | TTX": {
+  "end_of_excess_sec": 1.4,
+  "recordings": 8
+ },
+ "TTX | ORX | fast | baseline": {
+  "end_of_excess_sec": 0.4,
+  "recordings": 9
+ },
+ "TTX | ORX | fast | TTX": {
+  "end_of_excess_sec": 2.6,
+  "recordings": 9
+ },
+ "TTX | ORX | slow | baseline": {
+  "end_of_excess_sec": 1.1,
+  "recordings": 9
+ },
+ "TTX | ORX | slow | TTX": {
+  "end_of_excess_sec": 1.3,
+  "recordings": 9
+ },
+ "TTX | ORX | combined | baseline": {
+  "end_of_excess_sec": 1.0,
+  "recordings": 9
+ },
+ "TTX | ORX | combined | TTX": {
+  "end_of_excess_sec": 2.1,
+  "recordings": 9
+ },
+ "senktide | DI | fast | baseline": {
+  "end_of_excess_sec": 0.4,
+  "recordings": 7
+ },
+ "senktide | DI | fast | senktide": {
+  "end_of_excess_sec": 0.8,
+  "recordings": 7
+ },
+ "senktide | DI | slow | baseline": {
+  "end_of_excess_sec": 1.1,
+  "recordings": 7
+ },
+ "senktide | DI | slow | senktide": {
+  "end_of_excess_sec": 1.2,
+  "recordings": 7
+ },
+ "senktide | DI | combined | baseline": {
+  "end_of_excess_sec": 1.0,
+  "recordings": 7
+ },
+ "senktide | DI | combined | senktide": {
+  "end_of_excess_sec": 1.5,
+  "recordings": 7
+ },
+ "senktide | OVX | fast | baseline": {
+  "end_of_excess_sec": 0.4,
+  "recordings": 9
+ },
+ "senktide | OVX | fast | senktide": {
+  "end_of_excess_sec": 0.4,
+  "recordings": 9
+ },
+ "senktide | OVX | slow | baseline": {
+  "end_of_excess_sec": 0.6,
+  "recordings": 9
+ },
+ "senktide | OVX | slow | senktide": {
+  "end_of_excess_sec": 1.5,
+  "recordings": 9
+ },
+ "senktide | OVX | combined | baseline": {
+  "end_of_excess_sec": 0.4,
+  "recordings": 9
+ },
+ "senktide | OVX | combined | senktide": {
+  "end_of_excess_sec": 0.5,
+  "recordings": 9
+ },
+ "senktide | MALE | fast | baseline": {
+  "end_of_excess_sec": 0.6,
+  "recordings": 6
+ },
+ "senktide | MALE | fast | senktide": {
+  "end_of_excess_sec": 0.5,
+  "recordings": 6
+ },
+ "senktide | MALE | slow | baseline": {
+  "end_of_excess_sec": 0.9,
+  "recordings": 6
+ },
+ "senktide | MALE | slow | senktide": {
+  "end_of_excess_sec": 1.4,
+  "recordings": 6
+ },
+ "senktide | MALE | combined | baseline": {
+  "end_of_excess_sec": 1.1,
+  "recordings": 6
+ },
+ "senktide | MALE | combined | senktide": {
+  "end_of_excess_sec": 1.6,
+  "recordings": 6
+ },
+ "senktide | ORX | fast | baseline": {
+  "end_of_excess_sec": 0.5,
+  "recordings": 11
+ },
+ "senktide | ORX | fast | senktide": {
+  "end_of_excess_sec": 0.6,
+  "recordings": 11
+ },
+ "senktide | ORX | slow | baseline": {
+  "end_of_excess_sec": 1.0,
+  "recordings": 11
+ },
+ "senktide | ORX | slow | senktide": {
+  "end_of_excess_sec": 1.4,
+  "recordings": 11
+ },
+ "senktide | ORX | combined | baseline": {
+  "end_of_excess_sec": 1.2,
+  "recordings": 11
+ },
+ "senktide | ORX | combined | senktide": {
+  "end_of_excess_sec": 1.1,
+  "recordings": 11
+ },
+ "APV+CNQX then GZ | DI | fast | baseline": {
+  "end_of_excess_sec": 0.7,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | DI | fast | APV+CNQX": {
+  "end_of_excess_sec": 1.0,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | DI | fast | gabazine": {
+  "end_of_excess_sec": 0.5,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | DI | slow | baseline": {
+  "end_of_excess_sec": 1.2,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | DI | slow | APV+CNQX": {
+  "end_of_excess_sec": 1.3,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | DI | slow | gabazine": {
+  "end_of_excess_sec": 1.0,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | DI | combined | baseline": {
+  "end_of_excess_sec": 1.4,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | DI | combined | APV+CNQX": {
+  "end_of_excess_sec": 1.4,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | DI | combined | gabazine": {
+  "end_of_excess_sec": 1.0,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | MALE | fast | baseline": {
+  "end_of_excess_sec": 1.4,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | MALE | fast | APV+CNQX": {
+  "end_of_excess_sec": 1.0,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | MALE | fast | gabazine": {
+  "end_of_excess_sec": 0.8,
+  "recordings": 6
+ },
+ "APV+CNQX then GZ | MALE | slow | baseline": {
+  "end_of_excess_sec": 1.3,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | MALE | slow | APV+CNQX": {
+  "end_of_excess_sec": 1.0,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | MALE | slow | gabazine": {
+  "end_of_excess_sec": 1.0,
+  "recordings": 6
+ },
+ "APV+CNQX then GZ | MALE | combined | baseline": {
+  "end_of_excess_sec": 2.0,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | MALE | combined | APV+CNQX": {
+  "end_of_excess_sec": 1.2,
+  "recordings": 7
+ },
+ "APV+CNQX then GZ | MALE | combined | gabazine": {
+  "end_of_excess_sec": 1.4,
+  "recordings": 6
+ }
+}
