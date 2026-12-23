@@ -58,7 +58,9 @@ def test_a_label_keeps_only_the_recordings_whose_treatment_is_that_drug():
     assert measurement_window(ttx, "treat1", "ttx")[0] == (1200, 2400)    # case ignored
     w, why = measurement_window(senk, "treat1", "TTX")
     assert w is None and "senktide" in why and "TTX" in why
-    assert measurement_window(S, "baseline", "TTX") == generation_window(S)
+    assert measurement_window(ttx, "baseline", "TTX") == generation_window(ttx)
+    w, why = measurement_window(senk, "baseline", "TTX")
+    assert w is None and "senktide" in why
 
 
 def test_excess_of_an_empty_pool_is_nan_not_a_crash():

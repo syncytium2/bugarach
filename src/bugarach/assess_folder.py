@@ -164,9 +164,17 @@ def measurement_window(s, which: str = "baseline", label: str | None = None
     ``label`` keeps a treatment window only where its region is named that (case ignored). In a
     cohort whose treat1 is one drug in some recordings and another in the rest (senktide or TTX),
     ``treat1`` with ``label="TTX"`` is the TTX recordings' treat1 and nothing else, so a measure
-    pooled over a group does not mix the two drugs.
+    pooled over a group does not mix the two drugs. With ``"baseline"`` it keeps the baseline of
+    the recordings whose treat1 is that drug, so the TTX recordings' baseline is pooled apart
+    from the senktide recordings' (2026-12-23).
     """
     if which == "baseline":
+        if label is not None:
+            first = sorted((r for r in (s.regions or []) if not is_baseline(r)),
+                           key=lambda r: r.start_sec)[:1]
+            if not first or (first[0].name or "").casefold() != label.casefold():
+                return None, (f"baseline kept only where treat1 is {label!r}; treat1 is "
+                              f"{first[0].name!r}" if first else "no treatment")
         return generation_window(s)
     if not (which.startswith("treat") and which[5:].isdigit() and int(which[5:]) >= 1):
         raise ValueError(f"window {which!r}: one of {', '.join(MEASUREMENT_WINDOWS)}")
