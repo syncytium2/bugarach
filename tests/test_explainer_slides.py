@@ -117,7 +117,7 @@ def test_a_panel_is_cut_out_alone_at_print_size(tmp_path):
     assert "events per min" in svg and "lag (s)" not in svg     # A's label, not B's
     assert 0 < w < ps.PAGE_W * 0.7 and 0 < h <= 2.5
     assert b.get_visible()                                       # the figure is left as it was
-    assert a.get_position().bounds == where                      # and A was cut where it sits
+    assert a.get_position().bounds == pytest.approx(where, abs=1e-9)  # and A was cut where it sits
 
 
 def test_a_lead_line_is_read_and_printed_before_the_panels(tmp_path):
