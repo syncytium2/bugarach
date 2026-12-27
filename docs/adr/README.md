@@ -89,6 +89,7 @@ two never disagree, and cross-reference them.
 | [2026-12-13-c4e1](2026-12-13-c4e1-floors-are-shown-under-three-nulls-until-directed-review.md) | Floors are shown under three nulls until directed review settles one (amends ADR-0008 decision 2) | Accepted |
 | [2026-12-10-9d16](2026-12-10-9d16-a-re-segmented-export-is-checked-against-its-predecessor-by.md) | A re-segmented export is checked against its predecessor by event coincidence | Accepted |
 | [2026-12-22-7242](2026-12-22-7242-two-runs-are-one-call-only-across-a-fixed-per-stream-silence.md) | Two runs are one call only across a fixed per-stream silence measured on baseline | Accepted |
+| [2026-12-26-1492](2026-12-26-1492-the-review-analyses-four-treatment-windows-and-takes-13-minutes.md) | The coordinated-events review analyses four treatment windows, and the detector-free measures take any window of 13 minutes or more | Accepted |
 
 **Numbers are closed.** The rule below governed 0001 to 0023 and is kept as history; a new
 record takes a date-and-hash ID (Convention, above) and needs no such check.

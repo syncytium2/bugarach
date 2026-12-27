@@ -362,6 +362,8 @@ def _frames(v, lo, hi) -> np.ndarray:
 def _real(args):
     folder, i, seed, *rest = args
     which = rest[0] if rest else "baseline"   # callers from before 2026-12-22 pass three
+    label = rest[1] if len(rest) > 1 else None
+    min_sec = rest[2] if len(rest) > 2 else None    # --min-minutes; bench.MIN_BASELINE_SEC when unset
     from bugarach.assess_folder import NoBaselineRegion, measurement_window
     from bugarach.bench import MIN_BASELINE_SEC
     from bugarach.io import load_folder
@@ -373,10 +375,10 @@ def _real(args):
     # neither a count nor a surrogate shift spans unimaged time (ADR 2026-12-06-da74).
     s, sp = for_measurement(s, pad_sec=max(WINDOWS))
     try:
-        w, _ = measurement_window(s, which)
+        w, _ = measurement_window(s, which, label)
     except NoBaselineRegion:
         return None
-    if w is None or imaged_seconds(sp, *w) < MIN_BASELINE_SEC:
+    if w is None or imaged_seconds(sp, *w) < (MIN_BASELINE_SEC if min_sec is None else min_sec):
         return None
     dt = s.require_dt()
     assert abs(dt - DT) < 1e-9, f"{s.slice_id}: frame interval {dt}, this tool assumes {DT}"
@@ -640,6 +642,12 @@ def main(argv=None) -> int:
                     help="which analysis window of each recording to measure (default: baseline). "
                          "treat1 / treat2 are the first and second non-baseline regions "
                          "(assess_folder.measurement_window); the bench calibration is unchanged")
+    ap.add_argument("--label", default=None,
+                    help="only recordings whose window is this drug: with treatN, the treatN region is named this; "
+                         "with baseline, the recording's treat1 is (e.g. senktide or TTX)")
+    ap.add_argument("--min-minutes", type=float, default=15.0,
+                    help="skip a window imaged for less than this many minutes (default 15, "
+                         "bench.MIN_BASELINE_SEC; Tony, 2026-12-26: 13 for the coordinated-events review)")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -650,12 +658,12 @@ def main(argv=None) -> int:
 
     folder = dataset.current(a.role)
     n = len(load_folder(folder))
-    rec = {"dataset": dataset.stamp(a.role), "window": a.window, "dt": DT, "windows_sec": list(WINDOWS),
+    rec = {"dataset": dataset.stamp(a.role), "window": a.window, "label": a.label, "min_imaged_sec": a.min_minutes * 60, "dt": DT, "windows_sec": list(WINDOWS),
            "primary_window_sec": PRIMARY_W, "surrogate": "per-cell circular offsets, all pairs >= 2 windows apart", "surrogates": N_SURR,
            "stretch_sec": STRETCH_SEC, "probe_percentile": PROBE_PCT, "cal_tolerance": CAL_TOL,
            "streams": {}, "calibration": {}}
     with ProcessPoolExecutor(a.jobs) as ex:
-        real = [r for r in ex.map(_real, [(str(folder), i, a.seed, a.window) for i in range(n)]) if r]
+        real = [r for r in ex.map(_real, [(str(folder), i, a.seed, a.window, a.label, a.min_minutes * 60) for i in range(n)]) if r]
         for stream in a.streams:
             recs = [r[stream] for r in real if stream in r]
             probe_now = None

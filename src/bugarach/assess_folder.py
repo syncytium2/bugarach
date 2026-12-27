@@ -152,7 +152,7 @@ def generation_window(s, *, baseline_labels: tuple[str, ...] | None = None
 MEASUREMENT_WINDOWS = ("baseline", "treat1", "treat2")
 
 
-def measurement_window(s, which: str = "baseline"
+def measurement_window(s, which: str = "baseline", label: str | None = None
                        ) -> tuple[tuple[float, float] | None, str]:
     """:func:`generation_window` for ``"baseline"``; the n-th treatment region for ``"treatN"``.
 
@@ -160,8 +160,21 @@ def measurement_window(s, which: str = "baseline"
     the first period after baseline and ``treat2`` the next. As for the baseline, the producer's
     analysis window wins wherever the folder states one. Returns ``(None, reason)`` when the
     recording has no such treatment, so a caller skips it rather than measuring something else.
+
+    ``label`` keeps a treatment window only where its region is named that (case ignored). In a
+    cohort whose treat1 is one drug in some recordings and another in the rest (senktide or TTX),
+    ``treat1`` with ``label="TTX"`` is the TTX recordings' treat1 and nothing else, so a measure
+    pooled over a group does not mix the two drugs. With ``"baseline"`` it keeps the baseline of
+    the recordings whose treat1 is that drug, so the TTX recordings' baseline is pooled apart
+    from the senktide recordings' (2026-12-23).
     """
     if which == "baseline":
+        if label is not None:
+            first = sorted((r for r in (s.regions or []) if not is_baseline(r)),
+                           key=lambda r: r.start_sec)[:1]
+            if not first or (first[0].name or "").casefold() != label.casefold():
+                return None, (f"baseline kept only where treat1 is {label!r}; treat1 is "
+                              f"{first[0].name!r}" if first else "no treatment")
         return generation_window(s)
     if not (which.startswith("treat") and which[5:].isdigit() and int(which[5:]) >= 1):
         raise ValueError(f"window {which!r}: one of {', '.join(MEASUREMENT_WINDOWS)}")
@@ -171,6 +184,8 @@ def measurement_window(s, which: str = "baseline"
     if len(treats) < n:
         return None, f"no {which}: {len(treats)} treatment region(s)"
     r = treats[n - 1]
+    if label is not None and (r.name or "").casefold() != label.casefold():
+        return None, f"{which} is region {r.name!r}, not {label!r}"
     if r.has_analysis_window:
         return ((float(r.analysis_start_sec), float(r.analysis_end_sec)),
                 f"{which} = region {r.name!r}, analysis window as the folder states it")
