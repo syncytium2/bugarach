@@ -63,9 +63,11 @@ from dataclasses import asdict, dataclass
 import numpy as np
 
 #: Per-stream (gap_sec, half_aperture_sec). A judgement — see the module docstring.
-DEFAULTS = {"fast": (0.5, 1.0), "slow": (2.5, 5.0), "combined": (2.5, 5.0)}
-#: ``combined`` (every fast and slow onset, ``bugarach.combined``) takes slow's: its calls can
-#: hold slow members, and fast's aperture would cut them off. Without an entry it fell to fast's.
+DEFAULTS = {"fast": (0.5, 1.0), "slow": (2.5, 5.0), "combined": (2.5, 1.0)}
+#: ``combined`` (every fast and slow onset, ``bugarach.combined``) looks ±1 s, fast's aperture
+#: (ADR 2026-12-27-c0a5). The look already widens to the call's own span, so no member of the
+#: call is cut off. Slow's ±5 s, used until then, let the merge gap chain into neighbouring
+#: events on busy recordings: 31% of senktide's combined calls sat at the 10 s limit.
 
 
 @dataclass(frozen=True)
