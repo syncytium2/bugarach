@@ -91,6 +91,7 @@ two never disagree, and cross-reference them.
 | [2026-12-22-7242](2026-12-22-7242-two-runs-are-one-call-only-across-a-fixed-per-stream-silence.md) | Two runs are one call only across a fixed per-stream silence measured on baseline | Accepted |
 | [2026-12-26-1492](2026-12-26-1492-the-review-analyses-four-treatment-windows-and-takes-13-minutes.md) | The coordinated-events review analyses four treatment windows, and the detector-free measures take any window of 13 minutes or more | Accepted |
 | [2026-12-26-3a2e](2026-12-26-3a2e-every-review-measure-covers-the-same-slice-windows.md) | Every measure in the coordinated-events review covers the same slice-windows | Accepted |
+| [2026-12-27-c0a5](2026-12-27-c0a5-combined-calls-are-measured-one-second-either-side.md) | Combined calls are measured one second either side | Accepted |
 
 **Numbers are closed.** The rule below governed 0001 to 0023 and is kept as history; a new
 record takes a date-and-hash ID (Convention, above) and needs no such check.

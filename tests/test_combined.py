@@ -270,7 +270,8 @@ def test_detect_runs_the_combined_stream_at_its_own_settings_and_labels_the_rows
     assert {r["stream"] for r in used} == {COMBINED}
 
 
-def test_the_combined_calls_take_the_slow_aperture():
-    from bugarach.event_width_and_strength import DEFAULTS, defaults_for
+def test_the_combined_calls_look_one_second_either_side():
+    # ADR 2026-12-27-c0a5: slow's ±5 s chained into neighbouring events.
+    from bugarach.event_width_and_strength import defaults_for
 
-    assert defaults_for(COMBINED) == DEFAULTS["slow"]
+    assert defaults_for(COMBINED)[1] == 1.0

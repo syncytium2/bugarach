@@ -169,7 +169,7 @@ def test_a_passed_gap_replaces_the_default_and_keeps_the_aperture():
 def test_gaps_name_known_streams_and_positive_seconds():
     mc = _tool()
     assert mc.parse_gaps(["fast=0.7", "SLOW=1.2", "combined=1.5"]) == {
-        "fast": (0.7, 1.0), "slow": (1.2, 5.0), "combined": (1.5, 5.0)}
+        "fast": (0.7, 1.0), "slow": (1.2, 5.0), "combined": (1.5, 1.0)}
     assert mc.parse_gaps([]) == {}
     for bad in ("fast", "medium=1", "slow=0", "slow=-1"):
         with pytest.raises(SystemExit):
