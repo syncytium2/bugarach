@@ -105,7 +105,8 @@ def floor_key(window_sec: float, slice_id, stream, idx) -> tuple:
 
 
 def task(args):
-    i, folder, draws, window_sec, merge_events = args
+    i, folder, draws, window_sec, *rest = args
+    merge_events = rest[0] if rest else False       # the pre-ADR-7242 call shape still runs
     from bugarach import event_floor as ef
     from bugarach.detect_folder import _region_index, folder_analysis_windows
     from bugarach.detectors.rate import stream_trains
