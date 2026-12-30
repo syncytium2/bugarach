@@ -200,9 +200,11 @@ the value used.
   bins, too coarse to resolve the 1 s scale of the definition above. Its null shifts each cell's
   events circularly within the analysis window (200 surrogates), and a bin is called when its count
   exceeds the 98th percentile of the null counts pooled over bins and surrogates. It descends from
-  Cossart, Aronov and Yuste (2003; after Mao et al., 2001), who reshuffled each cell's inter-event
-  intervals and called frames whose coactive-cell count exceeded the count reached in only 5% of
-  surrogates; the circular-shift form follows Bocchio et al. (2020) and Dard et al. (2022). The
+  Cossart, Aronov and Yuste (2003), who reshuffled each cell's inter-event intervals and called
+  frames whose coactive-cell count exceeded the count reached in only 5% of surrogates. The
+  circular-shift form goes back on calcium imaging to Mao et al. (2001), who shifted each cell's
+  whole train at random, wrapping around the end, to test coactivation (they reshuffled intervals
+  only for delayed correlations); Bocchio et al. (2020) and Dard et al. (2022) use it too. The
   pooled per-bin percentile makes no correction across bins and is more lenient than that
   criterion.
 - **locust** holds each cell active from each event's t50rise for the event's width and counts the

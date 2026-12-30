@@ -113,7 +113,15 @@ class EventIndex:
     def _offset(self, t: float) -> float:
         return float(np.clip(t - self.base, -self.margin, self.margin * 2))
 
-    def catch_probabilities(self, lo: float, hi: float, w: float) -> np.ndarray:
+    def catch_probabilities(self, lo: float, hi: float, w: float,
+                            guard: tuple[float, float] | None = None) -> np.ndarray:
+        """``guard = (glo, ghi)`` leaves that stretch out of the context, the way a CFAR detector
+        leaves out the cell under test and its guard cells: the events in it are dropped and the
+        two sides are joined into one circle of length ``hi - lo - (ghi - glo)``."""
+        if guard is not None:
+            glo, ghi = max(lo, float(guard[0])), min(hi, float(guard[1]))
+            if ghi > glo:
+                return self._catch_guarded(lo, hi, glo, ghi, w)
         L = hi - lo
         if L <= 0 or self.t.size == 0:
             return np.empty(0)
@@ -133,6 +141,38 @@ class EventIndex:
         nxt[:-1] = x[1:]
         last = offs + cnt - 1
         nxt[last] = x[offs] + L                   # each ROI wraps to its own first event
+        return np.add.reduceat(np.minimum(nxt - x, w), offs) / L
+
+    def _catch_guarded(self, lo: float, hi: float, glo: float, ghi: float, w: float) -> np.ndarray:
+        gap = ghi - glo
+        L = (hi - lo) - gap
+        if L <= 0 or self.t.size == 0:
+            return np.empty(0)
+        bounds = [np.searchsorted(self.key, self.rows + self._offset(x), side="left")
+                  for x in (lo, glo, ghi, hi)]
+        parts_x, parts_r = [], []
+        for (a, b), shift in (((bounds[0], bounds[1]), 0.0), ((bounds[2], bounds[3]), gap)):
+            cnt = b - a
+            if cnt.sum() == 0:
+                continue
+            offs = np.cumsum(cnt) - cnt
+            idx = np.repeat(a - offs, cnt) + np.arange(cnt.sum())
+            parts_x.append(self.t[idx] - lo - shift)
+            parts_r.append(np.repeat(np.arange(self.n), cnt))
+        if not parts_x:
+            return np.empty(0)
+        x = np.concatenate(parts_x)
+        r = np.concatenate(parts_r)
+        order = np.lexsort((x, r))
+        x, r = x[order], r[order]
+        if w >= L:
+            return np.ones(np.unique(r).size)
+        cnt = np.bincount(r, minlength=self.n)
+        cnt = cnt[cnt > 0]
+        offs = np.cumsum(cnt) - cnt
+        nxt = np.empty_like(x)
+        nxt[:-1] = x[1:]
+        nxt[offs + cnt - 1] = x[offs] + L
         return np.add.reduceat(np.minimum(nxt - x, w), offs) / L
 
 
@@ -195,4 +235,56 @@ def merge_runs(starts: np.ndarray, ends: np.ndarray, gap: float) -> list[tuple[i
             runs[-1] = (runs[-1][0], i)
         else:
             runs.append((i, i))
+    return runs
+
+
+#: The merge gap per stream, in seconds of silence between events: the lag at which onsets in
+#: different ROIs stop being more common than a ±20 s shift makes them, read from baseline in
+#: both final datasets, fixed in every window, cohort and stage (ADR 2026-12-22-7242;
+#: evidence in docs/learned/merge-window/).
+MERGE_GAP_SEC: dict[str, float] = {"fast": 0.7, "slow": 1.2, "combined": 1.5}
+
+
+def piece_event_spans(ev: list[np.ndarray], starts: np.ndarray, ends: np.ndarray,
+                      w: float) -> tuple[np.ndarray, np.ndarray]:
+    """``(first, last)``: each piece's first and last event in ``[start - w, end)``, any ROI, as
+    :func:`span_of` reads them (NaN where none), from one sorted pool, so a caller that merges
+    many thresholds of the same pieces computes them once."""
+    pool = np.sort(np.concatenate([np.asarray(v, float) for v in ev] or [np.empty(0)]))
+    a = np.searchsorted(pool, np.asarray(starts, float) - w, side="left")
+    b = np.searchsorted(pool, np.asarray(ends, float), side="left")
+    has = b > a
+    first = np.full(a.size, np.nan)
+    last = np.full(a.size, np.nan)
+    first[has] = pool[a[has]]
+    last[has] = pool[b[has] - 1]
+    return first, last
+
+
+def merge_runs_by_events(ev: list[np.ndarray], starts: np.ndarray, ends: np.ndarray,
+                         w: float, gap: float, *, first: np.ndarray | None = None,
+                         last_ev: np.ndarray | None = None) -> list[tuple[int, int]]:
+    """Index runs of called pieces joined only across at most ``gap`` seconds of *silence*.
+
+    :func:`merge_runs` measures the gap from where a run's count drops, which is ``w`` after
+    its last event, so with a ``w`` s window it joins two events up to ``gap + w`` s apart
+    (Tony, 2026-12-22, on the first TTX DI fast row: two columns 1.4 s apart drawn as one call,
+    *"if it took me 5 seconds to see a problem in the detection, it needs to be rerun"*). Here
+    the gap runs from the last event inside the run so far to the first event of the next
+    piece, both as :func:`span_of` reads a call's extent, so ``gap`` means time with no event.
+    ``first``/``last_ev`` are :func:`piece_event_spans` of these same pieces, when the caller has
+    them.
+    """
+    if first is None or last_ev is None:
+        first, last_ev = piece_event_spans(ev, starts, ends, w)
+    runs: list[tuple[int, int]] = []
+    last = -np.inf
+    for i in range(starts.size):
+        first_i, last_i = first[i], last_ev[i]
+        if runs and first_i - last <= gap:
+            runs[-1] = (runs[-1][0], i)
+            last = max(last, last_i)
+        else:
+            runs.append((i, i))
+            last = last_i
     return runs

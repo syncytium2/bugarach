@@ -43,17 +43,14 @@ STREAMS = ("fast", "slow", "combined")
 PAD_S = max(max(mcr.WINDOWS), mjc.MAX_LAG * mjc.DT)    # s: 10, the correlogram's widest lag
 
 
-def survey(folder=None, skipped=None):
-    """Every recording × stream of ``folder`` (default: the default dataset), baseline only.
-    ``skipped``: a list to collect ``(slice_id, reason)`` for a recording whose window is not
-    inside its baseline, instead of stopping; without it, such a recording stops the survey."""
+def survey():
     from bugarach import dataset
     from bugarach.assess_folder import generation_window
     from bugarach.imaging import for_measurement, imaged_seconds
     from bugarach.io import load_folder
 
     out = []
-    for sl in load_folder(folder if folder is not None else dataset.default()):
+    for sl in load_folder(dataset.default()):
         # Gaps (blanked windows included) spliced out and padded by the widest counting window,
         # as the production route reads a recording (``measure_coordination_rates._real``;
         # ADR 2026-12-06-da74), so no count or shuffled copy spans time not imaged and a rate is
@@ -64,10 +61,7 @@ def survey(folder=None, skipped=None):
         (lo, hi), _ = generation_window(sl)
         label = next((r.name for r in sl.regions if r.start_sec <= lo and hi <= r.end_sec), "")
         if label.lower() != "baseline":
-            if skipped is None:
-                raise SystemExit(f"{sl.slice_id}: the window is not inside the baseline")
-            skipped.append((sl.slice_id, "the measuring window is not inside the baseline"))
-            continue
+            raise SystemExit(f"{sl.slice_id}: the window is not inside the baseline")
         L = int(round((hi - lo) / mcr.DT))
         for s in STREAMS:
             st = sl.streams[s]

@@ -377,3 +377,24 @@ def test_detections_csv_carries_the_null(tmp_path):
     out = d.write_detections(tmp_path)
     got = list(_csv.DictReader(out.open(encoding="utf-8")))
     assert got[0]["floor_null"] == "rigid5"
+
+
+def test_the_local_rate_threshold_runs_once_alone_and_under_both_floors_when_kept(monkeypatch):
+    """count_local is the local-rate threshold alone (PR #856): it has no participation setting,
+    so it runs once and every call is kept. count_local_floor never goes below the floor, so it
+    runs at the window's own floor and at the baseline floor (ADR-0008 decision 4)."""
+    _one_recording(monkeypatch, [(0.0, 1300.0, "baseline"), (1300.0, 2600.0, "TTX")])
+    p = dict(win_sec=1.0, k_offset=0, merge_gap_sec=1.0, local_rate_sec=30.0,
+             local_pctile=99.995)
+    settings = {"slow": {"count_local": dict(p), "count_local_floor": dict(p)}}
+    out = d.recording_task((0, "unused", settings, {}, 20))
+    assert out["ok"], out.get("error")
+    alone = [c for c in out["calls"] if c["detector"] == "count_local"]
+    assert {c["variant"] for c in alone} <= {"unfloored"}
+    kept = [r for r in out["rows"] if r["detector"] == "count_local_floor"]
+    assert {r["variant"] for r in kept} == {"own_floor", "baseline_floor"}
+    for r in kept:
+        assert r["min_participants"] == r[r["variant"]]
+        listed = [c for c in out["calls"] if c["detector"] == "count_local_floor"
+                  and c["variant"] == r["variant"] and c["region_idx"] == r["region_idx"]]
+        assert len(listed) == r["n_calls"]

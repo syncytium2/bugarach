@@ -614,3 +614,15 @@ def test_the_floor_header_lists_each_null_when_there_are_several(tmp_path):
     p = tmp_path / "results.json"
     p.write_text(_json.dumps(rec))
     assert mod.read_floors(p) == {("r1", "1", "fast"): "rigid20 6 / jitter5 9"}
+
+
+def test_all_stream_lanes_puts_every_streams_calls_on_every_page():
+    # Tony, 2026-12-23: the two-ink raster with each design's calls on fast, slow and combined
+    a, b = np.array([1.0]), np.array([2.0])
+    lanes = {("s1", "fast"): {"A": (a,), "B": (b,)}, ("s1", "combined"): {"A": (b,)},
+             ("s1", "slow"): {"B": (a,)}}
+    out = mod.all_stream_lanes(lanes)
+    want = ["A · fast", "A · combined", "B · fast", "B · slow"]
+    for st in ("fast", "slow", "combined"):
+        assert list(out[("s1", st)]) == want            # grouped by detector, streams in order
+    assert mod.lane_color("B · slow") == mod.STREAM_LANE_INK["slow"]

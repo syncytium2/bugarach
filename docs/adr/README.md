@@ -77,6 +77,7 @@ two never disagree, and cross-reference them.
 | [2026-12-01-9372](2026-12-01-9372-the-slice-is-the-unit-of-analysis.md) | The slice is the unit of analysis, not the mouse | Accepted |
 | [2026-12-01-5b0e](2026-12-01-5b0e-each-threshold-is-independent-and-keeps-its-own-live-rois.md) | Each threshold is independent and keeps its own live ROIs | Accepted |
 | [2026-12-01-c7e4](2026-12-01-c7e4-the-shipped-bench-and-its-settings-are-stale.md) | The shipped bench and the settings tuned on it are stale; detection at shipped settings is refused | Accepted |
+| [2026-12-04-fe4f](2026-12-04-fe4f-a-twin-is-fitted-until-it-measures-like-its-recording-four-m.md) | A twin is fitted until it measures like its recording; four measures make it, and what they cannot see is stated | Proposed |
 | [2026-12-06-da74](2026-12-06-da74-blanked-time-is-a-gap.md) | Blanked time is a gap, declared in `imaging.csv` (export contract revision 13) | Accepted |
 | [2026-12-07-3f7e](2026-12-07-3f7e-paper-and-group-figures-are-fritzs.md) | Paper and group figures are Fritz's; diagnostic figures stay here | Accepted |
 | [2026-12-08-0efc](2026-12-08-0efc-the-current-goal-is-the-apv-cnqx-then-gz-cohort.md) | The current goal is the APV+CNQX-then-GZ cohort; supersedes ADR-0020 decision 3 (backfilled; ruled 2026-12-06) | Accepted |

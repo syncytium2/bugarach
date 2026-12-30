@@ -185,8 +185,34 @@ def make_twin(entry: dict, seed: int):
         p["gap_source"] = GapDistribution(entry["stream"], f"twin {entry['recording']}",
                                           tuple(entry["gaps_sec"]), "twin entry")
         p["gap_mix"] = 0.0
-    return with_floor(simulate_coordination(seed=seed, slice_id=f"twin_{entry['recording']}",
-                                            **p), STREAM)
+    pair = simulate_coordination(seed=seed, slice_id=f"twin_{entry['recording']}", **p)
+    # (064, 2026-12-14; todo 2026-12-14-a-near-silent-twin-has-no-extent): a near-silent recording can give a
+    # twin with fewer than two onsets, from which no extent can be derived and the floor fails.
+    # Only then is the twin rebuilt with one region over its duration; every other twin is
+    # built exactly as before.
+    # 2026-12-15, final export: an extent can also exist but be too short for the floor's null
+    # (a slow twin spanning 38.2 s against J = 20 s); the same fallback covers that case.
+    from bugarach.detectors.rate import recording_extent
+    import sys
+    from bugarach.store import Region
+
+    def fallback(why):
+        print(f"FALLBACK region over duration: twin {entry['recording']} {entry['stream']} "
+              f"seed {seed} ({why})", file=sys.stderr)
+        p["regions"] = [Region(name="baseline", slot=None, start_sec=0.0,
+                               end_sec=float(p["duration_sec"]))]
+        return simulate_coordination(seed=seed, slice_id=f"twin_{entry['recording']}", **p)
+
+    try:
+        recording_extent(pair[0])
+    except ValueError:
+        pair = fallback("no extent")
+    try:
+        return with_floor(pair, STREAM)
+    except ValueError as e:
+        if "too short" not in str(e):
+            raise
+        return with_floor(fallback("extent too short for the floor"), STREAM)
 
 
 def no_group_anywhere(obj, path="") -> list[str]:
